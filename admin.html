@@ -561,20 +561,25 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   .segmented { width: 100%; }
   .segmented button { flex: 1; justify-content: center; padding: 0 8px; }
 
-  /* notices: hide id + date */
+  /* notices: hide 번호·등록일 columns (col + cells) */
   .col-n-id, .col-n-date { display: none; }
-  .col-n-cat { width: 68px; }
-  .col-n-status { width: 78px; }
-  .col-n-actions { width: 108px; }
+  #view-notices .data th:nth-child(1), #view-notices .data td:nth-child(1),
+  #view-notices .data th:nth-child(4), #view-notices .data td:nth-child(4) { display: none; }
+  .col-n-cat { width: 66px; }
+  .col-n-status { width: 76px; }
+  .col-n-actions { width: 104px; }
   .data thead th, .data tbody td { padding: 12px 10px; font-size: 13.5px; }
   .row-btn { height: 30px; padding: 0 7px; font-size: 12px; }
   .actions-cell { gap: 4px; }
   .cat-badge { padding: 2px 8px; font-size: 11.5px; }
   .chip { padding: 3px 8px; font-size: 11px; }
 
-  /* inquiries: hide date, type, contact */
+  /* inquiries: hide 접수일·문의 유형·연락처 columns (col + cells) */
   .col-i-date, .col-i-type, .col-i-contact { display: none; }
-  .col-i-name { width: 74px; }
+  #view-inquiries .data th:nth-child(1), #view-inquiries .data td:nth-child(1),
+  #view-inquiries .data th:nth-child(3), #view-inquiries .data td:nth-child(3),
+  #view-inquiries .data th:nth-child(4), #view-inquiries .data td:nth-child(4) { display: none; }
+  .col-i-name { width: 72px; }
   .col-i-status { width: 72px; }
 
   .form-grid.two { grid-template-columns: 1fr; }
