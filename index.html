@@ -863,7 +863,88 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .reveal.in { opacity: 1; transform: none; }
 
+/* ============ Dynamic CMS: announcement bar / custom sections / sync toast ============ */
+.dyn-announce {
+  position: relative; z-index: 61;
+  background: var(--navy); color: #fff;
+}
+.dyn-announce[hidden] { display: none !important; }
+.dyn-announce-inner {
+  max-width: var(--container); margin: 0 auto; padding: 11px 60px 11px 32px;
+  display: flex; align-items: center; justify-content: center; gap: 10px 16px; flex-wrap: wrap;
+  font-size: 14.5px; font-weight: 600; line-height: 1.5; text-align: center;
+}
+.dyn-announce-text { white-space: pre-line; }
+.dyn-announce-link {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  padding: 4px 13px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.55);
+  color: inherit; font-size: 13.5px; font-weight: 800; text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.dyn-announce-link:hover { background: #fff; color: var(--navy); border-color: #fff; }
+.dyn-announce-close {
+  position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
+  width: 34px; height: 34px; border-radius: 9px; border: none; background: transparent;
+  color: inherit; opacity: 0.78; display: grid; place-items: center; cursor: pointer;
+}
+.dyn-announce-close:hover { opacity: 1; background: rgba(255, 255, 255, 0.14); }
+.dyn-announce-close svg { width: 18px; height: 18px; }
+.dyn-announce.theme-navy { background: var(--navy); color: #fff; }
+.dyn-announce.theme-teal { background: var(--teal); color: #fff; }
+.dyn-announce.theme-amber { background: #FFC83D; color: var(--navy); }
+.dyn-announce.theme-amber .dyn-announce-link { border-color: rgba(13, 32, 54, 0.4); color: var(--navy); }
+.dyn-announce.theme-amber .dyn-announce-link:hover { background: var(--navy); color: #FFC83D; border-color: var(--navy); }
+.dyn-announce.theme-amber .dyn-announce-close:hover { background: rgba(13, 32, 54, 0.12); }
+
+.custom-sections[hidden] { display: none !important; }
+.custom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+.custom-card {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start;
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 36px 30px 32px; box-shadow: var(--shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.custom-card::before {
+  content: ""; position: absolute; left: 0; top: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--teal), var(--teal-bright));
+}
+.custom-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.custom-card .eyebrow { margin-bottom: 14px; }
+.custom-card h2.custom-title {
+  font-size: 23px; font-weight: 800; line-height: 1.38; letter-spacing: -0.025em;
+  color: var(--navy); white-space: pre-line;
+}
+.custom-card p.custom-body {
+  margin-top: 12px; font-size: 15.5px; line-height: 1.78; color: var(--ink-2);
+  white-space: pre-line; word-break: break-word;
+}
+.custom-card .custom-cta { margin-top: 24px; }
+
+.site-sync-toast {
+  position: fixed; left: 50%; bottom: 26px; z-index: 86;
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 12px 20px; border-radius: 999px;
+  background: var(--navy); color: #fff; font-size: 14px; font-weight: 700; letter-spacing: -0.01em;
+  box-shadow: 0 14px 34px rgba(13, 32, 54, 0.3);
+  opacity: 0; transform: translate(-50%, 12px); pointer-events: none; white-space: nowrap;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.site-sync-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.site-sync-toast .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal-bright); flex: none; }
+
+.cms-soft-in { animation: cmsSoftIn 0.42s ease; }
+@keyframes cmsSoftIn { from { opacity: 0.45; } to { opacity: 1; } }
+
+@media (max-width: 640px) {
+  .dyn-announce-inner { padding: 10px 48px 10px 18px; font-size: 13.5px; gap: 8px 10px; }
+  .dyn-announce-close { right: 8px; width: 32px; height: 32px; }
+  .custom-card { padding: 30px 22px 26px; }
+  .custom-card h2.custom-title { font-size: 20px; }
+  .site-sync-toast { bottom: 84px; font-size: 13px; padding: 11px 16px; max-width: calc(100vw - 28px); white-space: normal; text-align: center; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .cms-soft-in { animation: none; }
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .hero-slide { transition: none; }
@@ -986,6 +1067,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 <!-- ================= Scroll progress ================= -->
 <div class="scroll-progress" aria-hidden="true"><span id="scrollProgressBar"></span></div>
+
+<!-- ================= Dynamic announcement bar (CMS · site_settings.banner) ================= -->
+<div class="dyn-announce" id="dynamicAnnouncementBar" role="region" aria-label="공지 안내" hidden></div>
 
 <!-- ================= Header / GNB ================= -->
 <header class="site-header" id="siteHeader">
@@ -1149,7 +1233,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   </section>
 
   <!-- ================= Facts strip ================= -->
-  <section class="facts" aria-label="KPSC 핵심 요약">
+  <section class="facts" id="facts" aria-label="KPSC 핵심 요약">
     <div class="facts-grid">
       <div class="fact reveal" style="--d:0">
         <div class="fact-value"><span class="count" data-count-from="2000" data-count-to="2017" data-count-dur="1300">2017</span><small>~</small></div>
@@ -1584,6 +1668,9 @@ ul { margin: 0; padding: 0; list-style: none; }
     </div>
   </section>
 
+  <!-- ================= Custom CMS sections (site_settings.customSections) ================= -->
+  <section class="band band-mist custom-sections" id="customSections" aria-label="추가 안내" hidden></section>
+
   <!-- ================= Contact ================= -->
   <section class="band band-white" id="contact">
     <div class="container">
@@ -1960,6 +2047,12 @@ ul { margin: 0; padding: 0; list-style: none; }
   </button>
 </div>
 
+<!-- ================= Live sync toast ================= -->
+<div class="site-sync-toast" id="siteSyncToast" role="status" aria-live="polite">
+  <span class="dot" aria-hidden="true"></span>
+  <span id="siteSyncToastText">최신 내용으로 자동 업데이트되었습니다</span>
+</div>
+
 <!-- 공용 백엔드 설정 (window.KPSC_BACKEND — index · login · admin 공용 단일 소스) -->
 <script src="kpsc-config.js"></script>
 <script>
@@ -2018,10 +2111,73 @@ ul { margin: 0; padding: 0; list-style: none; }
     }
   ];
 
-  /* ---------- 홈페이지 편집 값 (public.site_settings · key='home') ----------
-     · 관리자 페이지에서 저장한 문구를 textContent 로만 덮어씁니다 (XSS 방지).
-     · DB 행이 없거나 실패하면 기존 HTML 기본 문구를 그대로 유지합니다. */
+  /* ---------- 홈페이지 편집 값 · 동적 CMS (public.site_settings · key='home') ----------
+     · 관리자 페이지에서 저장한 문구·상단 공지 띠·섹션 구성·커스텀 섹션을 반영합니다.
+     · 모든 동적 텍스트는 textContent 로만 주입하고, 링크는 안전한 스킴만 허용합니다 (XSS 차단).
+     · DB 행이 없거나 실패하면 기존 HTML 기본값을 그대로 유지합니다. */
+  var SITE_SETTINGS_ID = "home";
+  var SITE_SYNC_CHANNEL = "kpsc_site_sync";
+  var SITE_SYNC_STORAGE_KEY = "kpsc_site_sync_ts";
+  var SITE_SECTION_IDS = ["about", "services", "travel", "process", "faq", "notices", "voc", "contact"];
+  var BANNER_DISMISS_KEY = "kpsc_announce_dismissed";
   var siteHomeSettings = null;
+  var siteCmsSettings = null;
+  var sitePreviewMode = false;
+  var siteSyncStarted = false;
+  var siteSyncInFlight = false;
+  var siteSyncPending = false;
+  var siteSyncReady = false;
+  var siteSyncChannel = null;
+  var lastSyncSig = { site: undefined, notices: undefined, voc: undefined };
+  var mainEl = document.getElementById("main");
+  var dynBar = document.getElementById("dynamicAnnouncementBar");
+  var syncToastEl = document.getElementById("siteSyncToast");
+  var syncToastTimer = null;
+
+  /* 페이지 기본 문구·기본 링크 스냅샷 (DB 행이 없어지면 이 값으로 완전 복원) */
+  var siteEditDefaults = [];
+  Array.prototype.forEach.call(document.querySelectorAll("[data-site-edit]"), function (node) {
+    siteEditDefaults.push({ node: node, html: node.innerHTML });
+  });
+  var siteEmailHrefDefaults = [];
+  Array.prototype.forEach.call(document.querySelectorAll('[data-site-href="email"]'), function (a) {
+    siteEmailHrefDefaults.push({ node: a, href: a.getAttribute("href") || "mailto:helplus_kr@naver.com" });
+  });
+  var siteKakaoHrefDefaults = [];
+  Array.prototype.forEach.call(document.querySelectorAll('a[href*="pf.kakao.com"]'), function (a) {
+    siteKakaoHrefDefaults.push({ node: a, href: a.getAttribute("href") });
+  });
+
+  function backendReady() {
+    var cfg = window.KPSC_BACKEND;
+    return !!(cfg && cfg.enabled && cfg.provider === "supabase" && cfg.supabaseUrl && cfg.supabaseAnonKey);
+  }
+  function restUrl(path) {
+    return window.KPSC_BACKEND.supabaseUrl.replace(/\/$/, "") + "/rest/v1/" + path;
+  }
+  function restHeaders() {
+    var cfg = window.KPSC_BACKEND;
+    return { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, Accept: "application/json" };
+  }
+  function fetchRestJson(path) {
+    return fetch(restUrl(path), { headers: restHeaders(), cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    });
+  }
+
+  /* 안전한 링크 URL 만 허용: https://, http://, mailto:, #앵커, 상대경로 (그 외 스킴·제어문자 차단) */
+  function safeSiteUrl(raw) {
+    if (typeof raw !== "string") return "";
+    var u = raw.trim();
+    if (!u) return "";
+    if (/[\u0000-\u001F\u007F]/.test(u)) return "";
+    if (u.charAt(0) === "#") return u;
+    if (/^(https?:\/\/|mailto:)/i.test(u)) return u;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return "";
+    if (u.slice(0, 2) === "//") return "";
+    return u;
+  }
 
   function siteEmail() {
     return (siteHomeSettings && typeof siteHomeSettings.emailText === "string" && siteHomeSettings.emailText.trim())
@@ -2029,15 +2185,217 @@ ul { margin: 0; padding: 0; list-style: none; }
       : "helplus_kr@naver.com";
   }
 
-  function applySiteSettings(raw) {
-    if (!raw || typeof raw !== "object") return;
+  function normalizeBanner(raw) {
+    var b = raw && typeof raw === "object" ? raw : {};
+    var theme = (b.theme === "teal" || b.theme === "amber") ? b.theme : "navy";
+    return {
+      enabled: b.enabled === true || b.enabled === "true",
+      text: typeof b.text === "string" ? b.text.trim() : "",
+      linkLabel: typeof b.linkLabel === "string" ? b.linkLabel.trim() : "",
+      linkUrl: safeSiteUrl(typeof b.linkUrl === "string" ? b.linkUrl : ""),
+      theme: theme
+    };
+  }
+
+  function normalizeCustomSections(rawList) {
+    if (!Array.isArray(rawList)) return [];
+    var out = [];
+    rawList.slice(0, 3).forEach(function (item, idx) {
+      if (!item || typeof item !== "object") return;
+      var id = (typeof item.id === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(item.id)) ? item.id : ("custom-" + (idx + 1));
+      var entry = {
+        id: id,
+        visible: item.visible !== false && item.visible !== "false",
+        eyebrow: typeof item.eyebrow === "string" ? item.eyebrow.trim() : "",
+        title: typeof item.title === "string" ? item.title.trim() : "",
+        body: typeof item.body === "string" ? item.body.trim() : "",
+        ctaLabel: typeof item.ctaLabel === "string" ? item.ctaLabel.trim() : "",
+        ctaUrl: safeSiteUrl(typeof item.ctaUrl === "string" ? item.ctaUrl : "")
+      };
+      if (entry.title || entry.body || entry.eyebrow) out.push(entry);
+    });
+    return out;
+  }
+
+  function normalizeCmsSettings(raw) {
+    var r = raw && typeof raw === "object" ? raw : {};
+    var rawSections = r.sections && typeof r.sections === "object" ? r.sections : {};
+    var visibility = {};
+    visibility.hero = !(rawSections.hero && rawSections.hero.visible === false);
+    SITE_SECTION_IDS.forEach(function (id) {
+      var s = rawSections[id];
+      visibility[id] = !(s && s.visible === false);
+    });
+    var order = [];
+    if (Array.isArray(r.sectionOrder)) {
+      r.sectionOrder.forEach(function (id) {
+        if (SITE_SECTION_IDS.indexOf(id) !== -1 && order.indexOf(id) === -1) order.push(id);
+      });
+    }
+    SITE_SECTION_IDS.forEach(function (id) { if (order.indexOf(id) === -1) order.push(id); });
+    return {
+      banner: normalizeBanner(r.banner),
+      sections: visibility,
+      sectionOrder: order,
+      customSections: normalizeCustomSections(r.customSections)
+    };
+  }
+
+  function bannerSignature(b) {
+    return [b.text, b.linkLabel, b.linkUrl, b.theme].join("|");
+  }
+  function isBannerDismissed(b) {
+    try { return sessionStorage.getItem(BANNER_DISMISS_KEY) === bannerSignature(b); } catch (e) { return false; }
+  }
+  function renderAnnouncementBar(banner) {
+    if (!dynBar) return;
+    dynBar.textContent = "";
+    if (!banner || !banner.enabled || !banner.text) { dynBar.hidden = true; return; }
+    if (isBannerDismissed(banner)) { dynBar.hidden = true; return; }
+    dynBar.className = "dyn-announce theme-" + banner.theme;
+    var inner = document.createElement("div");
+    inner.className = "dyn-announce-inner";
+    var textEl = document.createElement("span");
+    textEl.className = "dyn-announce-text";
+    textEl.textContent = banner.text;
+    inner.appendChild(textEl);
+    if (banner.linkLabel && banner.linkUrl) {
+      var a = document.createElement("a");
+      a.className = "dyn-announce-link";
+      a.setAttribute("href", banner.linkUrl);
+      a.textContent = banner.linkLabel;
+      if (/^https?:\/\//i.test(banner.linkUrl)) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      inner.appendChild(a);
+    }
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "dyn-announce-close";
+    close.setAttribute("aria-label", "공지 닫기");
+    close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    close.addEventListener("click", function () {
+      try { sessionStorage.setItem(BANNER_DISMISS_KEY, bannerSignature(banner)); } catch (e) {}
+      dynBar.hidden = true;
+    });
+    inner.appendChild(close);
+    dynBar.appendChild(inner);
+    dynBar.hidden = false;
+  }
+
+  function renderCustomSections(list) {
+    var wrap = document.getElementById("customSections");
+    if (!wrap) return;
+    wrap.textContent = "";
+    var items = (list || []).filter(function (c) { return c.visible; });
+    if (!items.length) {
+      wrap.hidden = true;
+      wrap.classList.remove("has-items");
+      return;
+    }
+    var container = document.createElement("div");
+    container.className = "container";
+    var grid = document.createElement("div");
+    grid.className = "custom-grid";
+    items.forEach(function (c) {
+      var card = document.createElement("article");
+      card.className = "custom-card";
+      card.setAttribute("data-custom-section", c.id);
+      if (c.eyebrow) {
+        var eb = document.createElement("div");
+        eb.className = "eyebrow";
+        eb.textContent = c.eyebrow;
+        card.appendChild(eb);
+      }
+      if (c.title) {
+        var h = document.createElement("h2");
+        h.className = "custom-title";
+        h.textContent = c.title;
+        card.appendChild(h);
+      }
+      if (c.body) {
+        var p = document.createElement("p");
+        p.className = "custom-body";
+        p.textContent = c.body;
+        card.appendChild(p);
+      }
+      if (c.ctaLabel && c.ctaUrl) {
+        var a = document.createElement("a");
+        a.className = "btn btn-primary custom-cta";
+        a.setAttribute("href", c.ctaUrl);
+        a.textContent = c.ctaLabel;
+        if (/^https?:\/\//i.test(c.ctaUrl)) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+        card.appendChild(a);
+      }
+      grid.appendChild(card);
+    });
+    container.appendChild(grid);
+    wrap.appendChild(container);
+    wrap.hidden = false;
+    wrap.classList.add("has-items");
+  }
+
+  function updateNavVisibility(vis) {
+    var sel = '#gnb a[href^="#"], #mobileNav a[href^="#"], .header-cta a[href^="#"], .footer-col a[href^="#"]';
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (a) {
+      var href = a.getAttribute("href") || "";
+      var id = href.slice(1);
+      if (SITE_SECTION_IDS.indexOf(id) === -1) return;
+      if (!a.hasAttribute("data-cms-default-hidden")) {
+        a.setAttribute("data-cms-default-hidden", a.hidden ? "1" : "0");
+      }
+      var on = vis[id] !== false;
+      a.hidden = on ? (a.getAttribute("data-cms-default-hidden") === "1") : true;
+    });
+  }
+
+  function applySectionLayout(cms) {
+    if (!mainEl) return;
+    var vis = cms.sections;
+    var heroEl = document.getElementById("top");
+    var factsEl = document.getElementById("facts");
+    var heroOn = vis.hero !== false;
+    if (heroEl) heroEl.hidden = !heroOn;
+    if (factsEl) factsEl.hidden = !heroOn;
+    var customWrap = document.getElementById("customSections");
+    var desired = [];
+    if (heroEl) desired.push(heroEl);
+    if (factsEl) desired.push(factsEl);
+    var customInserted = false;
+    cms.sectionOrder.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.hidden = vis[id] === false;
+      if (id === "contact" && customWrap && !customInserted) {
+        desired.push(customWrap);
+        customInserted = true;
+      }
+      desired.push(el);
+    });
+    if (customWrap && !customInserted) desired.push(customWrap);
+    desired.forEach(function (el) { mainEl.appendChild(el); });
+    updateNavVisibility(vis);
+    refreshScrollSpy();
+  }
+
+  function applySiteSettings(raw, opts) {
+    var isObj = !!(raw && typeof raw === "object" && !Array.isArray(raw));
     var clean = {};
-    for (var k in raw) {
-      if (Object.prototype.hasOwnProperty.call(raw, k) && typeof raw[k] === "string" && raw[k].trim()) {
-        clean[k] = raw[k];
+    if (isObj) {
+      for (var k in raw) {
+        if (Object.prototype.hasOwnProperty.call(raw, k) && typeof raw[k] === "string" && raw[k].trim()) {
+          clean[k] = raw[k];
+        }
       }
     }
     siteHomeSettings = clean;
+    /* 1) 기본 HTML 문구·링크로 먼저 되돌린 뒤 2) 저장된 값만 textContent 로 덮어씁니다. */
+    siteEditDefaults.forEach(function (d) {
+      if (d.node.innerHTML !== d.html) d.node.innerHTML = d.html;
+    });
+    siteEmailHrefDefaults.forEach(function (d) { d.node.setAttribute("href", d.href); });
+    siteKakaoHrefDefaults.forEach(function (d) { d.node.setAttribute("href", d.href); });
+    var aboutBody2 = document.getElementById("aboutBody2");
+    if (aboutBody2) aboutBody2.hidden = false;
+
     Array.prototype.forEach.call(document.querySelectorAll("[data-site-edit]"), function (node) {
       var key = node.getAttribute("data-site-edit");
       if (key === "emailCopyLabel") {
@@ -2046,7 +2404,6 @@ ul { margin: 0; padding: 0; list-style: none; }
       }
       if (clean[key]) node.textContent = clean[key];
     });
-    var aboutBody2 = document.getElementById("aboutBody2");
     if (aboutBody2 && clean.aboutBody) aboutBody2.hidden = true;
     if (clean.emailText) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-site-href="email"]'), function (a) {
@@ -2058,55 +2415,181 @@ ul { margin: 0; padding: 0; list-style: none; }
         a.setAttribute("href", clean.kakaoUrl);
       });
     }
+
+    /* 3) 동적 CMS: 공지 띠 · 커스텀 섹션 · 섹션 표시/순서 */
+    var cms = normalizeCmsSettings(isObj ? raw : null);
+    siteCmsSettings = cms;
+    renderAnnouncementBar(cms.banner);
+    renderCustomSections(cms.customSections);
+    applySectionLayout(cms);
+    if (opts && opts.soft) softFlashMain();
+  }
+
+  function fetchSiteSettingsRow() {
+    if (!backendReady()) return Promise.resolve(null);
+    return fetchRestJson("site_settings?select=key,value,updated_at&key=eq." + SITE_SETTINGS_ID).then(function (rows) {
+      return rows && rows[0] ? rows[0] : null;
+    });
+  }
+  function siteRowSignature(row) {
+    return row ? (String(row.updated_at || "") + "|" + JSON.stringify(row.value || {})) : "none";
   }
 
   function loadSiteSettings() {
-    var cfg = window.KPSC_BACKEND;
     /* 관리자 편집기의 “미리보기(새 탭)” — 저장 전 초안을 localStorage 에서 읽어 적용 */
     try {
       if (new URLSearchParams(window.location.search).get("site_preview")) {
         var draftRaw = localStorage.getItem("kpsc_site_preview");
         if (draftRaw) {
+          sitePreviewMode = true;
           applySiteSettings(JSON.parse(draftRaw));
           return Promise.resolve();
         }
       }
     } catch (e) {}
-    if (!cfg || !cfg.enabled || cfg.provider !== "supabase" || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
-      return Promise.resolve();
-    }
-    var url = cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/site_settings?select=key,value&key=eq.home";
-    return fetch(url, {
-      headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey }
-    }).then(function (r) {
-      if (!r.ok) return null;
-      return r.json();
-    }).then(function (rows) {
-      var row = rows && rows[0];
-      if (row && row.value) applySiteSettings(row.value);
+    if (!backendReady()) return Promise.resolve();
+    return fetchSiteSettingsRow().then(function (row) {
+      lastSyncSig.site = siteRowSignature(row);
+      applySiteSettings(row && row.value ? row.value : null);
     }).catch(function () {});
   }
   loadSiteSettings();
 
+  function mapNoticeRows(rows) {
+    return (rows || []).map(function (row) {
+      return { id: Number(row.id), cat: row.cat, title: row.title, date: row.date, body: row.body };
+    });
+  }
+
   function loadNotices() {
-    var cfg = window.KPSC_BACKEND;
-    if (!cfg || !cfg.enabled || cfg.provider !== "supabase" || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
-      return Promise.resolve(SEED_NOTICES.slice());
+    if (!backendReady()) {
+      var seed = SEED_NOTICES.slice();
+      lastSyncSig.notices = JSON.stringify(seed);
+      return Promise.resolve(seed);
     }
     /* Phase 2 (Supabase REST): notices 테이블에서 공개된 공지를 최신순으로 조회 */
-    var url = cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/notices?select=id,cat,title,date,body&published=eq.true&order=date.desc";
-    return fetch(url, {
-      headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey }
-    }).then(function (r) {
-      if (!r.ok) throw new Error("notices " + r.status);
-      return r.json();
-    }).then(function (rows) {
-      return (rows || []).map(function (row) {
-        return { id: Number(row.id), cat: row.cat, title: row.title, date: row.date, body: row.body };
-      });
+    return fetchRestJson("notices?select=id,cat,title,date,body&published=eq.true&order=date.desc").then(function (rows) {
+      return mapNoticeRows(rows);
     }).catch(function () {
       return SEED_NOTICES.slice();
     });
+  }
+
+  /* ---------- 실시간 동기화: 30초 폴링 + focus / visibilitychange / BroadcastChannel / storage ---------- */
+  function showSyncToast() {
+    if (!syncToastEl) return;
+    syncToastEl.classList.add("show");
+    clearTimeout(syncToastTimer);
+    syncToastTimer = setTimeout(function () { syncToastEl.classList.remove("show"); }, 3000);
+  }
+
+  var softFlashTimer = null;
+  function softFlashMain() {
+    if (!mainEl) return;
+    mainEl.classList.remove("cms-soft-in");
+    void mainEl.offsetWidth;
+    mainEl.classList.add("cms-soft-in");
+    clearTimeout(softFlashTimer);
+    softFlashTimer = setTimeout(function () { mainEl.classList.remove("cms-soft-in"); }, 700);
+  }
+
+  function mapVocRows(rows) {
+    return (rows || []).map(function (row) {
+      return {
+        id: Number(row.id),
+        cat: VOC_CATS.indexOf(row.cat) !== -1 ? row.cat : "기타",
+        title: row.title || "",
+        author: row.author || "익명",
+        body: row.body || "",
+        status: VOC_STATUSES.indexOf(row.status) !== -1 ? row.status : "접수",
+        reply: row.reply || "",
+        replied_at: row.replied_at || null,
+        created_at: row.created_at || null
+      };
+    });
+  }
+
+  function syncFromServer(opts) {
+    opts = opts || {};
+    if (!backendReady() || sitePreviewMode) return Promise.resolve(false);
+    if (siteSyncInFlight) { siteSyncPending = true; return Promise.resolve(false); }
+    siteSyncInFlight = true;
+    var reqSite = fetchSiteSettingsRow().catch(function () { return undefined; });
+    var reqNotices = fetchRestJson("notices?select=id,cat,title,date,body&published=eq.true&order=date.desc").catch(function () { return undefined; });
+    var reqVoc = fetchRestJson("voc?select=id,cat,title,author,body,status,reply,replied_at,published,created_at&published=eq.true&order=created_at.desc,id.desc").catch(function () { return undefined; });
+    return Promise.all([reqSite, reqNotices, reqVoc]).then(function (res) {
+      siteSyncInFlight = false;
+      var changed = false;
+      var row = res[0];
+      if (row !== undefined) {
+        var sSig = siteRowSignature(row);
+        if (sSig !== lastSyncSig.site) {
+          lastSyncSig.site = sSig;
+          applySiteSettings(row && row.value ? row.value : null, siteSyncReady ? { soft: true } : undefined);
+          changed = true;
+        }
+      }
+      if (res[1] !== undefined) {
+        var noticeList = mapNoticeRows(res[1]);
+        var nSig = JSON.stringify(noticeList);
+        if (nSig !== lastSyncSig.notices) {
+          lastSyncSig.notices = nSig;
+          NOTICES = noticeList;
+          renderNotices();
+          changed = true;
+        }
+      }
+      if (res[2] !== undefined) {
+        var vocList = mapVocRows(res[2]);
+        var vSig = JSON.stringify(vocList);
+        if (vSig !== lastSyncSig.voc) {
+          lastSyncSig.voc = vSig;
+          VOC = vocList;
+          vocLoaded = true;
+          vocLoading.hidden = true;
+          vocEmpty.hidden = true;
+          renderVoc();
+          loadVocCommentCounts();
+          changed = true;
+        }
+      }
+      if (changed && !opts.silent && siteSyncReady) showSyncToast();
+      if (siteSyncPending) {
+        siteSyncPending = false;
+        return syncFromServer(siteSyncReady ? undefined : { silent: true });
+      }
+      return changed;
+    }).catch(function () {
+      siteSyncInFlight = false;
+      if (siteSyncPending) {
+        siteSyncPending = false;
+        return syncFromServer(siteSyncReady ? undefined : { silent: true });
+      }
+      return false;
+    });
+  }
+
+  function startSiteSync() {
+    if (siteSyncStarted || sitePreviewMode || !backendReady()) return;
+    siteSyncStarted = true;
+    syncFromServer({ silent: true }).then(function () { siteSyncReady = true; });
+    window.setInterval(function () {
+      if (document.visibilityState !== "visible") return;
+      syncFromServer();
+    }, 30000);
+    window.addEventListener("focus", function () { syncFromServer(); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") syncFromServer();
+    });
+    window.addEventListener("storage", function (e) {
+      if (e && e.key === SITE_SYNC_STORAGE_KEY) syncFromServer();
+    });
+    try {
+      if (typeof BroadcastChannel !== "undefined") {
+        siteSyncChannel = new BroadcastChannel(SITE_SYNC_CHANNEL);
+        siteSyncChannel.onmessage = function () { syncFromServer(); };
+      }
+    } catch (e) {}
   }
 
   function submitInquiry(payload) {
@@ -2143,20 +2626,28 @@ ul { margin: 0; padding: 0; list-style: none; }
   /* ---------- Header scroll state + progress bar + GNB scrollspy ---------- */
   var header = document.getElementById("siteHeader");
   var progressBar = document.getElementById("scrollProgressBar");
-  var gnbLinks = Array.prototype.slice.call(document.querySelectorAll("#gnb a"));
-  var sections = gnbLinks.map(function (a) {
-    return document.querySelector(a.getAttribute("href"));
-  });
+  var gnbLinks = [];
+  var sections = [];
+
+  function refreshScrollSpy() {
+    gnbLinks = Array.prototype.slice.call(document.querySelectorAll("#gnb a")).filter(function (a) {
+      return !a.hidden;
+    });
+    sections = gnbLinks.map(function (a) {
+      return document.querySelector(a.getAttribute("href"));
+    });
+  }
+  refreshScrollSpy();
 
   function updateActive() {
     var pos = header.offsetHeight + 90;
     var idx = -1;
     for (var i = 0; i < sections.length; i++) {
       var s = sections[i];
-      if (s && s.getBoundingClientRect().top <= pos) idx = i;
+      if (s && !s.hidden && s.getBoundingClientRect().top <= pos) idx = i;
     }
     var doc = document.documentElement;
-    if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) idx = sections.length - 1;
+    if (sections.length && window.innerHeight + window.scrollY >= doc.scrollHeight - 4) idx = sections.length - 1;
     gnbLinks.forEach(function (a, i) {
       a.classList.toggle("active", i === idx);
     });
@@ -2763,6 +3254,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
   loadNotices().then(function (list) {
     NOTICES = list;
+    lastSyncSig.notices = JSON.stringify(list);
     renderNotices();
   });
 
@@ -2874,19 +3366,8 @@ ul { margin: 0; padding: 0; list-style: none; }
       if (!r.ok) throw new Error("voc " + r.status);
       return r.json();
     }).then(function (rows) {
-      VOC = (rows || []).map(function (row) {
-        return {
-          id: Number(row.id),
-          cat: VOC_CATS.indexOf(row.cat) !== -1 ? row.cat : "기타",
-          title: row.title || "",
-          author: row.author || "익명",
-          body: row.body || "",
-          status: VOC_STATUSES.indexOf(row.status) !== -1 ? row.status : "접수",
-          reply: row.reply || "",
-          replied_at: row.replied_at || null,
-          created_at: row.created_at || null
-        };
-      });
+      VOC = mapVocRows(rows);
+      lastSyncSig.voc = JSON.stringify(VOC);
       vocLoaded = true;
       vocLoading.hidden = true;
       renderVoc();
@@ -3624,6 +4105,9 @@ ul { margin: 0; padding: 0; list-style: none; }
     var ce = siteEmail();
     copyText(ce, "이메일 주소가 복사되었습니다: " + ce, copyFeedback);
   });
+
+  /* 실시간 동기화 시작 (30초 폴링 + 포커스/탭 복귀/브로드캐스트 즉시 반영) */
+  startSiteSync();
 })();
 </script>
 </body>
