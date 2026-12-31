@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KPSC | 종합서비스운영브랜드</title>
+<style>
+/*
+  Three things this page could be:
+  1. A dark tech command dashboard (charcoal ground, glowing metrics)
+  2. A clean architectural brand headquarters monograph (bright cool-white ground, crisp hairline borders, full-bleed glass atrium photography)
+  3. A warm print brochure (cream paper, serif headlines)
+
+  Chosen: #2 — Clean architectural brand headquarters monograph.
+  Fits KPSC as a multi-service operations brand (종합서비스운영브랜드) where clarity, reliability, and polish build instant trust.
+  Ground: cool crisp white (#F7F9FB) in light mode, deep slate-navy (#0D131A) in dark mode.
+  Accent: deep navy (#0F2742) and calm teal (#0B6E5B).
+  Large ≥44px touch targets, high contrast, responsive mobile-first layout.
+*/
+
+:root {
+  --bg: #F7F9FB;
+  --surface: #FFFFFF;
+  --surface-alt: #EDF2F6;
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --ink-3: #64748B;
+  --line: #CBD5E1;
+  --line-soft: #E2E8F0;
+  --navy: #0F2742;
+  --teal: #0B6E5B;
+  --teal-soft: #E6F4F1;
+  --teal-ink: #074C3F;
+  --warn-bg: #FEF3C7;
+  --warn-ink: #92400E;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --max-w: 1120px;
+  --nav-h: 64px;
+  --shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0D131A;
+    --surface: #141E28;
+    --surface-alt: #1A2734;
+    --ink: #F1F5F9;
+    --ink-2: #CBD5E1;
+    --ink-3: #94A3B8;
+    --line: #334155;
+    --line-soft: #1E293B;
+    --navy: #0A1B2E;
+    --teal: #2DD4BF;
+    --teal-soft: #11322E;
+    --teal-ink: #5EEAD4;
+    --warn-bg: #3B2F13;
+    --warn-ink: #FDE68A;
+    --shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  line-height: 1.55;
+  overflow-x: hidden;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+button, input, textarea, select { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+
+/* Header */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--nav-h);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.header-inner {
+  max-width: var(--max-w);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.brand svg { width: 28px; height: 28px; flex: none; }
+
+.nav-links {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-links a {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: background 0.15s, color 0.15s;
+}
+
+.nav-links a:hover, .nav-links a:active {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.15s, border-color 0.15s, opacity 0.15s;
+  white-space: nowrap;
+}
+
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--teal); color: #FFFFFF; }
+@media (prefers-color-scheme: dark) { .btn-primary { color: #062520; } }
+.btn-primary:hover { opacity: 0.92; }
+.btn-outline { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.btn-outline:hover { background: var(--surface-alt); }
+.btn-ghost { background: transparent; color: var(--ink-2); border-color: var(--line-soft); padding: 0 12px; }
+.btn-ghost:hover { background: var(--surface-alt); }
+
+.btn-hero-primary {
+  background: #FFFFFF;
+  color: #0F2742;
+  min-height: 50px;
+  padding: 0 22px;
+  font-size: 16px;
+}
+
+.btn-hero-secondary {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.48);
+  min-height: 50px;
+  padding: 0 22px;
+  font-size: 16px;
+  backdrop-filter: blur(6px);
+}
+.btn-hero-secondary:hover { background: rgba(255, 255, 255, 0.22); }
+
+/* Hero */
+.hero {
+  position: relative;
+  min-height: 460px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: #0F2742;
+}
+
+.hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 27, 46, 0.30) 0%,
+    rgba(10, 27, 46, 0.60) 55%,
+    rgba(10, 27, 46, 0.90) 100%
+  );
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 56px 20px 42px;
+  color: #FFFFFF;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  backdrop-filter: blur(6px);
+}
+
+.hero h1 {
+  margin: 0 0 14px;
+  font-size: clamp(28px, 6.4vw, 48px);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  word-break: keep-all;
+}
+
+.hero p {
+  margin: 0 0 26px;
+  max-width: 580px;
+  font-size: clamp(16px, 2.8vw, 19px);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.92);
+  word-break: keep-all;
+}
+
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Sections */
+.section { max-width: var(--max-w); margin: 0 auto; padding: 44px 20px; }
+.section-alt {
+  background: var(--surface);
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.section-head { margin-bottom: 24px; }
+.section-head h2 {
+  margin: 0 0 8px;
+  font-size: clamp(23px, 4.5vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+.section-head p { margin: 0; font-size: 16px; color: var(--ink-2); word-break: keep-all; }
+
+/* Service Grid */
+.biz-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.biz-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
+  padding: 22px 20px;
+  background: var(--surface);
+  border: 1.5px solid var(--line-soft);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.15s, box-shadow 0.15s;
+}
+.biz-card:hover { border-color: var(--teal); box-shadow: var(--shadow); }
+.biz-card:active { transform: scale(0.985); }
+
+.biz-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  color: var(--teal);
+}
+.biz-icon svg { width: 32px; height: 32px; }
+.biz-card h3 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
+.biz-card p { margin: 0 0 14px; font-size: 15px; color: var(--ink-2); word-break: keep-all; }
+.biz-more {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--teal-ink);
+}
+
+/* Operations Showcase */
+.facility { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center; }
+.facility-photo {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  background: var(--surface-alt);
+  aspect-ratio: 16 / 10;
+}
+.facility-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.steps { display: grid; gap: 12px; }
+.step {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--line-soft);
+}
+.step-num {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 15px;
+}
+.step h3 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
+.step p { margin: 0; font-size: 15px; color: var(--ink-2); word-break: keep-all; }
+
+/* Values Grid */
+.esg-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.esg-card {
+  padding: 22px 20px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1.5px solid var(--line-soft);
+}
+.esg-card .tag {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--teal-ink);
+  background: var(--teal-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.esg-card h3 { margin: 0 0 8px; font-size: 19px; font-weight: 800; }
+.esg-card p { margin: 0; font-size: 15px; color: var(--ink-2); word-break: keep-all; }
+
+/* Notices */
+.notice-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.notice-list {
+  display: grid;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+.notice-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  padding: 18px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line-soft);
+  cursor: pointer;
+  transition: background 0.14s;
+}
+.notice-row:last-child { border-bottom: none; }
+.notice-row:hover, .notice-row:active { background: var(--surface-alt); }
+.notice-row-top { display: flex; align-items: center; gap: 8px; }
+.notice-cat {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal-ink);
+}
+.notice-date { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.notice-title { font-size: 17px; font-weight: 800; color: var(--ink); word-break: keep-all; }
+.notice-empty { padding: 28px 16px; text-align: center; font-size: 15px; color: var(--ink-3); }
+
+/* Draft notice */
+.draft-note {
+  margin-top: 18px;
+  padding: 13px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+/* Contact form */
+.contact-wrap { display: grid; grid-template-columns: 1fr; gap: 20px; }
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--line-soft);
+  border-radius: var(--radius);
+  padding: 22px 20px;
+}
+.info-list { display: grid; gap: 14px; }
+.info-row { display: grid; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
+.info-row:last-child { padding-bottom: 0; border-bottom: none; }
+.info-label { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.info-value { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.input, .textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  font-size: 16px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.input:focus, .textarea:focus { outline: none; border-color: var(--teal); background: var(--surface); }
+.textarea { min-height: 112px; resize: vertical; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.chip.active { background: var(--teal); border-color: var(--teal); color: #FFFFFF; }
+@media (prefers-color-scheme: dark) { .chip.active { color: #062520; } }
+
+/* Footer */
+.footer { background: var(--navy); color: rgba(255, 255, 255, 0.86); margin-top: 28px; }
+.footer-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 32px 20px calc(32px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 14px;
+}
+.footer-brand { font-size: 20px; font-weight: 800; color: #FFFFFF; }
+.footer-meta { font-size: 14px; line-height: 1.7; color: rgba(255, 255, 255, 0.78); overflow-wrap: anywhere; }
+.footer-copy {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.56);
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Modal / Sheet */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(10, 18, 28, 0.58);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+.backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 22px 20px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--line-soft);
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.sheet-head h3 { margin: 0; font-size: 21px; font-weight: 800; }
+.icon-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-soft);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.detail-list { margin: 14px 0 0; padding-left: 20px; color: var(--ink-2); font-size: 15px; }
+.detail-list li { margin-bottom: 8px; }
+
+.inquiry-item {
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-soft);
+  background: var(--bg);
+  margin-bottom: 10px;
+}
+.inquiry-item strong { display: block; font-size: 15px; margin-bottom: 4px; }
+.inquiry-item span { display: block; font-size: 13px; color: var(--ink-3); margin-bottom: 6px; }
+.inquiry-item p { margin: 0; font-size: 14px; color: var(--ink-2); white-space: pre-wrap; }
+
+/* Floating Customer Inquiry Button */
+.fab-inquiry {
+  position: fixed;
+  right: 18px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: none;
+  background: var(--navy);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(15, 39, 66, 0.32);
+  transition: transform 0.14s, opacity 0.15s;
+}
+@media (prefers-color-scheme: dark) { .fab-inquiry { background: var(--teal); color: #062520; } }
+.fab-inquiry:hover { opacity: 0.94; }
+.fab-inquiry:active { transform: scale(0.96); }
+.fab-inquiry svg { width: 20px; height: 20px; flex: none; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(20px);
+  z-index: 80;
+  background: var(--navy);
+  color: #FFFFFF;
+  padding: 12px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Responsive */
+@media (min-width: 640px) {
+  .biz-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .esg-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .backdrop { align-items: center; }
+  .notice-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+  }
+  .notice-row-top { order: 2; flex: none; }
+  .notice-title { order: 1; flex: 1; }
+}
+
+@media (min-width: 900px) {
+  .nav-links { display: flex; }
+  .hero { min-height: 540px; }
+  .hero-inner { padding: 80px 24px 64px; }
+  .section { padding: 64px 24px; }
+  .biz-grid { grid-template-columns: repeat(3, 1fr); }
+  .facility { grid-template-columns: 1.12fr 0.88fr; gap: 36px; }
+  .contact-wrap { grid-template-columns: 0.86fr 1.14fr; gap: 24px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="#top" class="brand" aria-label="KPSC 홈">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="28" height="28" rx="8" fill="#0F2742"/>
+        <path d="M9 11h14M9 16h10M9 21h6" stroke="#2DD4BF" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="22.5" cy="20.5" r="2.5" fill="#FFFFFF"/>
+      </svg>
+      <span id="navBrand">KPSC</span>
+    </a>
+
+    <nav class="nav-links" aria-label="주요 메뉴">
+      <a href="#services">운영 서비스</a>
+      <a href="#process">운영 방식</a>
+      <a href="#values">핵심 가치</a>
+      <a href="#notices">공지사항</a>
+      <a href="#contact">문의하기</a>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="btn btn-ghost" id="btnEdit">정보 편집</button>
+      <button type="button" class="btn btn-primary" id="btnOpenInquiry">고객문의</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero" aria-label="메인 소개">
+    <img class="hero-img" src="hero.png" alt="종합서비스운영브랜드 KPSC 메인 이미지">
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-badge" id="heroBadge">Korea Partners Service Center · 용인에너지협동조합 조합원</div>
+      <h1 id="heroTitle">필요한 모든 서비스를<br>하나의 기준으로 운영합니다</h1>
+      <p id="heroSub">2017년부터 대표가 직접 1:1로 상담·운영하는 종합서비스운영브랜드 KPSC입니다. 사전 안내 없는 추가 요금은 없습니다.</p>
+      <div class="hero-cta">
+        <a href="#services" class="btn btn-hero-primary">서비스 보기</a>
+        <a href="#contact" class="btn btn-hero-secondary">제휴·도입 문의</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Grid -->
+  <section class="section" id="services">
+    <div class="section-head">
+      <h2>운영 서비스</h2>
+      <p>카드를 눌러 영역별 구성을 확인하세요. 실제 운영 서비스명으로 언제든 바꿔 드릴 수 있어요.</p>
+    </div>
+
+    <div class="biz-grid">
+      <button type="button" class="biz-card" data-biz="travel">
+        <div class="biz-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+          </svg>
+        </div>
+        <h3>KPSC여행사</h3>
+        <p>KPSC 자체 여행 브랜드 — 국내·해외 맞춤 여행 기획 및 예약·운영 지원</p>
+        <span class="biz-more">상세 보기 →</span>
+      </button>
+
+      <button type="button" class="biz-card" data-biz="ops">
+        <div class="biz-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+        </div>
+        <h3>서비스 기획 · 운영</h3>
+        <p>다양한 고객 맞춤형 서비스를 일관된 품질 기준으로 통합 운영합니다.</p>
+        <span class="biz-more">상세 보기 →</span>
+      </button>
+
+      <button type="button" class="biz-card" data-biz="brand">
+        <div class="biz-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/>
+          </svg>
+        </div>
+        <h3>브랜드 관리</h3>
+        <p>브랜드 정체성, 콘텐츠, 채널을 하나의 톤으로 정돈하고 관리합니다.</p>
+        <span class="biz-more">상세 보기 →</span>
+      </button>
+
+      <button type="button" class="biz-card" data-biz="cs">
+        <div class="biz-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <h3>고객지원 · CS</h3>
+        <p>문의 접수부터 처리·피드백까지 빠르고 정확한 응대 체계를 제공합니다.</p>
+        <span class="biz-more">상세 보기 →</span>
+      </button>
+
+      <button type="button" class="biz-card" data-biz="partner">
+        <div class="biz-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="7" r="3"/>
+            <path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/>
+            <path d="M16 11a3 3 0 1 0 0-6"/>
+            <path d="M21 20v-1a4 4 0 0 0-3-3.87"/>
+          </svg>
+        </div>
+        <h3>파트너십 · 제휴</h3>
+        <p>협력사·고객사와 함께 성장하는 안정적인 운영 네트워크를 구축합니다.</p>
+        <span class="biz-more">상세 보기 →</span>
+      </button>
+    </div>
+
+    <!-- KPSC Travel Spotlight -->
+    <div class="card" style="margin-top:22px; padding:0; overflow:hidden; display:grid; grid-template-columns:1fr;" id="kpscTravelCard">
+      <div style="aspect-ratio:16/8; overflow:hidden; background:var(--surface-alt);">
+        <img src="travel.png" alt="KPSC여행사 대표 이미지" style="width:100%; height:100%; object-fit:cover; display:block;">
+      </div>
+      <div style="padding:22px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
+        <div style="max-width:600px;">
+          <div style="font-size:13px; font-weight:800; color:var(--teal-ink); margin-bottom:4px;">KPSC 자체 여행 브랜드</div>
+          <h3 style="margin:0 0 6px; font-size:22px; font-weight:800;">KPSC여행사</h3>
+          <p style="margin:0; font-size:15px; color:var(--ink-2); word-break:keep-all;">가족·단체·맞춤형 여행 일정 기획부터 숙소·교통·현장 지원까지 KPSC가 직접 운영하는 자체 여행 브랜드입니다.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btnTravelInquiry" style="min-height:48px; padding:0 20px;">여행 상담·문의</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Operations Process -->
+  <section class="section-alt" id="process">
+    <div class="section">
+      <div class="section-head">
+        <h2>운영 방식</h2>
+        <p>기획부터 현장 운영, 사후 관리까지 한 흐름으로 책임집니다.</p>
+      </div>
+
+      <div class="facility">
+        <div class="facility-photo">
+          <img src="ops.png" alt="KPSC 서비스 운영 업무 공간">
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div>
+              <h3>현황 파악 · 설계</h3>
+              <p>필요한 서비스 범위와 고객 흐름을 분석해 가장 간결한 운영 구조를 잡습니다.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div>
+              <h3>표준 구축 · 실행</h3>
+              <p>일관된 품질 기준과 담당 체계를 세워 안정적으로 서비스를 운영합니다.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div>
+              <h3>모니터링 · 개선</h3>
+              <p>고객 문의와 운영 피드백을 반영해 서비스 완성도를 지속적으로 높입니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Values -->
+  <section class="section" id="values">
+    <div class="section-head">
+      <h2>핵심 가치</h2>
+      <p>KPSC가 모든 서비스를 운영하는 세 가지 기준입니다.</p>
+    </div>
+
+    <div class="esg-grid">
+      <article class="esg-card">
+        <span class="tag">신뢰 · Trust</span>
+        <h3>투명한 운영 원칙</h3>
+        <p>약속한 기준과 절차를 지키며 고객과 파트너가 믿고 맡길 수 있는 운영을 이어갑니다.</p>
+      </article>
+      <article class="esg-card">
+        <span class="tag">일관성 · Quality</span>
+        <h3>균일한 서비스 경험</h3>
+        <p>어떤 채널에서 만나더라도 흔들리지 않는 품질과 명확한 안내를 제공합니다.</p>
+      </article>
+      <article class="esg-card">
+        <span class="tag">속도 · Care</span>
+        <h3>빠른 소통과 대응</h3>
+        <p>고객의 작은 문의도 놓치지 않고 신속하게 확인하고 해결책을 제시합니다.</p>
+      </article>
+    </div>
+
+    <div class="card" style="margin-top:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+      <div>
+        <div style="font-size:13px; font-weight:800; color:var(--teal-ink); margin-bottom:4px;">참여 · 소속</div>
+        <div style="font-size:18px; font-weight:800; margin-bottom:4px;">용인에너지협동조합 조합원</div>
+        <div style="font-size:15px; color:var(--ink-2); word-break:keep-all;">지역 주민과 함께 지속가능한 에너지 전환과 사회적경제 가치를 실천하는 용인에너지협동조합 조합원으로 함께하고 있습니다.</div>
+      </div>
+      <a href="https://yonginenergy.mixon.io/" class="btn btn-outline">협동조합 안내 보기</a>
+    </div>
+  </section>
+
+  <!-- Notices -->
+  <section class="section-alt" id="notices">
+    <div class="section">
+      <div class="section-head">
+        <h2>공지사항</h2>
+        <p>KPSC의 주요 안내, 사업 소식, 보도자료를 확인하세요.</p>
+      </div>
+
+      <div class="notice-toolbar">
+        <div class="chips" id="noticeTabs" role="tablist" aria-label="공지 분류">
+          <button type="button" class="chip active" role="tab" aria-selected="true" data-cat="전체">전체</button>
+          <button type="button" class="chip" role="tab" aria-selected="false" data-cat="공지">공지</button>
+          <button type="button" class="chip" role="tab" aria-selected="false" data-cat="사업소식">사업소식</button>
+          <button type="button" class="chip" role="tab" aria-selected="false" data-cat="보도자료">보도자료</button>
+        </div>
+        <button type="button" class="btn btn-outline" id="btnNewNotice">+ 공지 작성</button>
+      </div>
+
+      <div class="notice-list" id="noticeList"></div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section" id="contact">
+    <div class="section-head">
+      <h2>문의하기</h2>
+      <p>서비스 이용, 제휴 제안, 운영 상담을 편하게 남겨 주세요.</p>
+    </div>
+
+    <div class="contact-wrap">
+      <div class="card">
+        <div class="info-list">
+          <div class="info-row">
+            <span class="info-label">브랜드명</span>
+            <span class="info-value" id="infoCompany">KPSC (Korea Partners Service Center)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">소속 · 참여</span>
+            <span class="info-value">용인에너지협동조합 조합원</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">운영 정보</span>
+            <span class="info-value">2017년부터 · 온라인 · 대표 직접 1:1 상담</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">운영 시간</span>
+            <span class="info-value">월 ~ 토 09:00–18:00 (금요일·공휴일 휴무)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">이메일</span>
+            <span class="info-value" id="infoEmail">helplus_kr@naver.com</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">대표 전화</span>
+            <span class="info-value" id="infoPhone">정보 편집에서 입력</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">소재지</span>
+            <span class="info-value" id="infoAddress">온라인</span>
+          </div>
+        </div>
+        <div class="draft-note">
+          <strong>사전 안내 없는 추가 요금 없음</strong> — 종합서비스브랜드·이용 방법 문의는 무료, 단체·기업 제휴 문의는 2,500원부터, 상품·서비스 상담은 2,550원부터 안내됩니다.
+        </div>
+      </div>
+
+      <form class="card" id="inquiryForm">
+        <div class="field">
+          <label for="inqName">성함 / 업체명</label>
+          <input class="input" id="inqName" type="text" placeholder="예: 홍길동 / OO컴퍼니" required>
+        </div>
+        <div class="field">
+          <label for="inqPhone">연락처 또는 이메일</label>
+          <input class="input" id="inqPhone" type="text" placeholder="예: 010-0000-0000" required>
+        </div>
+        <div class="field">
+          <label>문의 유형</label>
+          <div class="chips" id="topicChips">
+            <button type="button" class="chip active" data-topic="KPSC여행사">KPSC여행사</button>
+            <button type="button" class="chip" data-topic="서비스 운영">서비스 운영</button>
+            <button type="button" class="chip" data-topic="브랜드 관리">브랜드 관리</button>
+            <button type="button" class="chip" data-topic="고객지원">고객지원</button>
+            <button type="button" class="chip" data-topic="제휴·협력">제휴·협력</button>
+            <button type="button" class="chip" data-topic="기타">기타</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="inqMessage">문의 내용</label>
+          <textarea class="textarea" id="inqMessage" placeholder="필요한 서비스나 궁금한 점을 편하게 적어 주세요." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; min-height:52px; font-size:16px;">문의 접수하기</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand" id="footerBrand">KPSC</div>
+    <div class="footer-meta">
+      종합서비스운영브랜드 · 용인에너지협동조합 조합원<br>
+      자체 브랜드: KPSC여행사 · 서비스 운영 · 브랜드 관리 · 고객지원<br>
+      전화: <span id="footPhone">미입력</span> · 이메일: <span id="footEmail">미입력</span><br>
+      주소: <span id="footAddress">미입력</span>
+    </div>
+    <div class="footer-copy">© <span id="footYear">2026</span> <span id="footBrandCopy">KPSC</span>. All rights reserved.</div>
+  </div>
+</footer>
+
+<!-- Floating Customer Inquiry Button -->
+<button type="button" class="fab-inquiry" id="fabInquiry" aria-label="고객문의 열기">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </svg>
+  <span>고객문의</span>
+</button>
+
+<!-- Service Detail Modal -->
+<div class="backdrop" id="bizModal" role="dialog" aria-modal="true" aria-labelledby="bizModalTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="bizModalTitle">서비스 상세</h3>
+      <button type="button" class="icon-close" data-close="bizModal" aria-label="닫기">×</button>
+    </div>
+    <p id="bizModalDesc" style="margin:0; font-size:16px; color:var(--ink-2);"></p>
+    <ul class="detail-list" id="bizModalList"></ul>
+    <div style="margin-top:20px; display:flex; gap:10px;">
+      <button type="button" class="btn btn-outline" data-close="bizModal" style="flex:1;">닫기</button>
+      <button type="button" class="btn btn-primary" id="bizModalAsk" style="flex:1.4;">이 분야로 문의하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Inquiry Modal -->
+<div class="backdrop" id="inquiryModal" role="dialog" aria-modal="true" aria-labelledby="inquiryModalTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="inquiryModalTitle">고객문의</h3>
+      <button type="button" class="icon-close" data-close="inquiryModal" aria-label="닫기">×</button>
+    </div>
+    <p style="margin:0 0 16px; font-size:15px; color:var(--ink-2);">빠르게 문의를 남겨 주세요. 내용은 <strong>정보 편집 → 접수된 문의</strong>에 함께 저장됩니다.</p>
+    <form id="modalInquiryForm">
+      <div class="field">
+        <label for="mInqName">성함 / 업체명</label>
+        <input class="input" id="mInqName" type="text" placeholder="예: 홍길동 / OO컴퍼니" required>
+      </div>
+      <div class="field">
+        <label for="mInqPhone">연락처 또는 이메일</label>
+        <input class="input" id="mInqPhone" type="text" placeholder="예: 010-0000-0000" required>
+      </div>
+      <div class="field">
+        <label>문의 유형</label>
+        <div class="chips" id="modalTopicChips">
+          <button type="button" class="chip active" data-topic="KPSC여행사">KPSC여행사</button>
+          <button type="button" class="chip" data-topic="서비스 운영">서비스 운영</button>
+          <button type="button" class="chip" data-topic="브랜드 관리">브랜드 관리</button>
+          <button type="button" class="chip" data-topic="고객지원">고객지원</button>
+          <button type="button" class="chip" data-topic="제휴·협력">제휴·협력</button>
+          <button type="button" class="chip" data-topic="기타">기타</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="mInqMessage">문의 내용</label>
+        <textarea class="textarea" id="mInqMessage" placeholder="궁금한 점이나 요청 사항을 적어 주세요." required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; min-height:52px; font-size:16px;">문의 접수하기</button>
+    </form>
+  </div>
+</div>
+
+<!-- Notice Detail Modal -->
+<div class="backdrop" id="noticeDetailModal" role="dialog" aria-modal="true" aria-labelledby="noticeDetailTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="noticeDetailTitle" style="word-break:keep-all;">공지사항</h3>
+      <button type="button" class="icon-close" data-close="noticeDetailModal" aria-label="닫기">×</button>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+      <span class="notice-cat" id="noticeDetailCat">공지</span>
+      <span class="notice-date" id="noticeDetailDate"></span>
+    </div>
+    <div id="noticeDetailBody" style="font-size:16px; line-height:1.65; color:var(--ink-2); white-space:pre-wrap; word-break:keep-all;"></div>
+    <div style="margin-top:22px; display:flex; gap:10px;">
+      <button type="button" class="btn btn-ghost" id="btnDeleteNotice" style="color:#DC2626; border-color:var(--line);">삭제</button>
+      <button type="button" class="btn btn-primary" data-close="noticeDetailModal" style="flex:1;">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Notice Modal -->
+<div class="backdrop" id="newNoticeModal" role="dialog" aria-modal="true" aria-labelledby="newNoticeModalTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="newNoticeModalTitle">공지 작성</h3>
+      <button type="button" class="icon-close" data-close="newNoticeModal" aria-label="닫기">×</button>
+    </div>
+    <form id="newNoticeForm">
+      <div class="field">
+        <label>분류</label>
+        <div class="chips" id="newNoticeCatChips">
+          <button type="button" class="chip active" data-cat="공지">공지</button>
+          <button type="button" class="chip" data-cat="사업소식">사업소식</button>
+          <button type="button" class="chip" data-cat="보도자료">보도자료</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="nnTitle">제목</label>
+        <input class="input" id="nnTitle" type="text" placeholder="공지 제목을 입력하세요" required>
+      </div>
+      <div class="field">
+        <label for="nnBody">내용</label>
+        <textarea class="textarea" id="nnBody" placeholder="공지 내용을 입력하세요" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; min-height:50px;">등록하기</button>
+    </form>
+  </div>
+</div>
+
+<!-- Edit / Admin Modal -->
+<div class="backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="editModalTitle">홈페이지 정보 편집</h3>
+      <button type="button" class="icon-close" data-close="editModal" aria-label="닫기">×</button>
+    </div>
+    <form id="editForm">
+      <div class="field">
+        <label for="edCompany">브랜드명</label>
+        <input class="input" id="edCompany" type="text">
+      </div>
+      <div class="field">
+        <label for="edTitle">메인 문구</label>
+        <input class="input" id="edTitle" type="text">
+      </div>
+      <div class="field">
+        <label for="edSub">메인 설명</label>
+        <textarea class="textarea" id="edSub" style="min-height:80px;"></textarea>
+      </div>
+      <div class="field">
+        <label for="edPhone">대표 전화</label>
+        <input class="input" id="edPhone" type="text" placeholder="예: 02-000-0000">
+      </div>
+      <div class="field">
+        <label for="edEmail">이메일</label>
+        <input class="input" id="edEmail" type="email" placeholder="예: contact@kpsc.co.kr">
+      </div>
+      <div class="field">
+        <label for="edAddress">소재지</label>
+        <input class="input" id="edAddress" type="text" placeholder="예: 서울특별시 ○○구 ○○로 00">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; min-height:50px;">저장하기</button>
+    </form>
+
+    <hr style="border:none; border-top:1px solid var(--line-soft); margin:24px 0 18px;">
+    <h4 style="margin:0 0 10px; font-size:16px; font-weight:800;">접수된 문의 (<span id="inqCount">0</span>건)</h4>
+    <div id="inqList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const DEFAULTS = {
+    company: "KPSC",
+    title: "필요한 모든 서비스를\n하나의 기준으로 운영합니다",
+    sub: "2017년부터 대표가 직접 1:1로 상담·운영하는 종합서비스운영브랜드 KPSC입니다. 사전 안내 없는 추가 요금은 없습니다.",
+    phone: "",
+    email: "helplus_kr@naver.com",
+    address: "온라인"
+  };
+
+  const BIZ_DATA = {
+    travel: {
+      title: "KPSC여행사 (자체 여행 브랜드)",
+      desc: "KPSC가 직접 운영하는 자체 여행 브랜드로, 목적과 인원에 맞는 편안한 여행 일정을 기획·운영합니다.",
+      items: [
+        "가족·소그룹·단체 맞춤형 국내 및 해외 여행 일정 기획",
+        "숙소·이동 동선·일정표 통합 안내 및 사전 준비 지원",
+        "출발 전·현지·귀국 후 일관된 고객문의 및 사후 케어"
+      ]
+    },
+    ops: {
+      title: "서비스 기획 · 운영",
+      desc: "복수의 서비스와 채널을 일관된 품질 기준으로 통합 기획·운영합니다.",
+      items: [
+        "신규 서비스 구조 설계 및 운영 매뉴얼 수립",
+        "일상 운영 프로세스 표준화 및 품질 점검",
+        "성과 지표 관리 및 지속적 운영 최적화"
+      ]
+    },
+    brand: {
+      title: "브랜드 관리",
+      desc: "브랜드 정체성부터 안내 문구·온라인 채널까지 하나의 톤으로 정돈합니다.",
+      items: [
+        "브랜드 메시지·가이드라인 정비",
+        "공식 채널(홈페이지·SNS·공지) 일관 운영",
+        "대외 커뮤니케이션 및 신뢰도 관리"
+      ]
+    },
+    cs: {
+      title: "고객지원 · CS",
+      desc: "고객의 문의를 빠르고 정확하게 처리해 서비스 만족도를 높입니다.",
+      items: [
+        "통합 고객문의 접수·분류·응대 체계",
+        "자주 묻는 질문·공지사항 기반 셀프 안내 강화",
+        "불편·개선 피드백 수집 및 내부 반영"
+      ]
+    },
+    partner: {
+      title: "파트너십 · 제휴",
+      desc: "다양한 협력사·고객사와 오래 신뢰할 수 있는 제휴 네트워크를 만듭니다.",
+      items: [
+        "B2B·기관·브랜드 협업 제안 및 조건 조율",
+        "공동 운영 프로젝트 일정·역할 관리",
+        "장기 파트너십 유지 및 확장 지원"
+      ]
+    }
+  };
+
+  const TOPIC_LABEL = {
+    travel: "KPSC여행사",
+    ops: "서비스 운영",
+    brand: "브랜드 관리",
+    cs: "고객지원",
+    partner: "제휴·협력"
+  };
+
+  const getKey = (k) => "kpsc_brand_" + k;
+  const readCfg = () => ({
+    company: localStorage.getItem(getKey("company")) ?? DEFAULTS.company,
+    title: localStorage.getItem(getKey("title")) ?? DEFAULTS.title,
+    sub: localStorage.getItem(getKey("sub")) ?? DEFAULTS.sub,
+    phone: localStorage.getItem(getKey("phone")) ?? DEFAULTS.phone,
+    email: localStorage.getItem(getKey("email")) ?? DEFAULTS.email,
+    address: localStorage.getItem(getKey("address")) ?? DEFAULTS.address
+  });
+
+  const el = (id) => document.getElementById(id);
+
+  function showToast(msg) {
+    const t = el("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._tm);
+    showToast._tm = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function renderCfg() {
+    const c = readCfg();
+    const company = c.company || "KPSC";
+    el("navBrand").textContent = company;
+    el("footerBrand").textContent = company;
+    el("footBrandCopy").textContent = company;
+    el("infoCompany").textContent = company;
+    document.title = company + " | 종합서비스운영브랜드";
+
+    const titleEl = el("heroTitle");
+    titleEl.textContent = "";
+    String(c.title || DEFAULTS.title).split(/\n/).forEach((line, idx, arr) => {
+      titleEl.appendChild(document.createTextNode(line));
+      if (idx < arr.length - 1) titleEl.appendChild(document.createElement("br"));
+    });
+
+    el("heroSub").textContent = c.sub || DEFAULTS.sub;
+    el("infoPhone").textContent = c.phone || "정보 편집에서 입력";
+    el("infoEmail").textContent = c.email || "정보 편집에서 입력";
+    el("infoAddress").textContent = c.address || "정보 편집에서 입력";
+    el("footPhone").textContent = c.phone || "미입력";
+    el("footEmail").textContent = c.email || "미입력";
+    el("footAddress").textContent = c.address || "미입력";
+    el("footYear").textContent = new Date().getFullYear();
+  }
+
+  function openModal(id) { el(id).classList.add("open"); }
+  function closeModal(id) { el(id).classList.remove("open"); }
+  document.querySelectorAll("[data-close]").forEach((btn) => {
+    btn.addEventListener("click", () => closeModal(btn.dataset.close));
+  });
+  document.querySelectorAll(".backdrop").forEach((bd) => {
+    bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); });
+  });
+
+  // Services modal
+  let activeTopic = "KPSC여행사";
+  let modalTopic = "KPSC여행사";
+  let currentModalTopic = "KPSC여행사";
+
+  document.querySelectorAll(".biz-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      const key = card.dataset.biz;
+      const d = BIZ_DATA[key];
+      if (!d) return;
+      currentModalTopic = TOPIC_LABEL[key] || "기타";
+      el("bizModalTitle").textContent = d.title;
+      el("bizModalDesc").textContent = d.desc;
+      const ul = el("bizModalList");
+      ul.textContent = "";
+      d.items.forEach((txt) => {
+        const li = document.createElement("li");
+        li.textContent = txt;
+        ul.appendChild(li);
+      });
+      openModal("bizModal");
+    });
+  });
+
+  el("bizModalAsk").addEventListener("click", () => {
+    closeModal("bizModal");
+    openQuickInquiry(currentModalTopic);
+  });
+
+  function selectTopic(topic) {
+    activeTopic = topic;
+    document.querySelectorAll("#topicChips .chip").forEach((c) => {
+      c.classList.toggle("active", c.dataset.topic === topic);
+    });
+  }
+  document.querySelectorAll("#topicChips .chip").forEach((chip) => {
+    chip.addEventListener("click", () => selectTopic(chip.dataset.topic));
+  });
+
+  function selectModalTopic(topic) {
+    modalTopic = topic;
+    document.querySelectorAll("#modalTopicChips .chip").forEach((c) => {
+      c.classList.toggle("active", c.dataset.topic === topic);
+    });
+  }
+  document.querySelectorAll("#modalTopicChips .chip").forEach((chip) => {
+    chip.addEventListener("click", () => selectModalTopic(chip.dataset.topic));
+  });
+
+  function openQuickInquiry(topic) {
+    if (topic) selectModalTopic(topic);
+    openModal("inquiryModal");
+    setTimeout(() => el("mInqName").focus(), 180);
+  }
+  el("fabInquiry").addEventListener("click", () => openQuickInquiry());
+  el("btnOpenInquiry").addEventListener("click", () => openQuickInquiry());
+  el("btnTravelInquiry").addEventListener("click", () => openQuickInquiry("KPSC여행사"));
+
+  // Inquiries
+  function listInquiries() {
+    const items = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith("kpsc_inq_")) continue;
+      try { items.push({ key: k, ...JSON.parse(localStorage.getItem(k) || "{}") }); } catch {}
+    }
+    return items.sort((a, b) => (b.at || "").localeCompare(a.at || ""));
+  }
+
+  function renderInquiries() {
+    const list = listInquiries();
+    el("inqCount").textContent = String(list.length);
+    const box = el("inqList");
+    box.textContent = "";
+    if (!list.length) {
+      const p = document.createElement("p");
+      p.style.cssText = "margin:0; font-size:14px; color:var(--ink-3);";
+      p.textContent = "아직 접수된 문의가 없습니다.";
+      box.appendChild(p);
+      return;
+    }
+    list.forEach((it) => {
+      const div = document.createElement("div");
+      div.className = "inquiry-item";
+      const st = document.createElement("strong");
+      st.textContent = "[" + (it.topic || "기타") + "] " + (it.name || "이름 없음");
+      const sp = document.createElement("span");
+      sp.textContent = (it.phone || "") + " · " + (it.at ? it.at.slice(0, 16).replace("T", " ") : "");
+      const body = document.createElement("p");
+      body.textContent = it.message || "";
+      div.append(st, sp, body);
+      box.appendChild(div);
+    });
+  }
+
+  el("inquiryForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = el("inqName").value.trim();
+    const phone = el("inqPhone").value.trim();
+    const message = el("inqMessage").value.trim();
+    if (!name || !phone || !message) return;
+    localStorage.setItem("kpsc_inq_" + Date.now(), JSON.stringify({ name, phone, topic: activeTopic, message, at: new Date().toISOString() }));
+    e.target.reset();
+    selectTopic("KPSC여행사");
+    showToast("문의가 접수되었어요!");
+  });
+
+  el("modalInquiryForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = el("mInqName").value.trim();
+    const phone = el("mInqPhone").value.trim();
+    const message = el("mInqMessage").value.trim();
+    if (!name || !phone || !message) return;
+    localStorage.setItem("kpsc_inq_" + Date.now(), JSON.stringify({ name, phone, topic: modalTopic, message, at: new Date().toISOString() }));
+    e.target.reset();
+    selectModalTopic("KPSC여행사");
+    closeModal("inquiryModal");
+    showToast("고객문의가 접수되었어요!");
+  });
+
+  // Notices
+  const DEFAULT_NOTICES = [
+    {
+      id: "default_brand_1",
+      cat: "공지",
+      title: "[예시] 종합서비스운영브랜드 KPSC 홈페이지 오픈 안내",
+      date: "2026-12-31",
+      body: "KPSC의 운영 서비스, 공지사항, 고객문의를 한곳에서 확인할 수 있는 공식 홈페이지 초안입니다.\n\n오른쪽 위 '정보 편집'에서 브랜드 정보와 연락처를 바로 수정하실 수 있습니다."
+    },
+    {
+      id: "default_brand_2",
+      cat: "사업소식",
+      title: "[예시] 서비스 이용·제휴 고객문의 창구 안내",
+      date: "2026-12-31",
+      body: "서비스 운영, 브랜드 관리, 고객지원, 파트너십 문의는 오른쪽 아래 '고객문의' 버튼 또는 하단 문의하기에서 언제든 접수하실 수 있습니다."
+    }
+  ];
+
+  let activeNoticeCat = "전체";
+  let currentNoticeId = null;
+  let newNoticeCat = "공지";
+
+  function listNotices() {
+    const userItems = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith("kpsc_notice_")) continue;
+      try { userItems.push({ id: k, ...JSON.parse(localStorage.getItem(k) || "{}") }); } catch {}
+    }
+    const hiddenDefaults = new Set();
+    try {
+      const raw = localStorage.getItem("kpsc_hidden_default_notices");
+      if (raw) JSON.parse(raw).forEach((id) => hiddenDefaults.add(id));
+    } catch {}
+    return [...userItems, ...DEFAULT_NOTICES.filter((d) => !hiddenDefaults.has(d.id))]
+      .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  }
+
+  function renderNotices() {
+    const box = el("noticeList");
+    box.textContent = "";
+    const items = listNotices().filter((n) => activeNoticeCat === "전체" || n.cat === activeNoticeCat);
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "notice-empty";
+      empty.textContent = "해당 분류의 공지사항이 없습니다.";
+      box.appendChild(empty);
+      return;
+    }
+    items.forEach((n) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "notice-row";
+      const top = document.createElement("div");
+      top.className = "notice-row-top";
+      const cat = document.createElement("span");
+      cat.className = "notice-cat";
+      cat.textContent = n.cat || "공지";
+      const dt = document.createElement("span");
+      dt.className = "notice-date";
+      dt.textContent = n.date || "";
+      top.append(cat, dt);
+      const title = document.createElement("span");
+      title.className = "notice-title";
+      title.textContent = n.title || "제목 없음";
+      row.append(top, title);
+      row.addEventListener("click", () => {
+        currentNoticeId = n.id;
+        el("noticeDetailTitle").textContent = n.title || "공지사항";
+        el("noticeDetailCat").textContent = n.cat || "공지";
+        el("noticeDetailDate").textContent = n.date || "";
+        el("noticeDetailBody").textContent = n.body || "";
+        openModal("noticeDetailModal");
+      });
+      box.appendChild(row);
+    });
+  }
+
+  document.querySelectorAll("#noticeTabs .chip").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      activeNoticeCat = tab.dataset.cat;
+      document.querySelectorAll("#noticeTabs .chip").forEach((t) => {
+        const isActive = t === tab;
+        t.classList.toggle("active", isActive);
+        t.setAttribute("aria-selected", String(isActive));
+      });
+      renderNotices();
+    });
+  });
+
+  document.querySelectorAll("#newNoticeCatChips .chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      newNoticeCat = chip.dataset.cat;
+      document.querySelectorAll("#newNoticeCatChips .chip").forEach((c) => c.classList.toggle("active", c === chip));
+    });
+  });
+
+  el("btnNewNotice").addEventListener("click", () => {
+    openModal("newNoticeModal");
+    setTimeout(() => el("nnTitle").focus(), 180);
+  });
+
+  el("newNoticeForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = el("nnTitle").value.trim();
+    const body = el("nnBody").value.trim();
+    if (!title || !body) return;
+    const today = new Date();
+    const dateStr = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+    localStorage.setItem("kpsc_notice_" + Date.now(), JSON.stringify({ cat: newNoticeCat, title, body, date: dateStr }));
+    e.target.reset();
+    newNoticeCat = "공지";
+    document.querySelectorAll("#newNoticeCatChips .chip").forEach((c, idx) => c.classList.toggle("active", idx === 0));
+    closeModal("newNoticeModal");
+    renderNotices();
+    showToast("공지사항을 등록했어요!");
+  });
+
+  el("btnDeleteNotice").addEventListener("click", () => {
+    if (!currentNoticeId) return;
+    if (currentNoticeId.startsWith("default_")) {
+      let hidden = [];
+      try { hidden = JSON.parse(localStorage.getItem("kpsc_hidden_default_notices") || "[]"); } catch {}
+      if (!hidden.includes(currentNoticeId)) hidden.push(currentNoticeId);
+      localStorage.setItem("kpsc_hidden_default_notices", JSON.stringify(hidden));
+    } else {
+      localStorage.removeItem(currentNoticeId);
+    }
+    currentNoticeId = null;
+    closeModal("noticeDetailModal");
+    renderNotices();
+    showToast("공지사항을 삭제했어요.");
+  });
+
+  // Edit panel
+  el("btnEdit").addEventListener("click", () => {
+    const c = readCfg();
+    el("edCompany").value = c.company;
+    el("edTitle").value = c.title;
+    el("edSub").value = c.sub;
+    el("edPhone").value = c.phone;
+    el("edEmail").value = c.email;
+    el("edAddress").value = c.address;
+    renderInquiries();
+    openModal("editModal");
+  });
+
+  el("editForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    localStorage.setItem(getKey("company"), el("edCompany").value.trim() || "KPSC");
+    localStorage.setItem(getKey("title"), el("edTitle").value.trim() || DEFAULTS.title);
+    localStorage.setItem(getKey("sub"), el("edSub").value.trim() || DEFAULTS.sub);
+    localStorage.setItem(getKey("phone"), el("edPhone").value.trim());
+    localStorage.setItem(getKey("email"), el("edEmail").value.trim());
+    localStorage.setItem(getKey("address"), el("edAddress").value.trim());
+    renderCfg();
+    closeModal("editModal");
+    showToast("홈페이지 정보를 저장했어요!");
+  });
+
+  renderCfg();
+  renderNotices();
+})();
+</script>
+</body>
+</html>
