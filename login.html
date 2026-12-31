@@ -186,6 +186,81 @@ ul { margin: 0; padding: 0; list-style: none; }
 .signup-success strong { display: block; font-size: 15px; font-weight: 800; margin-bottom: 3px; }
 .signup-success p { color: var(--ink-2); }
 
+/* Captcha (보안문자) */
+.captcha-row { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; }
+.captcha-canvas {
+  width: 150px; height: 48px; flex: none; border-radius: 12px;
+  border: 1.5px solid var(--line-strong); background: var(--mist);
+}
+.captcha-refresh {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 96px; height: 48px; padding: 0 12px;
+  border: 1.5px solid var(--line-strong); border-radius: 12px; background: #fff;
+  font-size: 13.5px; font-weight: 800; color: var(--navy);
+  transition: border-color 0.15s, background 0.15s;
+}
+.captcha-refresh:hover { border-color: var(--navy); background: var(--mist); }
+.captcha-refresh svg { width: 16px; height: 16px; }
+.captcha-field input { letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* Terms agreement */
+.agree-block {
+  display: grid; gap: 10px; padding: 13px 14px;
+  background: var(--mist); border: 1px solid var(--line); border-radius: 12px;
+}
+.agree-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.agree-row .check { font-size: 13.5px; }
+.agree-row .check b { color: var(--teal-dark); font-weight: 800; margin-right: 2px; }
+.agree-link {
+  flex: none; border: none; background: transparent; padding: 4px 7px; border-radius: 6px;
+  font-size: 13px; font-weight: 800; color: var(--teal-dark);
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.agree-link:hover { color: var(--navy); background: var(--teal-050); }
+.agree-error { font-size: 13px; font-weight: 700; color: #B33626; }
+
+/* Legal modals (이용약관 · 개인정보 처리방침) */
+.legal-backdrop {
+  position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(9, 22, 39, 0.58);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.legal-modal {
+  width: 100%; max-width: 560px; max-height: min(86vh, 760px);
+  display: flex; flex-direction: column; background: #fff; border-radius: 20px;
+  box-shadow: 0 30px 70px rgba(7, 18, 32, 0.35); overflow: hidden;
+}
+.legal-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 20px 24px 14px; border-bottom: 1px solid var(--line);
+}
+.legal-head h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: var(--navy); }
+.legal-close {
+  width: 36px; height: 36px; flex: none; border: none; border-radius: 10px;
+  background: var(--mist); color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center;
+}
+.legal-close:hover { background: var(--line); color: var(--navy); }
+.legal-close svg { width: 18px; height: 18px; }
+.legal-body { padding: 18px 24px 20px; overflow-y: auto; font-size: 14px; line-height: 1.75; color: var(--ink-2); }
+.legal-body h3 { margin: 18px 0 6px; font-size: 14.5px; font-weight: 800; color: var(--navy); }
+.legal-body h3:first-of-type { margin-top: 0; }
+.legal-body p { margin: 0 0 8px; }
+.legal-body ul { margin: 0 0 8px; padding-left: 18px; list-style: disc; display: grid; gap: 4px; }
+.legal-body li { padding-left: 2px; }
+.legal-notice {
+  padding: 12px 14px; margin-bottom: 14px;
+  background: #FFF8E8; border: 1px solid #F0D9A4; border-radius: 11px;
+  font-size: 13.5px; font-weight: 600; line-height: 1.6; color: #6E4D10;
+}
+.legal-foot { padding: 14px 24px 18px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
+.legal-foot .btn { height: 44px; padding: 0 24px; font-size: 14.5px; border-radius: 11px; }
+@media (max-width: 480px) {
+  .legal-backdrop { padding: 12px; }
+  .legal-head { padding: 16px 18px 12px; }
+  .legal-body { padding: 14px 18px 16px; }
+  .legal-foot { padding: 12px 18px 14px; }
+}
+
 /* Status banner */
 .status-banner {
   display: flex; gap: 12px; align-items: flex-start;
@@ -418,6 +493,20 @@ ul { margin: 0; padding: 0; list-style: none; }
             <span class="field-error">비밀번호를 입력해 주세요.</span>
           </div>
 
+          <div class="field captcha-field" id="fieldLoginCaptcha">
+            <label for="loginCaptchaInput">보안문자</label>
+            <div class="captcha-row">
+              <canvas id="loginCaptchaCanvas" class="captcha-canvas" width="150" height="48" role="img" aria-label="보안문자 이미지 (그림의 문자·숫자 6자리)"></canvas>
+              <button type="button" class="captcha-refresh" id="loginCaptchaRefresh" aria-label="보안문자 새로고침">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3.5"/><path d="M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3.5"/><path d="M20 19v-4h-4"/></svg>
+                <span>새로고침</span>
+              </button>
+            </div>
+            <input id="loginCaptchaInput" name="captcha" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" placeholder="그림에 보이는 문자·숫자 6자리" required>
+            <span class="field-hint">대소문자 구분 없이 입력해 주세요.</span>
+            <span class="field-error" id="loginCaptchaError">보안문자가 일치하지 않습니다. 새 보안문자를 확인해 주세요.</span>
+          </div>
+
           <div class="option-row">
             <label class="check" for="rememberEmail"><input type="checkbox" id="rememberEmail"><span>이메일 기억하기</span></label>
             <label class="check" for="keepSignedIn"><input type="checkbox" id="keepSignedIn"><span>로그인 유지</span></label>
@@ -461,6 +550,32 @@ ul { margin: 0; padding: 0; list-style: none; }
               </button>
             </div>
             <span class="field-error">비밀번호가 일치하지 않습니다.</span>
+          </div>
+
+          <div class="field captcha-field" id="fieldSignupCaptcha">
+            <label for="signupCaptchaInput">보안문자</label>
+            <div class="captcha-row">
+              <canvas id="signupCaptchaCanvas" class="captcha-canvas" width="150" height="48" role="img" aria-label="보안문자 이미지 (그림의 문자·숫자 6자리)"></canvas>
+              <button type="button" class="captcha-refresh" id="signupCaptchaRefresh" aria-label="보안문자 새로고침">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3.5"/><path d="M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3.5"/><path d="M20 19v-4h-4"/></svg>
+                <span>새로고침</span>
+              </button>
+            </div>
+            <input id="signupCaptchaInput" name="captcha" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" placeholder="그림에 보이는 문자·숫자 6자리" required>
+            <span class="field-hint">대소문자 구분 없이 입력해 주세요.</span>
+            <span class="field-error" id="signupCaptchaError">보안문자가 일치하지 않습니다. 새 보안문자를 확인해 주세요.</span>
+          </div>
+
+          <div class="agree-block" id="signupAgree">
+            <div class="agree-row">
+              <label class="check" for="agreeTerms"><input type="checkbox" id="agreeTerms"><span><b>[필수]</b> 이용약관 동의</span></label>
+              <button type="button" class="agree-link" id="openTerms">보기</button>
+            </div>
+            <div class="agree-row">
+              <label class="check" for="agreePrivacy"><input type="checkbox" id="agreePrivacy"><span><b>[필수]</b> 개인정보 처리방침 동의</span></label>
+              <button type="button" class="agree-link" id="openPrivacy">보기</button>
+            </div>
+            <p class="agree-error" id="signupAgreeError" role="alert" hidden>이용약관과 개인정보 처리방침에 모두 동의해 주세요.</p>
           </div>
 
           <div class="form-alert" id="signupAlert" role="alert" hidden>
@@ -525,6 +640,79 @@ ul { margin: 0; padding: 0; list-style: none; }
     </div>
   </section>
 </main>
+
+<!-- ================= 이용약관 모달 (초안 · 최종 본문 반영 대기) ================= -->
+<div class="legal-backdrop" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle" hidden>
+  <div class="legal-modal" role="document">
+    <div class="legal-head">
+      <h2 id="termsModalTitle">KPSC 이용약관</h2>
+      <button type="button" class="legal-close" data-close-legal aria-label="이용약관 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="legal-body">
+      <p class="legal-notice">최종 약관 본문 반영 대기 중입니다. 아래는 KPSC가 확인한 기본 안내 사항만 정리한 초안이며, 정식 약관 본문이 확정되는 대로 이 내용을 교체합니다.</p>
+      <h3>1. 서비스 안내</h3>
+      <p>KPSC(Korea Partners Service Center, helplus.kr) 공식 홈페이지 계정으로 로그인·회원가입하여 공지사항 확인, 고객의 소리 작성 등 홈페이지가 제공하는 서비스를 이용할 수 있습니다.</p>
+      <h3>2. 계정</h3>
+      <ul>
+        <li>계정은 이메일과 비밀번호로 만들며, 비밀번호는 Supabase Auth에 암호화되어 저장됩니다.</li>
+        <li>계정 정보의 관리 책임은 본인에게 있으며, 타인에게 계정을 양도하거나 빌려줄 수 없습니다.</li>
+        <li>관리자 콘솔은 KPSC 대표 관리자 이메일로만 접근할 수 있습니다.</li>
+      </ul>
+      <h3>3. 운영 및 문의</h3>
+      <ul>
+        <li>운영 시간: 월 ~ 토 09:00–18:00 (금요일·공휴일 휴무)</li>
+        <li>문의 이메일: helplus_kr@naver.com</li>
+      </ul>
+      <h3>4. 약관의 변경</h3>
+      <p>정식 약관 본문이 확정되면 이 화면에 게시하며, 변경 내용은 홈페이지 공지사항을 통해 안내합니다.</p>
+    </div>
+    <div class="legal-foot">
+      <button type="button" class="btn btn-primary" data-close-legal>확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 개인정보 처리방침 모달 (초안 · 최종 본문 반영 대기) ================= -->
+<div class="legal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle" hidden>
+  <div class="legal-modal" role="document">
+    <div class="legal-head">
+      <h2 id="privacyModalTitle">KPSC 개인정보 처리방침</h2>
+      <button type="button" class="legal-close" data-close-legal aria-label="개인정보 처리방침 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="legal-body">
+      <p class="legal-notice">최종 개인정보 처리방침 본문 반영 대기 중입니다. 아래는 KPSC가 확인한 기본 안내 사항만 정리한 초안이며, 정식 본문이 확정되는 대로 이 내용을 교체합니다.</p>
+      <h3>1. 수집하는 정보</h3>
+      <ul>
+        <li>이메일 주소, 비밀번호(암호화되어 저장)</li>
+        <li>로그인 세션 정보(브라우저 저장소에 저장되는 로그인 토큰)</li>
+      </ul>
+      <h3>2. 이용 목적</h3>
+      <ul>
+        <li>이메일·비밀번호 기반 계정 인증 및 로그인 유지</li>
+        <li>KPSC 홈페이지 계정 기능 제공</li>
+      </ul>
+      <h3>3. 보관 및 처리</h3>
+      <ul>
+        <li>계정 정보는 Supabase Auth·Database에 저장됩니다.</li>
+        <li>로그인 세션 토큰은 브라우저 저장소(localStorage 또는 sessionStorage)에 저장되며, 로그아웃하면 삭제됩니다.</li>
+      </ul>
+      <h3>4. 문의</h3>
+      <ul>
+        <li>개인정보 관련 문의: helplus_kr@naver.com</li>
+        <li>운영 시간: 월 ~ 토 09:00–18:00 (금요일·공휴일 휴무)</li>
+      </ul>
+      <h3>5. 방침의 변경</h3>
+      <p>정식 개인정보 처리방침 본문이 확정되면 이 화면에 게시합니다.</p>
+    </div>
+    <div class="legal-foot">
+      <button type="button" class="btn btn-primary" data-close-legal>확인</button>
+    </div>
+  </div>
+</div>
 
 <script src="kpsc-config.js"></script>
 <script>
@@ -612,6 +800,135 @@ ul { margin: 0; padding: 0; list-style: none; }
   var signupAlertText = document.getElementById("signupAlertText");
   var signupSuccess = document.getElementById("signupSuccess");
   var signupSubmit = document.getElementById("signupSubmit");
+  var fieldLoginCaptcha = document.getElementById("fieldLoginCaptcha");
+  var loginCaptchaCanvas = document.getElementById("loginCaptchaCanvas");
+  var loginCaptchaInput = document.getElementById("loginCaptchaInput");
+  var loginCaptchaError = document.getElementById("loginCaptchaError");
+  var loginCaptchaRefresh = document.getElementById("loginCaptchaRefresh");
+  var fieldSignupCaptcha = document.getElementById("fieldSignupCaptcha");
+  var signupCaptchaCanvas = document.getElementById("signupCaptchaCanvas");
+  var signupCaptchaInput = document.getElementById("signupCaptchaInput");
+  var signupCaptchaError = document.getElementById("signupCaptchaError");
+  var signupCaptchaRefresh = document.getElementById("signupCaptchaRefresh");
+  var agreeTerms = document.getElementById("agreeTerms");
+  var agreePrivacy = document.getElementById("agreePrivacy");
+  var signupAgreeError = document.getElementById("signupAgreeError");
+  var openTerms = document.getElementById("openTerms");
+  var openPrivacy = document.getElementById("openPrivacy");
+  var termsModal = document.getElementById("termsModal");
+  var privacyModal = document.getElementById("privacyModal");
+
+  /* ---------- Captcha (보안문자): 클라이언트 측 난수 그림 문자 확인 ----------
+     · 대문자+숫자 6자리, 혼동되는 O·0·I·1 제외
+     · 왜곡선·노이즈 점 포함, 대소문자 무시 비교
+     · 정적 페이지(GitHub Pages)에서 동작하는 1차 확인이며, 서버 측
+       Turnstile·hCaptcha·Supabase Attack Protection 같은 서버 검증은 추후 연동 예정입니다. */
+  var CAPTCHA_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  function randInt(max) {
+    try {
+      var a = new Uint32Array(1);
+      window.crypto.getRandomValues(a);
+      return a[0] % max;
+    } catch (e) {
+      return Math.floor(Math.random() * max);
+    }
+  }
+  function randomCaptchaCode(len) {
+    var out = "";
+    for (var i = 0; i < len; i++) out += CAPTCHA_ALPHABET.charAt(randInt(CAPTCHA_ALPHABET.length));
+    return out;
+  }
+  function drawCaptcha(canvas, code) {
+    var W = 150, H = 48;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#EAF0F6");
+    bg.addColorStop(1, "#E5F4F1");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    var i;
+    /* 노이즈 점 */
+    for (i = 0; i < 46; i++) {
+      ctx.fillStyle = "rgba(13, 32, 54, " + (0.08 + Math.random() * 0.22).toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.arc(Math.random() * W, Math.random() * H, 0.6 + Math.random() * 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    /* 왜곡 곡선 (배경) */
+    for (i = 0; i < 4; i++) {
+      ctx.strokeStyle = i % 2 ? "rgba(14, 138, 118, 0.5)" : "rgba(13, 32, 54, 0.32)";
+      ctx.lineWidth = 1 + Math.random() * 0.8;
+      ctx.beginPath();
+      ctx.moveTo(-4, 6 + Math.random() * (H - 12));
+      ctx.bezierCurveTo(W * (0.25 + Math.random() * 0.2), Math.random() * H, W * (0.55 + Math.random() * 0.2), Math.random() * H, W + 4, 6 + Math.random() * (H - 12));
+      ctx.stroke();
+    }
+    /* 문자 (기울기·위치 살짝 흔들기) */
+    var colors = ["#0D2036", "#0E8A76", "#1C3B5E", "#0A6B5C", "#122B47"];
+    var step = (W - 16) / code.length;
+    for (i = 0; i < code.length; i++) {
+      var ch = code.charAt(i);
+      var x = 10 + step * i + step / 2 + (Math.random() * 4 - 2);
+      var y = H / 2 + 1 + (Math.random() * 8 - 4);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.random() * 0.5 - 0.25);
+      ctx.font = "800 " + (23 + Math.floor(Math.random() * 4)) + "px 'Pretendard Variable', Pretendard, 'Arial Black', Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+      ctx.fillText(ch, 0, 0);
+      ctx.restore();
+    }
+    /* 문자 위를 가로지르는 선 */
+    ctx.strokeStyle = "rgba(13, 32, 54, 0.42)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 12 + Math.random() * (H - 24));
+    ctx.quadraticCurveTo(W / 2, Math.random() * H, W, 12 + Math.random() * (H - 24));
+    ctx.stroke();
+  }
+  function makeCaptcha(canvas, input, field, errorEl, refreshBtn) {
+    var code = "";
+    function generate() {
+      code = randomCaptchaCode(6);
+      drawCaptcha(canvas, code);
+      input.value = "";
+    }
+    function check() {
+      var val = String(input.value || "").replace(/\s+/g, "").toUpperCase();
+      field.classList.remove("invalid");
+      if (!val) {
+        errorEl.textContent = "보안문자를 입력해 주세요.";
+        field.classList.add("invalid");
+        return false;
+      }
+      if (val !== code.toUpperCase()) {
+        errorEl.textContent = "보안문자가 일치하지 않습니다. 새 보안문자를 확인해 주세요.";
+        field.classList.add("invalid");
+        generate(); /* 오입력 시 새 코드 자동 갱신 */
+        return false;
+      }
+      return true;
+    }
+    refreshBtn.addEventListener("click", function () {
+      generate();
+      field.classList.remove("invalid");
+      try { input.focus(); } catch (e) {}
+    });
+    input.addEventListener("input", function () {
+      if (String(input.value || "").replace(/\s+/g, "")) field.classList.remove("invalid");
+    });
+    generate();
+    return { generate: generate, check: check };
+  }
+  var loginCaptcha = makeCaptcha(loginCaptchaCanvas, loginCaptchaInput, fieldLoginCaptcha, loginCaptchaError, loginCaptchaRefresh);
+  var signupCaptcha = makeCaptcha(signupCaptchaCanvas, signupCaptchaInput, fieldSignupCaptcha, signupCaptchaError, signupCaptchaRefresh);
 
   function readSession() {
     try {
@@ -746,9 +1063,14 @@ ul { margin: 0; padding: 0; list-style: none; }
     var pw = passwordInput.value;
     if (!isValidEmail(email)) { fieldEmail.classList.add("invalid"); ok = false; }
     else fieldEmail.classList.remove("invalid");
-    if (!pw) { fieldPassword.classList.add("invalid"); if (ok) passwordInput.focus(); ok = false; }
+    if (!pw) { fieldPassword.classList.add("invalid"); ok = false; }
     else fieldPassword.classList.remove("invalid");
-    if (!ok && fieldEmail.classList.contains("invalid")) emailInput.focus();
+    if (!loginCaptcha.check()) ok = false;
+    if (!ok) {
+      if (fieldEmail.classList.contains("invalid")) emailInput.focus();
+      else if (fieldPassword.classList.contains("invalid")) passwordInput.focus();
+      else if (fieldLoginCaptcha.classList.contains("invalid")) loginCaptchaInput.focus();
+    }
     return ok;
   }
   emailInput.addEventListener("input", function () {
@@ -916,6 +1238,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   function clearSignupFeedback() {
     signupAlert.hidden = true;
     signupSuccess.hidden = true;
+    signupAgreeError.hidden = true;
   }
   function setAuthMode(mode, opts) {
     opts = opts || {};
@@ -989,6 +1312,48 @@ ul { margin: 0; padding: 0; list-style: none; }
     if (signupConfirm.value === signupPassword.value) fieldSignupConfirm.classList.remove("invalid");
   });
 
+  /* ---------- 약관 동의 · 이용약관/개인정보 처리방침 모달 ---------- */
+  function refreshAgreeError() {
+    if (agreeTerms.checked && agreePrivacy.checked) signupAgreeError.hidden = true;
+  }
+  agreeTerms.addEventListener("change", refreshAgreeError);
+  agreePrivacy.addEventListener("change", refreshAgreeError);
+
+  function closeLegalModals() {
+    if (termsModal) termsModal.hidden = true;
+    if (privacyModal) privacyModal.hidden = true;
+    document.body.style.overflow = "";
+  }
+  function openLegalModal(modal) {
+    if (!modal) return;
+    closeLegalModals();
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    var btn = modal.querySelector(".legal-close");
+    if (btn) { try { btn.focus(); } catch (e) {} }
+  }
+  if (openTerms) openTerms.addEventListener("click", function () { openLegalModal(termsModal); });
+  if (openPrivacy) openPrivacy.addEventListener("click", function () { openLegalModal(privacyModal); });
+  [termsModal, privacyModal].forEach(function (modal) {
+    if (!modal) return;
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal) closeLegalModals();
+      var closer = e.target.closest ? e.target.closest("[data-close-legal]") : null;
+      if (closer) closeLegalModals();
+    });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if ((termsModal && !termsModal.hidden) || (privacyModal && !privacyModal.hidden)) {
+      e.preventDefault();
+      closeLegalModals();
+      try { (authModeWasSignup() ? openPrivacy : openTerms).focus(); } catch (err) {}
+    }
+  });
+  function authModeWasSignup() {
+    try { return new URLSearchParams(window.location.search).get("mode") === "signup"; } catch (e) { return false; }
+  }
+
   signupForm.addEventListener("submit", function (e) {
     e.preventDefault();
     clearSignupFeedback();
@@ -1004,10 +1369,16 @@ ul { margin: 0; padding: 0; list-style: none; }
     else fieldSignupPassword.classList.remove("invalid");
     if (!pw2 || pw2 !== pw) { fieldSignupConfirm.classList.add("invalid"); ok = false; }
     else fieldSignupConfirm.classList.remove("invalid");
+    if (!signupCaptcha.check()) ok = false;
+    var agreed = agreeTerms.checked && agreePrivacy.checked;
+    signupAgreeError.hidden = agreed;
+    if (!agreed) ok = false;
     if (!ok) {
       if (fieldSignupEmail.classList.contains("invalid")) signupEmail.focus();
       else if (fieldSignupPassword.classList.contains("invalid")) signupPassword.focus();
-      else signupConfirm.focus();
+      else if (fieldSignupConfirm.classList.contains("invalid")) signupConfirm.focus();
+      else if (fieldSignupCaptcha.classList.contains("invalid")) signupCaptchaInput.focus();
+      else if (!agreed) (agreeTerms.checked ? agreePrivacy : agreeTerms).focus();
       return;
     }
 
