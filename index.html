@@ -1520,7 +1520,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
     <div class="footer-bottom">
       <span>© 2026 KPSC (Korea Partners Service Center). All rights reserved.</span>
-      <span>종합서비스운영브랜드 · 용인에너지협동조합 조합원 · <a href="https://helplus.kr/">helplus.kr</a></span>
+      <span>종합서비스운영브랜드 · 용인에너지협동조합 조합원 · <a href="https://helplus.kr/">helplus.kr</a> · <a href="login.html" class="footer-admin-link">관리자</a></span>
     </div>
   </div>
 </footer>
@@ -1583,6 +1583,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   </button>
 </div>
 
+<!-- 공용 백엔드 설정 (window.KPSC_BACKEND — index · login · admin 공용 단일 소스) -->
+<script src="kpsc-config.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1592,20 +1594,13 @@ ul { margin: 0; padding: 0; list-style: none; }
   /* =====================================================================
      KPSC_BACKEND — Phase 2 백엔드 연결 훅
      ---------------------------------------------------------------------
-     지금은 enabled: false 상태이며, 모든 것은 정적 페이지에서 정직하게 동작합니다.
-       · loadNotices()      → 공지 목록을 불러옵니다. (false이면 내장 시드 사용)
-       · submitInquiry(data) → 문의를 전송합니다. (false이면 서버 전송 없이
+     설정은 이제 kpsc-config.js 한 파일에서만 관리합니다 (index · login · admin 공용).
+       · loadNotices()      → 공지 목록을 불러옵니다. (enabled:false이면 내장 시드 사용)
+       · submitInquiry(data) → 문의를 전송합니다. (enabled:false이면 서버 전송 없이
                                mailto 초안 + 복사 + 카카오톡 링크 흐름만 사용)
-     Phase 2에서 provider("supabase" | "formspree")와 해당 키/엔드포인트를 채우고
+     kpsc-config.js 에서 provider("supabase" | "formspree")와 키를 채우고
      enabled: true로 바꾸면 UI 재설계 없이 그대로 연결됩니다.
      ===================================================================== */
-  window.KPSC_BACKEND = {
-    enabled: false,
-    provider: null,        // Phase 2: "supabase" | "formspree"
-    endpoint: null,        // Phase 2(Formspree 등): https://formspree.io/f/...
-    supabaseUrl: null,     // Phase 2(Supabase): https://<project-ref>.supabase.co
-    supabaseAnonKey: null  // Phase 2(Supabase): anon public key
-  };
 
   /* 내장 공지 시드 (enabled:false일 때 사용) */
   var SEED_NOTICES = [

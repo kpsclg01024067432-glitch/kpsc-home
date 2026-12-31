@@ -1,0 +1,206 @@
+-- ============================================================================
+-- KPSC (helplus.kr) — Supabase schema  ·  Phase 2 연결용
+-- ============================================================================
+-- 사용 순서 (약 1분):
+--   1) https://supabase.com 에서 새 프로젝트를 만듭니다.
+--   2) Supabase Dashboard → SQL Editor → New query 에 이 파일 전체를 붙여넣고 RUN.
+--   3) Authentication → Sign In / Providers 에서 'Allow new users to sign up' 을 OFF.
+--   4) Authentication → Users → Add user → Create new user 로 관리자 이메일·비밀번호 생성
+--      (Auto Confirm User 체크).
+--   5) Project Settings → API 에서 Project URL 과 anon(public) key 를 복사해
+--      kpsc-config.js 의 supabaseUrl / supabaseAnonKey 를 채우고
+--      enabled: true, provider: "supabase" 로 변경합니다.
+--
+--   · anon key 는 공개되어도 안전한 키입니다 (아래 RLS 정책으로 보호).
+--   · service_role key 는 절대 브라우저(kpsc-config.js)에 넣지 마세요.
+--   · 회원가입(sign up)을 꺼 두었으므로 authenticated 역할 = 관리자만 존재합니다.
+-- ============================================================================
+
+create extension if not exists pgcrypto;
+
+-- ----------------------------------------------------------------------------
+-- 1) 공지사항 (notices)
+-- ----------------------------------------------------------------------------
+create table if not exists public.notices (
+  id          bigint generated always as identity primary key,
+  cat         text not null default '공지',
+  title       text not null,
+  date        date not null default current_date,
+  body        text not null default '',
+  published   boolean not null default false,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  constraint notices_cat_check check (cat in ('공지', '운영안내'))
+);
+
+create index if not exists notices_published_date_idx
+  on public.notices (published, date desc);
+
+-- updated_at 자동 갱신 트리거
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists notices_set_updated_at on public.notices;
+create trigger notices_set_updated_at
+  before update on public.notices
+  for each row execute function public.set_updated_at();
+
+-- ----------------------------------------------------------------------------
+-- 2) 1:1 문의 (inquiries)
+-- ----------------------------------------------------------------------------
+create table if not exists public.inquiries (
+  id          uuid primary key default gen_random_uuid(),
+  name        text not null,
+  contact     text not null,
+  type        text not null default '기타',
+  message     text not null,
+  source      text not null default 'helplus.kr',
+  status      text not null default '신규',
+  memo        text not null default '',
+  created_at  timestamptz not null default now(),
+  constraint inquiries_status_check check (status in ('신규', '확인중', '답변완료'))
+);
+
+create index if not exists inquiries_created_at_idx
+  on public.inquiries (created_at desc);
+create index if not exists inquiries_status_idx
+  on public.inquiries (status);
+
+-- ----------------------------------------------------------------------------
+-- 3) Row Level Security (RLS)
+-- ----------------------------------------------------------------------------
+alter table public.notices   enable row level security;
+alter table public.inquiries enable row level security;
+
+-- 3-1) notices ---------------------------------------------------------------
+-- 공개(anon 포함 누구나): published = true 인 공지만 SELECT
+drop policy if exists "notices_public_read_published" on public.notices;
+create policy "notices_public_read_published"
+  on public.notices
+  for select
+  to anon, authenticated
+  using (published = true);
+
+-- 관리자(authenticated): 전체 SELECT
+drop policy if exists "notices_admin_select_all" on public.notices;
+create policy "notices_admin_select_all"
+  on public.notices
+  for select
+  to authenticated
+  using (true);
+
+-- 관리자(authenticated): INSERT / UPDATE / DELETE
+drop policy if exists "notices_admin_insert" on public.notices;
+create policy "notices_admin_insert"
+  on public.notices
+  for insert
+  to authenticated
+  with check (true);
+
+drop policy if exists "notices_admin_update" on public.notices;
+create policy "notices_admin_update"
+  on public.notices
+  for update
+  to authenticated
+  using (true)
+  with check (true);
+
+drop policy if exists "notices_admin_delete" on public.notices;
+create policy "notices_admin_delete"
+  on public.notices
+  for delete
+  to authenticated
+  using (true);
+
+-- 3-2) inquiries -------------------------------------------------------------
+-- 공개(anon 포함): 문의 접수(INSERT)만 가능
+drop policy if exists "inquiries_public_insert" on public.inquiries;
+create policy "inquiries_public_insert"
+  on public.inquiries
+  for insert
+  to anon, authenticated
+  with check (true);
+
+-- 관리자(authenticated): SELECT / UPDATE / DELETE
+drop policy if exists "inquiries_admin_select" on public.inquiries;
+create policy "inquiries_admin_select"
+  on public.inquiries
+  for select
+  to authenticated
+  using (true);
+
+drop policy if exists "inquiries_admin_update" on public.inquiries;
+create policy "inquiries_admin_update"
+  on public.inquiries
+  for update
+  to authenticated
+  using (true)
+  with check (true);
+
+drop policy if exists "inquiries_admin_delete" on public.inquiries;
+create policy "inquiries_admin_delete"
+  on public.inquiries
+  for delete
+  to authenticated
+  using (true);
+
+-- ----------------------------------------------------------------------------
+-- 4) 권한 (Supabase 기본 권한에 더해 명시적으로 보강)
+-- ----------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+
+grant select on public.notices to anon, authenticated;
+grant insert, update, delete on public.notices to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
+grant insert on public.inquiries to anon, authenticated;
+grant select, update, delete on public.inquiries to authenticated;
+
+-- ----------------------------------------------------------------------------
+-- 5) 초기 공지 시드 (테이블이 비어 있을 때만 1회 삽입)
+--    index.html 에 내장된 5건과 동일한 내용입니다.
+-- ----------------------------------------------------------------------------
+insert into public.notices (cat, title, date, body, published)
+select v.cat, v.title, v.date, v.body, v.published
+from (values
+  ('공지', 'KPSC 공식 홈페이지 리뉴얼 오픈 안내', date '2026-12-31',
+   '종합서비스운영브랜드 KPSC의 공식 홈페이지를 새롭게 열었습니다.' || chr(10) || chr(10) ||
+   '새 홈페이지에서는 브랜드 소개, 운영 서비스, KPSC여행사, 이용 절차 및 상담 안내, 공지사항, 1:1 문의를 한곳에서 확인하실 수 있습니다.' || chr(10) || chr(10) ||
+   '앞으로도 대표가 직접 1:1로 상담하고 운영하며, 사전 안내 없는 추가 요금 없는 투명한 서비스로 보답하겠습니다.' || chr(10) || chr(10) ||
+   '이용 문의: helplus_kr@naver.com · KPSC브랜드톡(http://pf.kakao.com/_KmtfX)',
+   true),
+  ('운영안내', 'KPSC여행사 자체 여행 브랜드 운영 안내', date '2026-12-30',
+   'KPSC여행사는 KPSC가 직접 운영하는 자체 여행 브랜드입니다.' || chr(10) || chr(10) ||
+   '가족·소그룹·단체를 대상으로 국내·해외 맞춤형 여행 일정 기획, 숙소·이동 동선·일정표 통합 안내, 출발 전·현지·귀국 후 1:1 고객문의 및 사후 케어를 제공합니다.' || chr(10) || chr(10) ||
+   '여행 상담은 KPSC브랜드톡(http://pf.kakao.com/_KmtfX) 또는 홈페이지 문의하기를 통해 접수하실 수 있습니다.',
+   true),
+  ('운영안내', '용인에너지협동조합 조합원 참여 안내', date '2026-12-24',
+   'KPSC는 용인에너지협동조합 조합원으로 참여하고 있습니다.' || chr(10) || chr(10) ||
+   '지역 주민과 함께 지속가능한 에너지 전환과 사회적경제 가치를 실천하는 활동에 동참하고 있습니다.' || chr(10) || chr(10) ||
+   '협동조합에 대한 자세한 안내는 용인에너지협동조합 홈페이지(https://yonginenergy.mixon.io/)에서 확인하실 수 있습니다.',
+   true),
+  ('운영안내', '운영시간 및 1:1 상담 안내', date '2026-12-22',
+   'KPSC의 운영 시간은 월 ~ 토 09:00–18:00이며, 금요일과 공휴일은 휴무입니다.' || chr(10) || chr(10) ||
+   '모든 상담은 대표가 직접 1:1로 진행합니다. 운영 시간 외 접수된 문의는 다음 운영 시간에 순차적으로 안내드립니다.' || chr(10) || chr(10) ||
+   '상담 채널: 카카오톡 채널 KPSC브랜드톡(http://pf.kakao.com/_KmtfX) · 이메일 helplus_kr@naver.com',
+   true),
+  ('공지', '상담 비용 및 사전 안내 원칙 안내', date '2026-12-19',
+   'KPSC는 사전 안내 없는 추가 요금을 받지 않습니다.' || chr(10) || chr(10) ||
+   '브랜드·이용 방법 문의는 무료로 안내드리며, 단체·기업 제휴 및 상품·서비스 맞춤 상담 등 별도 안내가 필요한 상담은 내용 확인 후 비용과 절차를 먼저 안내드리고, 동의하신 경우에만 유료로 진행합니다.' || chr(10) || chr(10) ||
+   '진행 전 반드시 안내드린 기준 외의 추가 요금은 발생하지 않습니다.',
+   true)
+) as v(cat, title, date, body, published)
+where not exists (select 1 from public.notices);
+
+-- ----------------------------------------------------------------------------
+-- 연결 확인용 (참고)
+--   select * from public.notices order by date desc;
+--   select * from public.inquiries order by created_at desc;
+-- ----------------------------------------------------------------------------

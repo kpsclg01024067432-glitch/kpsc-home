@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KPSC 관리자 로그인 | Korea Partners Service Center</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0D2036">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230D2036'/%3E%3Cpath d='M12 10v20' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M21.5 10l-7.5 10 8.5 10' stroke='%232CC5A8' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='29' cy='26' r='2.3' fill='%232CC5A8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root {
+  --navy: #0D2036;
+  --navy-800: #122B47;
+  --navy-700: #1C3B5E;
+  --navy-050: #EAF0F6;
+  --teal: #0E8A76;
+  --teal-dark: #0A6B5C;
+  --teal-bright: #2CC5A8;
+  --teal-050: #E5F4F1;
+  --mist: #F4F7FA;
+  --white: #FFFFFF;
+  --ink: #0E1B2A;
+  --ink-2: #43556B;
+  --ink-3: #6C7E93;
+  --line: #E1E8F0;
+  --line-strong: #C9D5E2;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow-sm: 0 4px 18px rgba(13, 32, 54, 0.06);
+  --shadow-md: 0 20px 52px rgba(13, 32, 54, 0.12);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--mist);
+  color: var(--ink);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--teal-bright); outline-offset: 2px; border-radius: 4px; }
+
+.skip-link {
+  position: absolute; left: -9999px; top: 8px; z-index: 100;
+  background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700;
+}
+.skip-link:focus { left: 12px; }
+
+/* ============ Layout ============ */
+.login-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+}
+
+/* ============ Brand panel ============ */
+.brand-panel {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 48px 56px 40px;
+  background:
+    radial-gradient(720px 460px at 88% -8%, rgba(44, 197, 168, 0.20), transparent 60%),
+    radial-gradient(560px 420px at -10% 108%, rgba(28, 59, 94, 0.9), transparent 62%),
+    linear-gradient(158deg, #0D2036 0%, #10273F 52%, #0B1A2C 100%);
+  color: #fff;
+}
+.brand-panel::before {
+  content: "";
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.9), rgba(0,0,0,0.15) 70%, transparent);
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.9), rgba(0,0,0,0.15) 70%, transparent);
+}
+.brand-panel::after {
+  content: "";
+  position: absolute; right: -120px; bottom: -140px; width: 460px; height: 460px; border-radius: 50%;
+  border: 1px solid rgba(44, 197, 168, 0.18); pointer-events: none;
+  box-shadow: 0 0 0 60px rgba(44, 197, 168, 0.045), 0 0 0 130px rgba(44, 197, 168, 0.03);
+}
+.brand-panel > * { position: relative; z-index: 1; }
+
+.brand-panel-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; }
+.brand-mark { width: 42px; height: 42px; flex: none; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-name { font-size: 23px; font-weight: 800; letter-spacing: 0.04em; color: #fff; }
+.brand-sub { font-size: 10.5px; font-weight: 600; letter-spacing: 0.12em; color: rgba(214, 228, 242, 0.66); text-transform: uppercase; margin-top: 2px; }
+.chip-admin {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 13px; border-radius: 999px;
+  background: rgba(44, 197, 168, 0.13); border: 1px solid rgba(44, 197, 168, 0.42);
+  font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; color: #B8F3E6; white-space: nowrap;
+}
+.chip-admin::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--teal-bright); }
+
+.brand-panel-body { max-width: 460px; padding: 12px 0; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--teal-dark);
+}
+.eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--teal); border-radius: 2px; }
+.brand-panel .eyebrow { color: var(--teal-bright); }
+.brand-panel .eyebrow::before { background: var(--teal-bright); }
+.brand-panel-body h1 {
+  margin-top: 18px;
+  font-size: clamp(32px, 3.3vw, 44px);
+  font-weight: 800; line-height: 1.24; letter-spacing: -0.035em; color: #fff;
+}
+.brand-panel-body h1 em { font-style: normal; color: var(--teal-bright); }
+.brand-panel-lead {
+  margin-top: 18px;
+  font-size: 16px; line-height: 1.8; color: rgba(220, 233, 246, 0.82);
+}
+.brand-points { margin-top: 30px; display: grid; gap: 13px; }
+.brand-points li { display: flex; align-items: flex-start; gap: 11px; font-size: 15px; color: rgba(232, 241, 250, 0.92); }
+.brand-points svg { width: 19px; height: 19px; flex: none; margin-top: 2.5px; color: var(--teal-bright); }
+
+.brand-panel-foot {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px;
+  padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 13px; color: rgba(190, 208, 226, 0.66);
+}
+
+/* ============ Form panel ============ */
+.form-panel {
+  display: flex; align-items: center; justify-content: center;
+  padding: 48px 32px;
+  background:
+    radial-gradient(680px 420px at 100% 0%, rgba(14, 138, 118, 0.07), transparent 62%),
+    var(--mist);
+}
+.form-wrap { width: 100%; max-width: 472px; }
+.login-card {
+  background: #fff; border: 1px solid var(--line); border-radius: 22px;
+  padding: 44px 40px 34px;
+  box-shadow: var(--shadow-md);
+}
+.login-card h2 {
+  margin-top: 12px;
+  font-size: 30px; font-weight: 800; letter-spacing: -0.03em; color: var(--navy);
+}
+.login-sub { margin-top: 8px; font-size: 15px; color: var(--ink-2); }
+
+/* Status banner */
+.status-banner {
+  display: flex; gap: 12px; align-items: flex-start;
+  margin-top: 24px; padding: 15px 16px;
+  background: #FFF8E8; border: 1px solid #F0D9A4; border-radius: 13px;
+  font-size: 14px; line-height: 1.62; color: #6E4D10; font-weight: 600;
+}
+.status-banner svg { width: 20px; height: 20px; flex: none; margin-top: 1.5px; color: #B77A12; }
+.status-banner strong { display: block; font-weight: 800; color: #5B3F0B; margin-bottom: 2px; }
+
+.form-alert {
+  display: flex; gap: 10px; align-items: flex-start;
+  margin-top: 18px; padding: 13px 15px;
+  background: #FDF1EF; border: 1px solid #F2C4BC; border-radius: 12px;
+  font-size: 14px; line-height: 1.55; font-weight: 700; color: #A33322;
+}
+.form-alert svg { width: 19px; height: 19px; flex: none; margin-top: 1px; }
+
+.login-card form { margin-top: 26px; display: grid; gap: 18px; }
+.field { display: grid; gap: 8px; }
+.field label { font-size: 14px; font-weight: 800; color: var(--navy); letter-spacing: -0.01em; }
+.field input {
+  width: 100%; height: 52px; padding: 0 16px;
+  background: #fff; border: 1.5px solid var(--line-strong); border-radius: 12px;
+  font-size: 16px; font-weight: 500; color: var(--ink);
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.field input::placeholder { color: #9AAABD; font-weight: 500; }
+.field input:hover:not(:disabled) { border-color: #AEBFD0; }
+.field input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3.5px rgba(14, 138, 118, 0.15); }
+.field input:disabled { background: #F3F6F9; color: #8698AB; cursor: not-allowed; }
+.field.invalid input { border-color: #C8402F; box-shadow: 0 0 0 3.5px rgba(200, 64, 47, 0.10); }
+.field-error { display: none; font-size: 13px; font-weight: 700; color: #B33626; }
+.field.invalid .field-error { display: block; }
+
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 54px; }
+.pw-toggle {
+  position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+  width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+  border: none; background: transparent; border-radius: 9px; color: var(--ink-3);
+  transition: background 0.15s, color 0.15s;
+}
+.pw-toggle:hover { background: var(--mist); color: var(--navy); }
+.pw-toggle svg { width: 21px; height: 21px; }
+.pw-toggle .icon-eye-off { display: none; }
+.pw-toggle[aria-pressed="true"] .icon-eye { display: none; }
+.pw-toggle[aria-pressed="true"] .icon-eye-off { display: block; }
+
+.option-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; }
+.check { display: inline-flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; user-select: none; }
+.check input {
+  appearance: none; -webkit-appearance: none; width: 19px; height: 19px; margin: 0; flex: none;
+  border: 1.5px solid var(--line-strong); border-radius: 6px; background: #fff;
+  display: inline-grid; place-content: center; transition: background 0.12s, border-color 0.12s;
+}
+.check input::after {
+  content: ""; width: 10px; height: 6px; border-left: 2.2px solid #fff; border-bottom: 2.2px solid #fff;
+  transform: rotate(-45deg) translate(0.5px, -1px); opacity: 0;
+}
+.check input:checked { background: var(--teal); border-color: var(--teal); }
+.check input:checked::after { opacity: 1; }
+.check input:focus-visible { outline: 3px solid var(--teal-bright); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  height: 50px; padding: 0 22px; border-radius: 12px;
+  font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em;
+  border: 1.5px solid transparent; background: transparent; white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn-primary { background: var(--navy); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--navy-700); box-shadow: 0 10px 24px rgba(13, 32, 54, 0.22); }
+.btn-outline { background: #fff; color: var(--navy); border-color: var(--line-strong); }
+.btn-outline:hover:not(:disabled) { border-color: var(--navy); background: var(--mist); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+.login-submit { width: 100%; height: 54px; font-size: 16px; margin-top: 2px; }
+.login-submit .spinner {
+  width: 17px; height: 17px; border-radius: 50%;
+  border: 2.2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Preview box */
+.preview-box {
+  margin-top: 22px; padding: 18px 18px 18px;
+  background: var(--teal-050); border: 1px solid #B9E3DB; border-radius: 14px;
+}
+.preview-box-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.preview-box-head strong { font-size: 15px; font-weight: 800; color: var(--teal-dark); }
+.tag-preview {
+  display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+  background: #fff; border: 1px solid #9AD6CB; color: var(--teal-dark);
+  font-size: 12px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap;
+}
+.preview-box p { margin-top: 8px; font-size: 13.5px; line-height: 1.65; color: var(--ink-2); }
+.preview-box .btn { width: 100%; margin-top: 14px; height: 46px; font-size: 14.5px; border-radius: 11px; }
+
+.back-home {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 24px; width: 100%;
+  font-size: 14.5px; font-weight: 700; color: var(--ink-2);
+  transition: color 0.15s;
+}
+.back-home:hover { color: var(--navy); }
+
+.login-footnote { margin-top: 18px; text-align: center; font-size: 12.5px; color: var(--ink-3); }
+
+/* ============ Responsive ============ */
+@media (max-width: 1020px) {
+  .login-shell { grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr); }
+  .brand-panel { padding: 36px 34px 32px; }
+  .brand-panel-body h1 { font-size: 32px; }
+}
+
+@media (max-width: 880px) {
+  .login-shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .brand-panel { padding: 24px 22px 26px; gap: 22px; }
+  .brand-panel::after { display: none; }
+  .brand-panel-body { padding: 0; max-width: none; }
+  .brand-panel-body .eyebrow { display: none; }
+  .brand-panel-body h1 { margin-top: 0; font-size: 25px; letter-spacing: -0.03em; }
+  .brand-panel-body h1 br { display: none; }
+  .brand-panel-lead { margin-top: 8px; font-size: 14px; line-height: 1.65; }
+  .brand-points, .brand-panel-foot { display: none; }
+  .form-panel { padding: 24px 18px 36px; align-items: flex-start; }
+  .login-card { padding: 28px 22px 24px; border-radius: 18px; }
+  .login-card h2 { font-size: 25px; }
+  .login-sub { font-size: 14.5px; }
+  .status-banner { margin-top: 18px; padding: 13px 14px; font-size: 13.5px; }
+}
+
+@media (max-width: 380px) {
+  .brand-panel-top .chip-admin { display: none; }
+  .option-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#loginCard">로그인 폼으로 바로가기</a>
+
+<main class="login-shell">
+  <!-- ================= Brand panel ================= -->
+  <section class="brand-panel" aria-label="KPSC 관리자 콘솔 안내">
+    <div class="brand-panel-top">
+      <a class="brand" href="https://helplus.kr/" aria-label="KPSC 홈페이지로 이동">
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="#122B47"/>
+          <path d="M12 10v20" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M21.5 10l-7.5 10 8.5 10" stroke="#2CC5A8" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="29" cy="26" r="2.3" fill="#2CC5A8"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">KPSC</span>
+          <span class="brand-sub">Korea Partners Service Center</span>
+        </span>
+      </a>
+      <span class="chip-admin">ADMIN CONSOLE</span>
+    </div>
+
+    <div class="brand-panel-body">
+      <p class="eyebrow">KPSC Administrator</p>
+      <h1>공지와 문의를<br>한 곳에서 <em>투명하게</em></h1>
+      <p class="brand-panel-lead">KPSC 공식 홈페이지의 공지사항과 1:1 문의를 관리하는 운영자 전용 콘솔입니다. 등록된 관리자 계정으로만 접근할 수 있습니다.</p>
+      <ul class="brand-points">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg>
+          <span>Supabase Auth 이메일·비밀번호 인증</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>공지사항 등록·수정·게시 상태 관리</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8.5 10h7M8.5 13.5h4"/></svg>
+          <span>1:1 문의 접수 확인·답변 상태·메모 관리</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="brand-panel-foot">
+      <span>© 2026 KPSC (Korea Partners Service Center)</span>
+      <span>helplus.kr</span>
+    </div>
+  </section>
+
+  <!-- ================= Form panel ================= -->
+  <section class="form-panel">
+    <div class="form-wrap">
+      <div class="login-card" id="loginCard">
+        <p class="eyebrow">KPSC ADMIN</p>
+        <h2>관리자 로그인</h2>
+        <p class="login-sub">등록된 관리자 계정으로 로그인해 주세요.</p>
+
+        <div class="status-banner" id="statusBanner" role="status" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor"/></svg>
+          <span><strong>관리자 인증 서버 연결 전</strong>관리자 인증 서버(Supabase) 연결 전입니다. 연결 완료 후 실제 로그인과 공지·문의 관리가 활성화됩니다.</span>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="field" id="fieldEmail">
+            <label for="loginEmail">이메일</label>
+            <input id="loginEmail" name="email" type="email" inputmode="email" autocomplete="username" placeholder="admin@example.com" spellcheck="false" required>
+            <span class="field-error">올바른 이메일 주소를 입력해 주세요.</span>
+          </div>
+
+          <div class="field" id="fieldPassword">
+            <label for="loginPassword">비밀번호</label>
+            <div class="pw-wrap">
+              <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력해 주세요" required>
+              <button type="button" class="pw-toggle" id="pwToggle" aria-label="비밀번호 보기" aria-pressed="false">
+                <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.9 9.9 0 0 1 12 6c6 0 9.5 6 9.5 6a16.6 16.6 0 0 1-3.3 3.9M6.3 7.6A16.4 16.4 0 0 0 2.5 12S6 18 12 18a9.6 9.6 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+              </button>
+            </div>
+            <span class="field-error">비밀번호를 입력해 주세요.</span>
+          </div>
+
+          <div class="option-row">
+            <label class="check" for="rememberEmail"><input type="checkbox" id="rememberEmail"><span>이메일 기억하기</span></label>
+            <label class="check" for="keepSignedIn"><input type="checkbox" id="keepSignedIn"><span>로그인 유지</span></label>
+          </div>
+
+          <div class="form-alert" id="formAlert" role="alert" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.4" r="0.7" fill="currentColor"/></svg>
+            <span id="formAlertText"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary login-submit" id="loginSubmit">로그인</button>
+        </form>
+
+        <div class="preview-box" id="previewBox" hidden>
+          <div class="preview-box-head">
+            <strong>대시보드 미리보기</strong>
+            <span class="tag-preview">미리보기 · 저장 불가</span>
+          </div>
+          <p>인증 서버 연결 전에도 관리자 대시보드 화면 구성만 미리 확인할 수 있습니다. 예시 데이터로 표시되며 저장·수정·삭제는 되지 않습니다.</p>
+          <a class="btn btn-outline" id="previewLink" href="admin.html?preview=1">대시보드 화면 미리보기(읽기 전용)</a>
+        </div>
+
+        <a class="back-home" href="https://helplus.kr/">← KPSC 홈페이지로 돌아가기</a>
+      </div>
+      <p class="login-footnote">관리자 전용 페이지입니다 · 검색엔진에 노출되지 않습니다</p>
+    </div>
+  </section>
+</main>
+
+<script src="kpsc-config.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var SESSION_KEY = "kpsc_admin_session";
+  var REMEMBER_KEY = "kpsc_admin_remember_email";
+
+  var cfg = window.KPSC_BACKEND || {};
+  var base = String(cfg.supabaseUrl || "").replace(/\/+$/, "");
+  var anonKey = String(cfg.supabaseAnonKey || "");
+  var backendReady = cfg.enabled === true && cfg.provider === "supabase" &&
+    /^https?:\/\//i.test(base) && anonKey.length > 0;
+
+  var form = document.getElementById("loginForm");
+  var emailInput = document.getElementById("loginEmail");
+  var passwordInput = document.getElementById("loginPassword");
+  var rememberEmail = document.getElementById("rememberEmail");
+  var keepSignedIn = document.getElementById("keepSignedIn");
+  var fieldEmail = document.getElementById("fieldEmail");
+  var fieldPassword = document.getElementById("fieldPassword");
+  var formAlert = document.getElementById("formAlert");
+  var formAlertText = document.getElementById("formAlertText");
+  var loginSubmit = document.getElementById("loginSubmit");
+  var pwToggle = document.getElementById("pwToggle");
+  var statusBanner = document.getElementById("statusBanner");
+  var previewBox = document.getElementById("previewBox");
+
+  function readSession() {
+    try {
+      var raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      return s && s.access_token ? s : null;
+    } catch (e) { return null; }
+  }
+  function clearSession() {
+    try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  function showAlert(msg) {
+    formAlertText.textContent = msg;
+    formAlert.hidden = false;
+  }
+  function hideAlert() { formAlert.hidden = true; }
+
+  /* ---------- Backend state ---------- */
+  if (backendReady) {
+    statusBanner.hidden = true;
+    previewBox.hidden = true;
+    loginSubmit.disabled = false;
+  } else {
+    statusBanner.hidden = false;
+    previewBox.hidden = false;
+    loginSubmit.disabled = true;
+    loginSubmit.title = "관리자 인증 서버(Supabase) 연결 후 로그인할 수 있습니다.";
+    form.setAttribute("aria-describedby", "statusBanner");
+  }
+
+  /* ---------- Remembered email ---------- */
+  try {
+    var savedEmail = localStorage.getItem(REMEMBER_KEY);
+    if (savedEmail && !emailInput.value) {
+      emailInput.value = savedEmail;
+      rememberEmail.checked = true;
+    }
+  } catch (e) {}
+
+  /* ---------- ?reason=expired / signedout ---------- */
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var reason = params.get("reason");
+    if (reason === "expired") showAlert("로그인 세션이 만료되었습니다. 다시 로그인해 주세요.");
+  } catch (e) {}
+
+  /* ---------- Password visibility ---------- */
+  pwToggle.addEventListener("click", function () {
+    var showing = passwordInput.type === "text";
+    passwordInput.type = showing ? "password" : "text";
+    pwToggle.setAttribute("aria-pressed", showing ? "false" : "true");
+    pwToggle.setAttribute("aria-label", showing ? "비밀번호 보기" : "비밀번호 숨기기");
+    passwordInput.focus();
+  });
+
+  /* ---------- Validation ---------- */
+  function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  function validate() {
+    var ok = true;
+    var email = emailInput.value.trim();
+    var pw = passwordInput.value;
+    if (!isValidEmail(email)) { fieldEmail.classList.add("invalid"); ok = false; }
+    else fieldEmail.classList.remove("invalid");
+    if (!pw) { fieldPassword.classList.add("invalid"); if (ok) passwordInput.focus(); ok = false; }
+    else fieldPassword.classList.remove("invalid");
+    if (!ok && fieldEmail.classList.contains("invalid")) emailInput.focus();
+    return ok;
+  }
+  emailInput.addEventListener("input", function () {
+    if (isValidEmail(emailInput.value.trim())) fieldEmail.classList.remove("invalid");
+  });
+  passwordInput.addEventListener("input", function () {
+    if (passwordInput.value) fieldPassword.classList.remove("invalid");
+  });
+
+  function setLoading(on) {
+    if (on) {
+      loginSubmit.disabled = true;
+      loginSubmit.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>로그인 중…</span>';
+    } else {
+      loginSubmit.disabled = !backendReady;
+      loginSubmit.textContent = "로그인";
+    }
+  }
+
+  /* ---------- Existing valid session → go to dashboard ---------- */
+  if (backendReady) {
+    var existing = readSession();
+    if (existing && (!existing.expires_at || existing.expires_at > Date.now() + 15000)) {
+      fetch(base + "/auth/v1/user", {
+        headers: { apikey: anonKey, Authorization: "Bearer " + existing.access_token }
+      }).then(function (r) {
+        if (r.ok) window.location.replace("admin.html");
+        else clearSession();
+      }).catch(function () {});
+    }
+  }
+
+  /* ---------- Sign in ---------- */
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    hideAlert();
+    if (!backendReady) return;
+    if (!validate()) return;
+
+    var email = emailInput.value.trim();
+    var password = passwordInput.value;
+
+    if (rememberEmail.checked) { try { localStorage.setItem(REMEMBER_KEY, email); } catch (err) {} }
+    else { try { localStorage.removeItem(REMEMBER_KEY); } catch (err) {} }
+
+    setLoading(true);
+
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 15000);
+
+    fetch(base + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: {
+        apikey: anonKey,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify({ email: email, password: password }),
+      signal: controller.signal
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    }).then(function (out) {
+      clearTimeout(timer);
+      if (!out.ok || !out.data || !out.data.access_token) {
+        setLoading(false);
+        if (out.status === 400 || out.status === 401) {
+          showAlert("이메일 또는 비밀번호가 올바르지 않습니다.");
+        } else if (out.status === 422) {
+          showAlert("이메일 형식을 확인해 주세요.");
+        } else if (out.status === 429) {
+          showAlert("로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.");
+        } else {
+          var detail = out.data && (out.data.error_description || out.data.msg || out.data.message);
+          showAlert("로그인에 실패했습니다." + (detail ? " (" + detail + ")" : " (HTTP " + out.status + ")"));
+        }
+        return;
+      }
+
+      var d = out.data;
+      var expiresAt = d.expires_at ? Number(d.expires_at) * 1000 : Date.now() + (Number(d.expires_in) || 3600) * 1000;
+      var session = {
+        access_token: d.access_token,
+        refresh_token: d.refresh_token || null,
+        expires_at: expiresAt,
+        email: (d.user && d.user.email) || email
+      };
+
+      try {
+        if (keepSignedIn.checked) {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+          sessionStorage.removeItem(SESSION_KEY);
+        } else {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+          localStorage.removeItem(SESSION_KEY);
+        }
+      } catch (err) {
+        setLoading(false);
+        showAlert("브라우저 저장소에 세션을 저장할 수 없습니다. 시크릿 모드 설정을 확인해 주세요.");
+        return;
+      }
+
+      window.location.replace("admin.html");
+    }).catch(function (err) {
+      clearTimeout(timer);
+      setLoading(false);
+      if (err && err.name === "AbortError") showAlert("인증 서버 응답이 없습니다. 잠시 후 다시 시도해 주세요.");
+      else showAlert("인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요.");
+    });
+  });
+})();
+</script>
+</body>
+</html>
