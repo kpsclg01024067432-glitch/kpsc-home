@@ -449,8 +449,9 @@ ul { margin: 0; padding: 0; list-style: none; }
   background: var(--teal-050); border: 1px solid #B9E3DB; border-radius: 14px;
 }
 .form-result.show { display: block; }
-.form-result strong { display: block; font-size: 16.5px; font-weight: 800; color: var(--teal-dark); margin-bottom: 6px; }
+.form-result > strong { display: block; font-size: 16.5px; font-weight: 800; color: var(--teal-dark); margin-bottom: 6px; }
 .form-result p { font-size: 14.5px; color: var(--ink-2); line-height: 1.65; margin-bottom: 16px; }
+.form-result p strong { display: inline; font-size: inherit; font-weight: 800; color: var(--navy); margin: 0; }
 .result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .result-actions .btn { min-height: 42px; padding: 0 16px; font-size: 14.5px; }
 .copy-feedback { margin-top: 10px; font-size: 13.5px; font-weight: 700; color: var(--teal-dark); min-height: 18px; }
