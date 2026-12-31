@@ -21,7 +21,7 @@
   <script>
     (function () {
       var f = document.getElementById("frame");
-      var base = "https://helplus.kr/?m=1";
+      var base = "https://helplus.kr/?m=" + Date.now();
       f.src = base + (location.hash || "");
       window.addEventListener("hashchange", function () {
         f.contentWindow.location.href = base + (location.hash || "");
