@@ -237,6 +237,26 @@ ul { margin: 0; padding: 0; list-style: none; }
 .status-banner svg { width: 20px; height: 20px; flex: none; margin-top: 1.5px; color: #B77A12; }
 .status-banner strong { display: block; font-weight: 800; color: #5B3F0B; margin-bottom: 2px; }
 
+/* In-app browser notice banner (Instagram · KakaoTalk 등) */
+.inapp-banner {
+  margin: 0 0 18px; padding: 14px 15px;
+  background: #FFF3E0; border: 1.5px solid #E39A2B; border-radius: 14px;
+  font-size: 13.5px; line-height: 1.6; color: #6B4308;
+  box-shadow: 0 6px 18px rgba(227, 154, 43, 0.16);
+}
+.inapp-banner-head { display: flex; align-items: flex-start; gap: 8px; font-size: 14.5px; font-weight: 800; color: #5B3405; }
+.inapp-banner-head svg { width: 19px; height: 19px; flex: none; margin-top: 2px; color: #C86E0A; }
+.inapp-banner p { margin-top: 6px; }
+.inapp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+.inapp-actions .btn { flex: 1 1 170px; height: 44px; padding: 0 14px; font-size: 14px; border-radius: 11px; white-space: normal; line-height: 1.25; }
+.inapp-banner .btn-primary { background: #B45309; }
+.inapp-banner .btn-primary:hover:not(:disabled) { background: #92400E; box-shadow: 0 8px 18px rgba(146, 64, 14, 0.22); }
+.inapp-banner .btn-outline { border-color: #D9A25A; color: #6B4308; background: #fff; }
+.inapp-banner .btn-outline:hover:not(:disabled) { border-color: #B45309; background: #FFF9EF; }
+.inapp-guide { font-size: 13px; color: #7A5215; }
+.inapp-guide strong { font-weight: 800; color: #5B3405; }
+.inapp-copied { padding: 7px 10px; border-radius: 9px; background: #E7F6EE; border: 1px solid #B7E0C6; font-size: 12.5px; font-weight: 700; color: #166534; }
+
 .form-alert {
   display: flex; gap: 10px; align-items: flex-start;
   margin-top: 18px; padding: 13px 15px;
@@ -429,6 +449,19 @@ ul { margin: 0; padding: 0; list-style: none; }
   <section class="form-panel">
     <div class="form-wrap">
       <div class="login-card" id="loginCard">
+        <div class="inapp-banner" id="inappBanner" role="alert" hidden>
+          <div class="inapp-banner-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor"/></svg>
+            <span>외부 브라우저에서 열어 주세요</span>
+          </div>
+          <p>인스타그램·카카오톡 등 앱 내 브라우저에서는 보안 제한으로 로그인·회원가입이 정상 작동하지 않을 수 있습니다.</p>
+          <div class="inapp-actions">
+            <button type="button" class="btn btn-primary" id="openInChrome" hidden>크롬(외부 브라우저)으로 열기</button>
+            <button type="button" class="btn btn-outline" id="copyAddress">주소 복사</button>
+          </div>
+          <p class="inapp-guide" id="inappGuide">오른쪽 위(또는 아래) 메뉴 <strong>(⋮ 또는 ⋯)</strong> → <strong>외부 브라우저에서 열기</strong>를 눌러 주세요.</p>
+          <p class="inapp-copied" id="copyFeedback" role="status" hidden></p>
+        </div>
         <p class="eyebrow" id="cardEyebrow">KPSC ACCOUNT</p>
         <div class="auth-tabs" id="authTabs" role="tablist" aria-label="로그인 또는 회원가입">
           <button type="button" class="auth-tab" id="tabLogin" role="tab" aria-selected="true" aria-controls="loginForm">로그인</button>
@@ -627,6 +660,17 @@ ul { margin: 0; padding: 0; list-style: none; }
 
   var SESSION_KEY = "kpsc_admin_session";
   var REMEMBER_KEY = "kpsc_admin_remember_email";
+
+  /* ---------- 환경 감지 (인앱 브라우저 · 모바일 OS) ---------- */
+  var UA = (typeof navigator !== "undefined" && navigator.userAgent) ? String(navigator.userAgent) : "";
+  var IS_ANDROID = /Android/i.test(UA);
+  var IS_IOS = /iPhone|iPad|iPod/i.test(UA) ||
+    (/Macintosh/i.test(UA) && Number(navigator.maxTouchPoints || 0) > 1);
+  /* Instagram · 카카오톡 · Facebook · LINE · 네이버 등 인앱 브라우저 UA */
+  var IN_APP_UA_RE = /Instagram|KAKAOTALK|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp/i;
+  var inAppBrowser = IN_APP_UA_RE.test(UA);
+  var AUTH_TIMEOUT_MS = 15000;
+  var IN_APP_HINT = " 앱 내 브라우저 차단일 수 있으니 외부 브라우저(크롬)에서 열어 주세요.";
 
   var cfg = window.KPSC_BACKEND || {};
   var base = String(cfg.supabaseUrl || "").replace(/\/+$/, "");
@@ -846,12 +890,78 @@ ul { margin: 0; padding: 0; list-style: none; }
     try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {}
   }
 
+  /* ---------- 공통: 요청 타임아웃 가드 (AbortController 미지원 WebView 안전) ---------- */
+  function startGuard(ms) {
+    var g = { timedOut: false, signal: null, controller: null, timer: null, reject: null, promise: null };
+    if (typeof AbortController !== "undefined") {
+      try {
+        g.controller = new AbortController();
+        g.signal = g.controller.signal;
+      } catch (e) {
+        g.controller = null;
+        g.signal = null;
+      }
+    }
+    g.promise = new Promise(function (_resolve, reject) { g.reject = reject; });
+    g.promise.catch(function () {}); /* 응답이 먼저 오면 사용되지 않음 */
+    g.timer = setTimeout(function () {
+      g.timedOut = true;
+      if (g.controller) { try { g.controller.abort(); } catch (e) {} }
+      if (g.reject) { try { g.reject({ name: "AbortError", message: "request timed out" }); } catch (e) {} }
+    }, ms || AUTH_TIMEOUT_MS);
+    return g;
+  }
+  function stopGuard(g) {
+    if (!g) return;
+    if (g.timer) { clearTimeout(g.timer); g.timer = null; }
+  }
+  function guardedFetch(g, url, options) {
+    var opts = options || {};
+    if (g && g.signal) opts.signal = g.signal;
+    var p;
+    try { p = fetch(url, opts); } catch (ex) { p = Promise.reject(ex); }
+    if (g && g.promise) return Promise.race([p, g.promise]);
+    return p;
+  }
+  function isTimeoutError(err, g) {
+    if (g && g.timedOut) return true;
+    return !!(err && err.name === "AbortError");
+  }
+  function isNetworkFailure(err) {
+    if (!err || err.name === "AbortError") return false;
+    if (err.name === "TypeError") return true;
+    var m = String(err.message || err || "").toLowerCase();
+    return m.indexOf("failed to fetch") !== -1 || m.indexOf("networkerror") !== -1 ||
+      m.indexOf("load failed") !== -1 || m.indexOf("network request failed") !== -1 ||
+      m.indexOf("fetch failed") !== -1 || m.indexOf("network connection was lost") !== -1;
+  }
+  function errorLabel(err) {
+    if (!err) return "알 수 없음";
+    var name = err.name ? String(err.name) : "";
+    var msg = err.message ? String(err.message) : (typeof err === "string" ? err : "");
+    if (msg.length > 90) msg = msg.slice(0, 90) + "…";
+    if (name && msg) return name + " / " + msg;
+    return name || msg || "알 수 없음";
+  }
+  function unexpectedErrorMessage(err, what) {
+    return (what || "처리") + " 중 예기치 않은 오류가 발생했습니다. (오류 코드: " + errorLabel(err) + ")";
+  }
+  function fetchFailureMessage(err, g, fallback, timeoutMsg) {
+    if (isTimeoutError(err, g)) {
+      return (timeoutMsg || "인증 서버 응답이 없습니다. 잠시 후 다시 시도해 주세요.") + (inAppBrowser ? IN_APP_HINT : "");
+    }
+    if (!isNetworkFailure(err)) return unexpectedErrorMessage(err, "요청 처리");
+    return fallback + " (오류 코드: " + errorLabel(err) + ")" + (inAppBrowser ? IN_APP_HINT : "");
+  }
+
   /* ---------- 관리자 승인제 helpers ---------- */
   function fetchMemberRecord(email, accessToken) {
-    return fetch(base + "/rest/v1/member_requests?select=status,name&email=eq." +
+    var g = startGuard(AUTH_TIMEOUT_MS);
+    return guardedFetch(g, base + "/rest/v1/member_requests?select=status,name&email=eq." +
       encodeURIComponent(String(email || "").trim().toLowerCase()) + "&order=id.desc&limit=1", {
       headers: { apikey: anonKey, Authorization: "Bearer " + accessToken, Accept: "application/json" }
     }).then(function (r) {
+      stopGuard(g);
       if (!r.ok) return null;
       return r.json().then(function (rows) {
         if (!Array.isArray(rows)) return null;
@@ -861,7 +971,7 @@ ul { margin: 0; padding: 0; list-style: none; }
           name: rec.name ? String(rec.name) : ""
         };
       });
-    }).catch(function () { return null; });
+    }).catch(function () { stopGuard(g); return null; });
   }
   function updateStoredSessionName(accessToken, name) {
     if (!accessToken || !name) return;
@@ -878,10 +988,11 @@ ul { margin: 0; padding: 0; list-style: none; }
   }
   function logoutToken(accessToken) {
     if (!accessToken) return Promise.resolve();
-    return fetch(base + "/auth/v1/logout", {
+    var g = startGuard(8000);
+    return guardedFetch(g, base + "/auth/v1/logout", {
       method: "POST",
       headers: { apikey: anonKey, Authorization: "Bearer " + accessToken }
-    }).catch(function () {});
+    }).then(function () { stopGuard(g); }, function () { stopGuard(g); });
   }
 
   function showAlert(msg) {
@@ -901,6 +1012,85 @@ ul { margin: 0; padding: 0; list-style: none; }
     loginSubmit.disabled = true;
     loginSubmit.title = "관리자 인증 서버(Supabase) 연결 후 로그인할 수 있습니다.";
     form.setAttribute("aria-describedby", "statusBanner");
+  }
+
+  /* ---------- 인앱 브라우저 안내 배너 ---------- */
+  var inappBanner = document.getElementById("inappBanner");
+  var openInChrome = document.getElementById("openInChrome");
+  var copyAddress = document.getElementById("copyAddress");
+  var copyFeedback = document.getElementById("copyFeedback");
+  var inappGuide = document.getElementById("inappGuide");
+  var copyFeedbackTimer = null;
+
+  function currentHttpsUrl() {
+    return "https://" + window.location.host + window.location.pathname + window.location.search + window.location.hash;
+  }
+  function buildChromeIntentUrl() {
+    return "intent://" + window.location.host + window.location.pathname + window.location.search + window.location.hash +
+      "#Intent;scheme=https;package=com.android.chrome;end";
+  }
+  function legacyCopyText(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.left = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopyText(text); });
+      }
+    } catch (e) {}
+    return Promise.resolve(legacyCopyText(text));
+  }
+  function showCopyFeedback(ok) {
+    if (copyFeedback) {
+      copyFeedback.hidden = false;
+      copyFeedback.textContent = ok
+        ? "주소가 복사되었습니다. 외부 브라우저(크롬·사파리)를 열어 주소창에 붙여넣어 주세요."
+        : "주소를 자동으로 복사하지 못했습니다. 주소창의 주소를 길게 눌러 복사해 주세요.";
+    }
+    if (copyAddress) {
+      copyAddress.textContent = ok ? "복사 완료 ✓" : "주소 복사";
+      if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer);
+      copyFeedbackTimer = setTimeout(function () { copyAddress.textContent = "주소 복사"; }, 2500);
+    }
+  }
+  if (inAppBrowser && inappBanner) {
+    inappBanner.hidden = false;
+    if (openInChrome) {
+      if (IS_ANDROID) {
+        openInChrome.hidden = false;
+        openInChrome.addEventListener("click", function () {
+          try { window.location.href = buildChromeIntentUrl(); } catch (e) {}
+        });
+        if (inappGuide) {
+          inappGuide.textContent = "오른쪽 위(또는 아래) 메뉴(⋮) → 브라우저에서 열기(또는 Chrome으로 열기)를 눌러도 됩니다.";
+        }
+      } else {
+        openInChrome.hidden = true;
+      }
+    }
+    if (copyAddress) {
+      copyAddress.addEventListener("click", function () {
+        try {
+          copyText(currentHttpsUrl()).then(function (ok) { showCopyFeedback(!!ok); }, function () { showCopyFeedback(false); });
+        } catch (e) { showCopyFeedback(false); }
+      });
+    }
   }
 
   /* ---------- Supabase Auth link hash (invite / recovery / error) ---------- */
@@ -1152,10 +1342,9 @@ ul { margin: 0; padding: 0; list-style: none; }
     }
 
     setPwLoading(true);
-    var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, 15000);
+    var guard = startGuard(AUTH_TIMEOUT_MS);
 
-    fetch(base + "/auth/v1/user", {
+    guardedFetch(guard, base + "/auth/v1/user", {
       method: "PUT",
       headers: {
         apikey: anonKey,
@@ -1163,51 +1352,54 @@ ul { margin: 0; padding: 0; list-style: none; }
         "Content-Type": "application/json",
         Accept: "application/json"
       },
-      body: JSON.stringify({ password: pw }),
-      signal: controller.signal
+      body: JSON.stringify({ password: pw })
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
-        return { ok: res.ok, status: res.status, data: data };
+        return { ok: res.ok, status: res.status, data: data || {} };
       });
     }).then(function (out) {
-      clearTimeout(timer);
-      if (!out.ok) {
-        setPwLoading(false);
-        var detail = out.data && (out.data.msg || out.data.message || out.data.error_description || out.data.error);
-        if (typeof detail === "object" && detail) detail = detail.message || "";
-        var suffix = detail ? " (" + detail + ")" : " (HTTP " + out.status + ")";
-        if (out.status === 401 || out.status === 403) {
-          showPwAlert("링크가 만료되었거나 유효하지 않습니다. 비밀번호 재설정 메일을 다시 요청해 주세요." + suffix);
-        } else if (out.status === 400 || out.status === 422) {
-          showPwAlert("비밀번호를 저장하지 못했습니다. 비밀번호 조건(8자 이상)을 확인해 주세요." + suffix);
-        } else {
-          showPwAlert("비밀번호 설정에 실패했습니다." + suffix);
-        }
-        return;
-      }
-
-      var d = out.data || {};
-      var session = {
-        access_token: setupToken,
-        refresh_token: setupRefreshToken,
-        expires_at: setupExpiresAt,
-        email: (d.user && d.user.email) || d.email || setupEmail || "",
-        name: (d.user && d.user.user_metadata && d.user.user_metadata.name) ? String(d.user.user_metadata.name).trim() : ""
-      };
+      stopGuard(guard);
       try {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        sessionStorage.removeItem(SESSION_KEY);
-      } catch (err) {
+        if (!out.ok) {
+          setPwLoading(false);
+          var detail = out.data && (out.data.msg || out.data.message || out.data.error_description || out.data.error);
+          if (typeof detail === "object" && detail) detail = detail.message || "";
+          var suffix = detail ? " (" + detail + ")" : " (HTTP " + out.status + ")";
+          if (out.status === 401 || out.status === 403) {
+            showPwAlert("링크가 만료되었거나 유효하지 않습니다. 비밀번호 재설정 메일을 다시 요청해 주세요." + suffix);
+          } else if (out.status === 400 || out.status === 422) {
+            showPwAlert("비밀번호를 저장하지 못했습니다. 비밀번호 조건(8자 이상)을 확인해 주세요." + suffix);
+          } else {
+            showPwAlert("비밀번호 설정에 실패했습니다." + suffix);
+          }
+          return;
+        }
+
+        var d = out.data || {};
+        var session = {
+          access_token: setupToken,
+          refresh_token: setupRefreshToken,
+          expires_at: setupExpiresAt,
+          email: (d.user && d.user.email) || d.email || setupEmail || "",
+          name: (d.user && d.user.user_metadata && d.user.user_metadata.name) ? String(d.user.user_metadata.name).trim() : ""
+        };
+        try {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+          sessionStorage.removeItem(SESSION_KEY);
+        } catch (err) {
+          setPwLoading(false);
+          showPwAlert("브라우저 저장소에 세션을 저장할 수 없습니다. 시크릿 모드 설정을 확인해 주세요.");
+          return;
+        }
+        window.location.replace(destinationFor(session.email));
+      } catch (ex) {
         setPwLoading(false);
-        showPwAlert("브라우저 저장소에 세션을 저장할 수 없습니다. 시크릿 모드 설정을 확인해 주세요.");
-        return;
+        showPwAlert(unexpectedErrorMessage(ex, "비밀번호 설정"));
       }
-      window.location.replace(destinationFor(session.email));
-    }).catch(function (err) {
-      clearTimeout(timer);
+    }, function (err) {
+      stopGuard(guard);
       setPwLoading(false);
-      if (err && err.name === "AbortError") showPwAlert("인증 서버 응답이 없습니다. 잠시 후 다시 시도해 주세요.");
-      else showPwAlert("인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요.");
+      showPwAlert(fetchFailureMessage(err, guard, "인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요."));
     });
   });
 
@@ -1304,6 +1496,147 @@ ul { margin: 0; padding: 0; list-style: none; }
   agreeTerms.addEventListener("change", refreshAgreeError);
   agreePrivacy.addEventListener("change", refreshAgreeError);
 
+  /* ---------- 회원가입 응답 처리 (Auth 가입 → member_requests 승인 신청) ---------- */
+  function signupErrorInfo(out) {
+    var d = out.data || {};
+    var code = String(d.error_code || d.code || "").toLowerCase();
+    var detail = d.msg || d.message || d.error_description || d.error || "";
+    if (typeof detail === "object" && detail) detail = detail.message || "";
+    detail = String(detail || "");
+    return { code: code, detail: detail, low: detail.toLowerCase() };
+  }
+  function signupFailureMessage(out) {
+    var info = signupErrorInfo(out);
+    var code = info.code, detail = info.detail, low = info.low;
+    var suffix = detail ? " (" + detail + ")" : "";
+    if (code === "user_already_exists" || code === "email_exists" ||
+        (low.indexOf("already") !== -1 && (low.indexOf("registered") !== -1 || low.indexOf("exists") !== -1))) {
+      return "이미 가입된 이메일입니다. 로그인 탭에서 로그인해 주세요.";
+    }
+    if (code === "weak_password" || low.indexOf("password should") !== -1 || low.indexOf("password is too weak") !== -1) {
+      return "비밀번호가 조건에 맞지 않습니다. 8자 이상의 비밀번호를 입력해 주세요." + suffix;
+    }
+    if (code === "over_email_send_rate_limit" || low.indexOf("rate limit") !== -1 || out.status === 429) {
+      return "확인 메일 발송 한도를 넘었어요. 잠시 후(보통 1시간 이내) 다시 시도해 주세요." + suffix;
+    }
+    if (code === "over_request_rate_limit") {
+      return "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요." + suffix;
+    }
+    if (code === "signup_disabled" || code === "email_provider_disabled" || code === "provider_disabled" ||
+        low.indexOf("signups not allowed") !== -1 || low.indexOf("signup is disabled") !== -1) {
+      return "현재 회원가입을 받고 있지 않습니다. 잠시 후 다시 시도해 주세요.";
+    }
+    if (code === "email_address_invalid" || code === "validation_failed" || low.indexOf("unable to validate email") !== -1) {
+      return "이메일 주소를 확인해 주세요. 올바른 형식의 이메일을 입력해 주세요." + suffix;
+    }
+    if (code === "email_address_not_authorized") {
+      return "이 이메일 주소로는 가입할 수 없습니다. 다른 이메일을 사용해 주세요.";
+    }
+    return "회원가입에 실패했습니다." + (detail ? " (" + detail + ")" : " (HTTP " + out.status + ")");
+  }
+
+  /* member_requests 승인 신청 — 가입 요청과 별도의 독립 AbortController·15초 타이머 사용 */
+  function submitMemberRequest(signupToken, payload) {
+    var reqGuard = startGuard(AUTH_TIMEOUT_MS);
+    guardedFetch(reqGuard, base + "/rest/v1/member_requests", {
+      method: "POST",
+      headers: {
+        apikey: anonKey,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.text().catch(function () { return ""; }).then(function (t) {
+        var j = {};
+        try { j = JSON.parse(t) || {}; } catch (ex) { j = {}; }
+        return { ok: res.ok, status: res.status, data: j };
+      });
+    }).then(function (req) {
+      stopGuard(reqGuard);
+      try {
+        if (!req.ok) {
+          var rcode = String(req.data.code || "").toUpperCase();
+          var rdetail = req.data.message || req.data.hint || req.data.details || "";
+          if (typeof rdetail === "object" && rdetail) rdetail = rdetail.message || "";
+          rdetail = String(rdetail || "");
+          finishSignupSession(signupToken, function () {
+            setSignupLoading(false);
+            signupCaptcha.generate();
+            if (req.status === 409 || rcode === "23505") {
+              setSignupAlert("이미 가입 신청된 이메일입니다. 관리자 승인을 기다려 주세요. 문의: helplus_kr@naver.com");
+            } else {
+              setSignupAlert("가입 신청 접수에 실패했습니다." + (rdetail ? " (" + rdetail + ")" : " (HTTP " + req.status + ")") + " 잠시 후 다시 시도하거나 helplus_kr@naver.com 으로 문의해 주세요.");
+            }
+          });
+          return;
+        }
+
+        /* 승인 대기 접수 완료 — 세션이 내려왔더라도 절대 저장하지 않고 즉시 로그아웃 */
+        finishSignupSession(signupToken, function () {
+          setSignupLoading(false);
+          signupPassword.value = "";
+          signupConfirm.value = "";
+          signupCaptcha.generate();
+          signupSuccess.hidden = false;
+        });
+      } catch (ex) {
+        finishSignupSession(signupToken, function () {
+          setSignupLoading(false);
+          signupCaptcha.generate();
+          setSignupAlert(unexpectedErrorMessage(ex, "가입 신청"));
+        });
+      }
+    }, function (err) {
+      stopGuard(reqGuard);
+      finishSignupSession(signupToken, function () {
+        setSignupLoading(false);
+        signupCaptcha.generate();
+        if (isTimeoutError(err, reqGuard)) {
+          setSignupAlert("인증 서버 응답이 없습니다. 가입 신청이 접수되었는지 확인하지 못했어요. 잠시 후 로그인 탭에서 승인 상태를 확인하거나 helplus_kr@naver.com 으로 문의해 주세요." + (inAppBrowser ? IN_APP_HINT : ""));
+        } else if (isNetworkFailure(err)) {
+          setSignupAlert("가입 신청 접수 결과를 확인하지 못했습니다. (오류 코드: " + errorLabel(err) + ")" + (inAppBrowser ? IN_APP_HINT : "") + " 잠시 후 다시 시도하거나 helplus_kr@naver.com 으로 문의해 주세요.");
+        } else {
+          setSignupAlert(unexpectedErrorMessage(err, "가입 신청 접수") + " 잠시 후 다시 시도하거나 helplus_kr@naver.com 으로 문의해 주세요.");
+        }
+      });
+    });
+  }
+
+  function handleSignupResponse(out, emailRaw, name) {
+    if (!out.ok) {
+      setSignupLoading(false);
+      signupCaptcha.generate();
+      setSignupAlert(signupFailureMessage(out));
+      return;
+    }
+
+    /* Supabase Auth 가입 성공 → member_requests 에 '대기' 상태로 승인 신청을 저장합니다.
+       비밀번호는 Supabase Auth 가 해시 보관하며 member_requests 에는 저장하지 않습니다. */
+    var d = out.data || {};
+    if (!d.user && !d.id && !d.access_token) {
+      setSignupLoading(false);
+      signupCaptcha.generate();
+      setSignupAlert("회원가입 응답을 확인하지 못했습니다. 잠시 후 다시 시도하거나 helplus_kr@naver.com 으로 문의해 주세요.");
+      return;
+    }
+    var user = d.user || (d.id ? d : null);
+    if (user && Array.isArray(user.identities) && user.identities.length === 0) {
+      setSignupLoading(false);
+      signupCaptcha.generate();
+      setSignupAlert("이미 가입된 이메일입니다. 로그인 탭에서 로그인해 주세요.");
+      return;
+    }
+
+    var signupToken = d.access_token || "";
+    submitMemberRequest(signupToken, {
+      email: String(emailRaw || "").trim().toLowerCase(),
+      name: name,
+      status: "대기"
+    });
+  }
+
   signupForm.addEventListener("submit", function (e) {
     e.preventDefault();
     clearSignupFeedback();
@@ -1337,114 +1670,40 @@ ul { margin: 0; padding: 0; list-style: none; }
     }
 
     setSignupLoading(true);
-    var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, 15000);
+    var guard = startGuard(AUTH_TIMEOUT_MS);
 
-    fetch(base + "/auth/v1/signup", {
+    guardedFetch(guard, base + "/auth/v1/signup", {
       method: "POST",
       headers: {
         apikey: anonKey,
         "Content-Type": "application/json",
         Accept: "application/json"
       },
-      body: JSON.stringify({ email: email, password: pw, data: { name: name } }),
-      signal: controller.signal
+      body: JSON.stringify({ email: email, password: pw, data: { name: name } })
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         return { ok: res.ok, status: res.status, data: data || {} };
       });
     }).then(function (out) {
-      clearTimeout(timer);
-      var d = out.data || {};
-      if (!out.ok) {
-        setSignupLoading(false);
-        var code = String(d.error_code || d.code || "").toLowerCase();
-        var detail = d.msg || d.message || d.error_description || d.error || "";
-        if (typeof detail === "object" && detail) detail = detail.message || "";
-        detail = String(detail || "");
-        var low = detail.toLowerCase();
-        if (code === "user_already_exists" || code === "email_exists" ||
-            (low.indexOf("already") !== -1 && (low.indexOf("registered") !== -1 || low.indexOf("exists") !== -1))) {
-          setSignupAlert("이미 가입된 이메일입니다. 로그인 탭에서 로그인해 주세요.");
-        } else if (code === "weak_password" || low.indexOf("password should") !== -1 || low.indexOf("password is too weak") !== -1) {
-          setSignupAlert("비밀번호가 조건에 맞지 않습니다. 8자 이상의 비밀번호를 입력해 주세요." + (detail ? " (" + detail + ")" : ""));
-        } else if (code === "over_email_send_rate_limit" || low.indexOf("rate limit") !== -1 || out.status === 429) {
-          setSignupAlert("확인 메일 발송 한도를 넘었어요. 잠시 후(보통 1시간 이내) 다시 시도해 주세요." + (detail ? " (" + detail + ")" : ""));
-        } else if (code === "signup_disabled" || code === "email_provider_disabled" ||
-                   low.indexOf("signups not allowed") !== -1 || low.indexOf("signup is disabled") !== -1) {
-          setSignupAlert("현재 회원가입을 받고 있지 않습니다. 잠시 후 다시 시도해 주세요.");
-        } else if (code === "email_address_invalid" || code === "validation_failed" || low.indexOf("unable to validate email") !== -1) {
-          setSignupAlert("이메일 주소를 확인해 주세요. 올바른 형식의 이메일을 입력해 주세요.");
-        } else {
-          setSignupAlert("회원가입에 실패했습니다." + (detail ? " (" + detail + ")" : " (HTTP " + out.status + ")"));
-        }
-        return;
-      }
-
-      /* Supabase Auth 가입 성공 → member_requests 에 '대기' 상태로 승인 신청을 저장합니다.
-         비밀번호는 Supabase Auth 가 해시 보관하며 member_requests 에는 저장하지 않습니다. */
-      var user = d.user || (d.id ? d : null);
-      if (user && Array.isArray(user.identities) && user.identities.length === 0) {
+      stopGuard(guard);
+      try {
+        handleSignupResponse(out, email, name);
+      } catch (ex) {
         setSignupLoading(false);
         signupCaptcha.generate();
-        setSignupAlert("이미 가입된 이메일일 수 있습니다. 로그인 탭에서 로그인해 주세요.");
-        return;
+        setSignupAlert(unexpectedErrorMessage(ex, "회원가입"));
       }
-
-      var signupToken = d.access_token || "";
-      fetch(base + "/rest/v1/member_requests", {
-        method: "POST",
-        headers: {
-          apikey: anonKey,
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          Prefer: "return=minimal"
-        },
-        body: JSON.stringify({ email: email.toLowerCase(), name: name, status: "대기" }),
-        signal: controller.signal
-      }).then(function (res) {
-        return res.text().catch(function () { return ""; }).then(function (t) {
-          var j = {};
-          try { j = JSON.parse(t) || {}; } catch (e) { j = {}; }
-          return { ok: res.ok, status: res.status, data: j };
-        });
-      }).then(function (req) {
-        if (!req.ok) {
-          var rcode = String(req.data.code || "").toUpperCase();
-          var rdetail = req.data.message || req.data.hint || req.data.details || "";
-          finishSignupSession(signupToken, function () {
-            setSignupLoading(false);
-            signupCaptcha.generate();
-            if (req.status === 409 || rcode === "23505") {
-              setSignupAlert("이미 가입 신청된 이메일입니다. 관리자 승인을 기다려 주세요. 문의: helplus_kr@naver.com");
-            } else {
-              setSignupAlert("가입 신청 접수에 실패했습니다." + (rdetail ? " (" + rdetail + ")" : " (HTTP " + req.status + ")") + " 잠시 후 다시 시도하거나 helplus_kr@naver.com 으로 문의해 주세요.");
-            }
-          });
-          return;
-        }
-
-        /* 승인 대기 접수 완료 — 세션이 내려왔더라도 절대 저장하지 않고 즉시 로그아웃 */
-        finishSignupSession(signupToken, function () {
-          setSignupLoading(false);
-          signupPassword.value = "";
-          signupConfirm.value = "";
-          signupCaptcha.generate();
-          signupSuccess.hidden = false;
-        });
-      }).catch(function (err) {
-        finishSignupSession(signupToken, function () {
-          setSignupLoading(false);
-          signupCaptcha.generate();
-          if (err && err.name === "AbortError") setSignupAlert("인증 서버 응답이 없습니다. 가입 신청이 접수되었는지 확인하지 못했어요. 잠시 후 로그인 탭에서 승인 상태를 확인하거나 helplus_kr@naver.com 으로 문의해 주세요.");
-          else setSignupAlert("가입 신청 접수 결과를 확인하지 못했습니다. 잠시 후 다시 시도하거나 helplus_kr@naver.com 으로 문의해 주세요.");
-        });
-      });
-    }).catch(function (err) {
-      clearTimeout(timer);
+    }, function (err) {
+      stopGuard(guard);
       setSignupLoading(false);
-      if (err && err.name === "AbortError") setSignupAlert("인증 서버 응답이 없습니다. 잠시 후 다시 시도해 주세요.");
-      else setSignupAlert("인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요.");
+      signupCaptcha.generate();
+      if (isTimeoutError(err, guard)) {
+        setSignupAlert("인증 서버 응답이 없습니다. 잠시 후 다시 시도해 주세요." + (inAppBrowser ? IN_APP_HINT : ""));
+      } else if (isNetworkFailure(err)) {
+        setSignupAlert("인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요. (오류 코드: " + errorLabel(err) + ")" + (inAppBrowser ? IN_APP_HINT : ""));
+      } else {
+        setSignupAlert(unexpectedErrorMessage(err, "회원가입"));
+      }
     });
   });
 
@@ -1463,100 +1722,110 @@ ul { margin: 0; padding: 0; list-style: none; }
 
     setLoading(true);
 
-    var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, 15000);
+    var guard = startGuard(AUTH_TIMEOUT_MS);
 
-    fetch(base + "/auth/v1/token?grant_type=password", {
+    guardedFetch(guard, base + "/auth/v1/token?grant_type=password", {
       method: "POST",
       headers: {
         apikey: anonKey,
         "Content-Type": "application/json",
         Accept: "application/json"
       },
-      body: JSON.stringify({ email: email, password: password }),
-      signal: controller.signal
+      body: JSON.stringify({ email: email, password: password })
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
-        return { ok: res.ok, status: res.status, data: data };
+        return { ok: res.ok, status: res.status, data: data || {} };
       });
     }).then(function (out) {
-      clearTimeout(timer);
-      if (!out.ok || !out.data || !out.data.access_token) {
-        setLoading(false);
-        if (out.status === 400 || out.status === 401) {
-          showAlert("이메일 또는 비밀번호가 올바르지 않습니다.");
-        } else if (out.status === 422) {
-          showAlert("이메일 형식을 확인해 주세요.");
-        } else if (out.status === 429) {
-          showAlert("로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.");
-        } else {
-          var detail = out.data && (out.data.error_description || out.data.msg || out.data.message);
-          showAlert("로그인에 실패했습니다." + (detail ? " (" + detail + ")" : " (HTTP " + out.status + ")"));
-        }
-        return;
-      }
-
-      var d = out.data;
-      var expiresAt = d.expires_at ? Number(d.expires_at) * 1000 : Date.now() + (Number(d.expires_in) || 3600) * 1000;
-      var sessionEmail = (d.user && d.user.email) || email;
-      var metaName = (d.user && d.user.user_metadata && d.user.user_metadata.name) ? String(d.user.user_metadata.name).trim() : "";
-      var session = {
-        access_token: d.access_token,
-        refresh_token: d.refresh_token || null,
-        expires_at: expiresAt,
-        email: sessionEmail,
-        name: metaName
-      };
-
-      function persistSessionAndGo() {
-        try {
-          if (keepSignedIn.checked) {
-            localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-            sessionStorage.removeItem(SESSION_KEY);
-          } else {
-            sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-            localStorage.removeItem(SESSION_KEY);
-          }
-        } catch (err) {
+      stopGuard(guard);
+      try {
+        if (!out.ok || !out.data || !out.data.access_token) {
           setLoading(false);
-          showAlert("브라우저 저장소에 세션을 저장할 수 없습니다. 시크릿 모드 설정을 확인해 주세요.");
+          if (out.status === 400 || out.status === 401) {
+            showAlert("이메일 또는 비밀번호가 올바르지 않습니다.");
+          } else if (out.status === 422) {
+            showAlert("이메일 형식을 확인해 주세요.");
+          } else if (out.status === 429) {
+            showAlert("로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.");
+          } else {
+            var detail = out.data && (out.data.error_description || out.data.msg || out.data.message);
+            if (typeof detail === "object" && detail) detail = detail.message || "";
+            if (!detail && out.data && out.data.error_code) detail = out.data.error_code;
+            showAlert("로그인에 실패했습니다." + (detail ? " (" + detail + ")" : " (HTTP " + out.status + ")"));
+          }
           return;
         }
-        window.location.replace(destinationFor(session.email));
-      }
 
-      function rejectLogin(msg) {
-        /* 승인되지 않은 로그인: 세션을 저장하지 않고 발급된 토큰도 즉시 폐기합니다. */
-        logoutToken(d.access_token).then(function () { clearSession(); }, function () { clearSession(); });
-        clearSession();
-        setLoading(false);
-        loginCaptcha.generate();
-        showAlert(msg);
-      }
+        var d = out.data;
+        var expiresAt = d.expires_at ? Number(d.expires_at) * 1000 : Date.now() + (Number(d.expires_in) || 3600) * 1000;
+        var sessionEmail = (d.user && d.user.email) || email;
+        var metaName = (d.user && d.user.user_metadata && d.user.user_metadata.name) ? String(d.user.user_metadata.name).trim() : "";
+        var session = {
+          access_token: d.access_token,
+          refresh_token: d.refresh_token || null,
+          expires_at: expiresAt,
+          email: sessionEmail,
+          name: metaName
+        };
 
-      /* 1) 대표 관리자 이메일 → 승인 테이블 조회 없이 바로 admin.html */
-      if (isAdminEmail(sessionEmail)) {
-        if (!session.name) session.name = "관리자";
-        persistSessionAndGo();
-        return;
-      }
+        function persistSessionAndGo() {
+          try {
+            if (keepSignedIn.checked) {
+              localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+              sessionStorage.removeItem(SESSION_KEY);
+            } else {
+              sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+              localStorage.removeItem(SESSION_KEY);
+            }
+          } catch (err) {
+            setLoading(false);
+            showAlert("브라우저 저장소에 세션을 저장할 수 없습니다. 시크릿 모드 설정을 확인해 주세요.");
+            return;
+          }
+          window.location.replace(destinationFor(session.email));
+        }
 
-      /* 2) 일반 회원 → member_requests 의 최신 승인 상태를 확인한 뒤 승인된 경우에만 로그인 */
-      fetchMemberRecord(sessionEmail, d.access_token).then(function (rec) {
-        if (rec && rec.status === "승인") {
-          if (!session.name) session.name = rec.name || String(sessionEmail).split("@")[0];
+        function rejectLogin(msg) {
+          /* 승인되지 않은 로그인: 세션을 저장하지 않고 발급된 토큰도 즉시 폐기합니다. */
+          logoutToken(d.access_token).then(function () { clearSession(); }, function () { clearSession(); });
+          clearSession();
+          setLoading(false);
+          loginCaptcha.generate();
+          showAlert(msg);
+        }
+
+        /* 1) 대표 관리자 이메일 → 승인 테이블 조회 없이 바로 admin.html */
+        if (isAdminEmail(sessionEmail)) {
+          if (!session.name) session.name = "관리자";
           persistSessionAndGo();
           return;
         }
-        if (rec === null) { rejectLogin("가입 승인 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요."); return; }
-        if (rec.status === "거절") { rejectLogin("가입 승인이 거절되었습니다. 문의: helplus_kr@naver.com"); return; }
-        rejectLogin("관리자 승인 대기 중입니다. 승인 완료 후 로그인할 수 있어요.");
-      });
-    }).catch(function (err) {
-      clearTimeout(timer);
+
+        /* 2) 일반 회원 → member_requests 의 최신 승인 상태를 확인한 뒤 승인된 경우에만 로그인 */
+        fetchMemberRecord(sessionEmail, d.access_token).then(function (rec) {
+          try {
+            if (rec && rec.status === "승인") {
+              if (!session.name) session.name = rec.name || String(sessionEmail).split("@")[0];
+              persistSessionAndGo();
+              return;
+            }
+            if (rec === null) { rejectLogin("가입 승인 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요."); return; }
+            if (rec.status === "거절") { rejectLogin("가입 승인이 거절되었습니다. 문의: helplus_kr@naver.com"); return; }
+            rejectLogin("관리자 승인 대기 중입니다. 승인 완료 후 로그인할 수 있어요.");
+          } catch (ex2) {
+            setLoading(false);
+            loginCaptcha.generate();
+            showAlert(unexpectedErrorMessage(ex2, "로그인"));
+          }
+        });
+      } catch (ex) {
+        setLoading(false);
+        showAlert(unexpectedErrorMessage(ex, "로그인"));
+      }
+    }, function (err) {
+      stopGuard(guard);
       setLoading(false);
-      if (err && err.name === "AbortError") showAlert("인증 서버 응답이 없습니다. 잠시 후 다시 시도해 주세요.");
-      else showAlert("인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요.");
+      showAlert(fetchFailureMessage(err, guard, "인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요."));
     });
   });
 })();
