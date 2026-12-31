@@ -200,7 +200,118 @@ from (values
 where not exists (select 1 from public.notices);
 
 -- ----------------------------------------------------------------------------
+-- 6) 고객의 소리 (voc) — 누구나 읽기·작성(로그인 없음), 관리자(authenticated)만 수정·삭제
+-- ----------------------------------------------------------------------------
+create table if not exists public.voc (
+  id          bigint generated always as identity primary key,
+  cat         text not null default '제안',
+  title       text not null,
+  author      text not null default '익명',
+  body        text not null default '',
+  status      text not null default '접수',
+  reply       text not null default '',
+  replied_at  timestamptz,
+  published   boolean not null default true,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  constraint voc_cat_check check (cat in ('칭찬', '제안', '불편', '기타')),
+  constraint voc_status_check check (status in ('접수', '확인중', '답변완료'))
+);
+
+create index if not exists voc_published_created_idx
+  on public.voc (published, created_at desc);
+create index if not exists voc_status_idx
+  on public.voc (status);
+
+drop trigger if exists voc_set_updated_at on public.voc;
+create trigger voc_set_updated_at
+  before update on public.voc
+  for each row execute function public.set_updated_at();
+
+alter table public.voc enable row level security;
+
+-- 공개(anon 포함 누구나): published = true 인 의견만 SELECT
+drop policy if exists "voc_public_read_published" on public.voc;
+create policy "voc_public_read_published"
+  on public.voc
+  for select
+  to anon, authenticated
+  using (published = true);
+
+-- 공개(anon 포함 누구나): 의견 접수(INSERT) — 로그인 불필요
+drop policy if exists "voc_public_insert" on public.voc;
+create policy "voc_public_insert"
+  on public.voc
+  for insert
+  to anon, authenticated
+  with check (true);
+
+-- 관리자(authenticated): ALL (숨김 의견 조회·답변·상태 변경·삭제)
+drop policy if exists "voc_admin_all" on public.voc;
+create policy "voc_admin_all"
+  on public.voc
+  for all
+  to authenticated
+  using (true)
+  with check (true);
+
+-- ----------------------------------------------------------------------------
+-- 7) 고객의 소리 댓글 (voc_comments) — 누구나 로그인 없이 읽기·작성
+-- ----------------------------------------------------------------------------
+create table if not exists public.voc_comments (
+  id          bigint generated always as identity primary key,
+  voc_id      bigint not null references public.voc(id) on delete cascade,
+  author      text not null default '익명',
+  body        text not null,
+  published   boolean not null default true,
+  created_at  timestamptz not null default now()
+);
+
+create index if not exists voc_comments_voc_created_idx
+  on public.voc_comments (voc_id, created_at asc);
+create index if not exists voc_comments_published_idx
+  on public.voc_comments (published);
+
+alter table public.voc_comments enable row level security;
+
+-- 공개(anon 포함 누구나): published = true 인 댓글만 SELECT
+drop policy if exists "voc_comments_public_read_published" on public.voc_comments;
+create policy "voc_comments_public_read_published"
+  on public.voc_comments
+  for select
+  to anon, authenticated
+  using (published = true);
+
+-- 공개(anon 포함 누구나): 댓글 작성(INSERT) — 로그인 불필요
+drop policy if exists "voc_comments_public_insert" on public.voc_comments;
+create policy "voc_comments_public_insert"
+  on public.voc_comments
+  for insert
+  to anon, authenticated
+  with check (true);
+
+-- 관리자(authenticated): ALL (숨김 댓글 조회·숨김/공개·삭제)
+drop policy if exists "voc_comments_admin_all" on public.voc_comments;
+create policy "voc_comments_admin_all"
+  on public.voc_comments
+  for all
+  to authenticated
+  using (true)
+  with check (true);
+
+-- ----------------------------------------------------------------------------
+-- 8) voc / voc_comments 권한 보강
+-- ----------------------------------------------------------------------------
+grant select, insert on public.voc to anon, authenticated;
+grant insert, update, delete on public.voc to authenticated;
+grant select, insert on public.voc_comments to anon, authenticated;
+grant insert, update, delete on public.voc_comments to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+-- ----------------------------------------------------------------------------
 -- 연결 확인용 (참고)
 --   select * from public.notices order by date desc;
 --   select * from public.inquiries order by created_at desc;
+--   select * from public.voc order by created_at desc;
+--   select * from public.voc_comments order by created_at desc;
 -- ----------------------------------------------------------------------------

@@ -31,6 +31,15 @@
     provider: "supabase",  // Phase 2: "supabase" (또는 "formspree")
     endpoint: null,        // Phase 2(Formspree 등): https://formspree.io/f/...
     supabaseUrl: "https://zsavohndazyovfzprwtr.supabase.co",
-    supabaseAnonKey: "sb_publishable_SH3m1XETMaFY-5HfpmEwkw_vRFXSrmV"
+    supabaseAnonKey: "sb_publishable_SH3m1XETMaFY-5HfpmEwkw_vRFXSrmV",
+
+    /* 패밀리 사이트 (index.html 푸터 "패밀리 사이트" 패널) — 새 블로그·SNS 링크는
+       아래 배열에 한 줄만 추가하면 홈페이지에 바로 반영됩니다.
+       icon: "kakao" | "blog" | "instagram" | "youtube" | "naver" | (기본값: 지구본) */
+    familySites: [
+      { name: "KPSC 네이버 블로그", desc: "KPSC 소식과 이용 안내", url: "https://blog.naver.com/helplus_kr", icon: "blog" },
+      { name: "KPSC 인스타그램", desc: "@official.helplus.kr", url: "https://www.instagram.com/official.helplus.kr/", icon: "instagram" },
+      { name: "KPSC브랜드톡 (카카오톡 채널)", desc: "실시간 1:1 상담 채널", url: "http://pf.kakao.com/_KmtfX", icon: "kakao" }
+    ]
   };
 })();

@@ -575,6 +575,93 @@ ul { margin: 0; padding: 0; list-style: none; }
 .badge-guide { background: var(--navy-050); color: var(--navy-700); }
 .notice-empty { padding: 48px 24px; text-align: center; color: var(--ink-3); font-size: 15px; line-height: 1.7; }
 
+/* ============ Voice of Customer (고객의 소리) ============ */
+.voc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; max-width: none; }
+.voc-head > div:first-child { max-width: 760px; }
+.voc-head-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.voc-head-actions .btn { min-height: 48px; padding: 0 22px; border-radius: 12px; }
+.voc-head-actions .btn svg { width: 18px; height: 18px; }
+.voc-banner { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 18px; padding: 14px 16px; border-radius: 12px; background: var(--teal-050); border: 1px solid #B9E3DB; color: var(--teal-dark); font-size: 14.5px; font-weight: 700; line-height: 1.6; }
+.voc-banner.is-error { background: #FDF1EF; border-color: #F2C4BC; color: #9C2C1E; }
+.voc-table thead th.col-v-cat { width: 104px; }
+.voc-table thead th.col-v-author { width: 132px; }
+.voc-table thead th.col-v-date { width: 132px; }
+.voc-table thead th.col-v-status { width: 116px; text-align: center; }
+.voc-table td.author-cell { color: var(--ink-2); font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voc-table td.status-cell { text-align: center; }
+.voc-table td.title-cell { overflow: hidden; }
+.voc-title-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.voc-table td.title-cell .voc-title-text { flex: 1; min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge-voc-praise { background: #E7F6EC; color: #1E7A43; }
+.badge-voc-suggest { background: var(--teal-050); color: var(--teal-dark); }
+.badge-voc-complain { background: #FDECEA; color: #B33626; }
+.badge-voc-etc { background: var(--navy-050); color: var(--navy-700); }
+.voc-status { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.voc-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.voc-status.st-received { background: #FFF1E3; color: #A9560B; }
+.voc-status.st-checking { background: #E8F0FE; color: #2456A6; }
+.voc-status.st-done { background: var(--teal-050); color: var(--teal-dark); }
+.voc-loading { padding: 48px 24px; text-align: center; color: var(--ink-3); font-size: 15px; line-height: 1.7; }
+.voc-reply { margin: 0 32px 26px; padding: 20px 22px; border-radius: 14px; background: var(--teal-050); border: 1px solid #B9E3DB; }
+.voc-reply-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.voc-reply-head strong { font-size: 15px; font-weight: 800; color: var(--teal-dark); }
+.voc-reply-head span { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.voc-reply p { font-size: 15.5px; line-height: 1.8; color: var(--ink); white-space: pre-line; }
+.voc-form-body { display: grid; gap: 16px; }
+.voc-form-body .form-row { gap: 16px; }
+.voc-form-body .field { margin-bottom: 0; }
+.voc-form-body .field label small { font-size: 12.5px; font-weight: 600; color: var(--ink-3); margin-left: 2px; }
+.voc-form-body .field textarea { min-height: 160px; }
+.voc-form-note { font-size: 13.5px; color: var(--ink-2); line-height: 1.65; padding: 12px 14px; background: var(--mist); border-radius: 10px; border: 1px solid var(--line); }
+.voc-form-error { font-size: 13.5px; font-weight: 700; color: #B33626; line-height: 1.6; padding: 11px 13px; background: #FDF1EF; border: 1px solid #F2C4BC; border-radius: 10px; white-space: normal; }
+.voc-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.voc-form-count { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.voc-form-btns { display: flex; gap: 8px; }
+.voc-comment-count { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 2px 8px; border-radius: 999px; background: var(--navy-050); color: var(--navy-700); font-size: 12px; font-weight: 800; vertical-align: middle; white-space: nowrap; }
+.voc-comments { margin: 0 32px 28px; padding: 20px 22px 22px; border-radius: 14px; background: var(--mist); border: 1px solid var(--line); }
+.voc-comment-list { display: grid; gap: 10px; }
+.voc-comments-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.voc-comments-head strong { font-size: 15.5px; font-weight: 800; color: var(--navy); }
+.voc-comments-head strong span { color: var(--teal-dark); font-variant-numeric: tabular-nums; }
+.voc-comments-hint { font-size: 12.5px; color: var(--ink-3); }
+.voc-comment-item { padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 11px; }
+.voc-comment-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.voc-comment-author { font-size: 13.5px; font-weight: 800; color: var(--navy); }
+.voc-comment-date { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.voc-comment-text { font-size: 14.5px; line-height: 1.7; color: var(--ink-2); white-space: pre-line; word-break: break-word; }
+.voc-comment-empty { padding: 14px 4px; font-size: 13.5px; color: var(--ink-3); text-align: center; }
+.voc-comment-error { margin-top: 8px; font-size: 13px; font-weight: 700; color: #B33626; line-height: 1.55; }
+.voc-comment-feedback { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--teal-dark); line-height: 1.55; }
+.voc-comment-form { display: grid; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line-strong); }
+.voc-comments .voc-comment-form .form-row { grid-template-columns: 1fr; gap: 10px; }
+.voc-comments .voc-comment-form .field { margin-bottom: 0; gap: 5px; }
+.voc-comments .voc-comment-form .field label { font-size: 13px; }
+.voc-comments .voc-comment-form .field label small { font-size: 12px; font-weight: 600; color: var(--ink-3); margin-left: 2px; }
+.voc-comments .voc-comment-form .field input { height: 42px; padding: 8px 12px; font-size: 14.5px; }
+.voc-comments .voc-comment-form .field textarea { min-height: 76px; padding: 10px 12px; font-size: 14.5px; }
+.voc-comment-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* ============ Footer: family sites ============ */
+.footer-family { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px 20px; flex-wrap: wrap; padding: 22px 0 0; border-top: 1px solid rgba(255, 255, 255, 0.10); margin-bottom: 22px; }
+.family-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.family-title { font-size: 13.5px; font-weight: 800; letter-spacing: 0.1em; color: #fff; }
+.family-hint { font-size: 13px; color: #8FA5BC; }
+.family-toggle { display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 16px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.06); color: #E3EDF7; font-size: 14.5px; font-weight: 700; white-space: nowrap; transition: background 0.15s, border-color 0.15s; }
+.family-toggle:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.42); }
+.family-toggle svg { width: 17px; height: 17px; flex: none; color: var(--teal-bright); }
+.family-toggle .chev { color: #9FB3C8; transition: transform 0.2s ease; }
+.family-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.family-panel { position: absolute; right: 0; bottom: calc(100% + 12px); width: 340px; max-width: calc(100vw - 32px); background: #122B47; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; box-shadow: 0 24px 60px rgba(2, 8, 16, 0.55); padding: 10px; z-index: 70; }
+.family-panel ul { display: grid; gap: 4px; }
+.family-panel a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; color: #EAF2FB; font-size: 14.5px; font-weight: 700; line-height: 1.35; transition: background 0.12s; }
+.family-panel a:hover { background: rgba(255, 255, 255, 0.08); }
+.family-icon { width: 34px; height: 34px; border-radius: 9px; background: rgba(44, 197, 168, 0.14); color: var(--teal-bright); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.family-icon svg { width: 18px; height: 18px; }
+.family-text { display: flex; flex-direction: column; min-width: 0; }
+.family-text small { font-size: 12px; font-weight: 500; color: #9FB3C8; margin-top: 1px; }
+.family-ext { margin-left: auto; width: 15px; height: 15px; color: #7E94AB; flex: none; }
+.family-empty { padding: 14px 12px; font-size: 13.5px; color: #9FB3C8; text-align: center; }
+
 /* ============ Contact ============ */
 .contact-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: start; }
 .contact-info .band-head { margin-bottom: 32px; }
@@ -814,6 +901,30 @@ ul { margin: 0; padding: 0; list-style: none; }
   .notice-tools { width: 100%; }
   .notice-search { flex: 1 1 auto; min-width: 0; }
   .notice-search input { width: 100%; }
+  .voc-head { align-items: stretch; gap: 18px; }
+  .voc-head-actions { width: 100%; }
+  .voc-head-actions .btn { width: 100%; }
+  .voc-table thead th, .voc-table td { padding-left: 8px; padding-right: 8px; }
+  .voc-table thead th.col-v-cat { width: 62px; }
+  .voc-table thead th.col-v-author, .voc-table td.author-cell { display: none; }
+  .voc-table thead th.col-v-date { width: 84px; text-align: right; }
+  .voc-table td.date-cell { text-align: right; padding-left: 8px; padding-right: 8px; }
+  .voc-table thead th.col-v-status { width: 74px; }
+  .voc-status { padding: 3px 8px; font-size: 11.5px; gap: 4px; }
+  .voc-status::before { width: 5px; height: 5px; }
+  .voc-title-wrap { align-items: flex-start; }
+  .voc-table td.title-cell .voc-title-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.45; }
+  .voc-comment-count { padding: 2px 6px; font-size: 10.5px; }
+  .voc-reply { margin: 0 22px 22px; padding: 16px 16px; }
+  .voc-comments { margin: 0 22px 22px; padding: 16px 14px 16px; }
+  .voc-comments-head { align-items: flex-start; flex-direction: column; gap: 2px; }
+  .voc-comment-form-foot { flex-wrap: wrap; }
+  .footer-family { align-items: flex-start; flex-direction: column; }
+  .family-toggle { width: 100%; justify-content: center; }
+  .family-panel { left: 0; right: auto; width: 100%; }
+  .voc-form-foot { flex-direction: column-reverse; align-items: stretch; }
+  .voc-form-btns { display: grid; grid-template-columns: 1fr 1fr; }
+  .voc-form-btns .btn { min-height: 46px; }
   .faq-q { padding: 18px 18px; font-size: 15.5px; }
   .faq-q-text { gap: 10px; }
   .faq-a-content { padding: 0 18px 20px 18px; }
@@ -863,6 +974,7 @@ ul { margin: 0; padding: 0; list-style: none; }
       <a href="#travel">KPSC여행사</a>
       <a href="#process">상담 안내</a>
       <a href="#notices">공지사항</a>
+      <a href="#voc">고객의 소리</a>
       <a href="#contact">문의하기</a>
     </nav>
 
@@ -887,6 +999,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   <a href="#process">상담 안내 <span>GUIDE</span></a>
   <a href="#faq">자주 묻는 질문 <span>FAQ</span></a>
   <a href="#notices">공지사항 <span>NOTICE</span></a>
+  <a href="#voc">고객의 소리 <span>VOC</span></a>
   <a href="#contact">문의하기 <span>CONTACT</span></a>
   <a class="btn btn-primary" href="#contact">1:1 문의하기</a>
 </div>
@@ -1356,6 +1469,64 @@ ul { margin: 0; padding: 0; list-style: none; }
     </div>
   </section>
 
+  <!-- ================= Voice of Customer (고객의 소리) ================= -->
+  <section class="band band-white" id="voc">
+    <div class="container">
+      <div class="band-head voc-head reveal">
+        <div>
+          <div class="eyebrow">Voice of Customer</div>
+          <h2>고객의 소리</h2>
+          <p>칭찬·제안·불편 사항 등 무엇이든 편하게 남겨 주세요. 대표가 직접 확인하고 답변드립니다.</p>
+        </div>
+        <div class="voc-head-actions">
+          <button type="button" class="btn btn-primary" id="vocOpenWrite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14.5 7.5l3 3"/></svg>
+            의견 남기기
+          </button>
+        </div>
+      </div>
+
+      <div class="voc-banner" id="vocBanner" role="status" aria-live="polite" hidden></div>
+
+      <div class="notice-bar reveal">
+        <div class="tabs" role="tablist" aria-label="고객의 소리 분류" id="vocTabs">
+          <button type="button" class="tab" role="tab" aria-selected="true" data-vfilter="전체">전체</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-vfilter="칭찬">칭찬</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-vfilter="제안">제안</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-vfilter="불편">불편</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-vfilter="기타">기타</button>
+        </div>
+        <div class="notice-tools">
+          <div class="notice-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="vocSearch" placeholder="고객의 소리 검색 (제목·내용)" aria-label="고객의 소리 검색" autocomplete="off">
+            <button type="button" class="search-clear" id="vocSearchClear" aria-label="검색어 지우기" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <div class="notice-count" id="vocCount" role="status" aria-live="polite">전체 <b>0</b>건</div>
+        </div>
+      </div>
+
+      <div class="notice-table-wrap reveal">
+        <table class="notice-table voc-table" aria-label="고객의 소리 목록">
+          <thead>
+            <tr>
+              <th class="col-v-cat" scope="col">구분</th>
+              <th class="col-v-title" scope="col">제목</th>
+              <th class="col-v-author" scope="col">작성자</th>
+              <th class="col-v-date" scope="col">등록일</th>
+              <th class="col-v-status" scope="col">상태</th>
+            </tr>
+          </thead>
+          <tbody id="vocListBody"></tbody>
+        </table>
+        <div class="voc-loading" id="vocLoading">고객의 소리를 불러오는 중…</div>
+        <div class="notice-empty" id="vocEmpty" hidden>아직 등록된 의견이 없습니다. 첫 번째 고객의 소리를 남겨 주세요.</div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= Contact ================= -->
   <section class="band band-white" id="contact">
     <div class="container">
@@ -1525,11 +1696,28 @@ ul { margin: 0; padding: 0; list-style: none; }
         <ul>
           <li><a href="#faq">자주 묻는 질문</a></li>
           <li><a href="#notices">공지사항</a></li>
+          <li><a href="#voc">고객의 소리</a></li>
           <li><a href="#contact">문의하기</a></li>
           <li><a href="mailto:helplus_kr@naver.com">helplus_kr@naver.com</a></li>
           <li><a href="http://pf.kakao.com/_KmtfX" target="_blank" rel="noopener noreferrer">KPSC브랜드톡 (카카오톡)</a></li>
           <li>월 ~ 토 09:00–18:00 (금·공휴일 휴무)</li>
         </ul>
+      </div>
+    </div>
+
+    <div class="footer-family" id="footerFamily">
+      <div class="family-head">
+        <span class="family-title">패밀리 사이트</span>
+        <span class="family-hint">KPSC 브랜드·블로그·SNS 바로가기</span>
+      </div>
+      <button type="button" class="family-toggle" id="familyToggle" aria-expanded="false" aria-controls="familyPanel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+        <span>패밀리 사이트 보기</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="family-panel" id="familyPanel" hidden>
+        <ul id="familyList"></ul>
+        <p class="family-empty" id="familyEmpty" hidden>등록된 패밀리 사이트가 없습니다.</p>
       </div>
     </div>
 
@@ -1564,6 +1752,123 @@ ul { margin: 0; padding: 0; list-style: none; }
       </div>
       <button type="button" class="btn btn-primary btn-sm" id="modalOk">확인</button>
     </div>
+  </div>
+</div>
+
+<!-- ================= VOC detail modal ================= -->
+<div class="modal-backdrop" id="vocModal" role="dialog" aria-modal="true" aria-labelledby="vocModalTitle">
+  <div class="modal" role="document" id="vocModalBox">
+    <div class="modal-head">
+      <div>
+        <div class="modal-meta">
+          <span class="badge" id="vocModalCat">제안</span>
+          <span class="voc-status st-received" id="vocModalStatus">접수</span>
+          <span class="modal-date" id="vocModalDate"></span>
+          <span class="modal-pos" id="vocModalAuthor"></span>
+        </div>
+        <h3 id="vocModalTitle">고객의 소리</h3>
+      </div>
+      <button type="button" class="modal-close" id="vocModalClose" aria-label="고객의 소리 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="vocModalBody"></div>
+    <div class="voc-reply" id="vocModalReply" hidden>
+      <div class="voc-reply-head">
+        <strong>대표 답변</strong>
+        <span id="vocModalReplyDate"></span>
+      </div>
+      <p id="vocModalReplyText"></p>
+    </div>
+    <div class="voc-comments" id="vocComments">
+      <div class="voc-comments-head">
+        <strong>댓글 <span id="vocCommentCount">0</span></strong>
+        <span class="voc-comments-hint">누구나 로그인 없이 댓글을 남길 수 있습니다.</span>
+      </div>
+      <ul class="voc-comment-list" id="vocCommentList"></ul>
+      <p class="voc-comment-empty" id="vocCommentEmpty" hidden>아직 댓글이 없습니다. 첫 번째 댓글을 남겨 보세요.</p>
+      <p class="voc-comment-empty" id="vocCommentLoading" hidden>댓글을 불러오는 중…</p>
+      <p class="voc-comment-error" id="vocCommentLoadError" hidden></p>
+      <form class="voc-comment-form" id="vocCommentForm" novalidate>
+        <div class="form-row">
+          <div class="field" id="vocCommentFieldAuthor">
+            <label for="vocCommentAuthor">작성자 <small>(선택 · 미입력 시 익명)</small></label>
+            <input id="vocCommentAuthor" type="text" maxlength="30" placeholder="닉네임 또는 이름" autocomplete="off">
+          </div>
+          <div class="field" id="vocCommentFieldBody">
+            <label for="vocCommentBody">댓글 <span class="req">*</span></label>
+            <textarea id="vocCommentBody" maxlength="600" placeholder="댓글을 입력해 주세요. 개인 연락처는 적지 마세요." required></textarea>
+            <span class="field-error">댓글 내용을 입력해 주세요.</span>
+          </div>
+        </div>
+        <p class="voc-comment-error" id="vocCommentError" role="alert" hidden></p>
+        <p class="voc-comment-feedback" id="vocCommentFeedback" role="status" aria-live="polite" hidden></p>
+        <div class="voc-comment-form-foot">
+          <span class="voc-form-count" id="vocCommentCountLabel">0 / 600</span>
+          <button type="submit" class="btn btn-primary btn-sm" id="vocCommentSubmit">댓글 등록</button>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <div class="modal-nav">
+        <button type="button" class="btn btn-outline btn-sm" id="vocModalPrev">← 이전</button>
+        <button type="button" class="btn btn-outline btn-sm" id="vocModalNext">다음 →</button>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" id="vocModalOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= VOC write modal ================= -->
+<div class="modal-backdrop" id="vocWriteModal" role="dialog" aria-modal="true" aria-labelledby="vocWriteTitle">
+  <div class="modal" role="document">
+    <form id="vocForm" novalidate>
+      <div class="modal-head">
+        <div>
+          <div class="modal-meta"><span class="badge badge-guide">Voice of Customer</span></div>
+          <h3 id="vocWriteTitle">고객의 소리 남기기</h3>
+        </div>
+        <button type="button" class="modal-close" id="vocWriteClose" aria-label="작성 창 닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body voc-form-body">
+        <div class="form-row">
+          <div class="field" id="vocFieldCat">
+            <label for="vocCat">분류 <span class="req">*</span></label>
+            <select id="vocCat" required>
+              <option value="칭찬">칭찬</option>
+              <option value="제안" selected>제안</option>
+              <option value="불편">불편</option>
+              <option value="기타">기타</option>
+            </select>
+          </div>
+          <div class="field" id="vocFieldAuthor">
+            <label for="vocAuthor">작성자 <small>(선택 · 미입력 시 익명)</small></label>
+            <input id="vocAuthor" type="text" maxlength="30" placeholder="닉네임 또는 이름" autocomplete="off">
+          </div>
+        </div>
+        <div class="field" id="vocFieldTitle">
+          <label for="vocTitle">제목 <span class="req">*</span></label>
+          <input id="vocTitle" type="text" maxlength="100" placeholder="의견 제목을 입력해 주세요" autocomplete="off" required>
+          <span class="field-error">제목을 입력해 주세요.</span>
+        </div>
+        <div class="field" id="vocFieldBody">
+          <label for="vocBodyInput">내용 <span class="req">*</span></label>
+          <textarea id="vocBodyInput" maxlength="2000" placeholder="칭찬·제안·불편 사항 등 남기고 싶은 내용을 편하게 적어 주세요." required></textarea>
+          <span class="field-error">내용을 입력해 주세요.</span>
+        </div>
+        <p class="voc-form-note">개인 연락처는 적지 마세요. 답변이 필요한 비공개 문의는 1:1 문의를 이용해 주세요.</p>
+        <p class="voc-form-error" id="vocFormError" role="alert" hidden></p>
+      </div>
+      <div class="modal-foot voc-form-foot">
+        <span class="voc-form-count" id="vocBodyCount">0 / 2000</span>
+        <div class="voc-form-btns">
+          <button type="button" class="btn btn-outline btn-sm" id="vocWriteCancel">취소</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="vocWriteSubmit">등록하기</button>
+        </div>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -1972,7 +2277,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   var noticeCount = document.getElementById("noticeCount");
   var noticeSearch = document.getElementById("noticeSearch");
   var noticeSearchClear = document.getElementById("noticeSearchClear");
-  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("#notices .tab"));
   var modal = document.getElementById("noticeModal");
   var modalBox = document.getElementById("modalBox");
   var modalCat = document.getElementById("modalCat");
@@ -2178,6 +2483,653 @@ ul { margin: 0; padding: 0; list-style: none; }
     renderNotices();
   });
 
+  /* ---------- Voice of Customer (고객의 소리): 누구나 읽기·작성 가능 (로그인 없음) ---------- */
+  var VOC_CATS = ["칭찬", "제안", "불편", "기타"];
+  var VOC_STATUSES = ["접수", "확인중", "답변완료"];
+  var VOC = [];
+  var visibleVoc = [];
+  var vocLoaded = false;
+  var vocFilter = "전체";
+  var vocListBody = document.getElementById("vocListBody");
+  var vocLoading = document.getElementById("vocLoading");
+  var vocEmpty = document.getElementById("vocEmpty");
+  var vocCount = document.getElementById("vocCount");
+  var vocSearch = document.getElementById("vocSearch");
+  var vocSearchClear = document.getElementById("vocSearchClear");
+  var vocTabs = Array.prototype.slice.call(document.querySelectorAll("#vocTabs .tab"));
+  var vocBanner = document.getElementById("vocBanner");
+  var vocModal = document.getElementById("vocModal");
+  var vocModalBox = document.getElementById("vocModalBox");
+  var vocModalCat = document.getElementById("vocModalCat");
+  var vocModalStatus = document.getElementById("vocModalStatus");
+  var vocModalDate = document.getElementById("vocModalDate");
+  var vocModalAuthor = document.getElementById("vocModalAuthor");
+  var vocModalTitle = document.getElementById("vocModalTitle");
+  var vocModalBody = document.getElementById("vocModalBody");
+  var vocModalReply = document.getElementById("vocModalReply");
+  var vocModalReplyDate = document.getElementById("vocModalReplyDate");
+  var vocModalReplyText = document.getElementById("vocModalReplyText");
+  var vocModalPrev = document.getElementById("vocModalPrev");
+  var vocModalNext = document.getElementById("vocModalNext");
+  var currentVocId = null;
+  var lastVocFocus = null;
+  var vocWriteModal = document.getElementById("vocWriteModal");
+  var vocForm = document.getElementById("vocForm");
+  var vocCat = document.getElementById("vocCat");
+  var vocAuthorInput = document.getElementById("vocAuthor");
+  var vocTitleInput = document.getElementById("vocTitle");
+  var vocBodyInput = document.getElementById("vocBodyInput");
+  var vocFormError = document.getElementById("vocFormError");
+  var vocWriteSubmit = document.getElementById("vocWriteSubmit");
+  var vocCommentCount = document.getElementById("vocCommentCount");
+  var vocCommentList = document.getElementById("vocCommentList");
+  var vocCommentEmpty = document.getElementById("vocCommentEmpty");
+  var vocCommentLoading = document.getElementById("vocCommentLoading");
+  var vocCommentLoadError = document.getElementById("vocCommentLoadError");
+  var vocCommentForm = document.getElementById("vocCommentForm");
+  var vocCommentAuthor = document.getElementById("vocCommentAuthor");
+  var vocCommentBody = document.getElementById("vocCommentBody");
+  var vocCommentError = document.getElementById("vocCommentError");
+  var vocCommentFeedback = document.getElementById("vocCommentFeedback");
+  var vocCommentSubmit = document.getElementById("vocCommentSubmit");
+  var vocCommentCountLabel = document.getElementById("vocCommentCountLabel");
+  var vocCommentCounts = {};
+  var vocCommentSubmitting = false;
+  var vocCommentReqId = 0;
+  var vocSubmitting = false;
+
+  var vocDtf;
+  try {
+    vocDtf = new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+    });
+  } catch (e) { vocDtf = null; }
+
+  function vocDate(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+    if (!vocDtf) return d.toISOString().slice(0, 10);
+    var parts = {};
+    vocDtf.formatToParts(d).forEach(function (p) { parts[p.type] = p.value; });
+    return parts.year + "-" + parts.month + "-" + parts.day;
+  }
+  function vocCatClass(cat) {
+    if (cat === "칭찬") return "badge badge-voc-praise";
+    if (cat === "불편") return "badge badge-voc-complain";
+    if (cat === "기타") return "badge badge-voc-etc";
+    return "badge badge-voc-suggest";
+  }
+  function vocStatusClass(status) {
+    if (status === "답변완료") return "voc-status st-done";
+    if (status === "확인중") return "voc-status st-checking";
+    return "voc-status st-received";
+  }
+  function showVocBanner(msg, isError) {
+    if (!vocBanner) return;
+    vocBanner.textContent = msg;
+    vocBanner.classList.toggle("is-error", !!isError);
+    vocBanner.hidden = false;
+  }
+  function hideVocBanner() { if (vocBanner) vocBanner.hidden = true; }
+
+  function loadVoc() {
+    var cfg = window.KPSC_BACKEND;
+    if (!cfg || !cfg.enabled || cfg.provider !== "supabase" || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+      vocLoading.hidden = true;
+      vocEmpty.hidden = false;
+      vocEmpty.textContent = "지금은 고객의 소리를 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.";
+      return Promise.resolve();
+    }
+    vocLoading.hidden = false;
+    vocEmpty.hidden = true;
+    /* Supabase REST: 공개(published=true)된 의견을 최신순으로 조회 (누구나 읽기 가능) */
+    var url = cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/voc?select=id,cat,title,author,body,status,reply,replied_at,published,created_at&published=eq.true&order=created_at.desc,id.desc";
+    return fetch(url, {
+      headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, Accept: "application/json" }
+    }).then(function (r) {
+      if (!r.ok) throw new Error("voc " + r.status);
+      return r.json();
+    }).then(function (rows) {
+      VOC = (rows || []).map(function (row) {
+        return {
+          id: Number(row.id),
+          cat: VOC_CATS.indexOf(row.cat) !== -1 ? row.cat : "기타",
+          title: row.title || "",
+          author: row.author || "익명",
+          body: row.body || "",
+          status: VOC_STATUSES.indexOf(row.status) !== -1 ? row.status : "접수",
+          reply: row.reply || "",
+          replied_at: row.replied_at || null,
+          created_at: row.created_at || null
+        };
+      });
+      vocLoaded = true;
+      vocLoading.hidden = true;
+      renderVoc();
+      loadVocCommentCounts();
+    }).catch(function () {
+      vocLoaded = false;
+      vocLoading.hidden = true;
+      vocEmpty.hidden = false;
+      vocEmpty.textContent = "고객의 소리를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.";
+    });
+  }
+
+  function getVisibleVoc() {
+    var q = vocSearch.value.trim().toLowerCase();
+    return VOC.filter(function (v) {
+      if (vocFilter !== "전체" && v.cat !== vocFilter) return false;
+      if (!q) return true;
+      return (v.title + " " + v.body + " " + v.author + " " + v.cat).toLowerCase().indexOf(q) !== -1;
+    });
+  }
+  function renderVocCountPill(count, q) {
+    vocCount.textContent = "";
+    if (q) {
+      var qs = q.length > 12 ? q.slice(0, 12) + "…" : q;
+      vocCount.appendChild(document.createTextNode("‘" + qs + "’ "));
+    } else {
+      vocCount.appendChild(document.createTextNode(vocFilter === "전체" ? "전체 " : vocFilter + " "));
+    }
+    var b = document.createElement("b");
+    b.textContent = String(count);
+    vocCount.appendChild(b);
+    vocCount.appendChild(document.createTextNode("건"));
+  }
+  function renderVoc() {
+    var q = vocSearch.value.trim();
+    var ql = q.toLowerCase();
+    visibleVoc = getVisibleVoc();
+
+    vocListBody.textContent = "";
+    visibleVoc.forEach(function (v) {
+      var tr = document.createElement("tr");
+      tr.setAttribute("tabindex", "0");
+      tr.setAttribute("role", "button");
+      tr.setAttribute("aria-label", v.title + " 상세 보기");
+      tr.dataset.id = String(v.id);
+
+      var tdCat = document.createElement("td");
+      var badge = document.createElement("span");
+      badge.className = vocCatClass(v.cat);
+      badge.textContent = v.cat;
+      tdCat.appendChild(badge);
+      tr.appendChild(tdCat);
+
+      var tdTitle = document.createElement("td");
+      tdTitle.className = "title-cell";
+      var titleWrap = document.createElement("div");
+      titleWrap.className = "voc-title-wrap";
+      var titleSpan = document.createElement("span");
+      titleSpan.className = "voc-title-text";
+      appendHighlighted(titleSpan, v.title, ql);
+      titleWrap.appendChild(titleSpan);
+      var cCnt = vocCommentCounts[v.id] || 0;
+      if (cCnt > 0) {
+        var cBadge = document.createElement("span");
+        cBadge.className = "voc-comment-count";
+        cBadge.setAttribute("aria-label", "댓글 " + cCnt + "개");
+        cBadge.textContent = "댓글 " + cCnt;
+        titleWrap.appendChild(cBadge);
+      }
+      tdTitle.appendChild(titleWrap);
+      tr.appendChild(tdTitle);
+
+      var tdAuthor = document.createElement("td");
+      tdAuthor.className = "author-cell";
+      tdAuthor.textContent = v.author || "익명";
+      tr.appendChild(tdAuthor);
+
+      var tdDate = document.createElement("td");
+      tdDate.className = "date-cell";
+      tdDate.textContent = vocDate(v.created_at);
+      tr.appendChild(tdDate);
+
+      var tdStatus = document.createElement("td");
+      tdStatus.className = "status-cell";
+      var st = document.createElement("span");
+      st.className = vocStatusClass(v.status);
+      st.textContent = v.status;
+      tdStatus.appendChild(st);
+      tr.appendChild(tdStatus);
+
+      vocListBody.appendChild(tr);
+    });
+
+    if (vocLoaded) {
+      vocEmpty.hidden = visibleVoc.length !== 0;
+      if (visibleVoc.length === 0) {
+        if (q) vocEmpty.textContent = "‘" + q + "’에 해당하는 고객의 소리가 없습니다. 다른 검색어를 입력해 보세요.";
+        else if (vocFilter !== "전체") vocEmpty.textContent = "해당 분류의 고객의 소리가 없습니다.";
+        else vocEmpty.textContent = "아직 등록된 의견이 없습니다. 첫 번째 고객의 소리를 남겨 주세요.";
+      }
+    }
+    renderVocCountPill(visibleVoc.length, q);
+    vocSearchClear.hidden = q.length === 0;
+  }
+
+  function findVocIndex(id) {
+    for (var i = 0; i < visibleVoc.length; i++) {
+      if (visibleVoc[i].id === Number(id)) return i;
+    }
+    return -1;
+  }
+  function fillVocModal(v) {
+    currentVocId = v.id;
+    vocModalCat.className = vocCatClass(v.cat);
+    vocModalCat.textContent = v.cat;
+    vocModalStatus.className = vocStatusClass(v.status);
+    vocModalStatus.textContent = v.status;
+    vocModalDate.textContent = vocDate(v.created_at);
+    vocModalAuthor.textContent = (v.author || "익명") + " 님";
+    vocModalTitle.textContent = v.title;
+    vocModalBody.textContent = v.body;
+
+    if (v.reply && v.reply.trim()) {
+      vocModalReply.hidden = false;
+      vocModalReplyText.textContent = v.reply;
+      vocModalReplyDate.textContent = v.replied_at ? vocDate(v.replied_at) + " 답변" : "";
+    } else {
+      vocModalReply.hidden = true;
+      vocModalReplyText.textContent = "";
+      vocModalReplyDate.textContent = "";
+    }
+
+    vocCommentBody.value = "";
+    updateVocCommentCountLabel();
+    document.getElementById("vocCommentFieldBody").classList.remove("invalid");
+    loadVocComments(v.id);
+
+    var idx = findVocIndex(v.id);
+    var total = visibleVoc.length;
+    vocModalPrev.disabled = idx <= 0;
+    vocModalNext.disabled = idx < 0 || idx >= total - 1;
+    vocModalPrev.setAttribute("aria-label", idx > 0 ? "이전 의견: " + visibleVoc[idx - 1].title : "이전 의견 없음");
+    vocModalNext.setAttribute("aria-label", idx >= 0 && idx < total - 1 ? "다음 의견: " + visibleVoc[idx + 1].title : "다음 의견 없음");
+
+    vocModalBody.classList.remove("switching");
+    void vocModalBody.offsetWidth;
+    vocModalBody.classList.add("switching");
+    vocModalBox.scrollTop = 0;
+  }
+  function openVoc(id) {
+    var v = VOC.filter(function (x) { return x.id === Number(id); })[0];
+    if (!v) return;
+    lastVocFocus = document.activeElement;
+    fillVocModal(v);
+    vocModal.classList.add("open");
+    document.body.style.overflow = "hidden";
+    document.getElementById("vocModalClose").focus();
+  }
+  function closeVoc() {
+    vocModal.classList.remove("open");
+    if (!vocWriteModal.classList.contains("open")) document.body.style.overflow = "";
+    currentVocId = null;
+    if (lastVocFocus && typeof lastVocFocus.focus === "function") lastVocFocus.focus();
+  }
+  function stepVoc(dir) {
+    var idx = findVocIndex(currentVocId);
+    if (idx < 0) return;
+    var target = visibleVoc[idx + dir];
+    if (!target) return;
+    fillVocModal(target);
+  }
+
+  function updateVocBodyCount() {
+    if (vocBodyCount) vocBodyCount.textContent = vocBodyInput.value.length + " / 2000";
+  }
+  function updateVocCommentCountLabel() {
+    if (vocCommentCountLabel) vocCommentCountLabel.textContent = vocCommentBody.value.length + " / 600";
+  }
+
+  /* ---------- VOC 댓글: 누구나 로그인 없이 읽기·작성 ---------- */
+  function loadVocCommentCounts() {
+    var cfg = window.KPSC_BACKEND;
+    if (!cfg || !cfg.enabled || cfg.provider !== "supabase" || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return Promise.resolve();
+    var url = cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/voc_comments?select=voc_id&published=eq.true";
+    return fetch(url, {
+      headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, Accept: "application/json" }
+    }).then(function (r) {
+      if (!r.ok) throw new Error("voc_comments " + r.status);
+      return r.json();
+    }).then(function (rows) {
+      var counts = {};
+      (rows || []).forEach(function (row) {
+        var k = Number(row.voc_id);
+        counts[k] = (counts[k] || 0) + 1;
+      });
+      vocCommentCounts = counts;
+      renderVoc();
+    }).catch(function () { /* 댓글 수 조회 실패는 의견 목록 표시를 막지 않습니다 */ });
+  }
+  function renderVocComments(list) {
+    vocCommentList.textContent = "";
+    vocCommentCount.textContent = String(list.length);
+    list.forEach(function (c) {
+      var li = document.createElement("li");
+      li.className = "voc-comment-item";
+      var meta = document.createElement("div");
+      meta.className = "voc-comment-meta";
+      var au = document.createElement("strong");
+      au.className = "voc-comment-author";
+      au.textContent = c.author || "익명";
+      var dt = document.createElement("span");
+      dt.className = "voc-comment-date";
+      dt.textContent = vocDate(c.created_at);
+      meta.appendChild(au);
+      meta.appendChild(dt);
+      var p = document.createElement("p");
+      p.className = "voc-comment-text";
+      p.textContent = c.body || "";
+      li.appendChild(meta);
+      li.appendChild(p);
+      vocCommentList.appendChild(li);
+    });
+    vocCommentEmpty.hidden = list.length !== 0;
+  }
+  function loadVocComments(vocId) {
+    var cfg = window.KPSC_BACKEND;
+    var reqId = ++vocCommentReqId;
+    vocCommentError.hidden = true;
+    vocCommentLoadError.hidden = true;
+    vocCommentFeedback.hidden = true;
+    vocCommentList.textContent = "";
+    vocCommentCount.textContent = "0";
+    vocCommentEmpty.hidden = true;
+    if (!cfg || !cfg.enabled || cfg.provider !== "supabase" || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+      vocCommentLoadError.textContent = "지금은 댓글을 불러올 수 없습니다.";
+      vocCommentLoadError.hidden = false;
+      return;
+    }
+    vocCommentLoading.hidden = false;
+    var url = cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/voc_comments?select=id,author,body,created_at&voc_id=eq." + encodeURIComponent(vocId) + "&published=eq.true&order=created_at.asc,id.asc";
+    fetch(url, {
+      headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, Accept: "application/json" }
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (rows) {
+      if (reqId !== vocCommentReqId) return;
+      var list = (rows || []).map(function (c) {
+        return { id: Number(c.id), author: c.author || "익명", body: c.body || "", created_at: c.created_at || null };
+      });
+      vocCommentCounts[vocId] = list.length;
+      vocCommentLoading.hidden = true;
+      renderVocComments(list);
+    }).catch(function () {
+      if (reqId !== vocCommentReqId) return;
+      vocCommentLoading.hidden = true;
+      vocCommentLoadError.textContent = "댓글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      vocCommentLoadError.hidden = false;
+    });
+  }
+  function submitVocComment() {
+    if (vocCommentSubmitting || currentVocId == null) return;
+    vocCommentError.hidden = true;
+    vocCommentFeedback.hidden = true;
+    var body = vocCommentBody.value.trim();
+    var author = vocCommentAuthor.value.trim().slice(0, 30) || "익명";
+    document.getElementById("vocCommentFieldBody").classList.toggle("invalid", !body);
+    if (!body) { try { vocCommentBody.focus(); } catch (e) {} return; }
+
+    var cfg = window.KPSC_BACKEND;
+    if (!cfg || !cfg.enabled || cfg.provider !== "supabase" || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+      vocCommentError.textContent = "지금은 댓글을 등록할 수 없습니다. 잠시 후 다시 시도해 주세요.";
+      vocCommentError.hidden = false;
+      return;
+    }
+    vocCommentSubmitting = true;
+    vocCommentSubmit.disabled = true;
+    vocCommentSubmit.textContent = "등록 중…";
+
+    fetch(cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/voc_comments", {
+      method: "POST",
+      headers: {
+        apikey: cfg.supabaseAnonKey,
+        Authorization: "Bearer " + cfg.supabaseAnonKey,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify({ voc_id: currentVocId, author: author, body: body, published: true })
+    }).then(function (r) {
+      if (!r.ok) {
+        return r.text().catch(function () { return ""; }).then(function (t) {
+          var msg = "";
+          try { var j = JSON.parse(t); msg = j.message || j.hint || ""; } catch (e) {}
+          throw new Error(msg || ("HTTP " + r.status));
+        });
+      }
+      return true;
+    }).then(function () {
+      vocCommentSubmitting = false;
+      vocCommentSubmit.disabled = false;
+      vocCommentSubmit.textContent = "댓글 등록";
+      vocCommentBody.value = "";
+      updateVocCommentCountLabel();
+      document.getElementById("vocCommentFieldBody").classList.remove("invalid");
+      loadVocComments(currentVocId);
+      vocCommentFeedback.textContent = "댓글이 등록되었습니다.";
+      vocCommentFeedback.hidden = false;
+      loadVocCommentCounts();
+    }).catch(function (err) {
+      vocCommentSubmitting = false;
+      vocCommentSubmit.disabled = false;
+      vocCommentSubmit.textContent = "댓글 등록";
+      vocCommentError.textContent = "댓글 등록에 실패했습니다: " + (err && err.message ? err.message : "알 수 없는 오류") + " — 잠시 후 다시 시도해 주세요.";
+      vocCommentError.hidden = false;
+    });
+  }
+  function openVocWrite() {
+    vocForm.reset();
+    vocCat.value = "제안";
+    vocFormError.hidden = true;
+    vocFormError.textContent = "";
+    ["vocFieldTitle", "vocFieldBody"].forEach(function (id) {
+      document.getElementById(id).classList.remove("invalid");
+    });
+    updateVocBodyCount();
+    vocWriteModal.classList.add("open");
+    document.body.style.overflow = "hidden";
+    try { vocCat.focus(); } catch (e) {}
+  }
+  function closeVocWrite() {
+    vocWriteModal.classList.remove("open");
+    if (!vocModal.classList.contains("open")) document.body.style.overflow = "";
+    vocSubmitting = false;
+    vocWriteSubmit.disabled = false;
+    vocWriteSubmit.textContent = "등록하기";
+  }
+  function submitVoc() {
+    if (vocSubmitting) return;
+    vocFormError.hidden = true;
+    var cat = VOC_CATS.indexOf(vocCat.value) !== -1 ? vocCat.value : "제안";
+    var author = vocAuthorInput.value.trim().slice(0, 30) || "익명";
+    var title = vocTitleInput.value.trim();
+    var body = vocBodyInput.value.trim();
+    document.getElementById("vocFieldTitle").classList.toggle("invalid", !title);
+    document.getElementById("vocFieldBody").classList.toggle("invalid", !body);
+    if (!title) { try { vocTitleInput.focus(); } catch (e) {} return; }
+    if (!body) { try { vocBodyInput.focus(); } catch (e) {} return; }
+
+    var cfg = window.KPSC_BACKEND;
+    if (!cfg || !cfg.enabled || cfg.provider !== "supabase" || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+      vocFormError.textContent = "지금은 의견을 접수할 수 없습니다. 1:1 문의 또는 카카오톡 채널을 이용해 주세요.";
+      vocFormError.hidden = false;
+      return;
+    }
+
+    vocSubmitting = true;
+    vocWriteSubmit.disabled = true;
+    vocWriteSubmit.textContent = "등록 중…";
+
+    /* Supabase REST: 누구나(anon) 의견 INSERT — 실패 시 가짜 성공을 표시하지 않고 오류를 그대로 안내 */
+    fetch(cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/voc", {
+      method: "POST",
+      headers: {
+        apikey: cfg.supabaseAnonKey,
+        Authorization: "Bearer " + cfg.supabaseAnonKey,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify({ cat: cat, title: title, author: author, body: body, status: "접수", published: true })
+    }).then(function (r) {
+      if (!r.ok) {
+        return r.text().catch(function () { return ""; }).then(function (t) {
+          var msg = "";
+          try { var j = JSON.parse(t); msg = j.message || j.hint || ""; } catch (e) {}
+          throw new Error(msg || ("HTTP " + r.status));
+        });
+      }
+      return true;
+    }).then(function () {
+      vocSubmitting = false;
+      vocWriteSubmit.disabled = false;
+      vocWriteSubmit.textContent = "등록하기";
+      closeVocWrite();
+      hideVocBanner();
+      showVocBanner("고객의 소리가 접수되었습니다. 대표가 직접 확인한 뒤 답변드립니다.", false);
+      return loadVoc();
+    }).catch(function (err) {
+      vocSubmitting = false;
+      vocWriteSubmit.disabled = false;
+      vocWriteSubmit.textContent = "등록하기";
+      vocFormError.textContent = "등록에 실패했습니다: " + (err && err.message ? err.message : "알 수 없는 오류") + " — 잠시 후 다시 시도해 주세요.";
+      vocFormError.hidden = false;
+    });
+  }
+
+  vocTabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      vocFilter = tab.dataset.vfilter;
+      vocTabs.forEach(function (t) {
+        t.setAttribute("aria-selected", t === tab ? "true" : "false");
+      });
+      renderVoc();
+    });
+  });
+  vocSearch.addEventListener("input", renderVoc);
+  vocSearch.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && vocSearch.value) {
+      e.preventDefault();
+      e.stopPropagation();
+      vocSearch.value = "";
+      renderVoc();
+    }
+  });
+  vocSearchClear.addEventListener("click", function () {
+    vocSearch.value = "";
+    renderVoc();
+    vocSearch.focus();
+  });
+  vocListBody.addEventListener("click", function (e) {
+    var tr = e.target.closest("tr[data-id]");
+    if (tr) openVoc(tr.dataset.id);
+  });
+  vocListBody.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var tr = e.target.closest("tr[data-id]");
+    if (tr) {
+      e.preventDefault();
+      openVoc(tr.dataset.id);
+    }
+  });
+  document.getElementById("vocModalClose").addEventListener("click", closeVoc);
+  document.getElementById("vocModalOk").addEventListener("click", closeVoc);
+  vocModalPrev.addEventListener("click", function () { stepVoc(-1); });
+  vocModalNext.addEventListener("click", function () { stepVoc(1); });
+  vocModal.addEventListener("click", function (e) {
+    if (e.target === vocModal) closeVoc();
+  });
+  document.getElementById("vocOpenWrite").addEventListener("click", openVocWrite);
+  document.getElementById("vocWriteClose").addEventListener("click", closeVocWrite);
+  document.getElementById("vocWriteCancel").addEventListener("click", closeVocWrite);
+  vocWriteModal.addEventListener("click", function (e) {
+    if (e.target === vocWriteModal) closeVocWrite();
+  });
+  vocForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    submitVoc();
+  });
+  vocTitleInput.addEventListener("input", function () {
+    document.getElementById("vocFieldTitle").classList.remove("invalid");
+  });
+  vocBodyInput.addEventListener("input", function () {
+    document.getElementById("vocFieldBody").classList.remove("invalid");
+    updateVocBodyCount();
+  });
+  vocCommentForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    submitVocComment();
+  });
+  vocCommentBody.addEventListener("input", function () {
+    document.getElementById("vocCommentFieldBody").classList.remove("invalid");
+    updateVocCommentCountLabel();
+  });
+  loadVoc();
+
+  /* ---------- Footer: 패밀리 사이트 (링크 목록은 kpsc-config.js 의 familySites 배열) ---------- */
+  var footerFamily = document.getElementById("footerFamily");
+  var familyToggle = document.getElementById("familyToggle");
+  var familyPanel = document.getElementById("familyPanel");
+  var familyList = document.getElementById("familyList");
+  var familyEmpty = document.getElementById("familyEmpty");
+  function familyIconSvg(type) {
+    if (type === "kakao") return '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>';
+    if (type === "blog") return '<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14.5 7.5l3 3"/>';
+    if (type === "instagram") return '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="0.9" fill="currentColor"/>';
+    if (type === "youtube") return '<rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="M10 9.5l5 2.5-5 2.5z"/>';
+    if (type === "naver") return '<path d="M5 4h14v16H5z"/><path d="M8.5 8.5v7M15.5 8.5v7M8.5 8.5l7 7"/>';
+    return '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>';
+  }
+  function renderFamilySites() {
+    var cfg = window.KPSC_BACKEND || {};
+    var sites = Array.isArray(cfg.familySites) ? cfg.familySites.filter(function (s) { return s && s.url; }) : [];
+    familyList.textContent = "";
+    familyEmpty.hidden = sites.length !== 0;
+    sites.forEach(function (s) {
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = String(s.url);
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      var icon = document.createElement("span");
+      icon.className = "family-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + familyIconSvg(s.icon) + '</svg>';
+      var txt = document.createElement("span");
+      txt.className = "family-text";
+      var nm = document.createElement("span");
+      nm.textContent = s.name || String(s.url);
+      txt.appendChild(nm);
+      if (s.desc) {
+        var ds = document.createElement("small");
+        ds.textContent = s.desc;
+        txt.appendChild(ds);
+      }
+      var ext = document.createElement("span");
+      ext.className = "family-ext";
+      ext.setAttribute("aria-hidden", "true");
+      ext.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5.5"/></svg>';
+      a.appendChild(icon);
+      a.appendChild(txt);
+      a.appendChild(ext);
+      li.appendChild(a);
+      familyList.appendChild(li);
+    });
+  }
+  function setFamilyPanel(open) {
+    familyPanel.hidden = !open;
+    familyToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  familyToggle.addEventListener("click", function () { setFamilyPanel(familyPanel.hidden); });
+  document.addEventListener("click", function (e) {
+    if (familyPanel.hidden) return;
+    if (footerFamily.contains(e.target)) return;
+    setFamilyPanel(false);
+  });
+  renderFamilySites();
+
   /* ---------- Floating Quick-Inquiry Widget ---------- */
   var quickWidget = document.getElementById("quickWidget");
   var quickFab = document.getElementById("quickFab");
@@ -2240,9 +3192,18 @@ ul { margin: 0; padding: 0; list-style: none; }
   }
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
+      if (vocWriteModal.classList.contains("open")) { closeVocWrite(); return; }
+      if (vocModal.classList.contains("open")) { closeVoc(); return; }
       if (modal.classList.contains("open")) { closeNotice(); return; }
       if (quickWidget.classList.contains("open")) { setWidget(false, true); return; }
+      if (!familyPanel.hidden) { setFamilyPanel(false); familyToggle.focus(); return; }
       if (mobileNav.classList.contains("open")) { setNav(false); return; }
+    }
+    if (vocWriteModal.classList.contains("open")) return;
+    if (vocModal.classList.contains("open")) {
+      if (e.key === "ArrowLeft") { e.preventDefault(); stepVoc(-1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); stepVoc(1); }
+      return;
     }
     if (modal.classList.contains("open")) {
       if (e.key === "ArrowLeft") { e.preventDefault(); stepNotice(-1); }

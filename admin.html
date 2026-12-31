@@ -114,6 +114,10 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .cat-badge.is-notice { background: var(--teal-050); color: var(--teal-dark); }
 .cat-badge.is-guide { background: var(--navy-050); color: var(--navy-700); }
+.cat-badge.is-praise { background: #E7F6EC; color: #1E7A43; }
+.cat-badge.is-suggest { background: var(--teal-050); color: var(--teal-dark); }
+.cat-badge.is-complain { background: #FDECEA; color: #B33626; }
+.cat-badge.is-etc { background: var(--navy-050); color: var(--navy-700); }
 
 /* ============ Gate (로그인 필요) ============ */
 .gate {
@@ -274,7 +278,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .synced-text { font-size: 12.5px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
 
 /* ============ Stats ============ */
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
 .stat-card {
   position: relative; overflow: hidden;
   background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
@@ -395,6 +399,15 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .col-i-contact { width: 150px; }
 .col-i-status { width: 102px; }
 
+/* Column widths — voc (고객의 소리) */
+.col-v-id { width: 60px; }
+.col-v-cat { width: 84px; }
+.col-v-author { width: 96px; }
+.col-v-date { width: 132px; }
+.col-v-status { width: 92px; }
+.col-v-pub { width: 76px; }
+.col-v-actions { width: 118px; }
+
 .table-empty { padding: 46px 20px; text-align: center; color: var(--ink-3); font-size: 14.5px; line-height: 1.7; }
 
 /* ============ Modals ============ */
@@ -491,6 +504,19 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .message-label { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.05em; color: var(--ink-3); }
 .message-text { margin-top: 7px; font-size: 15px; line-height: 1.75; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
 
+/* VOC comments (admin) */
+.voc-admin-comments { background: var(--mist); border: 1px solid var(--line); border-radius: 13px; padding: 14px 16px; display: grid; gap: 10px; }
+.voc-admin-comments-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.voc-admin-comment-list { display: grid; gap: 8px; }
+.voc-admin-comment-item { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.voc-admin-comment-item.is-hidden { background: #F4F5F7; border-style: dashed; }
+.voc-admin-comment-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+.voc-admin-comment-top strong { font-size: 13px; font-weight: 800; color: var(--navy); }
+.voc-admin-comment-top .date { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.voc-admin-comment-top .spacer { flex: 1; }
+.voc-admin-comment-body { font-size: 13.5px; line-height: 1.65; color: var(--ink-2); white-space: pre-wrap; word-break: break-word; }
+.voc-admin-comment-item.is-hidden .voc-admin-comment-body { color: var(--ink-3); }
+
 /* Confirm dialog */
 .confirm-body { padding: 26px 26px 10px; }
 .confirm-body h3 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: var(--navy); }
@@ -515,8 +541,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 
 /* ============ Responsive ============ */
+@media (max-width: 1320px) {
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media (max-width: 1180px) {
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .panels { grid-template-columns: 1fr; }
 }
 
@@ -546,7 +575,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   .user-chip { max-width: 150px; }
   .page-head h1 { font-size: 24px; }
   .page-sub { font-size: 13.5px; }
-  .stats { gap: 10px; margin-top: 18px; }
+  .stats { gap: 10px; margin-top: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat-card { padding: 15px 15px 13px; border-radius: 14px; }
   .stat-label { font-size: 12.5px; }
   .stat-icon { width: 32px; height: 32px; border-radius: 9px; }
@@ -584,6 +613,16 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   .col-i-name { width: 72px; }
   .col-i-status { width: 72px; }
 
+  /* voc: hide 번호·작성자·접수일·공개 columns (col + cells) */
+  .col-v-id, .col-v-author, .col-v-date, .col-v-pub { display: none; }
+  #view-voc .data th:nth-child(1), #view-voc .data td:nth-child(1),
+  #view-voc .data th:nth-child(4), #view-voc .data td:nth-child(4),
+  #view-voc .data th:nth-child(5), #view-voc .data td:nth-child(5),
+  #view-voc .data th:nth-child(7), #view-voc .data td:nth-child(7) { display: none; }
+  .col-v-cat { width: 56px; }
+  .col-v-status { width: 66px; }
+  .col-v-actions { width: 96px; }
+
   .form-grid.two { grid-template-columns: 1fr; }
   .detail-grid { grid-template-columns: 1fr; }
   .modal-backdrop { padding: 12px; align-items: flex-end; }
@@ -598,9 +637,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 }
 
 @media (max-width: 480px) {
-  /* 좁은 화면에서는 하단 탭 3개가 한 줄에 모두 보이도록 아이콘을 숨김 */
+  /* 좁은 화면에서는 하단 탭이 한 줄에 보이도록 아이콘을 숨기고 간격을 줄임 */
   .nav-item svg { display: none; }
-  .nav-item { padding: 0 12px; }
+  .nav-item { padding: 0 10px; font-size: 12.5px; }
   .is-notice-row .list-meta { display: none; }
 }
 
@@ -682,6 +721,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <span class="nav-label">1:1 문의 관리</span>
           <span class="nav-badge" id="navNewCount" hidden>0</span>
         </button>
+        <button type="button" class="nav-item" data-view="voc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5l14-5.5v14l-14-5.5z"/><path d="M7.5 13.5v3.7a2 2 0 0 0 4 0v-2.3"/><path d="M19.5 9.5a3 3 0 0 1 0 5"/></svg>
+          <span class="nav-label">고객의 소리 관리</span>
+          <span class="nav-count" id="navVocCount">0</span>
+        </button>
       </nav>
 
       <div class="sidebar-foot">
@@ -719,7 +763,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <div>
             <p class="eyebrow">OVERVIEW</p>
             <h1 id="overviewTitle">개요</h1>
-            <p class="page-sub">공지사항과 1:1 문의 현황을 한눈에 확인합니다.</p>
+            <p class="page-sub">공지사항·1:1 문의·고객의 소리 현황을 한눈에 확인합니다.</p>
           </div>
           <span class="synced-text" id="syncedText"></span>
         </div>
@@ -756,6 +800,14 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
             </div>
             <p class="stat-value" id="statTotalInq">0</p>
             <p class="stat-foot">현재까지 접수된 전체 문의</p>
+          </div>
+          <div class="stat-card warn">
+            <div class="stat-top">
+              <span class="stat-label">고객의 소리</span>
+              <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5l14-5.5v14l-14-5.5z"/><path d="M7.5 13.5v3.7a2 2 0 0 0 4 0v-2.3"/><path d="M19.5 9.5a3 3 0 0 1 0 5"/></svg></span>
+            </div>
+            <p class="stat-value" id="statVocTotal">0</p>
+            <p class="stat-foot" id="statVocFoot">미답변 0건 · 답변완료 0건</p>
           </div>
         </div>
 
@@ -877,6 +929,60 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <div class="table-empty" id="inquiriesEmpty" hidden>접수된 문의가 없습니다.</div>
         </div>
       </section>
+
+      <!-- ===== View: 고객의 소리 관리 ===== -->
+      <section class="view" id="view-voc" aria-labelledby="vocTitle" hidden>
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">VOICE OF CUSTOMER</p>
+            <h1 id="vocTitle">고객의 소리 관리</h1>
+            <p class="page-sub">홈페이지에 접수된 고객의 소리를 확인하고 대표 답변·상태·공개 여부를 관리합니다. 답변을 저장하면 홈페이지 상세창에 바로 노출됩니다.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg>
+            <input type="search" id="vocAdminSearch" placeholder="고객의 소리 검색 (제목·내용·작성자)" aria-label="고객의 소리 검색" autocomplete="off">
+          </div>
+          <div class="segmented" role="group" aria-label="고객의 소리 처리 상태 필터">
+            <button type="button" data-vstatus="all" aria-pressed="true">전체 <span class="cnt" id="cntVocAll">0</span></button>
+            <button type="button" data-vstatus="접수" aria-pressed="false">접수 <span class="cnt" id="cntVocReceived">0</span></button>
+            <button type="button" data-vstatus="확인중" aria-pressed="false">확인중 <span class="cnt" id="cntVocChecking">0</span></button>
+            <button type="button" data-vstatus="답변완료" aria-pressed="false">답변완료 <span class="cnt" id="cntVocDone">0</span></button>
+          </div>
+          <select class="ctl" id="vocCatFilter" aria-label="고객의 소리 분류 필터">
+            <option value="all">전체 분류</option>
+            <option value="칭찬">칭찬</option>
+            <option value="제안">제안</option>
+            <option value="불편">불편</option>
+            <option value="기타">기타</option>
+          </select>
+          <span class="result-count" id="vocSummary"></span>
+        </div>
+
+        <div class="table-card">
+          <table class="data" aria-label="고객의 소리 목록">
+            <colgroup>
+              <col class="col-v-id"><col class="col-v-cat"><col><col class="col-v-author"><col class="col-v-date"><col class="col-v-status"><col class="col-v-pub"><col class="col-v-actions">
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="center" scope="col">번호</th>
+                <th scope="col">분류</th>
+                <th scope="col">제목</th>
+                <th scope="col">작성자</th>
+                <th scope="col">접수일</th>
+                <th scope="col">상태</th>
+                <th scope="col">공개</th>
+                <th scope="col" style="text-align:right">관리</th>
+              </tr>
+            </thead>
+            <tbody id="vocAdminBody"></tbody>
+          </table>
+          <div class="table-empty" id="vocAdminEmpty" hidden>접수된 고객의 소리가 없습니다.</div>
+        </div>
+      </section>
     </main>
   </div>
 </div>
@@ -982,6 +1088,69 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   </div>
 </div>
 
+<!-- ================= VOC (고객의 소리) detail modal ================= -->
+<div class="modal-backdrop" id="vocModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="vocModalTitle">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">VOICE OF CUSTOMER</p>
+        <h3 id="vocModalTitle">고객의 소리</h3>
+        <p class="modal-sub" id="vocModalSub"></p>
+      </div>
+      <button type="button" class="icon-btn" id="vocModalClose" aria-label="고객의 소리 창 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-note" id="vocModalNote" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor"/></svg>
+        <span>읽기 전용 미리보기입니다. Supabase 연결·로그인 후 답변·상태·공개 여부를 저장하거나 삭제할 수 있습니다.</span>
+      </div>
+      <dl class="detail-grid" id="vocDetail"></dl>
+      <div class="message-box">
+        <span class="message-label">의견 내용</span>
+        <p class="message-text" id="vocMessage"></p>
+      </div>
+      <div class="voc-admin-comments">
+        <div class="voc-admin-comments-head">
+          <span class="message-label">댓글 <span id="vocAdminCommentCount">0</span></span>
+          <span class="modal-sub">숨김 처리한 댓글은 홈페이지에 표시되지 않습니다.</span>
+        </div>
+        <div class="voc-admin-comment-list" id="vocAdminCommentList"></div>
+        <p class="modal-sub" id="vocAdminCommentEmpty" hidden>아직 댓글이 없습니다.</p>
+      </div>
+      <div class="field">
+        <label for="vocReply">대표 답변 (홈페이지에 공개됩니다)</label>
+        <textarea id="vocReply" rows="5" placeholder="고객님께 전달할 답변을 입력하세요. 비워 두면 답변 없이 저장됩니다."></textarea>
+      </div>
+      <div class="form-grid two">
+        <div class="field">
+          <label for="vocStatus">처리 상태</label>
+          <select id="vocStatus">
+            <option value="접수">접수</option>
+            <option value="확인중">확인중</option>
+            <option value="답변완료">답변완료</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="vocPublished">홈페이지 공개</label>
+          <div class="toggle-row" style="min-height:46px">
+            <span class="toggle-text"><strong id="vocPubLabel">공개</strong><span>끄면 홈페이지 목록에서 숨겨집니다.</span></span>
+            <input type="checkbox" class="switch" id="vocPublished" aria-label="홈페이지에 공개">
+          </div>
+        </div>
+      </div>
+      <p class="field-error" id="vocFormError" role="alert" hidden></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-danger-ghost btn-sm" id="vocDeleteBtn">삭제</button>
+      <span class="grow"></span>
+      <button type="button" class="btn btn-outline" id="vocCancelBtn">닫기</button>
+      <button type="button" class="btn btn-primary" id="vocSaveBtn">저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= Confirm dialog ================= -->
 <div class="modal-backdrop" id="confirmModal" aria-hidden="true">
   <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
@@ -1032,14 +1201,19 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     email: "",
     notices: [],
     inquiries: [],
+    voc: [],
     view: "overview",
     noticeSearch: "",
     noticeFilter: "all",
     noticeCat: "all",
     inquirySearch: "",
     inquiryStatus: "all",
+    vocSearch: "",
+    vocStatusFilter: "all",
+    vocCat: "all",
     editingNoticeId: null,
     activeInquiryId: null,
+    activeVocId: null,
     busy: false,
     syncedAt: null
   };
@@ -1078,6 +1252,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       source: "helplus.kr", status: "답변완료", memo: "금요일·공휴일 휴무 안내 회신 완료.", created_at: "2026-12-28T11:40:00+09:00" }
   ];
 
+  /* 고객의 소리 미리보기 데이터 — 실제 고객 의견을 지어내지 않기 위해 비워 둡니다. */
+  var PREVIEW_VOC = [];
+
   /* ---------- Elements ---------- */
   var gate = $("gate"), app = $("app");
   var gateTitle = $("gateTitle"), gateText = $("gateText");
@@ -1086,10 +1263,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var previewChip = $("previewChip"), previewBanner = $("previewBanner");
   var userChip = $("userChip"), userChipEmail = $("userChipEmail"), signOutBtn = $("signOutBtn");
   var sidebarAccount = $("sidebarAccount"), sidebarEmail = $("sidebarEmail"), sidebarPreview = $("sidebarPreview");
-  var navNoticeCount = $("navNoticeCount"), navNewCount = $("navNewCount");
+  var navNoticeCount = $("navNoticeCount"), navNewCount = $("navNewCount"), navVocCount = $("navVocCount");
   var syncedText = $("syncedText");
 
   var statPublished = $("statPublished"), statDraft = $("statDraft"), statNewInq = $("statNewInq"), statTotalInq = $("statTotalInq");
+  var statVocTotal = $("statVocTotal"), statVocFoot = $("statVocFoot");
   var recentNotices = $("recentNotices"), recentInquiries = $("recentInquiries");
 
   var btnNewNotice = $("btnNewNotice");
@@ -1111,6 +1289,17 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var inquiryDetail = $("inquiryDetail"), inquiryMessage = $("inquiryMessage");
   var iqStatus = $("iqStatus"), iqMemo = $("iqMemo");
   var inquirySaveBtn = $("inquirySaveBtn"), inquiryDeleteBtn = $("inquiryDeleteBtn"), inquiryFormError = $("inquiryFormError");
+
+  var vocAdminSearch = $("vocAdminSearch"), vocCatFilter = $("vocCatFilter"), vocSummary = $("vocSummary");
+  var vocAdminBody = $("vocAdminBody"), vocAdminEmpty = $("vocAdminEmpty");
+  var cntVocAll = $("cntVocAll"), cntVocReceived = $("cntVocReceived"), cntVocChecking = $("cntVocChecking"), cntVocDone = $("cntVocDone");
+
+  var vocModal = $("vocModal"), vocModalTitle = $("vocModalTitle"), vocModalSub = $("vocModalSub"), vocModalNote = $("vocModalNote");
+  var vocModalClose = $("vocModalClose"), vocCancelBtn = $("vocCancelBtn");
+  var vocDetail = $("vocDetail"), vocMessage = $("vocMessage");
+  var vocAdminCommentCount = $("vocAdminCommentCount"), vocAdminCommentList = $("vocAdminCommentList"), vocAdminCommentEmpty = $("vocAdminCommentEmpty");
+  var vocReply = $("vocReply"), vocStatusSel = $("vocStatus"), vocPublished = $("vocPublished"), vocPubLabel = $("vocPubLabel");
+  var vocSaveBtn = $("vocSaveBtn"), vocDeleteBtn = $("vocDeleteBtn"), vocFormError = $("vocFormError");
 
   var confirmModal = $("confirmModal"), confirmTitle = $("confirmTitle"), confirmText = $("confirmText");
   var confirmCancel = $("confirmCancel"), confirmOk = $("confirmOk");
@@ -1176,6 +1365,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   }
   function catBadge(cat) {
     return el("span", "cat-badge " + (cat === "공지" ? "is-notice" : "is-guide"), cat || "공지");
+  }
+  function vocCatBadge(cat) {
+    var cls = cat === "칭찬" ? "is-praise" : cat === "불편" ? "is-complain" : cat === "기타" ? "is-etc" : "is-suggest";
+    return el("span", "cat-badge " + cls, cat || "제안");
+  }
+  function pubBadge(published) {
+    return el("span", "chip " + (published ? "chip-published" : "chip-draft"), published ? "공개" : "숨김");
   }
   function previewBadge(published) {
     return el("span", "chip " + (published ? "chip-published" : "chip-draft"), published ? "게시" : "임시저장");
@@ -1334,6 +1530,21 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       created_at: r.created_at || null
     };
   }
+  function normalizeVoc(r) {
+    return {
+      id: r.id,
+      cat: r.cat || "제안",
+      title: r.title || "",
+      author: r.author || "익명",
+      body: r.body || "",
+      status: r.status || "접수",
+      reply: r.reply || "",
+      replied_at: r.replied_at || null,
+      published: r.published !== false,
+      created_at: r.created_at || null,
+      updated_at: r.updated_at || null
+    };
+  }
   function sortNotices() {
     state.notices.sort(function (a, b) {
       var da = a.date || "", db = b.date || "";
@@ -1348,12 +1559,24 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       return tb - ta;
     });
   }
+  function sortVoc() {
+    state.voc.sort(function (a, b) {
+      var ta = new Date(a.created_at || 0).getTime() || 0;
+      var tb = new Date(b.created_at || 0).getTime() || 0;
+      if (ta !== tb) return tb - ta;
+      return Number(b.id) - Number(a.id);
+    });
+  }
   function findNotice(id) {
     for (var i = 0; i < state.notices.length; i++) if (String(state.notices[i].id) === String(id)) return state.notices[i];
     return null;
   }
   function findInquiry(id) {
     for (var i = 0; i < state.inquiries.length; i++) if (String(state.inquiries[i].id) === String(id)) return state.inquiries[i];
+    return null;
+  }
+  function findVoc(id) {
+    for (var i = 0; i < state.voc.length; i++) if (String(state.voc[i].id) === String(id)) return state.voc[i];
     return null;
   }
 
@@ -1369,8 +1592,15 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       sortInquiries();
     });
   }
+  function loadVoc() {
+    return rest("GET", "voc", "select=id,cat,title,author,body,status,reply,replied_at,published,created_at,updated_at&order=created_at.desc,id.desc").then(function (rows) {
+      state.voc = (rows || []).map(normalizeVoc);
+      sortVoc();
+    });
+  }
   function reloadNotices() { return loadNotices().then(function () { renderAll(); }); }
   function reloadInquiries() { return loadInquiries().then(function () { renderAll(); }); }
+  function reloadVoc() { return loadVoc().then(function () { renderAll(); }); }
 
   /* ---------- Mode / gate ---------- */
   function showGate(opts) {
@@ -1432,6 +1662,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     renderRecentInquiries();
     renderNotices();
     renderInquiries();
+    renderVoc();
     renderNavCounts();
   }
 
@@ -1440,6 +1671,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     var nw = state.inquiries.filter(function (i) { return i.status === "신규"; }).length;
     navNewCount.textContent = String(nw);
     navNewCount.hidden = nw === 0;
+    navVocCount.textContent = String(state.voc.length);
   }
 
   function renderStats() {
@@ -1450,6 +1682,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     statDraft.textContent = String(draft);
     statNewInq.textContent = String(nw);
     statTotalInq.textContent = String(state.inquiries.length);
+    var vocUnanswered = state.voc.filter(function (v) { return v.status !== "답변완료"; }).length;
+    var vocDone = state.voc.length - vocUnanswered;
+    statVocTotal.textContent = String(state.voc.length);
+    statVocFoot.textContent = "미답변 " + vocUnanswered + "건 · 답변완료 " + vocDone + "건";
   }
 
   function renderRecentNotices() {
@@ -1637,11 +1873,101 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     });
   }
 
+  function filteredVoc() {
+    var q = state.vocSearch.trim().toLowerCase();
+    return state.voc.filter(function (v) {
+      if (state.vocStatusFilter !== "all" && v.status !== state.vocStatusFilter) return false;
+      if (state.vocCat !== "all" && v.cat !== state.vocCat) return false;
+      if (q) {
+        var hay = (v.title + " " + v.body + " " + v.author + " " + v.cat + " " + v.reply).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderVoc() {
+    var live = state.mode === "live";
+    var counts = { "접수": 0, "확인중": 0, "답변완료": 0 };
+    state.voc.forEach(function (v) { if (counts[v.status] !== undefined) counts[v.status]++; });
+    cntVocAll.textContent = String(state.voc.length);
+    cntVocReceived.textContent = String(counts["접수"]);
+    cntVocChecking.textContent = String(counts["확인중"]);
+    cntVocDone.textContent = String(counts["답변완료"]);
+
+    var list = filteredVoc();
+    clear(vocAdminBody);
+    vocSummary.textContent = state.voc.length + "건 중 " + list.length + "건 표시";
+
+    if (!list.length) {
+      vocAdminEmpty.hidden = false;
+      vocAdminEmpty.textContent = state.voc.length ? "조건에 맞는 고객의 소리가 없습니다. 검색어나 필터를 조정해 보세요." : "접수된 고객의 소리가 없습니다.";
+      return;
+    }
+    vocAdminEmpty.hidden = true;
+
+    list.forEach(function (v) {
+      var tr = el("tr");
+      tr.setAttribute("data-id", String(v.id));
+      tr.tabIndex = 0;
+
+      tr.appendChild(el("td", "center num", String(v.id)));
+
+      var tdCat = el("td");
+      tdCat.appendChild(vocCatBadge(v.cat));
+      tr.appendChild(tdCat);
+
+      var tdTitle = el("td", "title-cell");
+      var ttl = el("span", "title-ellipsis", v.title);
+      ttl.title = v.title;
+      tdTitle.appendChild(ttl);
+      tr.appendChild(tdTitle);
+
+      var tdAuthor = el("td");
+      var au = el("span", "name-strong", v.author || "익명");
+      au.title = v.author || "익명";
+      tdAuthor.appendChild(au);
+      tr.appendChild(tdAuthor);
+
+      tr.appendChild(el("td", "date-cell", formatDateTime(v.created_at)));
+
+      var tdStatus = el("td");
+      tdStatus.appendChild(statusChip(v.status));
+      tr.appendChild(tdStatus);
+
+      var tdPub = el("td");
+      tdPub.appendChild(pubBadge(v.published));
+      tr.appendChild(tdPub);
+
+      var tdAct = el("td");
+      var wrap = el("div", "actions-cell");
+      var editBtn = el("button", "row-btn", live ? "답변" : "보기");
+      editBtn.type = "button";
+      editBtn.setAttribute("data-act", "edit");
+      editBtn.setAttribute("aria-label", "고객의 소리 " + (live ? "답변·수정" : "보기") + ": " + v.title);
+      if (!live) editBtn.title = "미리보기에서는 읽기 전용으로 표시됩니다.";
+
+      var delBtn = el("button", "row-btn danger", "삭제");
+      delBtn.type = "button";
+      delBtn.setAttribute("data-act", "delete");
+      delBtn.setAttribute("aria-label", "고객의 소리 삭제: " + v.title);
+      delBtn.disabled = !live;
+      if (!live) delBtn.title = "미리보기에서는 삭제할 수 없습니다.";
+
+      wrap.appendChild(editBtn);
+      wrap.appendChild(delBtn);
+      tdAct.appendChild(wrap);
+      tr.appendChild(tdAct);
+
+      vocAdminBody.appendChild(tr);
+    });
+  }
+
   /* ---------- View switching ---------- */
   function setView(view) {
-    if (["overview", "notices", "inquiries"].indexOf(view) === -1) view = "overview";
+    if (["overview", "notices", "inquiries", "voc"].indexOf(view) === -1) view = "overview";
     state.view = view;
-    ["overview", "notices", "inquiries"].forEach(function (v) {
+    ["overview", "notices", "inquiries", "voc"].forEach(function (v) {
       $("view-" + v).hidden = v !== view;
     });
     Array.prototype.forEach.call(document.querySelectorAll(".nav-item"), function (btn) {
@@ -1856,6 +2182,214 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     });
   });
 
+  /* ---------- VOC (고객의 소리) modal ---------- */
+  var vocModalComments = [];
+  var vocCommentsReqId = 0;
+
+  function renderVocAdminComments(list, live) {
+    clear(vocAdminCommentList);
+    vocAdminCommentCount.textContent = String(list.length);
+    vocAdminCommentEmpty.hidden = list.length !== 0;
+    vocAdminCommentEmpty.textContent = "아직 댓글이 없습니다.";
+    list.forEach(function (c) {
+      var box = el("div", "voc-admin-comment-item" + (c.published ? "" : " is-hidden"));
+      var top = el("div", "voc-admin-comment-top");
+      top.appendChild(el("strong", "", c.author || "익명"));
+      top.appendChild(el("span", "date", formatDateTime(c.created_at)));
+      if (!c.published) top.appendChild(el("span", "chip chip-draft", "숨김"));
+      top.appendChild(el("span", "spacer"));
+
+      var tgl = el("button", "row-btn", c.published ? "숨김" : "공개");
+      tgl.type = "button";
+      tgl.setAttribute("data-cact", "toggle");
+      tgl.setAttribute("data-cid", String(c.id));
+      tgl.setAttribute("aria-label", "댓글 " + (c.published ? "숨김 처리" : "공개 처리") + ": " + (c.author || "익명"));
+      tgl.disabled = !live;
+      if (!live) tgl.title = "미리보기에서는 변경할 수 없습니다.";
+
+      var del = el("button", "row-btn danger", "삭제");
+      del.type = "button";
+      del.setAttribute("data-cact", "delete");
+      del.setAttribute("data-cid", String(c.id));
+      del.setAttribute("aria-label", "댓글 삭제: " + (c.author || "익명"));
+      del.disabled = !live;
+      if (!live) del.title = "미리보기에서는 삭제할 수 없습니다.";
+
+      top.appendChild(tgl);
+      top.appendChild(del);
+      box.appendChild(top);
+      box.appendChild(el("p", "voc-admin-comment-body", c.body || ""));
+      vocAdminCommentList.appendChild(box);
+    });
+  }
+
+  function loadVocCommentsForModal(vocId) {
+    var live = state.mode === "live";
+    var reqId = ++vocCommentsReqId;
+    vocModalComments = [];
+    clear(vocAdminCommentList);
+    vocAdminCommentCount.textContent = "0";
+    vocAdminCommentEmpty.hidden = true;
+    if (!live) {
+      vocAdminCommentEmpty.hidden = false;
+      vocAdminCommentEmpty.textContent = "미리보기에서는 댓글을 불러오지 않습니다.";
+      return;
+    }
+    vocAdminCommentEmpty.hidden = false;
+    vocAdminCommentEmpty.textContent = "댓글을 불러오는 중…";
+    rest("GET", "voc_comments", "select=id,voc_id,author,body,published,created_at&voc_id=eq." + encodeURIComponent(vocId) + "&order=created_at.asc,id.asc").then(function (rows) {
+      if (reqId !== vocCommentsReqId) return;
+      vocModalComments = (rows || []).map(function (c) {
+        return {
+          id: c.id,
+          voc_id: c.voc_id,
+          author: c.author || "익명",
+          body: c.body || "",
+          published: c.published !== false,
+          created_at: c.created_at || null
+        };
+      });
+      renderVocAdminComments(vocModalComments, true);
+    }).catch(function (err) {
+      if (reqId !== vocCommentsReqId) return;
+      vocAdminCommentEmpty.hidden = false;
+      vocAdminCommentEmpty.textContent = "댓글을 불러오지 못했습니다: " + errText(err);
+    });
+  }
+
+  vocAdminCommentList.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-cact]");
+    if (!btn || state.mode !== "live") return;
+    var cid = btn.getAttribute("data-cid");
+    var item = null;
+    for (var i = 0; i < vocModalComments.length; i++) if (String(vocModalComments[i].id) === String(cid)) item = vocModalComments[i];
+    if (!item) return;
+    var act = btn.getAttribute("data-cact");
+    if (act === "toggle") {
+      btn.disabled = true;
+      rest("PATCH", "voc_comments", "id=eq." + encodeURIComponent(item.id), { published: !item.published }, "return=representation").then(function () {
+        toast(item.published ? "댓글이 숨김 처리되었습니다." : "댓글이 다시 공개되었습니다.");
+        loadVocCommentsForModal(item.voc_id);
+      }).catch(function (err) {
+        btn.disabled = false;
+        toast("변경에 실패했습니다: " + errText(err));
+      });
+      return;
+    }
+    if (act === "delete") {
+      confirmDialog("댓글을 삭제하시겠습니까?", (item.author || "익명") + " 님의 댓글(“" + (item.body || "").slice(0, 40) + "…”)이 완전히 삭제되며 복구할 수 없습니다.", "삭제").then(function (ok) {
+        if (!ok) return;
+        rest("DELETE", "voc_comments", "id=eq." + encodeURIComponent(item.id)).then(function () {
+          toast("댓글이 삭제되었습니다.");
+          loadVocCommentsForModal(item.voc_id);
+        }).catch(function (err) {
+          toast("삭제에 실패했습니다: " + errText(err));
+        });
+      });
+    }
+  });
+
+  function openVocModal(id) {
+    var v = findVoc(id);
+    if (!v) return;
+    var live = state.mode === "live";
+    state.activeVocId = String(v.id);
+
+    vocModalTitle.textContent = v.title || "고객의 소리";
+    vocModalSub.textContent = "접수 " + formatDateTime(v.created_at) + (v.replied_at ? " · 답변 " + formatDateTime(v.replied_at) : "");
+
+    clear(vocDetail);
+    vocDetail.appendChild(detailItem("분류", v.cat));
+    vocDetail.appendChild(detailItem("작성자", v.author || "익명"));
+    vocDetail.appendChild(detailItem("접수일", formatDateTime(v.created_at)));
+    vocDetail.appendChild(detailItem("처리 상태", v.status));
+    vocDetail.appendChild(detailItem("공개 여부", v.published ? "홈페이지 공개" : "숨김"));
+    vocDetail.appendChild(detailItem("답변일", v.replied_at ? formatDateTime(v.replied_at) : "—", { plain: true }));
+
+    vocMessage.textContent = v.body || "의견 내용이 없습니다.";
+
+    vocReply.value = v.reply || "";
+    vocStatusSel.value = ["접수", "확인중", "답변완료"].indexOf(v.status) !== -1 ? v.status : "접수";
+    vocPublished.checked = !!v.published;
+    vocPubLabel.textContent = v.published ? "공개" : "숨김";
+
+    vocReply.disabled = !live;
+    vocStatusSel.disabled = !live;
+    vocPublished.disabled = !live;
+    vocModalNote.hidden = live;
+
+    vocSaveBtn.disabled = !live;
+    vocSaveBtn.textContent = live ? "저장" : "저장 (연결 전)";
+    vocSaveBtn.title = live ? "" : "미리보기에서는 저장할 수 없습니다.";
+    delete vocSaveBtn.dataset.idleLabel;
+
+    vocDeleteBtn.disabled = !live;
+    vocDeleteBtn.title = live ? "" : "미리보기에서는 삭제할 수 없습니다.";
+
+    vocFormError.hidden = true;
+    vocFormError.textContent = "";
+
+    loadVocCommentsForModal(v.id);
+
+    openModal(vocModal);
+    try { (live ? vocReply : vocModalClose).focus(); } catch (e) {}
+  }
+
+  vocPublished.addEventListener("change", function () {
+    vocPubLabel.textContent = vocPublished.checked ? "공개" : "숨김";
+  });
+
+  vocSaveBtn.addEventListener("click", function () {
+    if (state.mode !== "live" || !state.activeVocId || state.busy) return;
+    var v = findVoc(state.activeVocId);
+    if (!v) return;
+    vocFormError.hidden = true;
+
+    var reply = vocReply.value.trim();
+    var payload = {
+      reply: reply,
+      status: vocStatusSel.value,
+      published: !!vocPublished.checked,
+      replied_at: reply ? new Date().toISOString() : null
+    };
+    state.busy = true;
+    setBtnBusy(vocSaveBtn, true, "저장 중…");
+
+    rest("PATCH", "voc", "id=eq." + encodeURIComponent(v.id), payload, "return=representation").then(function () {
+      return loadVoc();
+    }).then(function () {
+      state.busy = false;
+      vocSaveBtn.disabled = false;
+      vocSaveBtn.textContent = "저장";
+      delete vocSaveBtn.dataset.idleLabel;
+      closeModal(vocModal);
+      renderAll();
+      toast("고객의 소리 답변·상태가 저장되었습니다.");
+    }).catch(function (err) {
+      state.busy = false;
+      vocSaveBtn.disabled = false;
+      vocSaveBtn.textContent = "저장";
+      delete vocSaveBtn.dataset.idleLabel;
+      showFormError(vocFormError, "저장에 실패했습니다: " + errText(err));
+    });
+  });
+
+  vocDeleteBtn.addEventListener("click", function () {
+    if (state.mode !== "live" || !state.activeVocId) return;
+    var v = findVoc(state.activeVocId);
+    if (!v) return;
+    confirmDialog("고객의 소리를 삭제하시겠습니까?", "‘" + (v.title || "고객의 소리") + "’ 의견이 목록에서 완전히 삭제되며 복구할 수 없습니다.", "삭제").then(function (ok) {
+      if (!ok) return;
+      rest("DELETE", "voc", "id=eq." + encodeURIComponent(v.id)).then(function () {
+        if (vocModal.classList.contains("open")) closeModal(vocModal);
+        toast("고객의 소리가 삭제되었습니다.");
+        return reloadVoc();
+      }).catch(function (err) {
+        toast("삭제에 실패했습니다: " + errText(err));
+      });
+    });
+  });
+
   /* ---------- Confirm dialog ---------- */
   var confirmResolver = null;
   function confirmDialog(title, text, okLabel) {
@@ -1973,6 +2507,57 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       openInquiryModal(tr.getAttribute("data-id"));
     });
 
+    /* ----- VOC (고객의 소리) ----- */
+    vocAdminSearch.addEventListener("input", function () { state.vocSearch = vocAdminSearch.value; renderVoc(); });
+    vocCatFilter.addEventListener("change", function () { state.vocCat = vocCatFilter.value; renderVoc(); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-vstatus]"), function (btn) {
+      btn.addEventListener("click", function () {
+        state.vocStatusFilter = btn.getAttribute("data-vstatus");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-vstatus]"), function (b) {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+        renderVoc();
+      });
+    });
+    vocAdminBody.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-act]");
+      if (btn) {
+        e.stopPropagation();
+        var row = btn.closest("tr[data-id]");
+        if (!row) return;
+        var item = findVoc(row.getAttribute("data-id"));
+        if (!item) return;
+        var act = btn.getAttribute("data-act");
+        if (act === "edit" || state.mode !== "live") { openVocModal(item.id); return; }
+        if (act === "delete") {
+          confirmDialog("고객의 소리를 삭제하시겠습니까?", "‘" + (item.title || "고객의 소리") + "’ 의견이 목록에서 완전히 삭제되며 복구할 수 없습니다.", "삭제").then(function (ok) {
+            if (!ok) return;
+            rest("DELETE", "voc", "id=eq." + encodeURIComponent(item.id)).then(function () {
+              toast("고객의 소리가 삭제되었습니다.");
+              return reloadVoc();
+            }).catch(function (err) {
+              toast("삭제에 실패했습니다: " + errText(err));
+            });
+          });
+        }
+        return;
+      }
+      var tr = e.target.closest("tr[data-id]");
+      if (!tr) return;
+      openVocModal(tr.getAttribute("data-id"));
+    });
+    vocAdminBody.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      if (e.target.closest("button")) return;
+      var tr = e.target.closest("tr[data-id]");
+      if (!tr) return;
+      e.preventDefault();
+      openVocModal(tr.getAttribute("data-id"));
+    });
+    vocModalClose.addEventListener("click", function () { closeModal(vocModal); });
+    vocCancelBtn.addEventListener("click", function () { closeModal(vocModal); });
+    vocModal.addEventListener("click", function (e) { if (e.target === vocModal) closeModal(vocModal); });
+
     noticeModalClose.addEventListener("click", function () { closeModal(noticeModal); });
     noticeCancelBtn.addEventListener("click", function () { closeModal(noticeModal); });
     noticeModal.addEventListener("click", function (e) { if (e.target === noticeModal) closeModal(noticeModal); });
@@ -1986,6 +2571,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
       if (confirmModal.classList.contains("open")) { e.preventDefault(); settleConfirm(false); return; }
+      if (vocModal.classList.contains("open")) { e.preventDefault(); closeModal(vocModal); return; }
       if (inquiryModal.classList.contains("open")) { e.preventDefault(); closeModal(inquiryModal); return; }
       if (noticeModal.classList.contains("open")) { e.preventDefault(); closeModal(noticeModal); return; }
     });
@@ -2000,6 +2586,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     sortNotices();
     state.inquiries = PREVIEW_INQUIRIES.map(normalizeInquiry);
     sortInquiries();
+    state.voc = PREVIEW_VOC.map(normalizeVoc);
+    sortVoc();
     applyModeUI();
     renderAll();
     setView(state.view);
@@ -2021,7 +2609,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       }
       state.mode = "live";
       applyModeUI();
-      return Promise.all([loadNotices(), loadInquiries()]).then(function () {
+      return Promise.all([loadNotices(), loadInquiries(), loadVoc()]).then(function () {
         state.syncedAt = new Date();
         applyModeUI();
         renderAll();
@@ -2041,7 +2629,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     bindEvents();
 
     var hash = String(window.location.hash || "").replace("#", "");
-    if (hash === "notices" || hash === "inquiries" || hash === "overview") state.view = hash;
+    if (hash === "notices" || hash === "inquiries" || hash === "voc" || hash === "overview") state.view = hash;
 
     if (!READY) {
       if (IS_PREVIEW_REQ) startPreview();
