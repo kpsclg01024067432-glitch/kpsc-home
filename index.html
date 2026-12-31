@@ -4281,6 +4281,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   var inqHideTimer = null;
   var inqLastFocus = null;
   var inqLastDone = false;
+  var inqTypeAuto = ""; /* 자동 프리필된 문의 유형 (사용자가 직접 바꿨으면 null) */
 
   function inqIsOpen() {
     return !!(inqModal && inqModal.classList.contains("open"));
@@ -4354,6 +4355,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     if (inqScroll) inqScroll.scrollTop = 0;
     inqLastDone = true;
     inqForm.reset();
+    inqTypeAuto = "";
     inqClearInvalid();
     inqSetTopicBadge("");
     inqUpdateMailto();
@@ -4366,6 +4368,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     if (inqIsOpen()) {
       if (inqValidTopic(topic) && inqType.value !== topic) {
         inqType.value = topic;
+        inqTypeAuto = topic;
         inqSetTopicBadge(topic);
         inqUpdateMailto();
       }
@@ -4374,11 +4377,19 @@ ul { margin: 0; padding: 0; list-style: none; }
     window.clearTimeout(inqHideTimer);
     inqLastFocus = document.activeElement;
     inqShowForm();
+    inqClearInvalid();
     if (inqLastDone) {
       inqForm.reset();
+      inqTypeAuto = "";
       inqLastDone = false;
     }
-    if (inqValidTopic(topic)) inqType.value = topic;
+    if (inqValidTopic(topic)) {
+      inqType.value = topic;
+      inqTypeAuto = topic;
+    } else if (inqType.value === inqTypeAuto) {
+      /* 이전에 자동 프리필된 유형만 있었다면 일반 문의 진입에서는 초기화 */
+      inqType.value = "";
+    }
     inqSetTopicBadge(inqType.value);
     inqUpdateMailto();
     /* 다른 오버레이(빠른 상담 카드·모바일 드로어) 정리 */
@@ -4471,6 +4482,7 @@ ul { margin: 0; padding: 0; list-style: none; }
       el.addEventListener("change", onEdit);
     });
     inqType.addEventListener("change", function () {
+      inqTypeAuto = null;
       if (inqType.value) {
         var fw = document.getElementById("inqFieldType");
         if (fw) fw.classList.remove("invalid");
