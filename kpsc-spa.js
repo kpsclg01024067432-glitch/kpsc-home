@@ -286,7 +286,12 @@
   window.addEventListener("popstate", function (e) {
     var p = normPath(location.pathname);
     if (!ROUTES[p]) return;
-    if (p === cur.path) { applyScroll(location.hash, e.state); return; }
+    if (p === cur.path) {
+      /* 문의 모달 해시(#inquiry)는 모달 쪽 popstate 핸들러가 처리하고 스크롤은 건드리지 않음 */
+      if (/^#inquiry(?:\?|$)/i.test(location.hash || "")) return;
+      applyScroll(location.hash, e.state);
+      return;
+    }
     go(p, new URL(location.href), { push: false, state: e.state });
   });
 

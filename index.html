@@ -1053,6 +1053,55 @@ ul { margin: 0; padding: 0; list-style: none; }
   .quick-fab { height: 50px; padding: 0 18px 0 15px; font-size: 14.5px; }
   .modal-nav .btn { padding: 0 13px; font-size: 13.5px; }
 }
+
+/* ============ Dynamic 1:1 Inquiry modal (all inquiry buttons) ============ */
+.inquiry-backdrop { z-index: 95; }
+.inquiry-modal { max-width: 660px; }
+.inq-head { align-items: flex-start; }
+.inq-head .modal-meta { margin-bottom: 8px; }
+.inq-scroll { padding: 24px 32px 30px; }
+.inq-lead { font-size: 14px; color: var(--ink-2); line-height: 1.65; padding: 12px 14px; background: var(--mist); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 18px; }
+.inq-lead strong { color: var(--navy); font-weight: 800; }
+.inq-form[hidden], .inq-receipt[hidden] { display: none !important; }
+.inq-form .field { margin-bottom: 16px; }
+.inq-form .field textarea { min-height: 120px; }
+.inq-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; margin-top: 4px; }
+.inq-btns { display: flex; gap: 8px; margin-left: auto; }
+.inq-btns .btn { min-height: 46px; padding: 0 20px; }
+.inq-mailto { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.inq-mailto:hover { color: var(--navy); }
+.inq-note { margin-top: 14px; font-size: 12.5px; color: var(--ink-3); line-height: 1.6; }
+.inq-error { font-size: 13.5px; font-weight: 700; color: #B33626; line-height: 1.6; padding: 11px 13px; background: #FDF1EF; border: 1px solid #F2C4BC; border-radius: 10px; margin-bottom: 14px; }
+.inq-error[hidden] { display: none; }
+.inq-receipt { text-align: center; padding: 14px 0 4px; animation: resultIn 0.32s ease; }
+.inq-receipt-icon { width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 50%; background: var(--teal-050); color: var(--teal-dark); display: flex; align-items: center; justify-content: center; }
+.inq-receipt-icon svg { width: 34px; height: 34px; }
+.inq-receipt-eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: var(--teal-dark); text-transform: uppercase; }
+.inq-receipt h3 { margin: 0 0 8px; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--navy); }
+.inq-receipt-desc { margin: 0 auto 20px; max-width: 430px; font-size: 14.5px; color: var(--ink-2); line-height: 1.7; }
+.inq-receipt-list { margin: 0 0 22px; padding: 6px 18px; background: var(--mist); border: 1px solid var(--line); border-radius: 14px; text-align: left; }
+.inq-receipt-list > div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px dashed var(--line-strong); }
+.inq-receipt-list > div:last-child { border-bottom: none; }
+.inq-receipt-list dt { flex: none; font-size: 13.5px; font-weight: 700; color: var(--ink-3); }
+.inq-receipt-list dd { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--navy); text-align: right; overflow-wrap: anywhere; }
+.inq-receipt-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.inq-receipt-actions .btn { min-height: 48px; padding: 0 24px; }
+@media (max-width: 640px) {
+  .inquiry-backdrop { padding: 0; align-items: stretch; justify-content: stretch; }
+  .inquiry-modal { max-width: none; width: 100%; height: 100%; max-height: none; border-radius: 0; display: flex; flex-direction: column; transform: translateY(18px); }
+  .inquiry-modal .modal-head { border-radius: 0; padding: 18px 16px 14px; }
+  .inquiry-modal .modal-head h3 { font-size: 20px; }
+  .inq-scroll { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px 16px 28px; }
+  .inq-form-foot { flex-direction: column-reverse; align-items: stretch; }
+  .inq-btns { display: grid; grid-template-columns: 1fr 1fr; margin-left: 0; }
+  .inq-btns .btn { min-height: 50px; }
+  .inq-mailto { justify-content: center; }
+  .inq-receipt h3 { font-size: 21px; }
+  .inq-receipt-actions .btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inq-receipt { animation: none !important; }
+}
 </style>
 <noscript>
 <style>
@@ -2014,6 +2063,85 @@ ul { margin: 0; padding: 0; list-style: none; }
         </div>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- ================= Dynamic 1:1 Inquiry modal (모든 문의 메뉴·버튼 공통) ================= -->
+<div class="modal-backdrop inquiry-backdrop" id="inquiryModal" role="dialog" aria-modal="true" aria-labelledby="inqTitle">
+  <div class="modal inquiry-modal" role="document">
+    <div class="modal-head inq-head">
+      <div>
+        <div class="modal-meta">
+          <span class="badge badge-guide">1:1 문의</span>
+          <span class="modal-pos" id="inqTopic"></span>
+        </div>
+        <h3 id="inqTitle">1:1 문의 남기기</h3>
+      </div>
+      <button type="button" class="modal-close" id="inqClose" aria-label="문의 창 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="inq-scroll" id="inqScroll">
+      <form id="inqForm" class="inq-form" novalidate>
+        <p class="inq-lead">남겨주신 내용은 <strong>대표가 직접 확인</strong>하고 운영 시간 내 순차적으로 답변드립니다. 온라인 접수는 즉시 저장됩니다.</p>
+        <div class="form-row">
+          <div class="field" id="inqFieldName">
+            <label for="inqName">성함 / 업체명 <span class="req">*</span></label>
+            <input id="inqName" name="name" type="text" autocomplete="name" maxlength="80" placeholder="예: 홍길동 / OO컴퍼니" required>
+            <span class="field-error">성함 또는 업체명을 입력해 주세요.</span>
+          </div>
+          <div class="field" id="inqFieldContact">
+            <label for="inqContact">연락처 또는 이메일 <span class="req">*</span></label>
+            <input id="inqContact" name="contact" type="text" autocomplete="email" maxlength="120" placeholder="예: 010-0000-0000 또는 이메일" required>
+            <span class="field-error">연락처 또는 이메일을 입력해 주세요.</span>
+          </div>
+        </div>
+        <div class="field" id="inqFieldType">
+          <label for="inqType">문의 유형 <span class="req">*</span></label>
+          <select id="inqType" name="type" required>
+            <option value="">문의 유형을 선택해 주세요</option>
+            <option value="KPSC여행사">KPSC여행사 (여행 상담)</option>
+            <option value="종합서비스 운영">종합서비스 운영</option>
+            <option value="용인에너지협동조합">용인에너지협동조합</option>
+            <option value="제휴·협력">제휴·협력</option>
+            <option value="기타">기타</option>
+          </select>
+          <span class="field-error">문의 유형을 선택해 주세요.</span>
+        </div>
+        <div class="field" id="inqFieldMessage">
+          <label for="inqMessage">문의 내용 <span class="req">*</span></label>
+          <textarea id="inqMessage" name="message" maxlength="2000" placeholder="필요한 서비스나 궁금한 점을 편하게 적어 주세요." required></textarea>
+          <span class="field-error">문의 내용을 입력해 주세요.</span>
+        </div>
+        <p class="inq-error" id="inqFormError" role="alert" hidden></p>
+        <div class="inq-form-foot">
+          <a class="inq-mailto" id="inqMailto" href="mailto:helplus_kr@naver.com" data-site-href="email">메일 앱에서 열기 (보조)</a>
+          <div class="inq-btns">
+            <button type="button" class="btn btn-outline" id="inqCancel">취소</button>
+            <button type="submit" class="btn btn-primary" id="inqSubmit">문의 접수하기</button>
+          </div>
+        </div>
+        <p class="inq-note">접수된 내용은 문의 응대 목적으로만 사용되며, 개인정보 처리방침에 따라 안전하게 관리됩니다.</p>
+      </form>
+
+      <div class="inq-receipt" id="inqReceipt" hidden>
+        <div class="inq-receipt-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+        <p class="inq-receipt-eyebrow">Inquiry Received</p>
+        <h3 id="inqReceiptTitle">문의가 접수되었습니다</h3>
+        <p class="inq-receipt-desc" id="inqReceiptDesc">남겨주신 내용을 대표가 직접 확인한 뒤 운영 시간 내 순차적으로 답변드립니다.</p>
+        <dl class="inq-receipt-list">
+          <div><dt>접수 유형</dt><dd id="inqReceiptType"></dd></div>
+          <div><dt>접수 시각</dt><dd id="inqReceiptTime"></dd></div>
+          <div><dt>접수 상태</dt><dd id="inqReceiptStatus">접수 완료</dd></div>
+        </dl>
+        <div class="inq-receipt-actions">
+          <button type="button" class="btn btn-outline" id="inqReceiptHome">홈으로</button>
+          <button type="button" class="btn btn-primary" id="inqReceiptClose">닫기</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -3962,6 +4090,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   }
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
+      if (inqIsOpen()) { closeInquiry(); return; }
       if (vocWriteModal.classList.contains("open")) { closeVocWrite(); return; }
       if (vocModal.classList.contains("open")) { closeVoc(); return; }
       if (modal.classList.contains("open")) { closeNotice(); return; }
@@ -4110,6 +4239,318 @@ ul { margin: 0; padding: 0; list-style: none; }
     var ce = siteEmail();
     copyText(ce, "이메일 주소가 복사되었습니다: " + ce, copyFeedback);
   });
+
+  /* =====================================================================
+     Dynamic 1:1 Inquiry modal — 모든 문의 메뉴·버튼(헤더·모바일 드로어·히어로·
+     서비스·여행·FAQ·푸터·빠른 상담 위젯)이 정적 #contact 점프 대신 이 모달을 엽니다.
+     · URL 해시 #inquiry(?type=travel) 를 history.pushState 로 갱신
+     · 제출 → Supabase POST /rest/v1/inquiries → 접수 완료 영수증 표시
+     · 실패 시 ‘메일 앱에서 열기’(mailto 초안) 보조 동선 안내
+     · ESC · 배경 클릭 · 뒤로가기(popstate) 로 닫힘
+     ===================================================================== */
+  var inqModal = document.getElementById("inquiryModal");
+  var inqForm = document.getElementById("inqForm");
+  var inqReceipt = document.getElementById("inqReceipt");
+  var inqScroll = document.getElementById("inqScroll");
+  var inqName = document.getElementById("inqName");
+  var inqContact = document.getElementById("inqContact");
+  var inqType = document.getElementById("inqType");
+  var inqMessage = document.getElementById("inqMessage");
+  var inqFormError = document.getElementById("inqFormError");
+  var inqSubmit = document.getElementById("inqSubmit");
+  var inqMailto = document.getElementById("inqMailto");
+  var inqTopic = document.getElementById("inqTopic");
+  var inqReceiptType = document.getElementById("inqReceiptType");
+  var inqReceiptTime = document.getElementById("inqReceiptTime");
+
+  var INQ_TOPIC_SLUGS = {
+    "KPSC여행사": "travel",
+    "종합서비스 운영": "service",
+    "용인에너지협동조합": "energy",
+    "제휴·협력": "partner",
+    "기타": "etc"
+  };
+  var INQ_SLUG_TOPICS = {
+    travel: "KPSC여행사",
+    service: "종합서비스 운영",
+    energy: "용인에너지협동조합",
+    partner: "제휴·협력",
+    etc: "기타"
+  };
+  var inqSubmitting = false;
+  var inqHideTimer = null;
+  var inqLastFocus = null;
+  var inqLastDone = false;
+
+  function inqIsOpen() {
+    return !!(inqModal && inqModal.classList.contains("open"));
+  }
+  function inqValidTopic(t) {
+    return !!(t && Object.prototype.hasOwnProperty.call(INQ_TOPIC_SLUGS, t));
+  }
+  function inqHashFor(topic) {
+    var slug = inqValidTopic(topic) ? INQ_TOPIC_SLUGS[topic] : "";
+    return "#inquiry" + (slug ? "?type=" + slug : "");
+  }
+  /* 현재 해시가 문의 모달 해시면 유형(문자열) 반환, 문의 해시가 아니면 null */
+  function inqTopicFromHash() {
+    var h = window.location.hash || "";
+    if (!/^#inquiry(?:\?|$)/i.test(h)) return null;
+    var q = h.indexOf("?") !== -1 ? h.slice(h.indexOf("?") + 1) : "";
+    var m = /(?:^|&)type=([^&]*)/.exec(q);
+    if (!m) return "";
+    var raw = m[1];
+    try { raw = decodeURIComponent(raw); } catch (e) {}
+    if (inqValidTopic(raw)) return raw;
+    if (Object.prototype.hasOwnProperty.call(INQ_SLUG_TOPICS, raw)) return INQ_SLUG_TOPICS[raw];
+    return "";
+  }
+  function inqSetTopicBadge(topic) {
+    if (inqTopic) inqTopic.textContent = inqValidTopic(topic) ? topic : "";
+  }
+  function inqFieldWrap(id) { return document.getElementById(id); }
+  function inqClearInvalid() {
+    ["inqFieldName", "inqFieldContact", "inqFieldType", "inqFieldMessage"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.remove("invalid");
+    });
+  }
+  function inqUpdateMailto() {
+    if (!inqMailto) return;
+    var name = inqName.value.trim();
+    var contact = inqContact.value.trim();
+    var type = inqType.value || "문의";
+    var msg = inqMessage.value.trim();
+    var subject = "[KPSC 문의] " + type + (name ? " - " + name : "");
+    var plain = "KPSC 1:1 문의\n\n" +
+      "성함/업체명: " + name + "\n" +
+      "연락처/이메일: " + contact + "\n" +
+      "문의 유형: " + type + "\n\n" +
+      "문의 내용:\n" + msg + "\n";
+    inqMailto.setAttribute("href", "mailto:" + siteEmail() + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(plain));
+  }
+  function inqShowForm() {
+    if (!inqForm || !inqReceipt) return;
+    inqForm.hidden = false;
+    inqReceipt.hidden = true;
+    inqFormError.hidden = true;
+    inqFormError.textContent = "";
+    if (inqScroll) inqScroll.scrollTop = 0;
+  }
+  function inqShowReceipt(type) {
+    inqReceiptType.textContent = type || "기타";
+    var now = new Date();
+    var when = "";
+    try {
+      when = now.toLocaleString("ko-KR", {
+        timeZone: "Asia/Seoul",
+        year: "numeric", month: "long", day: "numeric", weekday: "short",
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+    } catch (e) { when = now.toLocaleString(); }
+    inqReceiptTime.textContent = when + " (KST)";
+    inqForm.hidden = true;
+    inqReceipt.hidden = false;
+    if (inqScroll) inqScroll.scrollTop = 0;
+    inqLastDone = true;
+    inqForm.reset();
+    inqClearInvalid();
+    inqSetTopicBadge("");
+    inqUpdateMailto();
+    try { document.getElementById("inqReceiptClose").focus(); } catch (e) {}
+  }
+
+  function openInquiry(topic, opts) {
+    if (!inqModal) return;
+    opts = opts || {};
+    if (inqIsOpen()) {
+      if (inqValidTopic(topic) && inqType.value !== topic) {
+        inqType.value = topic;
+        inqSetTopicBadge(topic);
+        inqUpdateMailto();
+      }
+      return;
+    }
+    window.clearTimeout(inqHideTimer);
+    inqLastFocus = document.activeElement;
+    inqShowForm();
+    if (inqLastDone) {
+      inqForm.reset();
+      inqLastDone = false;
+    }
+    if (inqValidTopic(topic)) inqType.value = topic;
+    inqSetTopicBadge(inqType.value);
+    inqUpdateMailto();
+    /* 다른 오버레이(빠른 상담 카드·모바일 드로어) 정리 */
+    try { setWidget(false, false); } catch (e) {}
+    try { setNav(false); } catch (e) {}
+    if (opts.push !== false) {
+      try {
+        var st = history.state && typeof history.state === "object" ? history.state : {};
+        st.scrollY = window.scrollY; /* 뒤로가기로 닫을 때 제자리 유지 */
+        history.replaceState(st, "");
+        history.pushState({ kpscInquiry: true, scrollY: window.scrollY, type: inqType.value || "" }, "", inqHashFor(inqType.value));
+      } catch (e) {}
+    }
+    inqModal.classList.add("open");
+    document.body.style.overflow = "hidden";
+    var focusTarget = inqType.value ? inqName : inqType;
+    window.setTimeout(function () {
+      if (inqIsOpen()) { try { focusTarget.focus(); } catch (e) {} }
+    }, reduceMotion ? 0 : 220);
+  }
+
+  function closeInquiry(opts) {
+    opts = opts || {};
+    if (!inqIsOpen()) return;
+    inqModal.classList.remove("open");
+    if (!vocWriteModal.classList.contains("open") && !vocModal.classList.contains("open") && !modal.classList.contains("open")) {
+      document.body.style.overflow = "";
+    }
+    window.clearTimeout(inqHideTimer);
+    inqHideTimer = window.setTimeout(function () {
+      if (!inqIsOpen() && inqReceipt && !inqReceipt.hidden) inqShowForm();
+    }, 280);
+    if (opts.focus !== false && inqLastFocus && typeof inqLastFocus.focus === "function") {
+      try { inqLastFocus.focus(); } catch (e) {}
+    }
+    if (opts.fromHistory) return;
+    if (history.state && history.state.kpscInquiry) {
+      history.back(); /* popstate 에서 최종 정리 */
+      return;
+    }
+    if (inqTopicFromHash() !== null) {
+      try {
+        var base = window.location.pathname + window.location.search;
+        var st2 = history.state && typeof history.state === "object" ? history.state : {};
+        st2.scrollY = window.scrollY;
+        history.replaceState(st2, "", base);
+      } catch (e) {}
+    }
+  }
+
+  if (inqModal && inqForm) {
+    /* 모든 #contact 문의 메뉴·버튼 → 동적 문의 모달 */
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || (typeof e.button === "number" && e.button !== 0)) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var t = e.target;
+      var a = t && t.nodeType === 1 && t.closest ? t.closest('a[href="#contact"]') : null;
+      if (!a) return;
+      e.preventDefault();
+      var topic = a.getAttribute("data-topic") || "";
+      if (!inqValidTopic(topic)) {
+        var sec = a.closest("section[id]");
+        topic = (sec && sec.id === "travel") ? "KPSC여행사" : "";
+      }
+      openInquiry(topic, { push: true });
+    }, false);
+
+    document.getElementById("inqClose").addEventListener("click", function () { closeInquiry(); });
+    document.getElementById("inqCancel").addEventListener("click", function () { closeInquiry(); });
+    document.getElementById("inqReceiptClose").addEventListener("click", function () { closeInquiry(); });
+    document.getElementById("inqReceiptHome").addEventListener("click", function () {
+      closeInquiry({ focus: false });
+      window.setTimeout(function () {
+        try { window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); }
+        catch (err) { window.scrollTo(0, 0); }
+      }, 30);
+    });
+    inqModal.addEventListener("click", function (e) {
+      if (e.target === inqModal) closeInquiry();
+    });
+
+    [ ["inqName", "inqFieldName"], ["inqContact", "inqFieldContact"], ["inqMessage", "inqFieldMessage"] ].forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      var wrap = inqFieldWrap(pair[1]);
+      var onEdit = function () {
+        if (wrap && el.value.trim().length > 0) wrap.classList.remove("invalid");
+        inqUpdateMailto();
+      };
+      el.addEventListener("input", onEdit);
+      el.addEventListener("change", onEdit);
+    });
+    inqType.addEventListener("change", function () {
+      if (inqType.value) {
+        var fw = document.getElementById("inqFieldType");
+        if (fw) fw.classList.remove("invalid");
+      }
+      inqSetTopicBadge(inqType.value);
+      inqUpdateMailto();
+    });
+    if (inqMailto) inqMailto.addEventListener("click", inqUpdateMailto);
+
+    inqForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (inqSubmitting) return;
+      inqFormError.hidden = true;
+      inqFormError.textContent = "";
+      var name = inqName.value.trim();
+      var contact = inqContact.value.trim();
+      var type = inqType.value;
+      var message = inqMessage.value.trim();
+      document.getElementById("inqFieldName").classList.toggle("invalid", !name);
+      document.getElementById("inqFieldContact").classList.toggle("invalid", !contact);
+      document.getElementById("inqFieldType").classList.toggle("invalid", !type);
+      document.getElementById("inqFieldMessage").classList.toggle("invalid", !message);
+      if (!name || !contact || !type || !message) {
+        var first = !name ? inqName : (!contact ? inqContact : (!type ? inqType : inqMessage));
+        try { first.focus(); } catch (err) {}
+        return;
+      }
+      var payload = {
+        name: name,
+        contact: contact,
+        type: type,
+        message: message,
+        source: "helplus.kr",
+        created_at: new Date().toISOString()
+      };
+      inqSubmitting = true;
+      inqSubmit.disabled = true;
+      inqSubmit.textContent = "접수 중…";
+      submitInquiry(payload).then(function (res) {
+        inqSubmitting = false;
+        inqSubmit.disabled = false;
+        inqSubmit.textContent = "문의 접수하기";
+        if (res && res.ok) {
+          inqShowReceipt(type);
+          return;
+        }
+        inqFormError.textContent = "접수 중 문제가 생겼어요. 잠시 후 다시 시도하시거나 아래 ‘메일 앱에서 열기’로 문의 내용을 그대로 보내 주세요. (카카오톡 채널 상담도 가능합니다)";
+        inqFormError.hidden = false;
+        inqUpdateMailto();
+      }).catch(function () {
+        inqSubmitting = false;
+        inqSubmit.disabled = false;
+        inqSubmit.textContent = "문의 접수하기";
+        inqFormError.textContent = "접수 중 문제가 생겼어요. 잠시 후 다시 시도하시거나 아래 ‘메일 앱에서 열기’로 문의 내용을 그대로 보내 주세요.";
+        inqFormError.hidden = false;
+        inqUpdateMailto();
+      });
+    });
+
+    /* 뒤로가기·앞으로가기로 모달 열기/닫기 */
+    window.addEventListener("popstate", function () {
+      var t = inqTopicFromHash();
+      if (t !== null) {
+        if (!inqIsOpen()) openInquiry(t, { push: false });
+        else if (inqValidTopic(t)) {
+          inqType.value = t;
+          inqSetTopicBadge(t);
+          inqUpdateMailto();
+        }
+      } else if (inqIsOpen()) {
+        closeInquiry({ fromHistory: true });
+      }
+    });
+
+    /* #inquiry(또는 #inquiry?type=travel) 딥링크로 바로 열기 */
+    var inqDeepTopic = inqTopicFromHash();
+    if (inqDeepTopic !== null) {
+      window.setTimeout(function () { openInquiry(inqDeepTopic, { push: false }); }, 60);
+    }
+  }
 
   /* SPA(kpsc-spa.js) 홈 복귀 훅 — 새로고침 없이 캐시해 둔 홈 DOM 이 다시 붙을 때
      마지막으로 받아 둔 site_settings · 공지 · VOC · 로그인 표시 · 스크롤 UI 를 다시 반영합니다. */
