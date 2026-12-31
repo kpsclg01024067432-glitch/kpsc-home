@@ -381,9 +381,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .notice-count { font-size: 14px; color: var(--ink-3); font-weight: 500; }
 .notice-table-wrap { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
 .notice-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.notice-table col.c-num { width: 92px; }
-.notice-table col.c-cat { width: 128px; }
-.notice-table col.c-date { width: 140px; }
+.notice-table thead th.col-num { width: 92px; text-align: center; }
+.notice-table thead th.col-cat { width: 128px; }
+.notice-table thead th.col-date { width: 140px; }
 .notice-table thead th {
   padding: 16px 24px; font-size: 13.5px; font-weight: 700; color: var(--ink-3);
   text-align: left; background: #FAFCFE; border-bottom: 1px solid var(--line);
@@ -559,10 +559,9 @@ ul { margin: 0; padding: 0; list-style: none; }
   .services-grid { grid-template-columns: 1fr; }
   .fee-options { grid-template-columns: 1fr; }
   .fee-option + .fee-option { border-left: none; border-top: 1px solid rgba(255, 255, 255, 0.14); }
-  .notice-table col.c-num { width: 0; }
-  .notice-table th.num, .notice-table td.num { display: none; }
-  .notice-table col.c-cat { width: 92px; }
-  .notice-table col.c-date { width: 96px; }
+  .notice-table thead th.col-num, .notice-table td.num { display: none; }
+  .notice-table thead th.col-cat { width: 88px; }
+  .notice-table thead th.col-date { width: 92px; }
   .notice-table thead th { padding: 13px 14px; font-size: 12.5px; }
   .notice-table td { padding: 16px 14px; font-size: 14.5px; }
   .notice-table td.title-cell .row-arrow { display: none; }
@@ -915,15 +914,12 @@ ul { margin: 0; padding: 0; list-style: none; }
 
       <div class="notice-table-wrap reveal">
         <table class="notice-table" aria-label="공지사항 목록">
-          <colgroup>
-            <col class="c-num"><col class="c-cat"><col><col class="c-date">
-          </colgroup>
           <thead>
             <tr>
-              <th class="num center" scope="col">번호</th>
-              <th scope="col">구분</th>
-              <th scope="col">제목</th>
-              <th scope="col">등록일</th>
+              <th class="col-num" scope="col">번호</th>
+              <th class="col-cat" scope="col">구분</th>
+              <th class="col-title" scope="col">제목</th>
+              <th class="col-date" scope="col">등록일</th>
             </tr>
           </thead>
           <tbody id="noticeBody"></tbody>
