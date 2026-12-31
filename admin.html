@@ -590,6 +590,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   .confirm-foot .btn { flex: 1; }
 }
 
+@media (max-width: 480px) {
+  /* 좁은 화면에서는 하단 탭 3개가 한 줄에 모두 보이도록 아이콘을 숨김 */
+  .nav-item svg { display: none; }
+  .nav-item { padding: 0 12px; }
+  .is-notice-row .list-meta { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
@@ -1446,7 +1453,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       return;
     }
     list.forEach(function (n) {
-      var btn = el("button", "list-row");
+      var btn = el("button", "list-row is-notice-row");
       btn.type = "button";
       btn.appendChild(catBadge(n.cat));
       btn.appendChild(el("span", "list-title", n.title));
