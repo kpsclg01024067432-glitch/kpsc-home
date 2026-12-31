@@ -3,6 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+/* Supabase Auth 링크(초대 · 비밀번호 재설정)로 홈에 들어온 경우, 해시(#access_token=… 등)를 그대로 로그인 페이지로 넘깁니다. */
+(function () {
+  try {
+    var h = window.location.hash || "";
+    if (!h || h.length < 2) return;
+    var hasTokenOrCode = h.indexOf("access_token=") !== -1 || h.indexOf("error_code=") !== -1;
+    var isAuthType = h.indexOf("type=invite") !== -1 || h.indexOf("type=recovery") !== -1;
+    var hasErrorDesc = h.indexOf("error_description=") !== -1;
+    if ((hasTokenOrCode && isAuthType) || hasErrorDesc) {
+      window.location.replace("login.html" + h);
+    }
+  } catch (e) {}
+})();
+</script>
 <title>KPSC | Korea Partners Service Center · 종합서비스운영브랜드</title>
 <meta name="description" content="2017년부터 대표가 직접 1:1로 상담·운영하는 종합서비스운영브랜드 KPSC(Korea Partners Service Center) 공식 홈페이지입니다. KPSC여행사, 용인에너지협동조합 조합원, 사전 안내 없는 추가 요금 없음.">
 <meta name="theme-color" content="#0D2036">

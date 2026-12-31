@@ -197,6 +197,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .field.invalid input { border-color: #C8402F; box-shadow: 0 0 0 3.5px rgba(200, 64, 47, 0.10); }
 .field-error { display: none; font-size: 13px; font-weight: 700; color: #B33626; }
 .field.invalid .field-error { display: block; }
+.field-hint { font-size: 13px; color: var(--ink-3); font-weight: 500; }
+.field.invalid .field-hint { display: none; }
 
 .pw-wrap { position: relative; }
 .pw-wrap input { padding-right: 54px; }
@@ -361,8 +363,8 @@ ul { margin: 0; padding: 0; list-style: none; }
     <div class="form-wrap">
       <div class="login-card" id="loginCard">
         <p class="eyebrow">KPSC ADMIN</p>
-        <h2>관리자 로그인</h2>
-        <p class="login-sub">등록된 관리자 계정으로 로그인해 주세요.</p>
+        <h2 id="loginHeading">관리자 로그인</h2>
+        <p class="login-sub" id="loginSub">등록된 관리자 계정으로 로그인해 주세요.</p>
 
         <div class="status-banner" id="statusBanner" role="status" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor"/></svg>
@@ -399,6 +401,40 @@ ul { margin: 0; padding: 0; list-style: none; }
           </div>
 
           <button type="submit" class="btn btn-primary login-submit" id="loginSubmit">로그인</button>
+        </form>
+
+        <form id="pwSetupForm" novalidate hidden>
+          <div class="field" id="fieldNewPassword">
+            <label for="newPassword">새 비밀번호</label>
+            <div class="pw-wrap">
+              <input id="newPassword" name="new-password" type="password" autocomplete="new-password" placeholder="8자 이상 입력해 주세요" minlength="8" required>
+              <button type="button" class="pw-toggle" id="newPwToggle" aria-label="새 비밀번호 보기" aria-pressed="false">
+                <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.9 9.9 0 0 1 12 6c6 0 9.5 6 9.5 6a16.6 16.6 0 0 1-3.3 3.9M6.3 7.6A16.4 16.4 0 0 0 2.5 12S6 18 12 18a9.6 9.6 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+              </button>
+            </div>
+            <span class="field-hint">8자 이상의 새 비밀번호를 입력해 주세요.</span>
+            <span class="field-error">비밀번호는 8자 이상이어야 합니다.</span>
+          </div>
+
+          <div class="field" id="fieldConfirmPassword">
+            <label for="confirmPassword">새 비밀번호 확인</label>
+            <div class="pw-wrap">
+              <input id="confirmPassword" name="confirm-password" type="password" autocomplete="new-password" placeholder="한 번 더 입력해 주세요" minlength="8" required>
+              <button type="button" class="pw-toggle" id="confirmPwToggle" aria-label="새 비밀번호 확인 보기" aria-pressed="false">
+                <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.9 9.9 0 0 1 12 6c6 0 9.5 6 9.5 6a16.6 16.6 0 0 1-3.3 3.9M6.3 7.6A16.4 16.4 0 0 0 2.5 12S6 18 12 18a9.6 9.6 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+              </button>
+            </div>
+            <span class="field-error">비밀번호가 일치하지 않습니다.</span>
+          </div>
+
+          <div class="form-alert" id="pwAlert" role="alert" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.4" r="0.7" fill="currentColor"/></svg>
+            <span id="pwAlertText"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary login-submit" id="pwSubmit">비밀번호 저장하고 시작하기</button>
         </form>
 
         <div class="preview-box" id="previewBox" hidden>
@@ -444,6 +480,18 @@ ul { margin: 0; padding: 0; list-style: none; }
   var pwToggle = document.getElementById("pwToggle");
   var statusBanner = document.getElementById("statusBanner");
   var previewBox = document.getElementById("previewBox");
+  var loginHeading = document.getElementById("loginHeading");
+  var loginSub = document.getElementById("loginSub");
+  var pwSetupForm = document.getElementById("pwSetupForm");
+  var newPasswordInput = document.getElementById("newPassword");
+  var confirmPasswordInput = document.getElementById("confirmPassword");
+  var fieldNewPassword = document.getElementById("fieldNewPassword");
+  var fieldConfirmPassword = document.getElementById("fieldConfirmPassword");
+  var newPwToggle = document.getElementById("newPwToggle");
+  var confirmPwToggle = document.getElementById("confirmPwToggle");
+  var pwAlert = document.getElementById("pwAlert");
+  var pwAlertText = document.getElementById("pwAlertText");
+  var pwSubmit = document.getElementById("pwSubmit");
 
   function readSession() {
     try {
@@ -474,6 +522,56 @@ ul { margin: 0; padding: 0; list-style: none; }
     loginSubmit.disabled = true;
     loginSubmit.title = "관리자 인증 서버(Supabase) 연결 후 로그인할 수 있습니다.";
     form.setAttribute("aria-describedby", "statusBanner");
+  }
+
+  /* ---------- Supabase Auth link hash (invite / recovery / error) ---------- */
+  var pwSetupActive = false;
+  var hashErrorShown = false;
+  var setupToken = null;
+  var setupRefreshToken = null;
+  var setupExpiresAt = 0;
+  var setupEmail = "";
+
+  function replaceUrlWithoutHash() {
+    try {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    } catch (e) {
+      try { window.location.hash = ""; } catch (e2) {}
+    }
+  }
+  function decodeJwtEmail(token) {
+    try {
+      var part = String(token).split(".")[1];
+      if (!part) return "";
+      part = part.replace(/-/g, "+").replace(/_/g, "/");
+      while (part.length % 4) part += "=";
+      var payload = JSON.parse(decodeURIComponent(escape(atob(part))));
+      return payload.email || (payload.user_metadata && payload.user_metadata.email) || "";
+    } catch (e) { return ""; }
+  }
+
+  var hashRaw = String(window.location.hash || "").replace(/^#/, "");
+  if (hashRaw) {
+    var hp = new URLSearchParams(hashRaw);
+    var hError = hp.get("error") || hp.get("error_code");
+    var hErrorDesc = hp.get("error_description");
+    var hToken = hp.get("access_token");
+    var hType = hp.get("type") || "";
+    if (hError || hErrorDesc) {
+      hashErrorShown = true;
+      showAlert("링크가 만료되었거나 유효하지 않습니다. 비밀번호 재설정 메일을 다시 요청해 주세요.");
+      replaceUrlWithoutHash();
+    } else if (hToken) {
+      /* type=invite / recovery / magiclink 등 — 비밀번호를 새로 설정할 수 있는 토큰이 도착함 */
+      pwSetupActive = true;
+      setupToken = hToken;
+      setupRefreshToken = hp.get("refresh_token") || null;
+      var expAt = Number(hp.get("expires_at"));
+      var expIn = Number(hp.get("expires_in"));
+      setupExpiresAt = expAt > 0 ? expAt * 1000 : Date.now() + (expIn > 0 ? expIn : 3600) * 1000;
+      setupEmail = decodeJwtEmail(hToken);
+      replaceUrlWithoutHash();
+    }
   }
 
   /* ---------- Remembered email ---------- */
@@ -532,7 +630,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   }
 
   /* ---------- Existing valid session → go to dashboard ---------- */
-  if (backendReady) {
+  if (backendReady && !pwSetupActive && !hashErrorShown) {
     var existing = readSession();
     if (existing && (!existing.expires_at || existing.expires_at > Date.now() + 15000)) {
       fetch(base + "/auth/v1/user", {
@@ -543,6 +641,133 @@ ul { margin: 0; padding: 0; list-style: none; }
       }).catch(function () {});
     }
   }
+
+  /* ---------- Password set-up (invite / recovery link) ---------- */
+  function showPwAlert(msg) {
+    pwAlertText.textContent = msg;
+    pwAlert.hidden = false;
+  }
+  function bindPwToggle(btn, input, labelOn, labelOff) {
+    btn.addEventListener("click", function () {
+      var showing = input.type === "text";
+      input.type = showing ? "password" : "text";
+      btn.setAttribute("aria-pressed", showing ? "false" : "true");
+      btn.setAttribute("aria-label", showing ? labelOn : labelOff);
+      input.focus();
+    });
+  }
+  bindPwToggle(newPwToggle, newPasswordInput, "새 비밀번호 보기", "새 비밀번호 숨기기");
+  bindPwToggle(confirmPwToggle, confirmPasswordInput, "새 비밀번호 확인 보기", "새 비밀번호 확인 숨기기");
+
+  newPasswordInput.addEventListener("input", function () {
+    if (newPasswordInput.value.length >= 8) fieldNewPassword.classList.remove("invalid");
+    if (confirmPasswordInput.value && confirmPasswordInput.value === newPasswordInput.value) fieldConfirmPassword.classList.remove("invalid");
+  });
+  confirmPasswordInput.addEventListener("input", function () {
+    if (confirmPasswordInput.value === newPasswordInput.value) fieldConfirmPassword.classList.remove("invalid");
+  });
+
+  function setPwLoading(on) {
+    if (on) {
+      pwSubmit.disabled = true;
+      pwSubmit.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>저장 중…</span>';
+    } else {
+      pwSubmit.disabled = !backendReady;
+      pwSubmit.textContent = "비밀번호 저장하고 시작하기";
+    }
+  }
+
+  if (pwSetupActive) {
+    if (loginHeading) loginHeading.textContent = "새 비밀번호 설정";
+    if (loginSub) loginSub.textContent = "관리자 계정의 새 비밀번호를 입력해 주세요. 저장하면 바로 관리자 콘솔로 이동합니다.";
+    form.hidden = true;
+    statusBanner.hidden = true;
+    previewBox.hidden = true;
+    pwSetupForm.hidden = false;
+    if (!backendReady) {
+      pwSubmit.disabled = true;
+      showPwAlert("관리자 인증 서버(Supabase) 연결 전입니다. 연결 완료 후 비밀번호를 설정할 수 있습니다.");
+    } else {
+      pwSubmit.disabled = false;
+    }
+  }
+
+  pwSetupForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    pwAlert.hidden = true;
+    if (!backendReady || !pwSetupActive) return;
+
+    var pw = newPasswordInput.value;
+    var pw2 = confirmPasswordInput.value;
+    var ok = true;
+    if (pw.length < 8) { fieldNewPassword.classList.add("invalid"); ok = false; }
+    else fieldNewPassword.classList.remove("invalid");
+    if (pw2 !== pw) { fieldConfirmPassword.classList.add("invalid"); ok = false; }
+    else fieldConfirmPassword.classList.remove("invalid");
+    if (!ok) {
+      if (fieldNewPassword.classList.contains("invalid")) newPasswordInput.focus();
+      else confirmPasswordInput.focus();
+      return;
+    }
+
+    setPwLoading(true);
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 15000);
+
+    fetch(base + "/auth/v1/user", {
+      method: "PUT",
+      headers: {
+        apikey: anonKey,
+        Authorization: "Bearer " + setupToken,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify({ password: pw }),
+      signal: controller.signal
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    }).then(function (out) {
+      clearTimeout(timer);
+      if (!out.ok) {
+        setPwLoading(false);
+        var detail = out.data && (out.data.msg || out.data.message || out.data.error_description || out.data.error);
+        if (typeof detail === "object" && detail) detail = detail.message || "";
+        var suffix = detail ? " (" + detail + ")" : " (HTTP " + out.status + ")";
+        if (out.status === 401 || out.status === 403) {
+          showPwAlert("링크가 만료되었거나 유효하지 않습니다. 비밀번호 재설정 메일을 다시 요청해 주세요." + suffix);
+        } else if (out.status === 400 || out.status === 422) {
+          showPwAlert("비밀번호를 저장하지 못했습니다. 비밀번호 조건(8자 이상)을 확인해 주세요." + suffix);
+        } else {
+          showPwAlert("비밀번호 설정에 실패했습니다." + suffix);
+        }
+        return;
+      }
+
+      var d = out.data || {};
+      var session = {
+        access_token: setupToken,
+        refresh_token: setupRefreshToken,
+        expires_at: setupExpiresAt,
+        email: (d.user && d.user.email) || d.email || setupEmail || ""
+      };
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        sessionStorage.removeItem(SESSION_KEY);
+      } catch (err) {
+        setPwLoading(false);
+        showPwAlert("브라우저 저장소에 세션을 저장할 수 없습니다. 시크릿 모드 설정을 확인해 주세요.");
+        return;
+      }
+      window.location.replace("admin.html");
+    }).catch(function (err) {
+      clearTimeout(timer);
+      setPwLoading(false);
+      if (err && err.name === "AbortError") showPwAlert("인증 서버 응답이 없습니다. 잠시 후 다시 시도해 주세요.");
+      else showPwAlert("인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요.");
+    });
+  });
 
   /* ---------- Sign in ---------- */
   form.addEventListener("submit", function (e) {
