@@ -27,10 +27,10 @@
   "use strict";
 
   window.KPSC_BACKEND = {
-    enabled: false,
-    provider: null,        // Phase 2: "supabase" (또는 "formspree")
+    enabled: true,
+    provider: "supabase",  // Phase 2: "supabase" (또는 "formspree")
     endpoint: null,        // Phase 2(Formspree 등): https://formspree.io/f/...
-    supabaseUrl: null,     // Phase 2(Supabase): https://<project-ref>.supabase.co
-    supabaseAnonKey: null  // Phase 2(Supabase): anon public key
+    supabaseUrl: "https://zsavohndazyovfzprwtr.supabase.co",
+    supabaseAnonKey: "sb_publishable_SH3m1XETMaFY-5HfpmEwkw_vRFXSrmV"
   };
 })();
