@@ -16,11 +16,12 @@
 (function () {
   var p = "";
   try { p = new URLSearchParams(location.search).get("page") || ""; } catch (e) {}
+  var v = "v=" + Date.now();
   var allowed = {
-    "login": "login.html",
-    "admin": "admin.html?preview=1",
-    "admin-notices": "admin.html?preview=1#notices",
-    "admin-inquiries": "admin.html?preview=1#inquiries"
+    "login": "login.html?" + v,
+    "admin": "admin.html?preview=1&" + v,
+    "admin-notices": "admin.html?preview=1&" + v + "#notices",
+    "admin-inquiries": "admin.html?preview=1&" + v + "#inquiries"
   };
   document.getElementById("frame").src = allowed[p] || allowed.admin;
 })();
