@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KPSC 이용약관 | KPSC Korea Partners Service Center</title>
+<meta name="theme-color" content="#0D2036">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230D2036'/%3E%3Cpath d='M12 10v20' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M21.5 10l-7.5 10 8.5 10' stroke='%232CC5A8' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='29' cy='26' r='2.3' fill='%232CC5A8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root {
+  --navy: #0D2036;
+  --navy-800: #122B47;
+  --navy-700: #1C3B5E;
+  --teal: #0E8A76;
+  --teal-dark: #0A6B5C;
+  --teal-bright: #2CC5A8;
+  --teal-050: #E5F4F1;
+  --mist: #F4F7FA;
+  --white: #FFFFFF;
+  --ink: #0E1B2A;
+  --ink-2: #43556B;
+  --ink-3: #6C7E93;
+  --line: #E1E8F0;
+  --line-strong: #C9D5E2;
+  --shadow-sm: 0 4px 18px rgba(13, 32, 54, 0.06);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 84px; }
+body {
+  margin: 0; background: var(--mist); color: var(--ink);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-size: 15px; line-height: 1.75; word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid var(--teal-bright); outline-offset: 2px; border-radius: 4px; }
+.skip-link { position: absolute; left: -9999px; top: 8px; z-index: 100; background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700; }
+.skip-link:focus { left: 12px; }
+
+.doc-header {
+  position: sticky; top: 0; z-index: 50; height: 68px;
+  background: rgba(255,255,255,0.95); border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: saturate(160%) blur(12px); backdrop-filter: saturate(160%) blur(12px);
+}
+.doc-header-inner {
+  max-width: 1040px; height: 100%; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.doc-brand { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+.doc-brand svg { width: 36px; height: 36px; flex: none; }
+.doc-brand-text { display: flex; flex-direction: column; line-height: 1.12; }
+.doc-brand-name { font-size: 19px; font-weight: 800; letter-spacing: 0.04em; color: var(--navy); }
+.doc-brand-sub { font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; margin-top: 2px; }
+.doc-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.doc-nav a {
+  display: inline-flex; align-items: center; height: 38px; padding: 0 12px; border-radius: 8px;
+  font-size: 14px; font-weight: 700; color: var(--ink-2); white-space: nowrap; transition: background 0.15s, color 0.15s;
+}
+.doc-nav a:hover { color: var(--navy); background: var(--mist); }
+.doc-nav a.is-active { color: var(--navy); background: var(--teal-050); }
+.doc-nav a.doc-nav-cta { color: var(--teal-dark); }
+
+.doc-main { max-width: 1040px; margin: 0 auto; padding: 30px 24px 60px; }
+.doc-hero {
+  position: relative; overflow: hidden; border-radius: 22px; padding: 34px 36px 30px; margin-bottom: 20px;
+  background: linear-gradient(150deg, #0D2036 0%, #10273F 55%, #0B1A2C 100%); color: #fff;
+  box-shadow: 0 18px 44px rgba(13, 32, 54, 0.18);
+}
+.doc-hero::after {
+  content: ""; position: absolute; right: -90px; bottom: -120px; width: 300px; height: 300px; border-radius: 50%;
+  border: 1px solid rgba(44, 197, 168, 0.22); box-shadow: 0 0 0 44px rgba(44, 197, 168, 0.05), 0 0 0 96px rgba(44, 197, 168, 0.035);
+  pointer-events: none;
+}
+.doc-hero > * { position: relative; z-index: 1; }
+.doc-eyebrow { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: var(--teal-bright); text-transform: uppercase; }
+.doc-hero h1 { margin: 10px 0 0; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.32; font-weight: 800; letter-spacing: -0.03em; }
+.doc-hero-meta { margin: 10px 0 0; font-size: 13.5px; color: rgba(214, 228, 242, 0.78); }
+
+.doc-toc {
+  background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-bottom: 20px; box-shadow: var(--shadow-sm);
+}
+.doc-toc strong { display: block; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: var(--ink-3); margin-bottom: 10px; }
+.doc-toc ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; }
+.doc-toc a { display: block; padding: 6px 8px; border-radius: 8px; font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+.doc-toc a:hover { background: var(--mist); color: var(--navy); }
+
+.doc-sheet { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 34px 38px 40px; box-shadow: var(--shadow-sm); }
+.doc-chapter { margin: 38px 0 0; padding: 22px 0 0; border-top: 2px solid var(--navy); font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: var(--navy); }
+.doc-chapter:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+.doc-article { margin: 24px 0 8px; font-size: 16px; font-weight: 800; letter-spacing: -0.015em; color: var(--navy); }
+.doc-sheet p { margin: 0 0 8px; font-size: 15px; color: var(--ink-2); }
+.doc-list { margin: 4px 0 10px; padding-left: 22px; display: grid; gap: 4px; }
+.doc-list li { font-size: 15px; color: var(--ink-2); padding-left: 2px; }
+.doc-list li::marker { color: var(--teal-dark); font-weight: 700; }
+.doc-kv { display: flex; gap: 8px; flex-wrap: wrap; }
+.doc-kv strong { color: var(--navy); font-weight: 800; }
+.doc-addendum { margin-top: 28px; padding: 14px 16px; background: var(--teal-050); border: 1px solid #B9E3DB; border-radius: 12px; font-weight: 700; color: var(--teal-dark) !important; }
+.doc-addendum strong { color: var(--teal-dark); }
+
+.doc-footer { border-top: 1px solid var(--line); background: #fff; }
+.doc-footer-inner {
+  max-width: 1040px; margin: 0 auto; padding: 20px 24px 30px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap;
+  font-size: 13px; color: var(--ink-3);
+}
+.doc-footer nav { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; }
+.doc-footer nav a { font-weight: 700; color: var(--ink-2); }
+.doc-footer nav a:hover { color: var(--navy); }
+
+@media (max-width: 720px) {
+  .doc-header { height: 60px; }
+  .doc-header-inner { padding: 0 16px; gap: 10px; }
+  .doc-brand-sub { display: none; }
+  .doc-brand svg { width: 32px; height: 32px; }
+  .doc-brand-name { font-size: 17px; }
+  .doc-nav a { height: 34px; padding: 0 8px; font-size: 12.5px; }
+  .doc-nav a.doc-nav-hide-sm { display: none; }
+  .doc-main { padding: 18px 12px 44px; }
+  .doc-hero { padding: 24px 20px 22px; border-radius: 18px; }
+  .doc-toc { padding: 14px 14px; border-radius: 14px; }
+  .doc-toc ul { grid-template-columns: 1fr; }
+  .doc-sheet { padding: 22px 18px 28px; border-radius: 16px; }
+  .doc-chapter { font-size: 17px; margin-top: 30px; }
+  .doc-article { font-size: 15px; }
+  .doc-sheet p, .doc-list li { font-size: 14.5px; }
+  .doc-footer-inner { padding: 16px 16px 26px; }
+}
+@media print {
+  body { background: #fff; }
+  .doc-header, .doc-footer, .doc-toc { display: none !important; }
+  .doc-main { max-width: none; padding: 0; }
+  .doc-hero { background: #fff !important; color: #000 !important; box-shadow: none; padding: 0 0 16px; border-bottom: 2px solid #000; border-radius: 0; }
+  .doc-hero::after { display: none; }
+  .doc-eyebrow, .doc-hero-meta { color: #333 !important; }
+  .doc-sheet { border: none; box-shadow: none; padding: 0; }
+  .doc-chapter, .doc-article { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#doc">본문 바로가기</a>
+<header class="doc-header">
+  <div class="doc-header-inner">
+    <a class="doc-brand" href="index.html" aria-label="KPSC 홈페이지로 이동">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0D2036"/><path d="M12 10v20" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/><path d="M21.5 10l-7.5 10 8.5 10" stroke="#2CC5A8" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="26" r="2.3" fill="#2CC5A8"/></svg>
+      <span class="doc-brand-text"><span class="doc-brand-name">KPSC</span><span class="doc-brand-sub">Korea Partners Service Center</span></span>
+    </a>
+    <nav class="doc-nav" aria-label="약관 및 정책">
+      <a href="terms.html" class="is-active" aria-current="page">이용약관</a>
+      <a href="privacy.html">개인정보 처리방침</a>
+      <a href="login.html" class="doc-nav-cta doc-nav-hide-sm">로그인</a>
+      <a href="login.html?mode=signup" class="doc-nav-cta">회원가입</a>
+    </nav>
+  </div>
+</header>
+<main class="doc-main" id="doc">
+  <section class="doc-hero" aria-label="문서 안내">
+    <p class="doc-eyebrow">KPSC LEGAL · TERMS OF SERVICE</p>
+    <h1>[제1부] KPSC 브랜드 서비스 이용약관 (쉽고 초초강력 버전 · 총 40조)</h1>
+    <p class="doc-hero-meta">KPSC가 제공한 이용약관 원문을 그대로 게시합니다. · helplus.kr</p>
+  </section>
+  <nav class="doc-toc" aria-label="목차">
+    <strong>목차</strong>
+    <ul>
+      <li><a href="#chapter-1">제1장 기본 규칙</a></li>
+      <li><a href="#chapter-2">제2장 회원가입 (100% 관리자 승인제)</a></li>
+      <li><a href="#chapter-3">제3장 서비스 이용, 변경 및 차단</a></li>
+      <li><a href="#chapter-4">제4장 KPSC 저작권 및 콘텐츠 철통 보호</a></li>
+      <li><a href="#chapter-5">제5장 회원이 절대 하면 안 되는 행동 (광고·영업 연락 절대 거부)</a></li>
+      <li><a href="#chapter-6">제6장 무관용 제재 및 영구 퇴출</a></li>
+      <li><a href="#chapter-7">제7장 100% 배상 책임 및 KPSC 완전 면책</a></li>
+      <li><a href="#chapter-8">제8장 비밀유지, 통지 및 재판 관할</a></li>
+    </ul>
+  </nav>
+  <article class="doc-sheet">
+    <h2 class="doc-chapter" id="chapter-1">제1장 기본 규칙</h2>
+    <h3 class="doc-article" id="article-1">제1조 (목적)</h3>
+    <p>이 약관은 KPSC(helplus.kr)가 운영하는 사이트를 이용할 때 꼭 지켜야 할 규칙과, KPSC를 철통같이 보호하기 위한 강력한 책임 기준을 정한 것입니다.</p>
+    <h3 class="doc-article" id="article-2">제2조 (용어 뜻)</h3>
+    <ol class="doc-list">
+      <li value="1">서비스: KPSC가 사이트에서 보여주는 브랜드 정보, 제휴 안내, 게시판 등 모든 기능을 말합니다.</li>
+      <li value="2">회원: 이 약관에 모두 동의하고 가입을 신청해서 KPSC 관리자의 최종 허락(승인)을 받은 사람을 말합니다.</li>
+      <li value="3">비회원: 가입하지 않고 KPSC가 열어 둔 일부 정보만 보는 사람을 말합니다.</li>
+      <li value="4">게시물: 이용자가 올린 글, 사진, 영상, 댓글, 링크 등 모든 자료를 말합니다.</li>
+      <li value="5">제휴사: KPSC와 완전히 따로 운영되는 외부 업체를 말합니다.</li>
+    </ol>
+    <h3 class="doc-article" id="article-3">제3조 (약관의 힘과 바꿀 수 있는 권한)</h3>
+    <ol class="doc-list">
+      <li value="1">이 약관은 사이트에 올라온 순간부터 바로 법적 힘이 생깁니다. 사이트에 들어오거나 글을 한 번이라도 보는 사람은 이 약관 전체에 무조건 동의한 것으로 봅니다.</li>
+      <li value="2">KPSC는 필요할 때마다 법을 어기지 않는 선에서 약관을 고칠 수 있습니다.</li>
+      <li value="3">약관을 바꿀 때는 적용 7일 전(이용자에게 불리한 큰 변경은 30일 전)에 공지사항에 올립니다. 공지 후에도 계속 이용하면 바뀐 약관에 완전히 동의한 것으로 봅니다.</li>
+      <li value="4">바뀐 약관이 싫으면 바로 탈퇴해야 하며, 따로 따지거나 이의를 제기할 수 없습니다.</li>
+    </ol>
+    <h3 class="doc-article" id="article-4">제4조 (약관 해석 권한)</h3>
+    <p>약관에 적혀 있지 않은 내용은 대한민국 법과 상식을 따릅니다. 문구 뜻이 애매할 때는 KPSC를 보호하고 사이트를 안전하게 지키기 위한 KPSC의 해석을 가장 우선합니다.</p>
+    <h3 class="doc-article" id="article-5">제5조 (KPSC 공식 정보와 개인정보 비공개)</h3>
+    <p class="doc-kv"><strong>브랜드명</strong>: KPSC (SINCE 2017)</p>
+    <p class="doc-kv"><strong>운영자</strong>: 이도영</p>
+    <p class="doc-kv"><strong>공식 웹사이트</strong>: helplus.kr</p>
+    <p class="doc-kv"><strong>공식 이메일</strong>: helplus_kr@naver.com (모든 문의와 공식 요청은 이 이메일로만 받으며, 운영자 보호를 위해 전화번호와 주소지는 절대 공개하지 않습니다.)</p>
+    <h2 class="doc-chapter" id="chapter-2">제2장 회원가입 (100% 관리자 승인제)</h2>
+    <h3 class="doc-article" id="article-6">제6조 (가입 신청만으로는 회원이 아닙니다)</h3>
+    <p>가입 신청 버튼을 눌렀다고 바로 회원이 되는 게 아닙니다. KPSC 관리자가 직접 살펴보고 최종 허락(승인)해야만 회원이 됩니다.</p>
+    <h3 class="doc-article" id="article-7">제7조 (관리자 승인에 대한 절대적 권한)</h3>
+    <ol class="doc-list">
+      <li value="1">KPSC는 사이트 보안과 질서를 지키기 위해 100% 관리자 승인제를 운영합니다.</li>
+      <li value="2">KPSC는 왜 허락했는지, 왜 거절했는지 그 이유를 설명할 의무가 없습니다. 아무런 설명 없이 거절하거나 계속 보류할 수 있습니다.</li>
+      <li value="3">승인이 늦어지거나 거절되어 생긴 어떤 손해나 불이익도 KPSC는 책임지지 않습니다.</li>
+    </ol>
+    <h3 class="doc-article" id="article-8">제8조 (바로 거절하거나 쫓아내는 경우)</h3>
+    <p>아래에 하나라도 해당하면 KPSC는 아무 말 없이 가입을 거절하거나, 이미 회원이 되었더라도 바로 탈퇴시키고 영구 차단합니다.</p>
+    <ol class="doc-list">
+      <li value="1">남의 이름이나 정보를 빌리거나 훔쳐서 가입한 경우</li>
+      <li value="2">거짓 정보를 적거나 꼭 필요한 내용을 빼먹은 경우</li>
+      <li value="3">예전에 규칙을 어겨 쫓겨났거나 문제를 일으켰던 사람(또는 같은 사람으로 의심되는 경우)</li>
+      <li value="4">광고, 스팸, 영업, 정보 긁어가기(자동 수집), 경쟁사 염탐, 트집 잡기 목적으로 접근한 경우</li>
+      <li value="5">그 밖에 KPSC의 분위기나 운영 기준에 맞지 않는다고 관리자가 판단한 모든 경우</li>
+    </ol>
+    <h3 class="doc-article" id="article-9">제9조 (내 정보를 항상 진짜로 유지할 의무)</h3>
+    <p>회원은 자신의 정보를 항상 진짜 정보로, 최신 상태로 고쳐 두어야 합니다. 정보를 잘못 적어서 연락을 못 받거나 불이익이 생기면 그 책임은 모두 회원 본인에게 있습니다.</p>
+    <h3 class="doc-article" id="article-10">제10조 (계정 관리 책임과 공유 금지)</h3>
+    <p>아이디와 비밀번호는 본인만 써야 하며, 남에게 빌려주거나 팔거나 넘기거나 함께 쓸 수 없습니다. 계정이 털리거나 도용되어 생긴 모든 법적·금전적 책임은 회원 본인 몫입니다.</p>
+    <h2 class="doc-chapter" id="chapter-3">제3장 서비스 이용, 변경 및 차단</h2>
+    <h3 class="doc-article" id="article-11">제11조 (서비스를 마음대로 바꾸고 없앨 권한)</h3>
+    <p>KPSC는 운영상 필요하다고 판단하면 미리 알리지 않고도 사이트의 메뉴, 디자인, 기능, 회원 권한을 언제든지 줄이거나 바꾸거나 없앨 수 있습니다.</p>
+    <h3 class="doc-article" id="article-12">제12조 (외부 제휴사와의 문제는 KPSC와 무관)</h3>
+    <ol class="doc-list">
+      <li value="1">사이트에 소개되거나 연결된 외부 제휴사는 KPSC와 완전히 다른 별개의 회사입니다.</li>
+      <li value="2">회원이 외부 제휴사와 계약하고 결제해서 생긴 문제(작업 품질, 환불, 지연, A/S 등)는 그 업체와 직접 해결해야 합니다. KPSC는 어떤 경우에도 대신 책임지거나 보상하거나 중재하지 않습니다.</li>
+    </ol>
+    <h3 class="doc-article" id="article-13">제13조 (서비스가 갑자기 멈출 때)</h3>
+    <p>설비 점검, 고장, 통신 장애, 호스팅사((주)후이즈)의 점검이나 서버 문제, 해킹 공격, 천재지변 등이 생기면 KPSC는 미리 알리지 않고 바로 서비스를 멈출 수 있습니다.</p>
+    <h3 class="doc-article" id="article-14">제14조 (서비스를 아예 닫을 때)</h3>
+    <p>사업을 접거나 바꿀 일이 생기면 30일 전 공지(급한 보안·법적 문제는 즉시) 후 서비스를 영구히 닫을 수 있으며, 무료 서비스이므로 어떤 보상이나 환불도 하지 않습니다.</p>
+    <h3 class="doc-article" id="article-15">제15조 (이상한 접속은 바로 영구 차단)</h3>
+    <p>수상한 접속, 과도한 방문, 해킹·정보 수집 시도가 보이면 경고나 해명 기회 없이 그 즉시 해당 접속 주소(IP), 기기, 계정을 영구히 막아버립니다.</p>
+    <h2 class="doc-chapter" id="chapter-4">제4장 KPSC 저작권 및 콘텐츠 철통 보호</h2>
+    <h3 class="doc-article" id="article-16">제16조 (모든 저작권은 100% KPSC 것)</h3>
+    <p>KPSC가 만들고 올린 모든 것(KPSC 이름, 로고, 로고송·음원, 가사, 디자인, 이미지, 영상, 홍보 문구, 홈페이지 설계 코드 등)의 모든 권리는 전부 KPSC(이도영)에게 있습니다.</p>
+    <h3 class="doc-article" id="article-17">제17조 (베끼기·캡처·AI 학습 절대 금지)</h3>
+    <p>사이트와 KPSC 공식 채널(Instagram, KakaoTalk, Naver Blog, YouTube 등)에 있는 자료를 KPSC의 서면 허락 없이 베끼기, 캡처, 녹음, 녹화, 내려받기, 공유, 배포, AI(인공지능) 학습 자료로 쓰기, 고쳐서 다시 쓰기, 장사나 개인 용도로 쓰기를 절대 할 수 없습니다.</p>
+    <h3 class="doc-article" id="article-18">제18조 (이름 도용·사칭 시 봐주지 않고 법적 대응)</h3>
+    <p>"KPSC", "KPSCKOREA", "helplus.kr" 등 KPSC의 이름, 로고, 디자인, 음원을 허락 없이 쓰거나 비슷하게 따라 해 혼란을 주는 행위는 절대 금지합니다. 걸리면 경고나 합의, 선처 없이 즉시 민사 손해배상 청구와 형사 고소까지 끝까지 진행합니다.</p>
+    <h3 class="doc-article" id="article-19">제19조 (회원이 올린 글의 책임과 사용 허락)</h3>
+    <ol class="doc-list">
+      <li value="1">회원이 올린 글이나 사진 때문에 남의 저작권, 초상권, 명예를 침해하면 모든 법적·금전적 책임은 올린 사람 본인이 집니다.</li>
+      <li value="2">글을 올리는 순간, KPSC가 사이트 운영·홍보·기록·법적 증거 보관 목적으로 그 글을 기간 제한 없이 공짜로 저장·편집·보여줄 수 있도록 허락한 것으로 봅니다.</li>
+    </ol>
+    <h3 class="doc-article" id="article-20">제20조 (문제 글은 말없이 바로 영구 삭제)</h3>
+    <p>아래에 하나라도 해당한다고 KPSC가 판단하면, 미리 알리거나 나중에 설명하지 않고 바로 삭제하거나 영구히 지워버립니다.</p>
+    <ol class="doc-list">
+      <li value="1">KPSC, 운영자(이도영), 제휴사, 다른 사람을 욕하거나 비꼬거나 명예를 깎아내리는 글</li>
+      <li value="2">확인되지 않은 소문, 거짓말, 근거 없는 비난, 악의적인 글</li>
+      <li value="3">허락 없는 광고, 홍보, 스팸, 도배, 외부 사이트 유도 글</li>
+      <li value="4">법을 어기거나 사회 상식과 예의에 어긋나는 글</li>
+      <li value="5">그 밖에 KPSC의 분위기나 품격을 흐리는 모든 글</li>
+    </ol>
+    <h2 class="doc-chapter" id="chapter-5">제5장 회원이 절대 하면 안 되는 행동 (광고·영업 연락 절대 거부)</h2>
+    <h3 class="doc-article" id="article-21">제21조 (기본 약속 지키기)</h3>
+    <p>회원은 대한민국 법, 이 약관의 모든 내용, 관리자의 정당한 안내를 꼭 지켜야 하며 KPSC 운영을 방해하면 안 됩니다.</p>
+    <h3 class="doc-article" id="article-22">제22조 (자동 프로그램 수집·해킹 시 즉시 경찰 고발)</h3>
+    <p>자동 프로그램으로 사이트 정보를 긁어가거나, 서버를 느리게 만들거나, 해킹·약점 찾기·바이러스 유포를 하면 즉시 법 위반(정보통신망법·업무방해)으로 경찰에 형사 고발합니다.</p>
+    <h3 class="doc-article" id="article-23">제23조 (사칭 및 거짓말 퍼뜨리기 금지)</h3>
+    <p>KPSC, 운영자(이도영), 관리자, 제휴사인 척하거나, KPSC에 대한 거짓 소문을 SNS·블로그·커뮤니티 등에 퍼뜨리는 행위를 절대 금지합니다.</p>
+    <h3 class="doc-article" id="article-24">제24조 (욕설·협박·악성 민원 1회만 해도 법적 조치)</h3>
+    <p>공식 이메일(helplus_kr@naver.com) 등으로 욕설, 폭언, 협박, 비아냥, 성희롱, 말도 안 되는 억지 요구, 허위 신고를 해 업무를 방해하면 단 1번만 해도 모든 답변을 영구히 끊고, 증거를 저장해 바로 경찰 고소 및 손해배상 청구에 들어갑니다.</p>
+    <h3 class="doc-article" id="article-25">제25조 (광고성·영업성 연락 절대 거부 및 무응답 원칙)</h3>
+    <ol class="doc-list">
+      <li value="1">KPSC는 광고, 홍보, 영업, 스팸, 마케팅 대행, 투자 권유, 제휴를 가장한 영업 연락 등 모든 광고성 연락에 절대 답변하지 않습니다.</li>
+      <li value="2">공식 이메일(helplus_kr@naver.com)이나 어떤 경로로든 광고성 연락을 보내면 읽지 않고 즉시 삭제·스팸 처리·영구 차단합니다.</li>
+      <li value="3">멈추지 않고 반복해서 광고성 연락을 보내 업무를 방해하면 경고 없이 모든 증거를 모아 경찰 고발(업무방해·정보통신망법 위반) 및 손해배상 청구 등 강력한 법적 조치를 취합니다.</li>
+    </ol>
+    <h2 class="doc-chapter" id="chapter-6">제6장 무관용 제재 및 영구 퇴출</h2>
+    <h3 class="doc-article" id="article-26">제26조 (경고 없이 바로 내보냅니다)</h3>
+    <p>약관을 어긴 사람에게 꼭 경고를 주거나 기다려줄 의무는 없습니다. 잘못의 크기와 상관없이 관리자 권한으로 말없이 바로 이용 정지, 글 삭제, 강제 탈퇴시킬 수 있습니다.</p>
+    <h3 class="doc-article" id="article-27">제27조 (강제 탈퇴와 영구 차단)</h3>
+    <p>저작권 침해, 사칭, 해킹·정보 수집, 악성 민원, 반복 광고·영업 연락 등 큰 잘못이나 법 위반이 확인되면 즉시 강제 탈퇴시키고, 다시는 가입하거나 들어올 수 없도록 영구 차단 목록에 올려 막아버립니다.</p>
+    <h3 class="doc-article" id="article-28">제28조 (탈퇴 신청과 보류 권한)</h3>
+    <p>탈퇴는 공식 이메일(helplus_kr@naver.com)로 신청할 수 있습니다. 단, 규칙 위반을 조사 중이거나 고소·분쟁·배상 문제가 남아 있다면 모든 법적 절차와 배상이 완전히 끝날 때까지 탈퇴 처리를 무기한 보류할 수 있습니다.</p>
+    <h3 class="doc-article" id="article-29">제29조 (탈퇴 후 복구 불가)</h3>
+    <p>탈퇴하거나 쫓겨나면 법에 따라 남겨야 할 정보(부정이용 방지 기록, 분쟁 증거 등) 외에는 모두 지웁니다. 탈퇴 전에 올린 글은 본인이 직접 지워야 하며, 탈퇴한 뒤에는 복구·삭제·확인을 절대 요구할 수 없습니다.</p>
+    <h3 class="doc-article" id="article-30">제30조 (오래 안 들어오는 계정 자동 삭제)</h3>
+    <p>보안과 서버 관리를 위해 6개월~1년 이상 로그인하지 않은 계정은 미리 알리지 않고 바로 정지하거나 영구 삭제할 수 있으며, 지워진 데이터에 대해서는 책임지지 않습니다.</p>
+    <h2 class="doc-chapter" id="chapter-7">제7장 100% 배상 책임 및 KPSC 완전 면책</h2>
+    <h3 class="doc-article" id="article-31">제31조 (피해를 주면 소송비까지 100% 전액 배상)</h3>
+    <p>회원이 약관을 어기거나 불법 행위를 해서 KPSC에 손해(브랜드 이미지 훼손, 영업 손실, 정신적 피해, 복구·조사비, 변호사 비용 및 모든 민·형사 소송 비용 포함)가 생기면, 단 1원도 깎지 않고 100% 전부 물어내야 합니다.</p>
+    <h3 class="doc-article" id="article-32">제32조 (KPSC는 배상 책임이 없습니다)</h3>
+    <p>무료로 제공하는 서비스인 만큼, 법원의 최종 확정 판결로 KPSC의 고의나 매우 큰 잘못이 명백히 밝혀지지 않는 한 KPSC는 누구에게도 어떤 금전적·비금전적 배상도 하지 않습니다.</p>
+    <h3 class="doc-article" id="article-33">제33조 (천재지변·호스팅 장애 면책)</h3>
+    <p>천재지변, 전쟁, 정전, 통신사 장애, 호스팅사((주)후이즈)의 서버 장애·해킹·점검처럼 KPSC가 어쩔 수 없는 일로 사이트가 멈추거나 자료가 날아가도 KPSC는 책임지지 않습니다.</p>
+    <h3 class="doc-article" id="article-34">제34조 (본인 부주의는 본인 책임)</h3>
+    <p>비밀번호를 흘리거나, 정보를 잘못 적거나, 약관을 안 읽거나, 내 기기에 바이러스가 걸리거나, 사기 링크(피싱)를 눌러 생긴 모든 피해는 회원 본인 책임이며 KPSC는 책임지지 않습니다.</p>
+    <h3 class="doc-article" id="article-35">제35조 (회원끼리·외부와의 싸움은 KPSC 무관)</h3>
+    <p>회원끼리 또는 회원과 외부 업체·제3자 사이에 생긴 다툼, 사기, 욕설, 피해에 대해 KPSC는 절대 끼어들지 않으며 아무런 법적 책임도 지지 않습니다.</p>
+    <h3 class="doc-article" id="article-36">제36조 (정보의 정확성이나 기대 이익 보증 안 함)</h3>
+    <p>사이트에 적힌 정보가 항상 100% 맞다거나 완벽하다고 보증하지 않습니다. 그 정보를 믿고 행동해서 생긴 손해나 기대했던 이익을 못 얻은 것에 대해 KPSC는 책임지지 않습니다.</p>
+    <h2 class="doc-chapter" id="chapter-8">제8장 비밀유지, 통지 및 재판 관할</h2>
+    <h3 class="doc-article" id="article-37">제37조 (공지사항에 올리면 알린 것으로 봅니다)</h3>
+    <p>KPSC가 회원에게 알릴 일이 있으면 등록된 이메일이나 사이트 공지사항에 올립니다. 전체 공지는 7일 동안 올려두면 모든 회원에게 제대로 전달된 것으로 봅니다.</p>
+    <h3 class="doc-article" id="article-38">제38조 (내부 정보 영구 비밀유지)</h3>
+    <p>사이트를 쓰면서 알게 된 KPSC의 운영 방식, 심사 기준, 관리자 정보, 다른 사람의 개인정보 등은 탈퇴한 뒤에도 영원히 밖으로 퍼뜨리거나 몰래 쓸 수 없습니다.</p>
+    <h3 class="doc-article" id="article-39">제39조 (일부 조항이 무효여도 나머지는 유효)</h3>
+    <p>법이 바뀌거나 법원 판결로 이 약관 중 한두 줄이 효력을 잃더라도, 나머지 모든 조항의 효력은 그대로 유지됩니다.</p>
+    <h3 class="doc-article" id="article-40">제40조 (법적 다툼은 KPSC 관할 법원에서만)</h3>
+    <p>KPSC와 회원 사이에 생기는 모든 법적 문제는 대한민국 법을 따르며, 소송을 해야 할 때는 KPSC의 주소지를 관할하는 법원에서만 재판합니다. (구체적인 주소지는 운영자 보호를 위해 공개하지 않습니다.)</p>
+    <p class="doc-addendum"><strong>부칙</strong>: 이 약관은 2017년 12월 31일부터 시행합니다.</p>
+  </article>
+</main>
+<footer class="doc-footer">
+  <div class="doc-footer-inner">
+    <span>© 2026 KPSC (Korea Partners Service Center) · helplus.kr</span>
+    <nav aria-label="바닥글 링크">
+      <a href="terms.html">이용약관</a>
+      <span aria-hidden="true">·</span>
+      <a href="privacy.html">개인정보 처리방침</a>
+      <span aria-hidden="true">·</span>
+      <a href="index.html">홈으로</a>
+      <span aria-hidden="true">·</span>
+      <a href="login.html">로그인</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
