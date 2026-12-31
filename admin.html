@@ -194,6 +194,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   font-size: 11px; font-weight: 800;
 }
 .user-chip .email-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-chip:hover { border-color: #9AD6CB; background: var(--teal-050); color: var(--teal-dark); }
 .topbar-link { font-size: 13.5px; font-weight: 700; color: var(--ink-2); padding: 8px 10px; border-radius: 8px; white-space: nowrap; }
 .topbar-link:hover { background: var(--mist); color: var(--navy); }
 
@@ -764,12 +765,12 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     </div>
     <div class="topbar-right">
       <span class="preview-chip" id="previewChip" hidden>읽기 전용 미리보기 (Supabase 연결 전)</span>
-      <span class="user-chip" id="userChip" hidden title="로그인한 관리자">
+      <a class="user-chip" id="userChip" href="mypage.html" hidden title="마이페이지로 이동">
         <span class="avatar" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V6l7-3z"/></svg>
         </span>
         <span class="email-text" id="userChipEmail"></span>
-      </span>
+      </a>
       <a class="topbar-link" href="https://helplus.kr/" target="_blank" rel="noopener">홈페이지</a>
       <button type="button" class="btn btn-ghost btn-sm" id="signOutBtn" hidden>로그아웃</button>
     </div>
@@ -2085,7 +2086,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
     userChip.hidden = !live;
     userChipEmail.textContent = live ? (state.name || state.email) : "";
-    if (live) userChip.title = state.email;
+    if (live) userChip.title = "마이페이지로 이동 · " + state.email;
     signOutBtn.hidden = !live;
 
     sidebarAccount.hidden = !live;

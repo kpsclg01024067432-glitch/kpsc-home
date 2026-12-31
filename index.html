@@ -162,10 +162,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 .auth-link-cta:hover { color: var(--teal-dark); background: var(--teal-050); }
 .auth-admin { color: var(--teal-dark); }
 .auth-email {
-  display: inline-block; max-width: 160px; padding: 0 6px;
+  display: inline-block; height: 38px; line-height: 36px; max-width: 170px; padding: 0 12px;
+  border-radius: 999px; background: var(--teal-050); border: 1px solid #B9E3DB;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: 13px; font-weight: 700; color: var(--ink-3);
+  font-size: 13.5px; font-weight: 800; color: var(--teal-dark);
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
+.auth-email:hover { background: #D5EFEA; border-color: var(--teal); }
 
 /* ============ Live KST status badge ============ */
 .status-badge {
@@ -240,7 +243,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   padding: 10px 8px 12px; border-bottom: 1px solid var(--line);
 }
 .mobile-auth-user span { color: var(--ink-3); font-weight: 500; font-size: 14px; }
-.mobile-auth-user strong { font-size: 14.5px; font-weight: 800; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mobile-auth-user strong, .mobile-auth-user a.mobile-auth-name { font-size: 14.5px; font-weight: 800; color: var(--teal-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mobile-auth-user a.mobile-auth-name { text-decoration: underline; text-underline-offset: 3px; }
 .mobile-nav .mobile-logout {
   display: flex; align-items: center; justify-content: space-between; width: 100%;
   padding: 14px 8px; border: none; border-bottom: 1px solid var(--line);
@@ -1173,7 +1177,7 @@ ul { margin: 0; padding: 0; list-style: none; }
           <a class="auth-link auth-link-cta" href="login.html?mode=signup">회원가입</a>
         </div>
         <div class="auth-member" id="authMember" hidden>
-          <span class="auth-email" id="authEmail"></span>
+          <a class="auth-email" id="authEmail" href="mypage.html" title="마이페이지로 이동"></a>
           <a class="auth-link auth-admin" id="authAdminLink" href="admin.html" hidden>관리자</a>
           <button type="button" class="auth-link auth-logout" id="authLogout">로그아웃</button>
         </div>
@@ -1204,7 +1208,8 @@ ul { margin: 0; padding: 0; list-style: none; }
       <a href="login.html?mode=signup">회원가입 <span>SIGN UP</span></a>
     </div>
     <div class="mobile-auth-member" id="mobileAuthMember" hidden>
-      <div class="mobile-auth-user"><span>로그인 계정</span><strong id="mobileAuthEmail"></strong></div>
+      <div class="mobile-auth-user"><span>로그인 계정</span><a href="mypage.html" class="mobile-auth-name" id="mobileAuthEmail" title="마이페이지로 이동"></a></div>
+      <a href="mypage.html" id="mobileAuthMypage">마이페이지 <span>MY PAGE</span></a>
       <a href="admin.html" id="mobileAuthAdmin" hidden>관리자 <span>ADMIN</span></a>
       <button type="button" class="mobile-logout" id="mobileAuthLogout">로그아웃 <span>LOG OUT</span></button>
     </div>
@@ -2964,9 +2969,9 @@ ul { margin: 0; padding: 0; list-style: none; }
     var email = String(s.email || "").trim();
     var admin = isAdminEmail(email);
     var shown = authDisplayName(s, admin);
-    if (authEmail) { authEmail.textContent = shown; authEmail.title = email; }
+    if (authEmail) { authEmail.textContent = shown; authEmail.title = "마이페이지로 이동 · " + email; authEmail.setAttribute("aria-label", shown + " 마이페이지로 이동"); }
     if (authAdminLink) authAdminLink.hidden = !admin;
-    if (mobileAuthEmail) { mobileAuthEmail.textContent = shown; mobileAuthEmail.title = email; }
+    if (mobileAuthEmail) { mobileAuthEmail.textContent = shown; mobileAuthEmail.title = "마이페이지로 이동 · " + email; mobileAuthEmail.setAttribute("aria-label", shown + " 마이페이지로 이동"); }
     if (mobileAuthAdmin) mobileAuthAdmin.hidden = !admin;
     /* 일반 회원 세션은 페이지 로드 시 관리자 승인 상태를 한 번 재확인합니다.
        승인되지 않았으면 즉시 세션을 지우고 비로그인 상태로 되돌립니다. */
@@ -3001,9 +3006,10 @@ ul { margin: 0; padding: 0; list-style: none; }
         renderAuthUI();
         return;
       }
-      /* 승인된 회원: 세션에 이름이 없으면 member_requests.name 을 채워 표시 */
+      /* 승인된 회원: 세션에 이름이 없을 때만 member_requests.name 을 보완합니다.
+         (이름 변경은 Auth user_metadata 가 최신 기준이므로 기존 이름을 덮어쓰지 않습니다.) */
       var nm = rec && rec.name ? String(rec.name).trim() : "";
-      if (nm && s.name !== nm) {
+      if (nm && !String(s.name || "").trim()) {
         updateStoredSessionName(s.access_token, nm);
         s.name = nm;
         renderAuthUI();

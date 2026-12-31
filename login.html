@@ -705,7 +705,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   function destinationFor(email) {
     if (isAdminEmail(email)) return "admin.html";
     if (nextParam) return nextParam;
-    return "index.html";
+    return "mypage.html"; /* 일반 회원 로그인 후 기본 이동: 마이페이지 */
   }
 
   var form = document.getElementById("loginForm");
@@ -1256,7 +1256,8 @@ ul { margin: 0; padding: 0; list-style: none; }
           /* 일반 회원: 승인 상태를 재확인하고 승인된 경우에만 이동 */
           return fetchMemberRecord(exEmail, existing.access_token).then(function (rec) {
             if (rec && rec.status === "승인") {
-              if (rec.name) updateStoredSessionName(existing.access_token, rec.name);
+              /* 이름은 Auth user_metadata 가 최신 기준 — 세션에 이름이 없을 때만 보완합니다. */
+              if (!existing.name && rec.name) updateStoredSessionName(existing.access_token, rec.name);
               window.location.replace(destinationFor(exEmail));
               return;
             }
