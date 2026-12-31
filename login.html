@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KPSC 관리자 로그인 | Korea Partners Service Center</title>
-<meta name="robots" content="noindex, nofollow">
+<title>로그인 · 회원가입 | KPSC Korea Partners Service Center</title>
 <meta name="theme-color" content="#0D2036">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230D2036'/%3E%3Cpath d='M12 10v20' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M21.5 10l-7.5 10 8.5 10' stroke='%232CC5A8' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='29' cy='26' r='2.3' fill='%232CC5A8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -163,6 +162,30 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .login-sub { margin-top: 8px; font-size: 15px; color: var(--ink-2); }
 
+/* Auth tabs (로그인 / 회원가입) */
+.auth-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  margin-top: 18px; padding: 4px;
+  background: var(--mist); border: 1px solid var(--line); border-radius: 13px;
+}
+.auth-tab {
+  height: 42px; border: none; border-radius: 10px; background: transparent;
+  font-size: 15px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink-2);
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.auth-tab:hover { color: var(--navy); }
+.auth-tab[aria-selected="true"] { background: #fff; color: var(--navy); box-shadow: 0 2px 10px rgba(13, 32, 54, 0.10); }
+.auth-tab:focus-visible { outline: 3px solid var(--teal-bright); outline-offset: 2px; }
+.auth-tabs + h2 { margin-top: 18px; }
+
+.signup-success {
+  margin-top: 18px; padding: 15px 16px;
+  background: var(--teal-050); border: 1px solid #B9E3DB; border-radius: 13px;
+  font-size: 14px; line-height: 1.62; color: var(--teal-dark);
+}
+.signup-success strong { display: block; font-size: 15px; font-weight: 800; margin-bottom: 3px; }
+.signup-success p { color: var(--ink-2); }
+
 /* Status banner */
 .status-banner {
   display: flex; gap: 12px; align-items: flex-start;
@@ -297,6 +320,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   .login-card { padding: 28px 22px 24px; border-radius: 18px; }
   .login-card h2 { font-size: 25px; }
   .login-sub { font-size: 14.5px; }
+  .auth-tabs + h2 { margin-top: 16px; }
   .status-banner { margin-top: 18px; padding: 13px 14px; font-size: 13.5px; }
 }
 
@@ -315,7 +339,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 <main class="login-shell">
   <!-- ================= Brand panel ================= -->
-  <section class="brand-panel" aria-label="KPSC 관리자 콘솔 안내">
+  <section class="brand-panel" aria-label="KPSC 계정 안내">
     <div class="brand-panel-top">
       <a class="brand" href="https://helplus.kr/" aria-label="KPSC 홈페이지로 이동">
         <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
@@ -329,25 +353,25 @@ ul { margin: 0; padding: 0; list-style: none; }
           <span class="brand-sub">Korea Partners Service Center</span>
         </span>
       </a>
-      <span class="chip-admin">ADMIN CONSOLE</span>
+      <span class="chip-admin">KPSC ACCOUNT</span>
     </div>
 
     <div class="brand-panel-body">
-      <p class="eyebrow">KPSC Administrator</p>
-      <h1>공지와 문의를<br>한 곳에서 <em>투명하게</em></h1>
-      <p class="brand-panel-lead">KPSC 공식 홈페이지의 공지사항과 1:1 문의를 관리하는 운영자 전용 콘솔입니다. 등록된 관리자 계정으로만 접근할 수 있습니다.</p>
+      <p class="eyebrow">KPSC Account</p>
+      <h1>KPSC 계정 하나로<br>모든 안내를 <em>한 곳에서</em></h1>
+      <p class="brand-panel-lead">KPSC 공식 홈페이지 계정으로 로그인하거나 새로 가입할 수 있습니다. 공지사항과 고객의 소리는 누구나 이용할 수 있으며, 운영자 기능은 등록된 관리자 계정으로만 접근할 수 있습니다.</p>
       <ul class="brand-points">
         <li>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg>
-          <span>Supabase Auth 이메일·비밀번호 인증</span>
+          <span>이메일·비밀번호 간편 로그인 및 회원가입</span>
         </li>
         <li>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-          <span>공지사항 등록·수정·게시 상태 관리</span>
+          <span>가입한 계정으로 KPSC 홈페이지 이용</span>
         </li>
         <li>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8.5 10h7M8.5 13.5h4"/></svg>
-          <span>1:1 문의 접수 확인·답변 상태·메모 관리</span>
+          <span>관리자 콘솔은 대표 계정으로만 접근</span>
         </li>
       </ul>
     </div>
@@ -362,9 +386,13 @@ ul { margin: 0; padding: 0; list-style: none; }
   <section class="form-panel">
     <div class="form-wrap">
       <div class="login-card" id="loginCard">
-        <p class="eyebrow">KPSC ADMIN</p>
-        <h2 id="loginHeading">관리자 로그인</h2>
-        <p class="login-sub" id="loginSub">등록된 관리자 계정으로 로그인해 주세요.</p>
+        <p class="eyebrow" id="cardEyebrow">KPSC ACCOUNT</p>
+        <div class="auth-tabs" id="authTabs" role="tablist" aria-label="로그인 또는 회원가입">
+          <button type="button" class="auth-tab" id="tabLogin" role="tab" aria-selected="true" aria-controls="loginForm">로그인</button>
+          <button type="button" class="auth-tab" id="tabSignup" role="tab" aria-selected="false" aria-controls="signupForm" tabindex="-1">회원가입</button>
+        </div>
+        <h2 id="loginHeading">로그인</h2>
+        <p class="login-sub" id="loginSub">KPSC 계정으로 로그인해 주세요.</p>
 
         <div class="status-banner" id="statusBanner" role="status" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor"/></svg>
@@ -374,7 +402,7 @@ ul { margin: 0; padding: 0; list-style: none; }
         <form id="loginForm" novalidate>
           <div class="field" id="fieldEmail">
             <label for="loginEmail">이메일</label>
-            <input id="loginEmail" name="email" type="email" inputmode="email" autocomplete="username" placeholder="admin@example.com" spellcheck="false" required>
+            <input id="loginEmail" name="email" type="email" inputmode="email" autocomplete="username" placeholder="example@email.com" spellcheck="false" required>
             <span class="field-error">올바른 이메일 주소를 입력해 주세요.</span>
           </div>
 
@@ -401,6 +429,51 @@ ul { margin: 0; padding: 0; list-style: none; }
           </div>
 
           <button type="submit" class="btn btn-primary login-submit" id="loginSubmit">로그인</button>
+        </form>
+
+        <form id="signupForm" novalidate hidden>
+          <div class="field" id="fieldSignupEmail">
+            <label for="signupEmail">이메일</label>
+            <input id="signupEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="example@email.com" spellcheck="false" required>
+            <span class="field-error">올바른 이메일 주소를 입력해 주세요.</span>
+          </div>
+
+          <div class="field" id="fieldSignupPassword">
+            <label for="signupPassword">비밀번호</label>
+            <div class="pw-wrap">
+              <input id="signupPassword" name="new-password" type="password" autocomplete="new-password" placeholder="8자 이상 입력해 주세요" minlength="8" required>
+              <button type="button" class="pw-toggle" id="signupPwToggle" aria-label="비밀번호 보기" aria-pressed="false">
+                <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.9 9.9 0 0 1 12 6c6 0 9.5 6 9.5 6a16.6 16.6 0 0 1-3.3 3.9M6.3 7.6A16.4 16.4 0 0 0 2.5 12S6 18 12 18a9.6 9.6 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+              </button>
+            </div>
+            <span class="field-hint">8자 이상 입력해 주세요.</span>
+            <span class="field-error">비밀번호는 8자 이상이어야 합니다.</span>
+          </div>
+
+          <div class="field" id="fieldSignupConfirm">
+            <label for="signupConfirm">비밀번호 확인</label>
+            <div class="pw-wrap">
+              <input id="signupConfirm" name="confirm-password" type="password" autocomplete="new-password" placeholder="한 번 더 입력해 주세요" minlength="8" required>
+              <button type="button" class="pw-toggle" id="signupConfirmToggle" aria-label="비밀번호 확인 보기" aria-pressed="false">
+                <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.9 9.9 0 0 1 12 6c6 0 9.5 6 9.5 6a16.6 16.6 0 0 1-3.3 3.9M6.3 7.6A16.4 16.4 0 0 0 2.5 12S6 18 12 18a9.6 9.6 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+              </button>
+            </div>
+            <span class="field-error">비밀번호가 일치하지 않습니다.</span>
+          </div>
+
+          <div class="form-alert" id="signupAlert" role="alert" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.4" r="0.7" fill="currentColor"/></svg>
+            <span id="signupAlertText"></span>
+          </div>
+
+          <div class="signup-success" id="signupSuccess" role="status" hidden>
+            <strong>가입 확인 메일을 보냈어요.</strong>
+            <p>메일함에서 인증 링크를 눌러 주세요. 인증을 마치면 로그인할 수 있습니다.</p>
+          </div>
+
+          <button type="submit" class="btn btn-primary login-submit" id="signupSubmit">회원가입</button>
         </form>
 
         <form id="pwSetupForm" novalidate hidden>
@@ -446,9 +519,9 @@ ul { margin: 0; padding: 0; list-style: none; }
           <a class="btn btn-outline" id="previewLink" href="admin.html?preview=1">대시보드 화면 미리보기(읽기 전용)</a>
         </div>
 
-        <a class="back-home" href="https://helplus.kr/">← KPSC 홈페이지로 돌아가기</a>
+        <a class="back-home" href="index.html">← KPSC 홈페이지로 돌아가기</a>
       </div>
-      <p class="login-footnote">관리자 전용 페이지입니다 · 검색엔진에 노출되지 않습니다</p>
+      <p class="login-footnote">KPSC 공식 홈페이지 로그인 · 회원가입</p>
     </div>
   </section>
 </main>
@@ -466,6 +539,36 @@ ul { margin: 0; padding: 0; list-style: none; }
   var anonKey = String(cfg.supabaseAnonKey || "");
   var backendReady = cfg.enabled === true && cfg.provider === "supabase" &&
     /^https?:\/\//i.test(base) && anonKey.length > 0;
+
+  var ADMIN_EMAILS = (Array.isArray(cfg.adminEmails) ? cfg.adminEmails : [])
+    .map(function (e) { return String(e || "").trim().toLowerCase(); })
+    .filter(Boolean);
+
+  function isAdminEmail(email) {
+    return ADMIN_EMAILS.indexOf(String(email || "").trim().toLowerCase()) !== -1;
+  }
+
+  /* ?next= — 같은 사이트의 안전한 상대 경로만 허용합니다. */
+  function safeNext(raw) {
+    if (!raw) return "";
+    var v = String(raw).trim();
+    if (!v) return "";
+    if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(v)) return "";       // http:, javascript: 등 차단
+    if (v.indexOf("\\") !== -1) return "";
+    if (v.charAt(0) === "/" && v.charAt(1) === "/") return "";  // //evil.com 차단
+    if (v.charAt(0) !== "/" && !/^[A-Za-z0-9._\-\/]+(\?[^#]*)?(#.*)?$/.test(v)) return "";
+    if (/^\/?login\.html([?#]|$)/.test(v)) return "";           // 로그인 페이지 무한 이동 방지
+    return v;
+  }
+
+  var nextParam = "";
+  try { nextParam = safeNext(new URLSearchParams(window.location.search).get("next")); } catch (e) {}
+
+  function destinationFor(email) {
+    if (isAdminEmail(email)) return "admin.html";
+    if (nextParam) return nextParam;
+    return "index.html";
+  }
 
   var form = document.getElementById("loginForm");
   var emailInput = document.getElementById("loginEmail");
@@ -492,6 +595,23 @@ ul { margin: 0; padding: 0; list-style: none; }
   var pwAlert = document.getElementById("pwAlert");
   var pwAlertText = document.getElementById("pwAlertText");
   var pwSubmit = document.getElementById("pwSubmit");
+  var cardEyebrow = document.getElementById("cardEyebrow");
+  var authTabs = document.getElementById("authTabs");
+  var tabLogin = document.getElementById("tabLogin");
+  var tabSignup = document.getElementById("tabSignup");
+  var signupForm = document.getElementById("signupForm");
+  var signupEmail = document.getElementById("signupEmail");
+  var signupPassword = document.getElementById("signupPassword");
+  var signupConfirm = document.getElementById("signupConfirm");
+  var fieldSignupEmail = document.getElementById("fieldSignupEmail");
+  var fieldSignupPassword = document.getElementById("fieldSignupPassword");
+  var fieldSignupConfirm = document.getElementById("fieldSignupConfirm");
+  var signupPwToggle = document.getElementById("signupPwToggle");
+  var signupConfirmToggle = document.getElementById("signupConfirmToggle");
+  var signupAlert = document.getElementById("signupAlert");
+  var signupAlertText = document.getElementById("signupAlertText");
+  var signupSuccess = document.getElementById("signupSuccess");
+  var signupSubmit = document.getElementById("signupSubmit");
 
   function readSession() {
     try {
@@ -562,15 +682,34 @@ ul { margin: 0; padding: 0; list-style: none; }
       showAlert("링크가 만료되었거나 유효하지 않습니다. 비밀번호 재설정 메일을 다시 요청해 주세요.");
       replaceUrlWithoutHash();
     } else if (hToken) {
-      /* type=invite / recovery / magiclink 등 — 비밀번호를 새로 설정할 수 있는 토큰이 도착함 */
-      pwSetupActive = true;
-      setupToken = hToken;
-      setupRefreshToken = hp.get("refresh_token") || null;
-      var expAt = Number(hp.get("expires_at"));
-      var expIn = Number(hp.get("expires_in"));
-      setupExpiresAt = expAt > 0 ? expAt * 1000 : Date.now() + (expIn > 0 ? expIn : 3600) * 1000;
-      setupEmail = decodeJwtEmail(hToken);
-      replaceUrlWithoutHash();
+      var linkType = String(hType || "").toLowerCase();
+      var linkExpAt = Number(hp.get("expires_at"));
+      var linkExpIn = Number(hp.get("expires_in"));
+      var linkEmail = decodeJwtEmail(hToken);
+      if (linkType === "invite" || linkType === "recovery") {
+        /* type=invite / recovery — 비밀번호를 새로 설정할 수 있는 토큰이 도착함 */
+        pwSetupActive = true;
+        setupToken = hToken;
+        setupRefreshToken = hp.get("refresh_token") || null;
+        setupExpiresAt = linkExpAt > 0 ? linkExpAt * 1000 : Date.now() + (linkExpIn > 0 ? linkExpIn : 3600) * 1000;
+        setupEmail = linkEmail;
+        replaceUrlWithoutHash();
+      } else {
+        /* type=signup(이메일 인증) / magiclink — 인증이 끝난 세션을 저장하고 홈으로 이동 */
+        var linkSession = {
+          access_token: hToken,
+          refresh_token: hp.get("refresh_token") || null,
+          expires_at: linkExpAt > 0 ? linkExpAt * 1000 : Date.now() + (linkExpIn > 0 ? linkExpIn : 3600) * 1000,
+          email: linkEmail
+        };
+        try {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(linkSession));
+          sessionStorage.removeItem(SESSION_KEY);
+        } catch (e) {}
+        replaceUrlWithoutHash();
+        window.location.replace(destinationFor(linkEmail));
+        return;
+      }
     }
   }
 
@@ -636,8 +775,10 @@ ul { margin: 0; padding: 0; list-style: none; }
       fetch(base + "/auth/v1/user", {
         headers: { apikey: anonKey, Authorization: "Bearer " + existing.access_token }
       }).then(function (r) {
-        if (r.ok) window.location.replace("admin.html");
-        else clearSession();
+        if (!r.ok) { clearSession(); return; }
+        return r.json().then(function (u) {
+          window.location.replace(destinationFor((u && u.email) || existing.email || ""));
+        });
       }).catch(function () {});
     }
   }
@@ -678,9 +819,11 @@ ul { margin: 0; padding: 0; list-style: none; }
   }
 
   if (pwSetupActive) {
+    if (authTabs) authTabs.hidden = true;
     if (loginHeading) loginHeading.textContent = "새 비밀번호 설정";
-    if (loginSub) loginSub.textContent = "관리자 계정의 새 비밀번호를 입력해 주세요. 저장하면 바로 관리자 콘솔로 이동합니다.";
+    if (loginSub) loginSub.textContent = "새 비밀번호를 입력해 주세요. 저장하면 바로 로그인됩니다.";
     form.hidden = true;
+    signupForm.hidden = true;
     statusBanner.hidden = true;
     previewBox.hidden = true;
     pwSetupForm.hidden = false;
@@ -760,12 +903,199 @@ ul { margin: 0; padding: 0; list-style: none; }
         showPwAlert("브라우저 저장소에 세션을 저장할 수 없습니다. 시크릿 모드 설정을 확인해 주세요.");
         return;
       }
-      window.location.replace("admin.html");
+      window.location.replace(destinationFor(session.email));
     }).catch(function (err) {
       clearTimeout(timer);
       setPwLoading(false);
       if (err && err.name === "AbortError") showPwAlert("인증 서버 응답이 없습니다. 잠시 후 다시 시도해 주세요.");
       else showPwAlert("인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요.");
+    });
+  });
+
+  /* ---------- Auth tabs: 로그인 / 회원가입 ---------- */
+  function clearSignupFeedback() {
+    signupAlert.hidden = true;
+    signupSuccess.hidden = true;
+  }
+  function setAuthMode(mode, opts) {
+    opts = opts || {};
+    if (pwSetupActive) return;
+    var isSignup = mode === "signup";
+    if (!hashErrorShown) hideAlert();
+    clearSignupFeedback();
+    form.hidden = isSignup;
+    signupForm.hidden = !isSignup;
+    tabLogin.setAttribute("aria-selected", isSignup ? "false" : "true");
+    tabSignup.setAttribute("aria-selected", isSignup ? "true" : "false");
+    tabLogin.tabIndex = isSignup ? -1 : 0;
+    tabSignup.tabIndex = isSignup ? 0 : -1;
+    loginHeading.textContent = isSignup ? "회원가입" : "로그인";
+    loginSub.textContent = isSignup
+      ? "이메일과 비밀번호로 KPSC 계정을 만들어 보세요."
+      : "KPSC 계정으로 로그인해 주세요.";
+    if (cardEyebrow) cardEyebrow.textContent = isSignup ? "KPSC SIGN UP" : "KPSC ACCOUNT";
+    try {
+      var u = new URL(window.location.href);
+      if (isSignup) u.searchParams.set("mode", "signup");
+      else u.searchParams.delete("mode");
+      var qs = u.searchParams.toString();
+      history.replaceState(null, "", u.pathname + (qs ? "?" + qs : "") + u.hash);
+    } catch (e) {}
+    if (opts.focus) {
+      try { (isSignup ? signupEmail : emailInput).focus(); } catch (e2) {}
+    }
+  }
+  function onTabKey(e) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    var toSignup = tabLogin.getAttribute("aria-selected") === "true";
+    setAuthMode(toSignup ? "signup" : "login", { focus: false });
+    (toSignup ? tabSignup : tabLogin).focus();
+  }
+  tabLogin.addEventListener("click", function () { setAuthMode("login", { focus: true }); });
+  tabSignup.addEventListener("click", function () { setAuthMode("signup", { focus: true }); });
+  tabLogin.addEventListener("keydown", onTabKey);
+  tabSignup.addEventListener("keydown", onTabKey);
+  try {
+    if (new URLSearchParams(window.location.search).get("mode") === "signup") setAuthMode("signup");
+    else setAuthMode("login");
+  } catch (e) { setAuthMode("login"); }
+
+  /* ---------- Sign up ---------- */
+  function setSignupAlert(msg) {
+    signupSuccess.hidden = true;
+    signupAlertText.textContent = msg;
+    signupAlert.hidden = false;
+  }
+  function setSignupLoading(on) {
+    if (on) {
+      signupSubmit.disabled = true;
+      signupSubmit.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>가입 중…</span>';
+    } else {
+      signupSubmit.disabled = !backendReady;
+      signupSubmit.textContent = "회원가입";
+    }
+  }
+  bindPwToggle(signupPwToggle, signupPassword, "비밀번호 보기", "비밀번호 숨기기");
+  bindPwToggle(signupConfirmToggle, signupConfirm, "비밀번호 확인 보기", "비밀번호 확인 숨기기");
+  signupEmail.addEventListener("input", function () {
+    if (isValidEmail(signupEmail.value.trim())) fieldSignupEmail.classList.remove("invalid");
+  });
+  signupPassword.addEventListener("input", function () {
+    if (signupPassword.value.length >= 8) fieldSignupPassword.classList.remove("invalid");
+    if (signupConfirm.value && signupConfirm.value === signupPassword.value) fieldSignupConfirm.classList.remove("invalid");
+  });
+  signupConfirm.addEventListener("input", function () {
+    if (signupConfirm.value === signupPassword.value) fieldSignupConfirm.classList.remove("invalid");
+  });
+
+  signupForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    clearSignupFeedback();
+    if (!backendReady) return;
+
+    var email = signupEmail.value.trim();
+    var pw = signupPassword.value;
+    var pw2 = signupConfirm.value;
+    var ok = true;
+    if (!isValidEmail(email)) { fieldSignupEmail.classList.add("invalid"); ok = false; }
+    else fieldSignupEmail.classList.remove("invalid");
+    if (pw.length < 8) { fieldSignupPassword.classList.add("invalid"); ok = false; }
+    else fieldSignupPassword.classList.remove("invalid");
+    if (!pw2 || pw2 !== pw) { fieldSignupConfirm.classList.add("invalid"); ok = false; }
+    else fieldSignupConfirm.classList.remove("invalid");
+    if (!ok) {
+      if (fieldSignupEmail.classList.contains("invalid")) signupEmail.focus();
+      else if (fieldSignupPassword.classList.contains("invalid")) signupPassword.focus();
+      else signupConfirm.focus();
+      return;
+    }
+
+    setSignupLoading(true);
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 15000);
+
+    fetch(base + "/auth/v1/signup", {
+      method: "POST",
+      headers: {
+        apikey: anonKey,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify({ email: email, password: pw }),
+      signal: controller.signal
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { ok: res.ok, status: res.status, data: data || {} };
+      });
+    }).then(function (out) {
+      clearTimeout(timer);
+      var d = out.data || {};
+      if (!out.ok) {
+        setSignupLoading(false);
+        var code = String(d.error_code || d.code || "").toLowerCase();
+        var detail = d.msg || d.message || d.error_description || d.error || "";
+        if (typeof detail === "object" && detail) detail = detail.message || "";
+        detail = String(detail || "");
+        var low = detail.toLowerCase();
+        if (code === "user_already_exists" || code === "email_exists" ||
+            (low.indexOf("already") !== -1 && (low.indexOf("registered") !== -1 || low.indexOf("exists") !== -1))) {
+          setSignupAlert("이미 가입된 이메일입니다. 로그인 탭에서 로그인해 주세요.");
+        } else if (code === "weak_password" || low.indexOf("password should") !== -1 || low.indexOf("password is too weak") !== -1) {
+          setSignupAlert("비밀번호가 조건에 맞지 않습니다. 8자 이상의 비밀번호를 입력해 주세요." + (detail ? " (" + detail + ")" : ""));
+        } else if (code === "over_email_send_rate_limit" || low.indexOf("rate limit") !== -1 || out.status === 429) {
+          setSignupAlert("확인 메일 발송 한도를 넘었어요. 잠시 후(보통 1시간 이내) 다시 시도해 주세요." + (detail ? " (" + detail + ")" : ""));
+        } else if (code === "signup_disabled" || code === "email_provider_disabled" ||
+                   low.indexOf("signups not allowed") !== -1 || low.indexOf("signup is disabled") !== -1) {
+          setSignupAlert("현재 회원가입을 받고 있지 않습니다. 잠시 후 다시 시도해 주세요.");
+        } else if (code === "email_address_invalid" || code === "validation_failed" || low.indexOf("unable to validate email") !== -1) {
+          setSignupAlert("이메일 주소를 확인해 주세요. 올바른 형식의 이메일을 입력해 주세요.");
+        } else {
+          setSignupAlert("회원가입에 실패했습니다." + (detail ? " (" + detail + ")" : " (HTTP " + out.status + ")"));
+        }
+        return;
+      }
+
+      /* 1) 이메일 인증 없이 바로 세션이 내려온 경우 → 저장 후 이동 */
+      if (d.access_token) {
+        var expAt = d.expires_at ? Number(d.expires_at) * 1000 : Date.now() + (Number(d.expires_in) || 3600) * 1000;
+        var session = {
+          access_token: d.access_token,
+          refresh_token: d.refresh_token || null,
+          expires_at: expAt,
+          email: (d.user && d.user.email) || email
+        };
+        try {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+          sessionStorage.removeItem(SESSION_KEY);
+        } catch (err) {
+          setSignupLoading(false);
+          setSignupAlert("브라우저 저장소에 세션을 저장할 수 없습니다. 시크릿 모드 설정을 확인해 주세요.");
+          return;
+        }
+        window.location.replace(destinationFor(session.email));
+        return;
+      }
+
+      setSignupLoading(false);
+
+      /* 2) 이메일 인증이 필요한 응답 (세션 없음, user 있음) */
+      var user = d.user || (d.id ? d : null);
+      if (user && Array.isArray(user.identities) && user.identities.length === 0) {
+        setSignupAlert("이미 가입된 이메일일 수 있습니다. 로그인 탭에서 로그인해 주세요.");
+        return;
+      }
+      if (user) {
+        signupSuccess.hidden = false;
+        return;
+      }
+
+      setSignupAlert("가입 요청 결과를 확인할 수 없습니다. 잠시 후 로그인 탭에서 로그인을 시도해 주세요.");
+    }).catch(function (err) {
+      clearTimeout(timer);
+      setSignupLoading(false);
+      if (err && err.name === "AbortError") setSignupAlert("인증 서버 응답이 없습니다. 잠시 후 다시 시도해 주세요.");
+      else setSignupAlert("인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요.");
     });
   });
 
@@ -840,7 +1170,7 @@ ul { margin: 0; padding: 0; list-style: none; }
         return;
       }
 
-      window.location.replace("admin.html");
+      window.location.replace(destinationFor(session.email));
     }).catch(function (err) {
       clearTimeout(timer);
       setLoading(false);

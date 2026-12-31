@@ -7,7 +7,8 @@
      1) https://supabase.com 에서 프로젝트 생성
      2) SQL Editor 에 supabase-schema.sql 전체 붙여넣고 실행
      3) Authentication → Users → Add user 에서 관리자 이메일·비밀번호 생성
-        (Authentication → Sign In / Providers 에서 Email 가입(sign up)은 꺼 두세요)
+        (일반 방문자 회원가입을 받으려면 Authentication → Sign In / Providers 에서
+         Allow new users to sign up 을 켜고, 관리자 계정과 RLS 정책은 adminEmails 로 잠급니다)
      4) 아래 값을 채우고 enabled: true 로 변경 후 커밋
 
         window.KPSC_BACKEND = {
@@ -32,6 +33,11 @@
     endpoint: null,        // Phase 2(Formspree 등): https://formspree.io/f/...
     supabaseUrl: "https://zsavohndazyovfzprwtr.supabase.co",
     supabaseAnonKey: "sb_publishable_SH3m1XETMaFY-5HfpmEwkw_vRFXSrmV",
+
+    /* 관리자 이메일 목록 — 여기에 있는 이메일로 로그인했을 때만 admin.html 콘솔과
+       "관리자" 링크가 열립니다. 일반 방문자는 회원가입·로그인 후 index.html 로 이동합니다.
+       (DB 쪽에서도 supabase-schema.sql 의 *_admin_all RLS 정책이 같은 이메일만 허용합니다.) */
+    adminEmails: ["kpsclg01024067432@gmail.com"],
 
     /* 패밀리 사이트 (index.html 푸터 "패밀리 사이트" 패널) — 새 블로그·SNS 링크는
        아래 배열에 한 줄만 추가하면 홈페이지에 바로 반영됩니다.

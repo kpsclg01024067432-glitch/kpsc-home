@@ -4,7 +4,8 @@
 -- 사용 순서 (약 1분):
 --   1) https://supabase.com 에서 새 프로젝트를 만듭니다.
 --   2) Supabase Dashboard → SQL Editor → New query 에 이 파일 전체를 붙여넣고 RUN.
---   3) Authentication → Sign In / Providers 에서 'Allow new users to sign up' 을 OFF.
+--   3) Authentication → Sign In / Providers 에서 'Allow new users to sign up' 을 ON
+--      (일반 방문자 회원가입을 받습니다. 관리자 기능은 아래 RLS 정책의 대표 이메일로 잠깁니다.)
 --   4) Authentication → Users → Add user → Create new user 로 관리자 이메일·비밀번호 생성
 --      (Auto Confirm User 체크).
 --   5) Project Settings → API 에서 Project URL 과 anon(public) key 를 복사해
@@ -13,7 +14,9 @@
 --
 --   · anon key 는 공개되어도 안전한 키입니다 (아래 RLS 정책으로 보호).
 --   · service_role key 는 절대 브라우저(kpsc-config.js)에 넣지 마세요.
---   · 회원가입(sign up)을 꺼 두었으므로 authenticated 역할 = 관리자만 존재합니다.
+--   · 일반 회원(authenticated)은 공개 읽기·의견 작성만 가능하고, 관리자 테이블 조회·수정·삭제는
+--     auth.jwt() 의 email 이 대표 관리자 이메일(kpsclg01024067432@gmail.com)과 같을 때만 허용됩니다.
+--     같은 이메일은 kpsc-config.js 의 adminEmails 배열에도 들어 있습니다.
 -- ============================================================================
 
 create extension if not exists pgcrypto;
@@ -88,36 +91,19 @@ create policy "notices_public_read_published"
   to anon, authenticated
   using (published = true);
 
--- 관리자(authenticated): 전체 SELECT
+-- 관리자(대표 이메일로 로그인한 authenticated): ALL (전체 SELECT · INSERT · UPDATE · DELETE)
+--   일반 회원(auth.jwt()->>'email' 이 다른 이메일)은 이 정책에 걸리지 않습니다.
 drop policy if exists "notices_admin_select_all" on public.notices;
-create policy "notices_admin_select_all"
-  on public.notices
-  for select
-  to authenticated
-  using (true);
-
--- 관리자(authenticated): INSERT / UPDATE / DELETE
 drop policy if exists "notices_admin_insert" on public.notices;
-create policy "notices_admin_insert"
-  on public.notices
-  for insert
-  to authenticated
-  with check (true);
-
 drop policy if exists "notices_admin_update" on public.notices;
-create policy "notices_admin_update"
-  on public.notices
-  for update
-  to authenticated
-  using (true)
-  with check (true);
-
 drop policy if exists "notices_admin_delete" on public.notices;
-create policy "notices_admin_delete"
+drop policy if exists "notices_admin_all" on public.notices;
+create policy "notices_admin_all"
   on public.notices
-  for delete
+  for all
   to authenticated
-  using (true);
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
 
 -- 3-2) inquiries -------------------------------------------------------------
 -- 공개(anon 포함): 문의 접수(INSERT)만 가능
@@ -128,28 +114,17 @@ create policy "inquiries_public_insert"
   to anon, authenticated
   with check (true);
 
--- 관리자(authenticated): SELECT / UPDATE / DELETE
+-- 관리자(대표 이메일로 로그인한 authenticated): ALL (SELECT · UPDATE · DELETE)
 drop policy if exists "inquiries_admin_select" on public.inquiries;
-create policy "inquiries_admin_select"
-  on public.inquiries
-  for select
-  to authenticated
-  using (true);
-
 drop policy if exists "inquiries_admin_update" on public.inquiries;
-create policy "inquiries_admin_update"
-  on public.inquiries
-  for update
-  to authenticated
-  using (true)
-  with check (true);
-
 drop policy if exists "inquiries_admin_delete" on public.inquiries;
-create policy "inquiries_admin_delete"
+drop policy if exists "inquiries_admin_all" on public.inquiries;
+create policy "inquiries_admin_all"
   on public.inquiries
-  for delete
+  for all
   to authenticated
-  using (true);
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
 
 -- ----------------------------------------------------------------------------
 -- 4) 권한 (Supabase 기본 권한에 더해 명시적으로 보강)
@@ -246,14 +221,14 @@ create policy "voc_public_insert"
   to anon, authenticated
   with check (true);
 
--- 관리자(authenticated): ALL (숨김 의견 조회·답변·상태 변경·삭제)
+-- 관리자(대표 이메일로 로그인한 authenticated): ALL (숨김 의견 조회·답변·상태 변경·삭제)
 drop policy if exists "voc_admin_all" on public.voc;
 create policy "voc_admin_all"
   on public.voc
   for all
   to authenticated
-  using (true)
-  with check (true);
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
 
 -- ----------------------------------------------------------------------------
 -- 7) 고객의 소리 댓글 (voc_comments) — 누구나 로그인 없이 읽기·작성
@@ -290,14 +265,14 @@ create policy "voc_comments_public_insert"
   to anon, authenticated
   with check (true);
 
--- 관리자(authenticated): ALL (숨김 댓글 조회·숨김/공개·삭제)
+-- 관리자(대표 이메일로 로그인한 authenticated): ALL (숨김 댓글 조회·숨김/공개·삭제)
 drop policy if exists "voc_comments_admin_all" on public.voc_comments;
 create policy "voc_comments_admin_all"
   on public.voc_comments
   for all
   to authenticated
-  using (true)
-  with check (true);
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
 
 -- ----------------------------------------------------------------------------
 -- 8) voc / voc_comments 권한 보강

@@ -662,6 +662,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     <p class="gate-text" id="gateText">관리자 계정으로 로그인한 뒤 이용할 수 있습니다.</p>
     <div class="gate-actions">
       <a class="btn btn-primary" id="gateLoginLink" href="login.html">로그인 페이지로 이동</a>
+      <button type="button" class="btn btn-outline" id="gateLogoutBtn" hidden>로그아웃</button>
       <a class="btn btn-outline" id="gatePreviewLink" href="admin.html?preview=1" hidden>읽기 전용 미리보기 보기 <span class="tag-preview">미리보기 · 저장 불가</span></a>
     </div>
     <p class="gate-note" id="gateNote" hidden>연결 전에는 읽기 전용 미리보기로 대시보드 화면 구성만 확인할 수 있습니다.</p>
@@ -1189,6 +1190,12 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var ANON = String(cfg.supabaseAnonKey || "");
   var READY = cfg.enabled === true && cfg.provider === "supabase" &&
     /^https?:\/\//i.test(BASE) && ANON.length > 0;
+  var ADMIN_EMAILS = (Array.isArray(cfg.adminEmails) ? cfg.adminEmails : [])
+    .map(function (e) { return String(e || "").trim().toLowerCase(); })
+    .filter(Boolean);
+  function isAdminEmail(email) {
+    return ADMIN_EMAILS.indexOf(String(email || "").trim().toLowerCase()) !== -1;
+  }
   var IS_PREVIEW_REQ = false;
   try { IS_PREVIEW_REQ = new URLSearchParams(window.location.search).get("preview") === "1"; } catch (e) {}
 
@@ -1258,7 +1265,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   /* ---------- Elements ---------- */
   var gate = $("gate"), app = $("app");
   var gateTitle = $("gateTitle"), gateText = $("gateText");
-  var gateLoginLink = $("gateLoginLink"), gatePreviewLink = $("gatePreviewLink"), gateNote = $("gateNote");
+  var gateLoginLink = $("gateLoginLink"), gatePreviewLink = $("gatePreviewLink"), gateNote = $("gateNote"), gateLogoutBtn = $("gateLogoutBtn");
 
   var previewChip = $("previewChip"), previewBanner = $("previewBanner");
   var userChip = $("userChip"), userChipEmail = $("userChipEmail"), signOutBtn = $("signOutBtn");
@@ -1610,11 +1617,23 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     gate.hidden = false;
     gateTitle.textContent = "관리자 로그인이 필요합니다";
     document.title = "KPSC 관리자 콘솔 | Korea Partners Service Center";
+    gateLogoutBtn.hidden = true;
+    gateLoginLink.hidden = false;
+    gateLoginLink.textContent = "로그인 페이지로 이동";
+    gateLoginLink.setAttribute("href", "login.html");
     if (opts.backendDisabled) {
       gateText.textContent = "관리자 인증 서버(Supabase) 연결 전입니다. 연결 완료 후 로그인과 공지·문의 관리가 활성화됩니다.";
-      gateLoginLink.setAttribute("href", "login.html");
       gatePreviewLink.hidden = false;
       gateNote.hidden = false;
+    } else if (opts.unauthorized) {
+      /* 로그인은 되어 있으나 대표 관리자 이메일이 아닌 경우 — 관리자 화면·데이터는 띄우지 않습니다. */
+      gateTitle.textContent = "관리자 권한이 없습니다";
+      gateText.textContent = "관리자 권한이 없습니다. 대표 계정으로 로그인해 주세요.";
+      gatePreviewLink.hidden = true;
+      gateNote.hidden = true;
+      gateLoginLink.textContent = "홈으로";
+      gateLoginLink.setAttribute("href", "index.html");
+      gateLogoutBtn.hidden = false;
     } else {
       gatePreviewLink.hidden = true;
       gateNote.hidden = true;
@@ -1623,7 +1642,6 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         gateLoginLink.setAttribute("href", "login.html?reason=expired");
       } else {
         gateText.textContent = "관리자 계정으로 로그인한 뒤 이용할 수 있습니다.";
-        gateLoginLink.setAttribute("href", "login.html");
       }
     }
   }
@@ -2411,6 +2429,20 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   confirmCancel.addEventListener("click", function () { settleConfirm(false); });
 
   /* ---------- Sign out ---------- */
+  gateLogoutBtn.addEventListener("click", function () {
+    var token = state.session && state.session.access_token;
+    var done = function () {
+      clearSession();
+      window.location.replace("index.html");
+    };
+    if (token) {
+      fetch(BASE + "/auth/v1/logout", {
+        method: "POST",
+        headers: { apikey: ANON, Authorization: "Bearer " + token }
+      }).then(done).catch(done);
+    } else done();
+  });
+
   signOutBtn.addEventListener("click", function () {
     if (state.mode !== "live") return;
     var token = state.session && state.session.access_token;
@@ -2606,6 +2638,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         state.email = user.email;
         state.session.email = user.email;
         saveSession(state.session);
+      }
+      if (!isAdminEmail(state.email)) {
+        /* 일반 회원 세션: 관리자 데이터 요청·렌더 없이 권한 안내만 표시 */
+        showGate({ unauthorized: true });
+        return;
       }
       state.mode = "live";
       applyModeUI();
