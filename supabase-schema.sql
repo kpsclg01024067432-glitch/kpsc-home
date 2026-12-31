@@ -284,9 +284,104 @@ grant insert, update, delete on public.voc_comments to authenticated;
 grant usage, select on all sequences in schema public to anon, authenticated;
 
 -- ----------------------------------------------------------------------------
+-- 9) 회원가입 신청 (member_requests) — 100% 관리자 승인제
+--    · 가입 신청 시 anon 은 status='대기' 로만 INSERT 가능 (승인·거절 위조 불가)
+--    · 로그인한 본인은 자기 이메일의 신청 상태만 SELECT 가능
+--    · 대표 관리자 이메일만 전체 조회·수정·삭제 가능
+-- ----------------------------------------------------------------------------
+create table if not exists public.member_requests (
+  id          bigint generated always as identity primary key,
+  created_at  timestamptz not null default now(),
+  email       text not null,
+  name        text not null default '',
+  memo        text not null default '',
+  status      text not null default '대기',
+  reviewed_at timestamptz,
+  updated_at  timestamptz not null default now()
+);
+
+create index if not exists member_requests_email_idx
+  on public.member_requests (lower(email));
+create index if not exists member_requests_status_idx
+  on public.member_requests (status);
+create index if not exists member_requests_created_at_idx
+  on public.member_requests (created_at desc);
+
+drop trigger if exists member_requests_set_updated_at on public.member_requests;
+create trigger member_requests_set_updated_at
+  before update on public.member_requests
+  for each row execute function public.set_updated_at();
+
+alter table public.member_requests enable row level security;
+
+-- 공개(anon 포함): 가입 신청 INSERT — 단, status 는 반드시 '대기' 만 허용
+drop policy if exists "member_requests_public_insert" on public.member_requests;
+create policy "member_requests_public_insert"
+  on public.member_requests
+  for insert
+  to public
+  with check (status = '대기');
+
+-- 본인 확인용: authenticated 는 자신의 이메일 신청 상태만 조회 가능 (타인 신청 목록 노출 차단)
+drop policy if exists "member_requests_own_read" on public.member_requests;
+create policy "member_requests_own_read"
+  on public.member_requests
+  for select
+  to authenticated
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = lower(email));
+
+-- 관리자(대표 이메일로 로그인한 authenticated): ALL (조회·승인·거절·메모·삭제)
+drop policy if exists "member_requests_admin_all" on public.member_requests;
+create policy "member_requests_admin_all"
+  on public.member_requests
+  for all
+  to authenticated
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+
+grant select, insert on public.member_requests to anon, authenticated;
+grant update, delete on public.member_requests to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+-- ----------------------------------------------------------------------------
+-- 10) 홈페이지 편집 값 (site_settings) — 관리자 페이지 “홈페이지 편집” 저장소
+--     · key='home' 행 하나에 JSONB 로 홈페이지 문구를 저장합니다.
+--     · 누구나 SELECT 가능, 수정·저장은 대표 관리자만 가능합니다.
+-- ----------------------------------------------------------------------------
+create table if not exists public.site_settings (
+  key         text primary key,
+  value       jsonb not null default '{}'::jsonb,
+  updated_at  timestamptz not null default now()
+);
+
+alter table public.site_settings enable row level security;
+
+-- 공개(anon 포함 누구나): 편집된 홈페이지 문구 읽기
+drop policy if exists "site_settings_public_read" on public.site_settings;
+create policy "site_settings_public_read"
+  on public.site_settings
+  for select
+  to public
+  using (true);
+
+-- 관리자(대표 이메일로 로그인한 authenticated): ALL (INSERT · UPDATE · DELETE)
+drop policy if exists "site_settings_admin_all" on public.site_settings;
+create policy "site_settings_admin_all"
+  on public.site_settings
+  for all
+  to authenticated
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+
+grant select on public.site_settings to anon, authenticated;
+grant insert, update, delete on public.site_settings to authenticated;
+
+-- ----------------------------------------------------------------------------
 -- 연결 확인용 (참고)
 --   select * from public.notices order by date desc;
 --   select * from public.inquiries order by created_at desc;
 --   select * from public.voc order by created_at desc;
 --   select * from public.voc_comments order by created_at desc;
+--   select * from public.member_requests order by created_at desc;
+--   select * from public.site_settings;
 -- ----------------------------------------------------------------------------

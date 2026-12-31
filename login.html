@@ -164,13 +164,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* Auth tabs (로그인 / 회원가입) */
 .auth-tabs {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: 4px;
   margin-top: 18px; padding: 4px;
   background: var(--mist); border: 1px solid var(--line); border-radius: 13px;
 }
 .auth-tab {
-  height: 42px; border: none; border-radius: 10px; background: transparent;
-  font-size: 15px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink-2);
+  min-height: 42px; height: auto; padding: 6px 8px; border: none; border-radius: 10px; background: transparent;
+  font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; color: var(--ink-2);
   transition: background 0.15s, color 0.15s, box-shadow 0.15s;
 }
 .auth-tab:hover { color: var(--navy); }
@@ -185,6 +185,14 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .signup-success strong { display: block; font-size: 15px; font-weight: 800; margin-bottom: 3px; }
 .signup-success p { color: var(--ink-2); }
+
+.signup-notice {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 12px 14px; border-radius: 12px;
+  background: #FFF8E8; border: 1px solid #F0D9A4;
+  font-size: 13.5px; line-height: 1.6; font-weight: 600; color: #6E4D10;
+}
+.signup-notice svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: #B77A12; }
 
 /* Captcha (보안문자) */
 .captcha-row { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; }
@@ -424,7 +432,7 @@ ul { margin: 0; padding: 0; list-style: none; }
         <p class="eyebrow" id="cardEyebrow">KPSC ACCOUNT</p>
         <div class="auth-tabs" id="authTabs" role="tablist" aria-label="로그인 또는 회원가입">
           <button type="button" class="auth-tab" id="tabLogin" role="tab" aria-selected="true" aria-controls="loginForm">로그인</button>
-          <button type="button" class="auth-tab" id="tabSignup" role="tab" aria-selected="false" aria-controls="signupForm" tabindex="-1">회원가입</button>
+          <button type="button" class="auth-tab" id="tabSignup" role="tab" aria-selected="false" aria-controls="signupForm" tabindex="-1">회원가입 신청 (관리자 승인제)</button>
         </div>
         <h2 id="loginHeading">로그인</h2>
         <p class="login-sub" id="loginSub">KPSC 계정으로 로그인해 주세요.</p>
@@ -481,6 +489,17 @@ ul { margin: 0; padding: 0; list-style: none; }
         </form>
 
         <form id="signupForm" novalidate hidden>
+          <div class="signup-notice" role="note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor"/></svg>
+            <span>가입 신청 후 대표 관리자의 승인이 완료되어야 로그인할 수 있습니다.</span>
+          </div>
+
+          <div class="field" id="fieldSignupName">
+            <label for="signupName">이름 (또는 닉네임)</label>
+            <input id="signupName" name="name" type="text" autocomplete="name" placeholder="예: 홍길동" maxlength="40" required>
+            <span class="field-error">이름을 입력해 주세요.</span>
+          </div>
+
           <div class="field" id="fieldSignupEmail">
             <label for="signupEmail">이메일</label>
             <input id="signupEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="example@email.com" spellcheck="false" required>
@@ -544,11 +563,11 @@ ul { margin: 0; padding: 0; list-style: none; }
           </div>
 
           <div class="signup-success" id="signupSuccess" role="status" hidden>
-            <strong>가입 확인 메일을 보냈어요.</strong>
-            <p>메일함에서 인증 링크를 눌러 주세요. 인증을 마치면 로그인할 수 있습니다.</p>
+            <strong>가입 신청이 접수되었어요.</strong>
+            <p>관리자 승인 후 로그인하실 수 있습니다. (이메일 인증 메일이 왔다면 먼저 메일 인증도 진행해 주세요.)</p>
           </div>
 
-          <button type="submit" class="btn btn-primary login-submit" id="signupSubmit">회원가입</button>
+          <button type="submit" class="btn btn-primary login-submit" id="signupSubmit">가입 신청하기</button>
         </form>
 
         <form id="pwSetupForm" novalidate hidden>
@@ -675,9 +694,11 @@ ul { margin: 0; padding: 0; list-style: none; }
   var tabLogin = document.getElementById("tabLogin");
   var tabSignup = document.getElementById("tabSignup");
   var signupForm = document.getElementById("signupForm");
+  var signupName = document.getElementById("signupName");
   var signupEmail = document.getElementById("signupEmail");
   var signupPassword = document.getElementById("signupPassword");
   var signupConfirm = document.getElementById("signupConfirm");
+  var fieldSignupName = document.getElementById("fieldSignupName");
   var fieldSignupEmail = document.getElementById("fieldSignupEmail");
   var fieldSignupPassword = document.getElementById("fieldSignupPassword");
   var fieldSignupConfirm = document.getElementById("fieldSignupConfirm");
@@ -825,6 +846,44 @@ ul { margin: 0; padding: 0; list-style: none; }
     try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {}
   }
 
+  /* ---------- 관리자 승인제 helpers ---------- */
+  function fetchMemberRecord(email, accessToken) {
+    return fetch(base + "/rest/v1/member_requests?select=status,name&email=eq." +
+      encodeURIComponent(String(email || "").trim().toLowerCase()) + "&order=id.desc&limit=1", {
+      headers: { apikey: anonKey, Authorization: "Bearer " + accessToken, Accept: "application/json" }
+    }).then(function (r) {
+      if (!r.ok) return null;
+      return r.json().then(function (rows) {
+        if (!Array.isArray(rows)) return null;
+        var rec = rows[0] || {};
+        return {
+          status: rec.status ? String(rec.status) : "",
+          name: rec.name ? String(rec.name) : ""
+        };
+      });
+    }).catch(function () { return null; });
+  }
+  function updateStoredSessionName(accessToken, name) {
+    if (!accessToken || !name) return;
+    [localStorage, sessionStorage].forEach(function (store) {
+      try {
+        var raw = store.getItem(SESSION_KEY);
+        if (!raw) return;
+        var s = JSON.parse(raw);
+        if (!s || s.access_token !== accessToken) return;
+        s.name = name;
+        store.setItem(SESSION_KEY, JSON.stringify(s));
+      } catch (e) {}
+    });
+  }
+  function logoutToken(accessToken) {
+    if (!accessToken) return Promise.resolve();
+    return fetch(base + "/auth/v1/logout", {
+      method: "POST",
+      headers: { apikey: anonKey, Authorization: "Bearer " + accessToken }
+    }).catch(function () {});
+  }
+
   function showAlert(msg) {
     formAlertText.textContent = msg;
     formAlert.hidden = false;
@@ -895,20 +954,37 @@ ul { margin: 0; padding: 0; list-style: none; }
         setupEmail = linkEmail;
         replaceUrlWithoutHash();
       } else {
-        /* type=signup(이메일 인증) / magiclink — 인증이 끝난 세션을 저장하고 홈으로 이동 */
+        /* type=signup(이메일 인증) / magiclink — 관리자이거나 승인된 회원일 때만 세션을 저장하고 이동 */
         var linkSession = {
           access_token: hToken,
           refresh_token: hp.get("refresh_token") || null,
           expires_at: linkExpAt > 0 ? linkExpAt * 1000 : Date.now() + (linkExpIn > 0 ? linkExpIn : 3600) * 1000,
           email: linkEmail
         };
-        try {
-          localStorage.setItem(SESSION_KEY, JSON.stringify(linkSession));
-          sessionStorage.removeItem(SESSION_KEY);
-        } catch (e) {}
         replaceUrlWithoutHash();
-        window.location.replace(destinationFor(linkEmail));
-        return;
+        var goWithLinkSession = function () {
+          try {
+            localStorage.setItem(SESSION_KEY, JSON.stringify(linkSession));
+            sessionStorage.removeItem(SESSION_KEY);
+          } catch (e) {}
+          window.location.replace(destinationFor(linkEmail));
+        };
+        if (!backendReady || isAdminEmail(linkEmail)) {
+          goWithLinkSession();
+          return;
+        }
+        fetchMemberRecord(linkEmail, hToken).then(function (rec) {
+          if (rec && rec.status === "승인") {
+            if (!linkSession.name) linkSession.name = rec.name || "";
+            goWithLinkSession();
+            return;
+          }
+          /* 승인 전(대기·거절·신청 없음·확인 실패): 세션을 저장하지 않고 즉시 폐기 */
+          logoutToken(hToken);
+          if (rec && rec.status === "거절") showAlert("가입 승인이 거절되었습니다. 문의: helplus_kr@naver.com");
+          else if (rec === null) showAlert("가입 승인 상태를 확인하지 못했습니다. 잠시 후 로그인 탭에서 다시 시도해 주세요.");
+          else showAlert("관리자 승인 대기 중입니다. 승인 완료 후 로그인할 수 있어요.");
+        });
       }
     }
   }
@@ -982,7 +1058,24 @@ ul { margin: 0; padding: 0; list-style: none; }
       }).then(function (r) {
         if (!r.ok) { clearSession(); return; }
         return r.json().then(function (u) {
-          window.location.replace(destinationFor((u && u.email) || existing.email || ""));
+          var exEmail = (u && u.email) || existing.email || "";
+          if (isAdminEmail(exEmail)) {
+            window.location.replace(destinationFor(exEmail));
+            return;
+          }
+          /* 일반 회원: 승인 상태를 재확인하고 승인된 경우에만 이동 */
+          return fetchMemberRecord(exEmail, existing.access_token).then(function (rec) {
+            if (rec && rec.status === "승인") {
+              if (rec.name) updateStoredSessionName(existing.access_token, rec.name);
+              window.location.replace(destinationFor(exEmail));
+              return;
+            }
+            logoutToken(existing.access_token);
+            clearSession();
+            if (rec && rec.status === "거절") showAlert("가입 승인이 거절되었습니다. 문의: helplus_kr@naver.com");
+            else if (rec === null) showAlert("가입 승인 상태를 확인하지 못했습니다. 잠시 후 다시 로그인해 주세요.");
+            else showAlert("관리자 승인 대기 중입니다. 승인 완료 후 로그인할 수 있어요.");
+          });
         });
       }).catch(function () {});
     }
@@ -1098,7 +1191,8 @@ ul { margin: 0; padding: 0; list-style: none; }
         access_token: setupToken,
         refresh_token: setupRefreshToken,
         expires_at: setupExpiresAt,
-        email: (d.user && d.user.email) || d.email || setupEmail || ""
+        email: (d.user && d.user.email) || d.email || setupEmail || "",
+        name: (d.user && d.user.user_metadata && d.user.user_metadata.name) ? String(d.user.user_metadata.name).trim() : ""
       };
       try {
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -1135,9 +1229,9 @@ ul { margin: 0; padding: 0; list-style: none; }
     tabSignup.setAttribute("aria-selected", isSignup ? "true" : "false");
     tabLogin.tabIndex = isSignup ? -1 : 0;
     tabSignup.tabIndex = isSignup ? 0 : -1;
-    loginHeading.textContent = isSignup ? "회원가입" : "로그인";
+    loginHeading.textContent = isSignup ? "회원가입 신청" : "로그인";
     loginSub.textContent = isSignup
-      ? "이메일과 비밀번호로 KPSC 계정을 만들어 보세요."
+      ? "가입 신청 후 대표 관리자의 승인이 완료되어야 로그인할 수 있습니다."
       : "KPSC 계정으로 로그인해 주세요.";
     if (cardEyebrow) cardEyebrow.textContent = isSignup ? "KPSC SIGN UP" : "KPSC ACCOUNT";
     try {
@@ -1176,14 +1270,22 @@ ul { margin: 0; padding: 0; list-style: none; }
   function setSignupLoading(on) {
     if (on) {
       signupSubmit.disabled = true;
-      signupSubmit.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>가입 중…</span>';
+      signupSubmit.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>신청 중…</span>';
     } else {
       signupSubmit.disabled = !backendReady;
-      signupSubmit.textContent = "회원가입";
+      signupSubmit.textContent = "가입 신청하기";
     }
+  }
+  function finishSignupSession(accessToken, done) {
+    /* 즉시 세션이 내려왔더라도 승인 전이므로 저장하지 않고 즉시 로그아웃합니다. */
+    if (!accessToken) { done(); return; }
+    logoutToken(accessToken).then(done).catch(done);
   }
   bindPwToggle(signupPwToggle, signupPassword, "비밀번호 보기", "비밀번호 숨기기");
   bindPwToggle(signupConfirmToggle, signupConfirm, "비밀번호 확인 보기", "비밀번호 확인 숨기기");
+  signupName.addEventListener("input", function () {
+    if (signupName.value.trim()) fieldSignupName.classList.remove("invalid");
+  });
   signupEmail.addEventListener("input", function () {
     if (isValidEmail(signupEmail.value.trim())) fieldSignupEmail.classList.remove("invalid");
   });
@@ -1207,10 +1309,13 @@ ul { margin: 0; padding: 0; list-style: none; }
     clearSignupFeedback();
     if (!backendReady) return;
 
+    var name = signupName.value.trim();
     var email = signupEmail.value.trim();
     var pw = signupPassword.value;
     var pw2 = signupConfirm.value;
     var ok = true;
+    if (!name) { fieldSignupName.classList.add("invalid"); ok = false; }
+    else fieldSignupName.classList.remove("invalid");
     if (!isValidEmail(email)) { fieldSignupEmail.classList.add("invalid"); ok = false; }
     else fieldSignupEmail.classList.remove("invalid");
     if (pw.length < 8) { fieldSignupPassword.classList.add("invalid"); ok = false; }
@@ -1222,7 +1327,8 @@ ul { margin: 0; padding: 0; list-style: none; }
     signupAgreeError.hidden = agreed;
     if (!agreed) ok = false;
     if (!ok) {
-      if (fieldSignupEmail.classList.contains("invalid")) signupEmail.focus();
+      if (fieldSignupName.classList.contains("invalid")) signupName.focus();
+      else if (fieldSignupEmail.classList.contains("invalid")) signupEmail.focus();
       else if (fieldSignupPassword.classList.contains("invalid")) signupPassword.focus();
       else if (fieldSignupConfirm.classList.contains("invalid")) signupConfirm.focus();
       else if (fieldSignupCaptcha.classList.contains("invalid")) signupCaptchaInput.focus();
@@ -1241,7 +1347,7 @@ ul { margin: 0; padding: 0; list-style: none; }
         "Content-Type": "application/json",
         Accept: "application/json"
       },
-      body: JSON.stringify({ email: email, password: pw }),
+      body: JSON.stringify({ email: email, password: pw, data: { name: name } }),
       signal: controller.signal
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
@@ -1275,41 +1381,65 @@ ul { margin: 0; padding: 0; list-style: none; }
         return;
       }
 
-      /* 1) 이메일 인증 없이 바로 세션이 내려온 경우 → 저장 후 이동 */
-      if (d.access_token) {
-        var expAt = d.expires_at ? Number(d.expires_at) * 1000 : Date.now() + (Number(d.expires_in) || 3600) * 1000;
-        var session = {
-          access_token: d.access_token,
-          refresh_token: d.refresh_token || null,
-          expires_at: expAt,
-          email: (d.user && d.user.email) || email
-        };
-        try {
-          localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-          sessionStorage.removeItem(SESSION_KEY);
-        } catch (err) {
-          setSignupLoading(false);
-          setSignupAlert("브라우저 저장소에 세션을 저장할 수 없습니다. 시크릿 모드 설정을 확인해 주세요.");
-          return;
-        }
-        window.location.replace(destinationFor(session.email));
-        return;
-      }
-
-      setSignupLoading(false);
-
-      /* 2) 이메일 인증이 필요한 응답 (세션 없음, user 있음) */
+      /* Supabase Auth 가입 성공 → member_requests 에 '대기' 상태로 승인 신청을 저장합니다.
+         비밀번호는 Supabase Auth 가 해시 보관하며 member_requests 에는 저장하지 않습니다. */
       var user = d.user || (d.id ? d : null);
       if (user && Array.isArray(user.identities) && user.identities.length === 0) {
+        setSignupLoading(false);
+        signupCaptcha.generate();
         setSignupAlert("이미 가입된 이메일일 수 있습니다. 로그인 탭에서 로그인해 주세요.");
         return;
       }
-      if (user) {
-        signupSuccess.hidden = false;
-        return;
-      }
 
-      setSignupAlert("가입 요청 결과를 확인할 수 없습니다. 잠시 후 로그인 탭에서 로그인을 시도해 주세요.");
+      var signupToken = d.access_token || "";
+      fetch(base + "/rest/v1/member_requests", {
+        method: "POST",
+        headers: {
+          apikey: anonKey,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify({ email: email.toLowerCase(), name: name, status: "대기" }),
+        signal: controller.signal
+      }).then(function (res) {
+        return res.text().catch(function () { return ""; }).then(function (t) {
+          var j = {};
+          try { j = JSON.parse(t) || {}; } catch (e) { j = {}; }
+          return { ok: res.ok, status: res.status, data: j };
+        });
+      }).then(function (req) {
+        if (!req.ok) {
+          var rcode = String(req.data.code || "").toUpperCase();
+          var rdetail = req.data.message || req.data.hint || req.data.details || "";
+          finishSignupSession(signupToken, function () {
+            setSignupLoading(false);
+            signupCaptcha.generate();
+            if (req.status === 409 || rcode === "23505") {
+              setSignupAlert("이미 가입 신청된 이메일입니다. 관리자 승인을 기다려 주세요. 문의: helplus_kr@naver.com");
+            } else {
+              setSignupAlert("가입 신청 접수에 실패했습니다." + (rdetail ? " (" + rdetail + ")" : " (HTTP " + req.status + ")") + " 잠시 후 다시 시도하거나 helplus_kr@naver.com 으로 문의해 주세요.");
+            }
+          });
+          return;
+        }
+
+        /* 승인 대기 접수 완료 — 세션이 내려왔더라도 절대 저장하지 않고 즉시 로그아웃 */
+        finishSignupSession(signupToken, function () {
+          setSignupLoading(false);
+          signupPassword.value = "";
+          signupConfirm.value = "";
+          signupCaptcha.generate();
+          signupSuccess.hidden = false;
+        });
+      }).catch(function (err) {
+        finishSignupSession(signupToken, function () {
+          setSignupLoading(false);
+          signupCaptcha.generate();
+          if (err && err.name === "AbortError") setSignupAlert("인증 서버 응답이 없습니다. 가입 신청이 접수되었는지 확인하지 못했어요. 잠시 후 로그인 탭에서 승인 상태를 확인하거나 helplus_kr@naver.com 으로 문의해 주세요.");
+          else setSignupAlert("가입 신청 접수 결과를 확인하지 못했습니다. 잠시 후 다시 시도하거나 helplus_kr@naver.com 으로 문의해 주세요.");
+        });
+      });
     }).catch(function (err) {
       clearTimeout(timer);
       setSignupLoading(false);
@@ -1368,28 +1498,60 @@ ul { margin: 0; padding: 0; list-style: none; }
 
       var d = out.data;
       var expiresAt = d.expires_at ? Number(d.expires_at) * 1000 : Date.now() + (Number(d.expires_in) || 3600) * 1000;
+      var sessionEmail = (d.user && d.user.email) || email;
+      var metaName = (d.user && d.user.user_metadata && d.user.user_metadata.name) ? String(d.user.user_metadata.name).trim() : "";
       var session = {
         access_token: d.access_token,
         refresh_token: d.refresh_token || null,
         expires_at: expiresAt,
-        email: (d.user && d.user.email) || email
+        email: sessionEmail,
+        name: metaName
       };
 
-      try {
-        if (keepSignedIn.checked) {
-          localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-          sessionStorage.removeItem(SESSION_KEY);
-        } else {
-          sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-          localStorage.removeItem(SESSION_KEY);
+      function persistSessionAndGo() {
+        try {
+          if (keepSignedIn.checked) {
+            localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+            sessionStorage.removeItem(SESSION_KEY);
+          } else {
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+            localStorage.removeItem(SESSION_KEY);
+          }
+        } catch (err) {
+          setLoading(false);
+          showAlert("브라우저 저장소에 세션을 저장할 수 없습니다. 시크릿 모드 설정을 확인해 주세요.");
+          return;
         }
-      } catch (err) {
+        window.location.replace(destinationFor(session.email));
+      }
+
+      function rejectLogin(msg) {
+        /* 승인되지 않은 로그인: 세션을 저장하지 않고 발급된 토큰도 즉시 폐기합니다. */
+        logoutToken(d.access_token).then(function () { clearSession(); }, function () { clearSession(); });
+        clearSession();
         setLoading(false);
-        showAlert("브라우저 저장소에 세션을 저장할 수 없습니다. 시크릿 모드 설정을 확인해 주세요.");
+        loginCaptcha.generate();
+        showAlert(msg);
+      }
+
+      /* 1) 대표 관리자 이메일 → 승인 테이블 조회 없이 바로 admin.html */
+      if (isAdminEmail(sessionEmail)) {
+        if (!session.name) session.name = "관리자";
+        persistSessionAndGo();
         return;
       }
 
-      window.location.replace(destinationFor(session.email));
+      /* 2) 일반 회원 → member_requests 의 최신 승인 상태를 확인한 뒤 승인된 경우에만 로그인 */
+      fetchMemberRecord(sessionEmail, d.access_token).then(function (rec) {
+        if (rec && rec.status === "승인") {
+          if (!session.name) session.name = rec.name || String(sessionEmail).split("@")[0];
+          persistSessionAndGo();
+          return;
+        }
+        if (rec === null) { rejectLogin("가입 승인 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요."); return; }
+        if (rec.status === "거절") { rejectLogin("가입 승인이 거절되었습니다. 문의: helplus_kr@naver.com"); return; }
+        rejectLogin("관리자 승인 대기 중입니다. 승인 완료 후 로그인할 수 있어요.");
+      });
     }).catch(function (err) {
       clearTimeout(timer);
       setLoading(false);

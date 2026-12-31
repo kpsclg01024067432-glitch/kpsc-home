@@ -108,6 +108,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .chip-new { background: #FFF1E3; color: #A9560B; }
 .chip-checking { background: #E8F0FE; color: #2456A6; }
 .chip-done { background: var(--teal-050); color: var(--teal-dark); }
+.chip-rejected { background: #FDECEA; color: #B33626; }
 .cat-badge {
   display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
   font-size: 12.5px; font-weight: 800; white-space: nowrap;
@@ -278,7 +279,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .synced-text { font-size: 12.5px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
 
 /* ============ Stats ============ */
-.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
 .stat-card {
   position: relative; overflow: hidden;
   background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
@@ -383,7 +384,21 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 }
 .row-btn:hover:not(:disabled) { border-color: var(--navy); color: var(--navy); background: var(--mist); }
 .row-btn.danger:hover:not(:disabled) { border-color: #C8402F; color: #B33626; background: #FDF1EF; }
+.row-btn.approve { border-color: #9FD9CD; background: var(--teal-050); color: var(--teal-dark); }
+.row-btn.approve:hover:not(:disabled) { border-color: var(--teal-dark); background: #D6EFE9; color: var(--teal-dark); }
+.row-btn.reject:hover:not(:disabled) { border-color: #C8402F; color: #B33626; background: #FDF1EF; }
 .row-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.member-actions { flex-wrap: wrap; row-gap: 6px; }
+.member-status-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.member-status-actions .btn { flex: 1 1 90px; }
+
+/* ============ Homepage editor (홈페이지 편집) ============ */
+.site-editor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; align-items: start; }
+.site-panel-body { padding: 16px 20px 20px; }
+.site-panel .field textarea { min-height: 74px; }
+.site-panel .field textarea.tall { min-height: 150px; }
+.site-form-error { margin-top: 14px; }
+@media (max-width: 1180px) { .site-editor-grid { grid-template-columns: 1fr; } }
 
 /* Column widths — notices */
 .col-n-id { width: 68px; }
@@ -407,6 +422,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .col-v-status { width: 92px; }
 .col-v-pub { width: 76px; }
 .col-v-actions { width: 118px; }
+
+/* Column widths — members (회원 승인 관리) */
+.col-m-name { width: 120px; }
+.col-m-status { width: 100px; }
+.col-m-date { width: 138px; }
+.col-m-date2 { width: 138px; }
+.col-m-actions { width: 236px; }
 
 .table-empty { padding: 46px 20px; text-align: center; color: var(--ink-3); font-size: 14.5px; line-height: 1.7; }
 
@@ -623,6 +645,14 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   .col-v-status { width: 66px; }
   .col-v-actions { width: 96px; }
 
+  /* members: hide 신청일·처리일 columns (col + cells) */
+  .col-m-date, .col-m-date2 { display: none; }
+  #view-members .data th:nth-child(4), #view-members .data td:nth-child(4),
+  #view-members .data th:nth-child(5), #view-members .data td:nth-child(5) { display: none; }
+  .col-m-name { width: 70px; }
+  .col-m-status { width: 60px; }
+  .col-m-actions { width: 140px; }
+
   .form-grid.two { grid-template-columns: 1fr; }
   .detail-grid { grid-template-columns: 1fr; }
   .modal-backdrop { padding: 12px; align-items: flex-end; }
@@ -712,6 +742,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
           <span class="nav-label">개요</span>
         </button>
+        <button type="button" class="nav-item" data-view="members">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 20a6.5 6.5 0 0 1 13 0"/><path d="M16.5 11.5l2 2 3.5-3.5"/></svg>
+          <span class="nav-label">회원 승인 관리</span>
+          <span class="nav-badge" id="navMemberCount" hidden>0</span>
+        </button>
         <button type="button" class="nav-item" data-view="notices">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5"/></svg>
           <span class="nav-label">공지사항 관리</span>
@@ -726,6 +761,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5l14-5.5v14l-14-5.5z"/><path d="M7.5 13.5v3.7a2 2 0 0 0 4 0v-2.3"/><path d="M19.5 9.5a3 3 0 0 1 0 5"/></svg>
           <span class="nav-label">고객의 소리 관리</span>
           <span class="nav-count" id="navVocCount">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="site">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4.2L19.5 8.7a2 2 0 0 0 0-2.8l-1.4-1.4a2 2 0 0 0-2.8 0L4 15.8V20z"/><path d="M13.5 6.5l4 4"/></svg>
+          <span class="nav-label">홈페이지 편집</span>
         </button>
       </nav>
 
@@ -809,6 +848,14 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
             </div>
             <p class="stat-value" id="statVocTotal">0</p>
             <p class="stat-foot" id="statVocFoot">미답변 0건 · 답변완료 0건</p>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">회원 가입 대기</span>
+              <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 20a6.5 6.5 0 0 1 13 0"/><path d="M16.5 11.5l2 2 3.5-3.5"/></svg></span>
+            </div>
+            <p class="stat-value" id="statMemberPending">0</p>
+            <p class="stat-foot" id="statMemberFoot">가입 대기 0건 · 승인 0건 · 거절 0건</p>
           </div>
         </div>
 
@@ -984,6 +1031,167 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <div class="table-empty" id="vocAdminEmpty" hidden>접수된 고객의 소리가 없습니다.</div>
         </div>
       </section>
+
+      <!-- ===== View: 회원 승인 관리 ===== -->
+      <section class="view" id="view-members" aria-labelledby="membersTitle" hidden>
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">MEMBERS</p>
+            <h1 id="membersTitle">회원 승인 관리</h1>
+            <p class="page-sub">가입 신청을 확인하고 승인·거절을 처리합니다. 대표 관리자가 승인한 회원만 helplus.kr 에 로그인할 수 있습니다.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg>
+            <input type="search" id="memberSearch" placeholder="회원 검색 (이름·이메일)" aria-label="회원 가입 신청 검색" autocomplete="off">
+          </div>
+          <div class="segmented" role="group" aria-label="회원 승인 상태 필터">
+            <button type="button" data-mfilter="all" aria-pressed="true">전체 <span class="cnt" id="cntMemberAll">0</span></button>
+            <button type="button" data-mfilter="대기" aria-pressed="false">대기 <span class="cnt" id="cntMemberPending">0</span></button>
+            <button type="button" data-mfilter="승인" aria-pressed="false">승인 <span class="cnt" id="cntMemberApproved">0</span></button>
+            <button type="button" data-mfilter="거절" aria-pressed="false">거절 <span class="cnt" id="cntMemberRejected">0</span></button>
+          </div>
+          <span class="result-count" id="membersSummary"></span>
+        </div>
+
+        <div class="table-card">
+          <table class="data" aria-label="회원 가입 신청 목록">
+            <colgroup>
+              <col class="col-m-name"><col><col class="col-m-status"><col class="col-m-date"><col class="col-m-date2"><col class="col-m-actions">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">이름</th>
+                <th scope="col">이메일</th>
+                <th scope="col">상태</th>
+                <th scope="col">신청일</th>
+                <th scope="col">처리일</th>
+                <th scope="col" style="text-align:right">관리</th>
+              </tr>
+            </thead>
+            <tbody id="membersBody"></tbody>
+          </table>
+          <div class="table-empty" id="membersEmpty" hidden>가입 신청 내역이 없습니다.</div>
+        </div>
+      </section>
+
+      <!-- ===== View: 홈페이지 편집 ===== -->
+      <section class="view" id="view-site" aria-labelledby="siteTitle" hidden>
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">HOMEPAGE EDITOR</p>
+            <h1 id="siteTitle">홈페이지 편집</h1>
+            <p class="page-sub">helplus.kr 메인 홈페이지의 주요 문구와 연락처를 편집합니다. 저장하면 홈페이지에 바로 반영됩니다.</p>
+          </div>
+          <div class="page-head-actions">
+            <button type="button" class="btn btn-outline" id="sitePreviewBtn">미리보기(새 탭)</button>
+            <button type="button" class="btn btn-outline" id="siteResetBtn">기본값으로 되돌리기</button>
+            <button type="button" class="btn btn-primary" id="siteSaveBtn">저장 및 홈페이지 반영</button>
+          </div>
+        </div>
+
+        <div class="modal-note" id="siteNote" hidden style="margin-top:18px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor"/></svg>
+          <span>읽기 전용 미리보기입니다. Supabase 연결·로그인 후 홈페이지 문구를 편집·저장할 수 있습니다.</span>
+        </div>
+
+        <form id="siteForm" novalidate>
+          <div class="site-editor-grid">
+            <section class="panel site-panel" aria-labelledby="sitePanelBrandTitle">
+              <div class="panel-head">
+                <h2 id="sitePanelBrandTitle">브랜드 · 히어로 슬라이드</h2>
+              </div>
+              <div class="site-panel-body form-grid">
+                <div class="field">
+                  <label for="sfBrandTagline">브랜드 한 줄 소개 (푸터 브랜드 열)</label>
+                  <textarea id="sfBrandTagline" rows="3" placeholder="브랜드를 소개하는 한 줄 문구"></textarea>
+                </div>
+                <div class="field">
+                  <label for="sfHero1Title">히어로 슬라이드 1 · 제목</label>
+                  <textarea id="sfHero1Title" rows="2" placeholder="슬라이드 1 제목 (줄바꿈 가능)"></textarea>
+                </div>
+                <div class="field">
+                  <label for="sfHero1Subtitle">히어로 슬라이드 1 · 부제</label>
+                  <textarea id="sfHero1Subtitle" rows="2" placeholder="슬라이드 1 부제 문구"></textarea>
+                </div>
+                <div class="field">
+                  <label for="sfHero2Title">히어로 슬라이드 2 · 제목</label>
+                  <textarea id="sfHero2Title" rows="2" placeholder="슬라이드 2 제목 (줄바꿈 가능)"></textarea>
+                </div>
+                <div class="field">
+                  <label for="sfHero2Subtitle">히어로 슬라이드 2 · 부제</label>
+                  <textarea id="sfHero2Subtitle" rows="2" placeholder="슬라이드 2 부제 문구"></textarea>
+                </div>
+                <div class="field">
+                  <label for="sfHero3Title">히어로 슬라이드 3 · 제목</label>
+                  <textarea id="sfHero3Title" rows="2" placeholder="슬라이드 3 제목 (줄바꿈 가능)"></textarea>
+                </div>
+                <div class="field">
+                  <label for="sfHero3Subtitle">히어로 슬라이드 3 · 부제</label>
+                  <textarea id="sfHero3Subtitle" rows="2" placeholder="슬라이드 3 부제 문구"></textarea>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel site-panel" aria-labelledby="sitePanelContactTitle">
+              <div class="panel-head">
+                <h2 id="sitePanelContactTitle">운영 정보 · 연락처</h2>
+              </div>
+              <div class="site-panel-body form-grid">
+                <div class="field">
+                  <label for="sfHoursText">운영시간 문구</label>
+                  <input type="text" id="sfHoursText" placeholder="예: 월 ~ 토 09:00–18:00 (금·공휴일 휴무)">
+                  <span class="field-hint" style="font-size:12.5px;color:var(--ink-3);font-weight:600">문의하기 카드·푸터·하단 빠른상담 바에 적용됩니다. 실시간 영업중 배지는 기본 운영시간(월~토 09:00–18:00) 기준으로 계산됩니다.</span>
+                </div>
+                <div class="field">
+                  <label for="sfEmailText">대표 이메일</label>
+                  <input type="email" id="sfEmailText" inputmode="email" autocomplete="off" placeholder="helplus_kr@naver.com">
+                </div>
+                <div class="field">
+                  <label for="sfKakaoUrl">대표 카카오톡 채널 URL</label>
+                  <input type="url" id="sfKakaoUrl" inputmode="url" autocomplete="off" placeholder="http://pf.kakao.com/_KmtfX">
+                </div>
+              </div>
+            </section>
+
+            <section class="panel site-panel" aria-labelledby="sitePanelAboutTitle">
+              <div class="panel-head">
+                <h2 id="sitePanelAboutTitle">브랜드 소개 섹션</h2>
+              </div>
+              <div class="site-panel-body form-grid">
+                <div class="field">
+                  <label for="sfAboutTitle">브랜드 소개 제목</label>
+                  <input type="text" id="sfAboutTitle" placeholder="브랜드 소개 섹션 제목">
+                </div>
+                <div class="field">
+                  <label for="sfAboutBody">브랜드 소개 본문</label>
+                  <textarea id="sfAboutBody" class="tall" rows="6" placeholder="브랜드 소개 본문 (빈 줄로 문단 구분)"></textarea>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel site-panel" aria-labelledby="sitePanelFooterTitle">
+              <div class="panel-head">
+                <h2 id="sitePanelFooterTitle">푸터 표기</h2>
+              </div>
+              <div class="site-panel-body form-grid">
+                <div class="field">
+                  <label for="sfFooterNote">푸터 하단 안내 문구 (© 표기)</label>
+                  <input type="text" id="sfFooterNote" placeholder="© 2026 KPSC ...">
+                </div>
+                <div class="field">
+                  <label for="sfBusinessInfo">사업자 표기 (푸터 브랜드 열)</label>
+                  <input type="text" id="sfBusinessInfo" placeholder="사업자 · 소속 표기">
+                </div>
+              </div>
+            </section>
+          </div>
+          <p class="field-error site-form-error" id="siteFormError" role="alert" hidden></p>
+        </form>
+        <p class="synced-text" id="siteUpdatedText" style="margin-top:14px"></p>
+      </section>
     </main>
   </div>
 </div>
@@ -1152,6 +1360,48 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   </div>
 </div>
 
+<!-- ================= 회원 승인 상세 modal ================= -->
+<div class="modal-backdrop" id="memberModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">MEMBER</p>
+        <h3 id="memberModalTitle">회원 가입 신청</h3>
+        <p class="modal-sub" id="memberModalSub"></p>
+      </div>
+      <button type="button" class="icon-btn" id="memberModalClose" aria-label="회원 승인 창 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-note" id="memberModalNote" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor"/></svg>
+        <span>읽기 전용 미리보기입니다. Supabase 연결·로그인 후 가입 신청을 승인·거절·삭제할 수 있습니다.</span>
+      </div>
+      <dl class="detail-grid" id="memberDetail"></dl>
+      <div class="field">
+        <label for="mmMemo">관리자 메모</label>
+        <textarea id="mmMemo" rows="3" placeholder="승인·거절 사유 등 내부 메모 (회원에게 노출되지 않습니다)"></textarea>
+      </div>
+      <div class="field">
+        <label>승인 상태 변경</label>
+        <div class="member-status-actions" id="memberStatusActions" role="group" aria-label="가입 승인 상태 변경">
+          <button type="button" class="btn btn-outline btn-sm" data-mstatus="승인">승인</button>
+          <button type="button" class="btn btn-outline btn-sm" data-mstatus="거절">거절</button>
+          <button type="button" class="btn btn-outline btn-sm" data-mstatus="대기">대기 (되돌리기)</button>
+        </div>
+      </div>
+      <p class="field-error" id="memberFormError" role="alert" hidden></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-danger-ghost btn-sm" id="memberDeleteBtn">삭제</button>
+      <span class="grow"></span>
+      <button type="button" class="btn btn-outline" id="memberCancelBtn">닫기</button>
+      <button type="button" class="btn btn-primary" id="memberSaveBtn">메모 저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= Confirm dialog ================= -->
 <div class="modal-backdrop" id="confirmModal" aria-hidden="true">
   <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
@@ -1206,9 +1456,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     session: null,
     storage: null,         // localStorage | sessionStorage
     email: "",
+    name: "",
     notices: [],
     inquiries: [],
     voc: [],
+    members: [],
     view: "overview",
     noticeSearch: "",
     noticeFilter: "all",
@@ -1218,9 +1470,15 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     vocSearch: "",
     vocStatusFilter: "all",
     vocCat: "all",
+    memberSearch: "",
+    memberFilter: "all",
+    site: null,
+    siteExists: false,
+    siteUpdatedAt: null,
     editingNoticeId: null,
     activeInquiryId: null,
     activeVocId: null,
+    activeMemberId: null,
     busy: false,
     syncedAt: null
   };
@@ -1262,6 +1520,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   /* 고객의 소리 미리보기 데이터 — 실제 고객 의견을 지어내지 않기 위해 비워 둡니다. */
   var PREVIEW_VOC = [];
 
+  /* 회원 가입 신청 미리보기 데이터 — 실제 회원 개인정보를 지어내지 않기 위해 비워 둡니다. */
+  var PREVIEW_MEMBERS = [];
+
   /* ---------- Elements ---------- */
   var gate = $("gate"), app = $("app");
   var gateTitle = $("gateTitle"), gateText = $("gateText");
@@ -1270,11 +1531,12 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var previewChip = $("previewChip"), previewBanner = $("previewBanner");
   var userChip = $("userChip"), userChipEmail = $("userChipEmail"), signOutBtn = $("signOutBtn");
   var sidebarAccount = $("sidebarAccount"), sidebarEmail = $("sidebarEmail"), sidebarPreview = $("sidebarPreview");
-  var navNoticeCount = $("navNoticeCount"), navNewCount = $("navNewCount"), navVocCount = $("navVocCount");
+  var navNoticeCount = $("navNoticeCount"), navNewCount = $("navNewCount"), navVocCount = $("navVocCount"), navMemberCount = $("navMemberCount");
   var syncedText = $("syncedText");
 
   var statPublished = $("statPublished"), statDraft = $("statDraft"), statNewInq = $("statNewInq"), statTotalInq = $("statTotalInq");
   var statVocTotal = $("statVocTotal"), statVocFoot = $("statVocFoot");
+  var statMemberPending = $("statMemberPending"), statMemberFoot = $("statMemberFoot");
   var recentNotices = $("recentNotices"), recentInquiries = $("recentInquiries");
 
   var btnNewNotice = $("btnNewNotice");
@@ -1307,6 +1569,17 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var vocAdminCommentCount = $("vocAdminCommentCount"), vocAdminCommentList = $("vocAdminCommentList"), vocAdminCommentEmpty = $("vocAdminCommentEmpty");
   var vocReply = $("vocReply"), vocStatusSel = $("vocStatus"), vocPublished = $("vocPublished"), vocPubLabel = $("vocPubLabel");
   var vocSaveBtn = $("vocSaveBtn"), vocDeleteBtn = $("vocDeleteBtn"), vocFormError = $("vocFormError");
+
+  var memberSearch = $("memberSearch"), membersSummary = $("membersSummary");
+  var membersBody = $("membersBody"), membersEmpty = $("membersEmpty");
+  var cntMemberAll = $("cntMemberAll"), cntMemberPending = $("cntMemberPending"), cntMemberApproved = $("cntMemberApproved"), cntMemberRejected = $("cntMemberRejected");
+  var memberModal = $("memberModal"), memberModalTitle = $("memberModalTitle"), memberModalSub = $("memberModalSub"), memberModalNote = $("memberModalNote");
+  var memberModalClose = $("memberModalClose"), memberCancelBtn = $("memberCancelBtn");
+  var memberDetail = $("memberDetail"), mmMemo = $("mmMemo"), memberStatusActions = $("memberStatusActions");
+  var memberSaveBtn = $("memberSaveBtn"), memberDeleteBtn = $("memberDeleteBtn"), memberFormError = $("memberFormError");
+
+  var siteForm = $("siteForm"), siteNote = $("siteNote"), siteFormError = $("siteFormError");
+  var siteSaveBtn = $("siteSaveBtn"), siteResetBtn = $("siteResetBtn"), sitePreviewBtn = $("sitePreviewBtn"), siteUpdatedText = $("siteUpdatedText");
 
   var confirmModal = $("confirmModal"), confirmTitle = $("confirmTitle"), confirmText = $("confirmText");
   var confirmCancel = $("confirmCancel"), confirmOk = $("confirmOk");
@@ -1552,6 +1825,18 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       updated_at: r.updated_at || null
     };
   }
+  function normalizeMember(r) {
+    return {
+      id: r.id,
+      email: r.email || "",
+      name: r.name || "",
+      memo: r.memo || "",
+      status: r.status || "대기",
+      reviewed_at: r.reviewed_at || null,
+      created_at: r.created_at || null,
+      updated_at: r.updated_at || null
+    };
+  }
   function sortNotices() {
     state.notices.sort(function (a, b) {
       var da = a.date || "", db = b.date || "";
@@ -1574,6 +1859,14 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       return Number(b.id) - Number(a.id);
     });
   }
+  function sortMembers() {
+    state.members.sort(function (a, b) {
+      var ta = new Date(a.created_at || 0).getTime() || 0;
+      var tb = new Date(b.created_at || 0).getTime() || 0;
+      if (ta !== tb) return tb - ta;
+      return Number(b.id) - Number(a.id);
+    });
+  }
   function findNotice(id) {
     for (var i = 0; i < state.notices.length; i++) if (String(state.notices[i].id) === String(id)) return state.notices[i];
     return null;
@@ -1584,6 +1877,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   }
   function findVoc(id) {
     for (var i = 0; i < state.voc.length; i++) if (String(state.voc[i].id) === String(id)) return state.voc[i];
+    return null;
+  }
+  function findMember(id) {
+    for (var i = 0; i < state.members.length; i++) if (String(state.members[i].id) === String(id)) return state.members[i];
     return null;
   }
 
@@ -1608,6 +1905,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   function reloadNotices() { return loadNotices().then(function () { renderAll(); }); }
   function reloadInquiries() { return loadInquiries().then(function () { renderAll(); }); }
   function reloadVoc() { return loadVoc().then(function () { renderAll(); }); }
+  function loadMembers() {
+    return rest("GET", "member_requests", "select=id,created_at,email,name,memo,status,reviewed_at,updated_at&order=created_at.desc,id.desc").then(function (rows) {
+      state.members = (rows || []).map(normalizeMember);
+      sortMembers();
+    });
+  }
+  function reloadMembers() { return loadMembers().then(function () { renderAll(); }); }
 
   /* ---------- Mode / gate ---------- */
   function showGate(opts) {
@@ -1657,7 +1961,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     previewChip.hidden = !preview;
 
     userChip.hidden = !live;
-    userChipEmail.textContent = state.email;
+    userChipEmail.textContent = live ? (state.name || state.email) : "";
+    if (live) userChip.title = state.email;
     signOutBtn.hidden = !live;
 
     sidebarAccount.hidden = !live;
@@ -1671,6 +1976,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
     btnNewNotice.disabled = !live;
     btnNewNotice.title = live ? "" : "미리보기에서는 새 공지를 작성할 수 없습니다. (Supabase 연결 후 활성화)";
+
+    applySiteModeUI();
   }
 
   /* ---------- Rendering ---------- */
@@ -1681,6 +1988,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     renderNotices();
     renderInquiries();
     renderVoc();
+    renderMembers();
     renderNavCounts();
   }
 
@@ -1690,6 +1998,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     navNewCount.textContent = String(nw);
     navNewCount.hidden = nw === 0;
     navVocCount.textContent = String(state.voc.length);
+    var mp = state.members.filter(function (m) { return m.status === "대기"; }).length;
+    navMemberCount.textContent = String(mp);
+    navMemberCount.hidden = mp === 0;
   }
 
   function renderStats() {
@@ -1704,6 +2015,14 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     var vocDone = state.voc.length - vocUnanswered;
     statVocTotal.textContent = String(state.voc.length);
     statVocFoot.textContent = "미답변 " + vocUnanswered + "건 · 답변완료 " + vocDone + "건";
+    var mPending = 0, mApproved = 0, mRejected = 0;
+    state.members.forEach(function (m) {
+      if (m.status === "승인") mApproved++;
+      else if (m.status === "거절") mRejected++;
+      else mPending++;
+    });
+    statMemberPending.textContent = String(mPending);
+    statMemberFoot.textContent = "가입 대기 " + mPending + "건 · 승인 " + mApproved + "건 · 거절 " + mRejected + "건";
   }
 
   function renderRecentNotices() {
@@ -1981,11 +2300,401 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     });
   }
 
+  /* ---------- 회원 승인 관리 (member_requests) ---------- */
+  function memberChip(status) {
+    var cls = status === "승인" ? "chip-done" : status === "거절" ? "chip-rejected" : "chip-new";
+    return el("span", "chip " + cls, status || "대기");
+  }
+
+  function filteredMembers() {
+    var q = state.memberSearch.trim().toLowerCase();
+    return state.members.filter(function (m) {
+      if (state.memberFilter !== "all" && m.status !== state.memberFilter) return false;
+      if (q) {
+        var hay = (m.name + " " + m.email).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderMembers() {
+    var live = state.mode === "live";
+    var counts = { "대기": 0, "승인": 0, "거절": 0 };
+    state.members.forEach(function (m) { if (counts[m.status] !== undefined) counts[m.status]++; });
+    cntMemberAll.textContent = String(state.members.length);
+    cntMemberPending.textContent = String(counts["대기"]);
+    cntMemberApproved.textContent = String(counts["승인"]);
+    cntMemberRejected.textContent = String(counts["거절"]);
+
+    var list = filteredMembers();
+    clear(membersBody);
+    membersSummary.textContent = state.members.length + "건 중 " + list.length + "건 표시";
+
+    if (!list.length) {
+      membersEmpty.hidden = false;
+      membersEmpty.textContent = state.members.length
+        ? "조건에 맞는 가입 신청이 없습니다. 검색어나 상태 필터를 조정해 보세요."
+        : "가입 신청 내역이 없습니다. 회원가입 신청이 접수되면 이곳에서 승인·거절을 처리할 수 있습니다.";
+      return;
+    }
+    membersEmpty.hidden = true;
+
+    list.forEach(function (m) {
+      var tr = el("tr");
+      tr.setAttribute("data-id", String(m.id));
+      tr.tabIndex = 0;
+
+      var tdName = el("td");
+      var nm = el("span", "name-strong", m.name || "—");
+      nm.title = m.name || "";
+      tdName.appendChild(nm);
+      tr.appendChild(tdName);
+
+      var tdEmail = el("td");
+      var em = el("span", "contact-text", m.email);
+      em.title = m.email;
+      tdEmail.appendChild(em);
+      tr.appendChild(tdEmail);
+
+      var tdStatus = el("td");
+      tdStatus.appendChild(memberChip(m.status));
+      tr.appendChild(tdStatus);
+
+      tr.appendChild(el("td", "date-cell", formatDateTime(m.created_at)));
+      tr.appendChild(el("td", "date-cell", m.reviewed_at ? formatDateTime(m.reviewed_at) : "—"));
+
+      var tdAct = el("td");
+      var wrap = el("div", "actions-cell member-actions");
+      var acts = [];
+      if (m.status !== "승인") acts.push({ act: "승인", label: "승인", cls: "row-btn approve" });
+      if (m.status !== "거절") acts.push({ act: "거절", label: "거절", cls: "row-btn reject" });
+      if (m.status !== "대기") acts.push({ act: "대기", label: "대기", cls: "row-btn" });
+      acts.push({ act: "detail", label: "메모", cls: "row-btn" });
+      acts.push({ act: "delete", label: "삭제", cls: "row-btn danger" });
+      acts.forEach(function (a) {
+        var b = el("button", a.cls, a.label);
+        b.type = "button";
+        b.setAttribute("data-mact", a.act);
+        b.setAttribute("aria-label", (m.name || m.email) + " 가입 신청 " + a.label);
+        if (!live) { b.disabled = true; b.title = "미리보기에서는 변경할 수 없습니다."; }
+        wrap.appendChild(b);
+      });
+      tdAct.appendChild(wrap);
+      tr.appendChild(tdAct);
+
+      membersBody.appendChild(tr);
+    });
+  }
+
+  function memberStatusPayload(status, memo) {
+    var payload = {
+      status: status,
+      reviewed_at: status === "대기" ? null : new Date().toISOString()
+    };
+    if (memo !== undefined) payload.memo = memo;
+    return payload;
+  }
+
+  function showMemberError(msg) {
+    if (!msg) { memberFormError.hidden = true; memberFormError.textContent = ""; return; }
+    memberFormError.textContent = msg;
+    memberFormError.hidden = false;
+  }
+
+  function setMemberBtnBusy(btn, on, text) {
+    if (!btn) return;
+    if (on) {
+      btn.dataset.idleLabel = btn.textContent.trim();
+      btn.disabled = true;
+      clear(btn);
+      btn.appendChild(el("span", "spinner"));
+      btn.appendChild(el("span", "", text || "처리 중…"));
+    } else {
+      btn.disabled = false;
+      clear(btn);
+      btn.textContent = btn.dataset.idleLabel || "저장";
+      delete btn.dataset.idleLabel;
+    }
+  }
+
+  function applyMemberStatus(member, status, memo, btn, fromModal) {
+    if (state.mode !== "live" || state.busy) return;
+    state.busy = true;
+    setMemberBtnBusy(btn, true, "처리 중…");
+    rest("PATCH", "member_requests", "id=eq." + encodeURIComponent(member.id), memberStatusPayload(status, memo), "return=representation").then(function () {
+      return loadMembers();
+    }).then(function () {
+      state.busy = false;
+      setMemberBtnBusy(btn, false);
+      if (fromModal && memberModal.classList.contains("open")) closeModal(memberModal);
+      renderAll();
+      toast(member.name + " 님의 가입 상태를 '" + status + "'(으)로 변경했습니다.");
+    }).catch(function (err) {
+      state.busy = false;
+      setMemberBtnBusy(btn, false);
+      var msg = "상태 변경에 실패했습니다: " + errText(err);
+      if (memberModal.classList.contains("open")) showMemberError(msg);
+      else toast(msg);
+    });
+  }
+
+  function saveMemberMemo(member, btn) {
+    if (state.mode !== "live" || state.busy) return;
+    state.busy = true;
+    setMemberBtnBusy(btn, true, "저장 중…");
+    rest("PATCH", "member_requests", "id=eq." + encodeURIComponent(member.id), { memo: mmMemo.value.trim() }, "return=representation").then(function () {
+      return loadMembers();
+    }).then(function () {
+      state.busy = false;
+      setMemberBtnBusy(btn, false);
+      var fresh = findMember(member.id);
+      if (fresh) fillMemberDetail(fresh);
+      renderAll();
+      toast("관리자 메모가 저장되었습니다.");
+    }).catch(function (err) {
+      state.busy = false;
+      setMemberBtnBusy(btn, false);
+      showMemberError("메모 저장에 실패했습니다: " + errText(err));
+    });
+  }
+
+  function requestDeleteMember(member) {
+    if (state.mode !== "live") return;
+    confirmDialog(
+      "가입 신청을 삭제하시겠습니까?",
+      "‘" + (member.name || member.email) + " (“" + member.email + "”)’ 의 가입 신청 기록이 완전히 삭제되며 복구할 수 없습니다. (Supabase Auth 계정 자체는 자동으로 삭제되지 않습니다.)",
+      "삭제"
+    ).then(function (ok) {
+      if (!ok) return;
+      rest("DELETE", "member_requests", "id=eq." + encodeURIComponent(member.id)).then(function () {
+        if (memberModal.classList.contains("open") && String(state.activeMemberId) === String(member.id)) closeModal(memberModal);
+        toast("가입 신청이 삭제되었습니다.");
+        return reloadMembers();
+      }).catch(function (err) {
+        toast("삭제에 실패했습니다: " + errText(err));
+      });
+    });
+  }
+
+  function fillMemberDetail(m) {
+    clear(memberDetail);
+    memberDetail.appendChild(detailItem("이름 / 닉네임", m.name));
+    memberDetail.appendChild(detailItem("이메일", m.email));
+    memberDetail.appendChild(detailItem("가입 상태", m.status || "대기"));
+    memberDetail.appendChild(detailItem("신청일", formatDateTime(m.created_at)));
+    memberDetail.appendChild(detailItem("처리일", m.reviewed_at ? formatDateTime(m.reviewed_at) : "—", { plain: true }));
+    memberDetail.appendChild(detailItem("최근 수정", m.updated_at ? formatDateTime(m.updated_at) : "—", { plain: true }));
+  }
+
+  function openMemberModal(member) {
+    var live = state.mode === "live";
+    state.activeMemberId = String(member.id);
+    memberModalTitle.textContent = member.name ? member.name + " 님의 가입 신청" : "회원 가입 신청";
+    memberModalSub.textContent = "신청 " + formatDateTime(member.created_at) + " · 현재 상태 " + (member.status || "대기");
+    fillMemberDetail(member);
+    mmMemo.value = member.memo || "";
+    mmMemo.disabled = !live;
+    memberModalNote.hidden = live;
+    memberSaveBtn.disabled = !live;
+    delete memberSaveBtn.dataset.idleLabel;
+    memberDeleteBtn.disabled = !live;
+    memberDeleteBtn.title = live ? "" : "미리보기에서는 삭제할 수 없습니다.";
+    Array.prototype.forEach.call(memberStatusActions.querySelectorAll("[data-mstatus]"), function (b) {
+      var st = b.getAttribute("data-mstatus");
+      b.disabled = !live || st === member.status;
+      b.title = !live ? "미리보기에서는 변경할 수 없습니다." : (st === member.status ? "현재 상태입니다." : "");
+    });
+    showMemberError("");
+    openModal(memberModal);
+    try { (live ? mmMemo : memberModalClose).focus(); } catch (e) {}
+  }
+
+  /* ---------- 홈페이지 편집 (public.site_settings · key='home') ---------- */
+  var SITE_SETTINGS_KEY = "home";
+  var SITE_PREVIEW_KEY = "kpsc_site_preview";
+  var SITE_DEFAULTS = {
+    brandTagline: "함께 성장하고 가치를 나누는 변화.\n2017년부터 대표가 직접 1:1로 상담·운영하는 종합서비스운영브랜드입니다.",
+    hero1Title: "함께 성장하고\n가치를 나누는 변화",
+    hero1Subtitle: "2017년부터 대표가 직접 1:1로 상담하고 운영하는 종합서비스운영브랜드 KPSC입니다. 필요한 모든 서비스를 하나의 기준으로, 투명하게 운영합니다.",
+    hero2Title: "복잡한 운영,\n한 곳에서 명확하게",
+    hero2Subtitle: "2017년부터 이어온 대표 직접 1:1 운영 시스템. 서비스 기획부터 진행, 사후 관리까지 한 곳에서 같은 기준으로 투명하게 챙깁니다.",
+    hero3Title: "편안한 여정의\n시작을 함께합니다",
+    hero3Subtitle: "KPSC가 직접 운영하는 자체 여행 브랜드, KPSC여행사. 가족·소그룹·단체 여행을 목적과 인원에 맞게 설계하고 출발 전부터 귀국 후까지 1:1로 케어합니다.",
+    hoursText: "월 ~ 토 09:00–18:00 (금·공휴일 휴무)",
+    emailText: "helplus_kr@naver.com",
+    kakaoUrl: "http://pf.kakao.com/_KmtfX",
+    aboutTitle: "2017년부터, 대표가 직접 움직이는 종합서비스운영브랜드",
+    aboutBody: "KPSC(Korea Partners Service Center)는 온라인을 기반으로 다양한 생활·여행·제휴 서비스를 하나의 기준으로 기획하고 운영하는 종합서비스운영브랜드입니다.\n\n모든 상담은 대표가 직접 1:1로 진행합니다. 진행 전 필요한 내용과 비용을 먼저 안내드리고, 사전 안내 없는 추가 요금은 받지 않습니다.",
+    footerNote: "© 2026 KPSC (Korea Partners Service Center). All rights reserved.",
+    businessInfo: "용인에너지협동조합 조합원 · 자체 여행 브랜드 KPSC여행사"
+  };
+  var SITE_FIELDS = [
+    ["brandTagline", "sfBrandTagline"],
+    ["hero1Title", "sfHero1Title"],
+    ["hero1Subtitle", "sfHero1Subtitle"],
+    ["hero2Title", "sfHero2Title"],
+    ["hero2Subtitle", "sfHero2Subtitle"],
+    ["hero3Title", "sfHero3Title"],
+    ["hero3Subtitle", "sfHero3Subtitle"],
+    ["hoursText", "sfHoursText"],
+    ["emailText", "sfEmailText"],
+    ["kakaoUrl", "sfKakaoUrl"],
+    ["aboutTitle", "sfAboutTitle"],
+    ["aboutBody", "sfAboutBody"],
+    ["footerNote", "sfFooterNote"],
+    ["businessInfo", "sfBusinessInfo"]
+  ];
+  var SITE_LABELS = {
+    brandTagline: "브랜드 한 줄 소개",
+    hero1Title: "히어로 슬라이드 1 제목",
+    hero1Subtitle: "히어로 슬라이드 1 부제",
+    hero2Title: "히어로 슬라이드 2 제목",
+    hero2Subtitle: "히어로 슬라이드 2 부제",
+    hero3Title: "히어로 슬라이드 3 제목",
+    hero3Subtitle: "히어로 슬라이드 3 부제",
+    hoursText: "운영시간 문구",
+    emailText: "대표 이메일",
+    kakaoUrl: "대표 카카오톡 채널 URL",
+    aboutTitle: "브랜드 소개 제목",
+    aboutBody: "브랜드 소개 본문",
+    footerNote: "푸터 하단 안내 문구",
+    businessInfo: "사업자 표기"
+  };
+
+  function mergeSiteSettings(raw) {
+    var out = {};
+    Object.keys(SITE_DEFAULTS).forEach(function (k) {
+      out[k] = (raw && typeof raw[k] === "string" && raw[k].trim()) ? raw[k] : SITE_DEFAULTS[k];
+    });
+    return out;
+  }
+
+  function applySiteModeUI() {
+    var live = state.mode === "live";
+    siteNote.hidden = live;
+    Array.prototype.forEach.call(siteForm.querySelectorAll("input, textarea"), function (f) { f.disabled = !live; });
+    siteSaveBtn.disabled = !live;
+    siteResetBtn.disabled = !live;
+    sitePreviewBtn.disabled = false;
+    siteSaveBtn.title = live ? "" : "미리보기에서는 저장할 수 없습니다.";
+    siteResetBtn.title = live ? "" : "미리보기에서는 되돌릴 수 없습니다.";
+  }
+
+  function fillSiteForm() {
+    var s = state.site || mergeSiteSettings(null);
+    SITE_FIELDS.forEach(function (pair) {
+      var input = $(pair[1]);
+      if (input) input.value = s[pair[0]] || "";
+    });
+    siteFormError.hidden = true;
+    siteFormError.textContent = "";
+    siteUpdatedText.textContent = (state.siteExists && state.siteUpdatedAt)
+      ? "마지막 저장 " + formatDateTime(state.siteUpdatedAt)
+      : "아직 저장된 편집 내용이 없습니다. (홈페이지 기본 문구가 표시 중입니다)";
+  }
+
+  function loadSiteSettings() {
+    return rest("GET", "site_settings", "select=key,value,updated_at&key=eq." + encodeURIComponent(SITE_SETTINGS_KEY)).then(function (rows) {
+      var row = rows && rows[0];
+      state.siteExists = !!row;
+      state.site = mergeSiteSettings(row && row.value ? row.value : null);
+      state.siteUpdatedAt = row && row.updated_at ? row.updated_at : null;
+      fillSiteForm();
+    });
+  }
+
+  function collectSiteForm() {
+    var payload = {};
+    SITE_FIELDS.forEach(function (pair) {
+      var input = $(pair[1]);
+      payload[pair[0]] = input ? input.value.trim() : "";
+    });
+    return payload;
+  }
+
+  function showSiteError(bad) {
+    siteFormError.textContent = bad.msg;
+    siteFormError.hidden = false;
+    if (bad.field) {
+      var input = $(bad.field);
+      if (input) { try { input.focus(); } catch (e) {} }
+    }
+  }
+
+  function validateSitePayload(payload) {
+    for (var i = 0; i < SITE_FIELDS.length; i++) {
+      var key = SITE_FIELDS[i][0];
+      if (!payload[key]) return { field: SITE_FIELDS[i][1], msg: SITE_LABELS[key] + " 항목을 입력해 주세요." };
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.emailText)) {
+      return { field: "sfEmailText", msg: "대표 이메일 형식을 확인해 주세요. (예: helplus_kr@naver.com)" };
+    }
+    if (!/^https?:\/\//i.test(payload.kakaoUrl)) {
+      return { field: "sfKakaoUrl", msg: "카카오톡 채널 URL은 http:// 또는 https:// 로 시작해야 합니다." };
+    }
+    return null;
+  }
+
+  function saveSitePayload(payload, okMsg) {
+    if (state.mode !== "live" || state.busy) return;
+    state.busy = true;
+    setBtnBusy(siteSaveBtn, true, "저장 중…");
+    var nowIso = new Date().toISOString();
+    var patchBody = { value: payload, updated_at: nowIso };
+    var req;
+    if (state.siteExists) {
+      req = rest("PATCH", "site_settings", "key=eq." + encodeURIComponent(SITE_SETTINGS_KEY), patchBody, "return=representation");
+    } else {
+      req = rest("POST", "site_settings", "", { key: SITE_SETTINGS_KEY, value: payload, updated_at: nowIso }, "return=representation").catch(function (err) {
+        if (err && err.status === 409) {
+          return rest("PATCH", "site_settings", "key=eq." + encodeURIComponent(SITE_SETTINGS_KEY), patchBody, "return=representation");
+        }
+        throw err;
+      });
+    }
+    req.then(function () {
+      state.busy = false;
+      setBtnBusy(siteSaveBtn, false);
+      state.siteExists = true;
+      state.site = payload;
+      state.siteUpdatedAt = new Date();
+      fillSiteForm();
+      toast(okMsg || "홈페이지 편집 내용이 저장되어 홈페이지에 반영되었습니다.");
+    }).catch(function (err) {
+      state.busy = false;
+      setBtnBusy(siteSaveBtn, false);
+      siteFormError.textContent = "저장에 실패했습니다: " + errText(err);
+      siteFormError.hidden = false;
+    });
+  }
+
+  function resetSiteDefaults() {
+    if (state.mode !== "live" || state.busy) return;
+    confirmDialog("기본값으로 되돌리시겠습니까?", "저장된 홈페이지 편집 내용이 모두 기본 문구로 바뀌며, 홈페이지에도 기본 문구가 반영됩니다.", "되돌리기").then(function (ok) {
+      if (!ok) return;
+      var defs = mergeSiteSettings(null);
+      SITE_FIELDS.forEach(function (pair) {
+        var input = $(pair[1]);
+        if (input) input.value = defs[pair[0]] || "";
+      });
+      saveSitePayload(defs, "홈페이지가 기본값으로 되돌려졌습니다.");
+    });
+  }
+
+  function previewSite() {
+    var payload = collectSiteForm();
+    var bad = validateSitePayload(payload);
+    if (bad) { showSiteError(bad); return; }
+    try { localStorage.setItem(SITE_PREVIEW_KEY, JSON.stringify(payload)); } catch (e) {}
+    window.open("index.html?site_preview=" + Date.now(), "_blank", "noopener");
+  }
+
   /* ---------- View switching ---------- */
   function setView(view) {
-    if (["overview", "notices", "inquiries", "voc"].indexOf(view) === -1) view = "overview";
+    if (["overview", "members", "notices", "inquiries", "voc", "site"].indexOf(view) === -1) view = "overview";
     state.view = view;
-    ["overview", "notices", "inquiries", "voc"].forEach(function (v) {
+    ["overview", "members", "notices", "inquiries", "voc", "site"].forEach(function (v) {
       $("view-" + v).hidden = v !== view;
     });
     Array.prototype.forEach.call(document.querySelectorAll(".nav-item"), function (btn) {
@@ -2590,6 +3299,78 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     vocCancelBtn.addEventListener("click", function () { closeModal(vocModal); });
     vocModal.addEventListener("click", function (e) { if (e.target === vocModal) closeModal(vocModal); });
 
+    /* ----- 회원 승인 관리 (member_requests) ----- */
+    memberSearch.addEventListener("input", function () { state.memberSearch = memberSearch.value; renderMembers(); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-mfilter]"), function (btn) {
+      btn.addEventListener("click", function () {
+        state.memberFilter = btn.getAttribute("data-mfilter");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-mfilter]"), function (b) {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+        renderMembers();
+      });
+    });
+    membersBody.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-mact]");
+      if (btn) {
+        e.stopPropagation();
+        var row = btn.closest("tr[data-id]");
+        if (!row) return;
+        var item = findMember(row.getAttribute("data-id"));
+        if (!item) return;
+        var act = btn.getAttribute("data-mact");
+        if (act === "detail" || state.mode !== "live") { openMemberModal(item); return; }
+        if (act === "delete") { requestDeleteMember(item); return; }
+        if (act === "승인" || act === "거절" || act === "대기") applyMemberStatus(item, act, undefined, btn, false);
+        return;
+      }
+      var tr = e.target.closest("tr[data-id]");
+      if (!tr) return;
+      var m = findMember(tr.getAttribute("data-id"));
+      if (m) openMemberModal(m);
+    });
+    membersBody.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      if (e.target.closest("button")) return;
+      var tr = e.target.closest("tr[data-id]");
+      if (!tr) return;
+      e.preventDefault();
+      var m = findMember(tr.getAttribute("data-id"));
+      if (m) openMemberModal(m);
+    });
+    memberStatusActions.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-mstatus]");
+      if (!btn || state.mode !== "live") return;
+      var m = findMember(state.activeMemberId);
+      if (!m) return;
+      applyMemberStatus(m, btn.getAttribute("data-mstatus"), mmMemo.value.trim(), btn, true);
+    });
+    memberSaveBtn.addEventListener("click", function () {
+      if (state.mode !== "live" || !state.activeMemberId) return;
+      var m = findMember(state.activeMemberId);
+      if (m) saveMemberMemo(m, memberSaveBtn);
+    });
+    memberDeleteBtn.addEventListener("click", function () {
+      if (state.mode !== "live" || !state.activeMemberId) return;
+      var m = findMember(state.activeMemberId);
+      if (m) requestDeleteMember(m);
+    });
+    memberModalClose.addEventListener("click", function () { closeModal(memberModal); });
+    memberCancelBtn.addEventListener("click", function () { closeModal(memberModal); });
+    memberModal.addEventListener("click", function (e) { if (e.target === memberModal) closeModal(memberModal); });
+
+    /* ----- 홈페이지 편집 (site_settings) ----- */
+    siteForm.addEventListener("submit", function (e) { e.preventDefault(); });
+    siteSaveBtn.addEventListener("click", function () {
+      if (state.mode !== "live" || state.busy) return;
+      var payload = collectSiteForm();
+      var bad = validateSitePayload(payload);
+      if (bad) { showSiteError(bad); return; }
+      saveSitePayload(payload);
+    });
+    siteResetBtn.addEventListener("click", resetSiteDefaults);
+    sitePreviewBtn.addEventListener("click", previewSite);
+
     noticeModalClose.addEventListener("click", function () { closeModal(noticeModal); });
     noticeCancelBtn.addEventListener("click", function () { closeModal(noticeModal); });
     noticeModal.addEventListener("click", function (e) { if (e.target === noticeModal) closeModal(noticeModal); });
@@ -2603,6 +3384,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
       if (confirmModal.classList.contains("open")) { e.preventDefault(); settleConfirm(false); return; }
+      if (memberModal.classList.contains("open")) { e.preventDefault(); closeModal(memberModal); return; }
       if (vocModal.classList.contains("open")) { e.preventDefault(); closeModal(vocModal); return; }
       if (inquiryModal.classList.contains("open")) { e.preventDefault(); closeModal(inquiryModal); return; }
       if (noticeModal.classList.contains("open")) { e.preventDefault(); closeModal(noticeModal); return; }
@@ -2620,7 +3402,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     sortInquiries();
     state.voc = PREVIEW_VOC.map(normalizeVoc);
     sortVoc();
+    state.members = PREVIEW_MEMBERS.map(normalizeMember);
+    sortMembers();
+    state.site = mergeSiteSettings(null);
     applyModeUI();
+    fillSiteForm();
     renderAll();
     setView(state.view);
   }
@@ -2637,16 +3423,20 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       if (user.email) {
         state.email = user.email;
         state.session.email = user.email;
-        saveSession(state.session);
       }
       if (!isAdminEmail(state.email)) {
         /* 일반 회원 세션: 관리자 데이터 요청·렌더 없이 권한 안내만 표시 */
         showGate({ unauthorized: true });
         return;
       }
+      /* 화면 표시 이름: user_metadata.name → 세션 name → 대표 관리자 */
+      var metaName = (user.user_metadata && user.user_metadata.name) ? String(user.user_metadata.name).trim() : "";
+      state.name = metaName || (session && session.name ? String(session.name).trim() : "") || "대표 관리자";
+      state.session.name = state.name;
+      saveSession(state.session);
       state.mode = "live";
       applyModeUI();
-      return Promise.all([loadNotices(), loadInquiries(), loadVoc()]).then(function () {
+      return Promise.all([loadNotices(), loadInquiries(), loadVoc(), loadMembers(), loadSiteSettings()]).then(function () {
         state.syncedAt = new Date();
         applyModeUI();
         renderAll();
@@ -2666,7 +3456,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     bindEvents();
 
     var hash = String(window.location.hash || "").replace("#", "");
-    if (hash === "notices" || hash === "inquiries" || hash === "voc" || hash === "overview") state.view = hash;
+    if (hash === "overview" || hash === "members" || hash === "notices" || hash === "inquiries" || hash === "voc" || hash === "site") state.view = hash;
 
     if (!READY) {
       if (IS_PREVIEW_REQ) startPreview();
