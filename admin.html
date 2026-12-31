@@ -3063,9 +3063,14 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       linkUrl: sfBannerLinkUrl ? sfBannerLinkUrl.value.trim() : "",
       theme: getBannerTheme()
     };
-    payload.sections = sections;
-    payload.sectionOrder = order;
-    payload.customSections = custom;
+    /* 기본값 상태인 CMS 항목은 저장하지 않습니다 (기존 편집 데이터 형식과 100% 호환 유지). */
+    var bannerDefault = !payload.banner.enabled && !payload.banner.text && !payload.banner.linkLabel && !payload.banner.linkUrl && payload.banner.theme === "navy";
+    var sectionsChanged = Object.keys(sections).some(function (id) { return sections[id].visible === false; });
+    var orderChanged = order.some(function (id, i) { return id !== SITE_SECTION_DEFAULT_ORDER[i]; });
+    if (bannerDefault) delete payload.banner;
+    if (sectionsChanged) payload.sections = sections;
+    if (orderChanged) payload.sectionOrder = order;
+    if (custom.length) payload.customSections = custom;
     return payload;
   }
 
