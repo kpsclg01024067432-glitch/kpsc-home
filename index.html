@@ -1061,6 +1061,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   .hero-arrow, .hero-dots, .hero-fraction { display: none !important; }
 </style>
 </noscript>
+<script src="kpsc-spa.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">본문 바로가기</a>
@@ -2122,6 +2123,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   var BANNER_DISMISS_KEY = "kpsc_announce_dismissed";
   var siteHomeSettings = null;
   var siteCmsSettings = null;
+  var siteSettingsLoaded = false;
+  var lastSiteSettingsRaw = null;
   var sitePreviewMode = false;
   var siteSyncStarted = false;
   var siteSyncInFlight = false;
@@ -2378,6 +2381,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 
   function applySiteSettings(raw, opts) {
     var isObj = !!(raw && typeof raw === "object" && !Array.isArray(raw));
+    siteSettingsLoaded = true;
+    lastSiteSettingsRaw = isObj ? raw : null;
     var clean = {};
     if (isObj) {
       for (var k in raw) {
@@ -4105,6 +4110,17 @@ ul { margin: 0; padding: 0; list-style: none; }
     var ce = siteEmail();
     copyText(ce, "이메일 주소가 복사되었습니다: " + ce, copyFeedback);
   });
+
+  /* SPA(kpsc-spa.js) 홈 복귀 훅 — 새로고침 없이 캐시해 둔 홈 DOM 이 다시 붙을 때
+     마지막으로 받아 둔 site_settings · 공지 · VOC · 로그인 표시 · 스크롤 UI 를 다시 반영합니다. */
+  window.KPSC_HOME_REINIT = function () {
+    if (siteSettingsLoaded) applySiteSettings(lastSiteSettingsRaw);
+    renderNotices();
+    if (vocLoaded) renderVoc();
+    renderAuthUI();
+    refreshScrollSpy();
+    onScrollAll();
+  };
 
   /* 실시간 동기화 시작 (30초 폴링 + 포커스/탭 복귀/브로드캐스트 즉시 반영) */
   startSiteSync();
