@@ -2671,14 +2671,31 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   function resetSiteDefaults() {
     if (state.mode !== "live" || state.busy) return;
-    confirmDialog("기본값으로 되돌리시겠습니까?", "저장된 홈페이지 편집 내용이 모두 기본 문구로 바뀌며, 홈페이지에도 기본 문구가 반영됩니다.", "되돌리기").then(function (ok) {
+    confirmDialog("기본값으로 되돌리시겠습니까?", "저장된 홈페이지 편집 내용이 삭제되고, 홈페이지가 원래의 기본 문구로 되돌아갑니다.", "되돌리기").then(function (ok) {
       if (!ok) return;
       var defs = mergeSiteSettings(null);
-      SITE_FIELDS.forEach(function (pair) {
-        var input = $(pair[1]);
-        if (input) input.value = defs[pair[0]] || "";
+      if (!state.siteExists) {
+        state.site = defs;
+        fillSiteForm();
+        toast("이미 기본값 상태입니다.");
+        return;
+      }
+      state.busy = true;
+      setBtnBusy(siteResetBtn, true, "되돌리는 중…");
+      rest("DELETE", "site_settings", "key=eq." + encodeURIComponent(SITE_SETTINGS_KEY)).then(function () {
+        state.busy = false;
+        setBtnBusy(siteResetBtn, false);
+        state.siteExists = false;
+        state.siteUpdatedAt = null;
+        state.site = defs;
+        fillSiteForm();
+        toast("홈페이지가 기본값으로 되돌려졌습니다.");
+      }).catch(function (err) {
+        state.busy = false;
+        setBtnBusy(siteResetBtn, false);
+        siteFormError.textContent = "기본값으로 되돌리기에 실패했습니다: " + errText(err);
+        siteFormError.hidden = false;
       });
-      saveSitePayload(defs, "홈페이지가 기본값으로 되돌려졌습니다.");
     });
   }
 
