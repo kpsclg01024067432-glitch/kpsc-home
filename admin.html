@@ -443,6 +443,15 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .site-custom-card .field textarea { min-height: 76px; }
 .site-custom-card .field input[type="text"] { min-height: 42px; font-size: 14px; }
 .site-custom-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.site-faq-list { display: grid; gap: 12px; margin-top: 12px; }
+.site-faq-empty { margin: 0; padding: 20px 16px; border: 1.5px dashed var(--line-strong); border-radius: 13px; text-align: center; font-size: 13.5px; font-weight: 600; color: var(--ink-3); background: #FBFDFF; }
+.site-faq-card { border: 1px solid var(--line); border-radius: 14px; background: #FBFDFF; padding: 14px 16px 16px; display: grid; gap: 12px; }
+.site-faq-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.site-faq-card-head > strong { font-size: 14px; font-weight: 800; color: var(--navy); }
+.site-faq-card-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.site-faq-card .field textarea { min-height: 76px; }
+.site-faq-card .field input[type="text"] { min-height: 42px; font-size: 14px; }
+.site-faq-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 @media (max-width: 1180px) { .site-editor-grid, .site-cms-grid { grid-template-columns: 1fr; } }
 
 /* Column widths — notices */
@@ -1201,7 +1210,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <div>
             <p class="eyebrow">HOMEPAGE EDITOR</p>
             <h1 id="siteTitle">홈페이지 편집</h1>
-            <p class="page-sub">helplus.kr 메인 홈페이지의 문구·상단 공지 띠·섹션 구성·커스텀 안내를 편집합니다. 저장하면 홈페이지에 바로 반영됩니다.</p>
+            <p class="page-sub">helplus.kr 메인 홈페이지의 문구·상단 공지 띠·섹션 구성·커스텀 안내·자주 묻는 질문을 편집합니다. 저장하면 홈페이지에 바로 반영됩니다.</p>
             <div class="site-sync-bar">
               <span class="sync-badge"><span class="sync-dot" aria-hidden="true"></span>자동 동기화 ON</span>
               <span class="site-last-saved" id="siteLastSaved">마지막 저장 —</span>
@@ -1383,6 +1392,22 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
                 <div class="site-custom-foot">
                   <button type="button" class="btn btn-outline btn-sm" id="siteCustomAdd">+ 커스텀 섹션 추가</button>
                   <span class="site-mini-note" id="siteCustomHint">최대 3개까지 추가할 수 있습니다.</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel site-panel site-panel-wide" aria-labelledby="sitePanelFaqTitle">
+              <div class="panel-head">
+                <h2 id="sitePanelFaqTitle">자주 묻는 질문 (FAQ) 편집</h2>
+                <span class="site-mini-chip" id="siteFaqCount">0개</span>
+              </div>
+              <div class="site-panel-body">
+                <p class="site-cms-help">홈페이지 <strong>자주 묻는 질문(#faq) 섹션</strong>의 질문과 답변을 편집합니다. ▲▼ 버튼으로 순서를 바꾸고, 질문·답변은 비워 둘 수 없습니다. 답변의 줄바꿈은 홈페이지에 그대로 표시되며, 입력한 내용은 텍스트로만 안전하게 출력됩니다.</p>
+                <div class="site-faq-list" id="siteFaqList"></div>
+                <div class="site-faq-foot">
+                  <button type="button" class="btn btn-outline btn-sm" id="siteFaqAdd">+ 질문 추가</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="siteFaqReset">기본 FAQ 불러오기</button>
+                  <span class="site-mini-note" id="siteFaqHint"></span>
                 </div>
               </div>
             </section>
@@ -2972,6 +2997,45 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     footerNote: "Copyright ⓒ 2017 KPSC helplus.kr All rights reserved. Hosting by (주)후이즈[Whois]",
     businessInfo: "용인에너지협동조합 조합원 · 자체 여행 브랜드 KPSC여행사"
   };
+  /* 자주 묻는 질문(FAQ) 기본값 — index.html 의 DEFAULT_FAQS 와 동일하게 유지합니다. */
+  var SITE_DEFAULT_FAQS = [
+    {
+      q: "KPSC 운영 시간은 언제인가요?",
+      a: "월 ~ 토 09:00–18:00 운영하며, 금요일과 공휴일은 휴무입니다. 운영 시간 외 접수된 문의는 다음 운영 시간에 순차적으로 안내드립니다. 모든 상담은 대표가 직접 1:1로 진행합니다."
+    },
+    {
+      q: "상담에 추가 요금이 있나요?",
+      a: "사전 안내 없는 추가 요금은 받지 않습니다. 진행 전에 필요한 절차와 비용을 먼저 안내드리고, 안내드린 기준 외의 추가 요금은 발생하지 않습니다."
+    },
+    {
+      q: "무료 상담과 유료 상담은 어떻게 구분되나요?",
+      a: "KPSC 소개, 서비스 이용 방법, 운영 시간 등 기본 안내는 무료로 1:1 상담드립니다. 단체·기업 제휴, 상품·서비스 맞춤 상담 등 별도 안내가 필요한 상담은 내용 확인 후 비용을 먼저 안내드리고, 동의하신 경우에만 유료로 진행합니다."
+    },
+    {
+      q: "KPSC여행사는 어떤 여행을 운영하나요?",
+      a: "KPSC여행사는 KPSC가 직접 운영하는 자체 여행 브랜드입니다. 가족·소그룹·단체를 대상으로 국내·해외 맞춤형 여행 일정을 기획하고, 숙소·이동 동선·일정표 통합 안내와 출발 전·현지·귀국 후 1:1 고객문의 및 사후 케어를 제공합니다. 상담은 KPSC브랜드톡이나 홈페이지 문의하기로 접수하실 수 있습니다."
+    },
+    {
+      q: "KPSC와 용인에너지협동조합은 어떤 관계인가요?",
+      a: "KPSC는 용인에너지협동조합의 조합원으로 참여하고 있습니다. 지역 주민과 함께 지속가능한 에너지 전환과 사회적경제 가치를 실천하는 활동에 동참하고 있으며, 자세한 내용은 용인에너지협동조합 홈페이지(https://yonginenergy.mixon.io/)에서 확인하실 수 있습니다."
+    }
+  ];
+  var SITE_MAX_FAQ = 50;
+  function defaultSiteFaqs() {
+    return SITE_DEFAULT_FAQS.map(function (f) { return { q: f.q, a: f.a }; });
+  }
+  function normalizeSiteFaqs(rawList) {
+    if (!Array.isArray(rawList)) return defaultSiteFaqs();
+    var out = [];
+    rawList.slice(0, SITE_MAX_FAQ).forEach(function (item) {
+      if (!item || typeof item !== "object") return;
+      var q = typeof item.q === "string" ? item.q : "";
+      var a = typeof item.a === "string" ? item.a : "";
+      if (!q.trim() && !a.trim()) return;
+      out.push({ q: q, a: a });
+    });
+    return out.length ? out : defaultSiteFaqs();
+  }
   var SITE_FIELDS = [
     ["brandTagline", "sfBrandTagline"],
     ["hero1Title", "sfHero1Title"],
@@ -3033,6 +3097,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var siteSectionList = $("siteSectionList");
   var siteCustomList = $("siteCustomList"), siteCustomCount = $("siteCustomCount");
   var siteCustomAdd = $("siteCustomAdd"), siteCustomHint = $("siteCustomHint");
+  var siteFaqList = $("siteFaqList"), siteFaqCount = $("siteFaqCount");
+  var siteFaqAdd = $("siteFaqAdd"), siteFaqReset = $("siteFaqReset"), siteFaqHint = $("siteFaqHint");
 
   function defaultCmsSettings() {
     var sections = { hero: true };
@@ -3104,6 +3170,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       }
     }
     Object.keys(cms).forEach(function (k) { out[k] = cms[k]; });
+    out.faqs = normalizeSiteFaqs(raw && raw.faqs);
     return out;
   }
 
@@ -3138,6 +3205,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     var live = state.mode === "live";
     var list = (state.site && state.site.customSections) || [];
     if (siteCustomAdd) siteCustomAdd.disabled = !live || list.length >= SITE_MAX_CUSTOM;
+    var faqs = (state.site && state.site.faqs) || [];
+    if (siteFaqAdd) siteFaqAdd.disabled = !live || faqs.length >= SITE_MAX_FAQ;
+    if (siteFaqReset) siteFaqReset.disabled = !live;
   }
 
   function broadcastSiteSync() {
@@ -3163,8 +3233,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     if (state.site) {
       renderSiteSectionList();
       renderSiteCustomList();
-    } else if (siteCustomAdd) {
-      siteCustomAdd.disabled = !live;
+      renderSiteFaqList();
+    } else {
+      if (siteCustomAdd) siteCustomAdd.disabled = !live;
+      if (siteFaqAdd) siteFaqAdd.disabled = !live;
+      if (siteFaqReset) siteFaqReset.disabled = !live;
     }
   }
 
@@ -3311,6 +3384,108 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     refreshSiteEditorDisabled();
   }
 
+  function renderSiteFaqList() {
+    if (!siteFaqList) return;
+    var s = state.site || mergeSiteSettings(null);
+    var list = Array.isArray(s.faqs) ? s.faqs : [];
+    var live = state.mode === "live";
+    siteFaqList.textContent = "";
+    if (siteFaqCount) siteFaqCount.textContent = list.length + "개";
+    if (siteFaqHint) siteFaqHint.textContent = "총 " + list.length + "개 질문 · 홈페이지 자주 묻는 질문 섹션에 표시됩니다.";
+    if (!list.length) {
+      siteFaqList.appendChild(el("p", "site-faq-empty", "등록된 질문이 없습니다. ‘+ 질문 추가’로 질문을 추가하거나 ‘기본 FAQ 불러오기’로 기본 질문 5개를 불러오세요."));
+      refreshSiteEditorDisabled();
+      return;
+    }
+    list.forEach(function (item, idx) {
+      var card = el("div", "site-faq-card");
+      card.setAttribute("data-faq-index", String(idx));
+      var head = el("div", "site-faq-card-head");
+      head.appendChild(el("strong", "", "FAQ " + (idx + 1)));
+      var tools = el("div", "site-faq-card-tools");
+      var up = el("button", "row-btn site-move-btn", "▲");
+      up.type = "button";
+      up.disabled = !live || idx === 0;
+      up.setAttribute("aria-label", "FAQ " + (idx + 1) + " 위로 이동");
+      up.addEventListener("click", function () { moveSiteFaq(idx, -1); });
+      var down = el("button", "row-btn site-move-btn", "▼");
+      down.type = "button";
+      down.disabled = !live || idx === list.length - 1;
+      down.setAttribute("aria-label", "FAQ " + (idx + 1) + " 아래로 이동");
+      down.addEventListener("click", function () { moveSiteFaq(idx, 1); });
+      var del = el("button", "row-btn danger", "삭제");
+      del.type = "button";
+      del.disabled = !live;
+      del.setAttribute("aria-label", "FAQ " + (idx + 1) + " 삭제");
+      del.addEventListener("click", function () {
+        if (state.mode !== "live") return;
+        var pos = s.faqs.indexOf(item);
+        if (pos !== -1) s.faqs.splice(pos, 1);
+        renderSiteFaqList();
+      });
+      tools.appendChild(up);
+      tools.appendChild(down);
+      tools.appendChild(del);
+      head.appendChild(tools);
+      card.appendChild(head);
+
+      var grid = el("div", "form-grid");
+      var qField = el("div", "field");
+      var qId = "sfFaqQ_" + idx;
+      var qLabel = el("label", "", "질문 *");
+      qLabel.setAttribute("for", qId);
+      var qInput = document.createElement("input");
+      qInput.type = "text";
+      qInput.id = qId;
+      qInput.setAttribute("maxlength", "200");
+      qInput.setAttribute("autocomplete", "off");
+      qInput.placeholder = "예: KPSC 운영 시간은 언제인가요?";
+      qInput.value = item.q || "";
+      qInput.disabled = !live;
+      qInput.addEventListener("input", function () { item.q = qInput.value; });
+      qField.appendChild(qLabel);
+      qField.appendChild(qInput);
+      grid.appendChild(qField);
+
+      var aField = el("div", "field");
+      var aId = "sfFaqA_" + idx;
+      var aLabel = el("label", "", "답변 *");
+      aLabel.setAttribute("for", aId);
+      var aInput = document.createElement("textarea");
+      aInput.id = aId;
+      aInput.rows = 3;
+      aInput.setAttribute("maxlength", "2000");
+      aInput.placeholder = "답변 내용을 입력해 주세요. 줄바꿈은 그대로 홈페이지에 표시됩니다.";
+      aInput.value = item.a || "";
+      aInput.disabled = !live;
+      aInput.addEventListener("input", function () { item.a = aInput.value; });
+      aField.appendChild(aLabel);
+      aField.appendChild(aInput);
+      grid.appendChild(aField);
+
+      card.appendChild(grid);
+      siteFaqList.appendChild(card);
+    });
+    refreshSiteEditorDisabled();
+  }
+
+  function moveSiteFaq(idx, dir) {
+    if (state.mode !== "live") return;
+    var s = state.site;
+    if (!s || !Array.isArray(s.faqs)) return;
+    var j = idx + dir;
+    if (idx < 0 || j < 0 || j >= s.faqs.length) return;
+    var tmp = s.faqs[idx];
+    s.faqs[idx] = s.faqs[j];
+    s.faqs[j] = tmp;
+    renderSiteFaqList();
+    var card = siteFaqList.querySelector('[data-faq-index="' + j + '"]');
+    if (card) {
+      var btn = card.querySelector('.site-move-btn[aria-label*="' + (dir < 0 ? "위로" : "아래로") + '"]');
+      if (btn && !btn.disabled) { try { btn.focus(); } catch (e) {} }
+    }
+  }
+
   function fillSiteForm() {
     var s = state.site || mergeSiteSettings(null);
     SITE_FIELDS.forEach(function (pair) {
@@ -3327,6 +3502,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     sfHeroVisible.checked = !s.sections || s.sections.hero !== false;
     renderSiteSectionList();
     renderSiteCustomList();
+    renderSiteFaqList();
     siteFormError.hidden = true;
     siteFormError.textContent = "";
     var hasSaved = !!(state.siteExists && state.siteUpdatedAt);
@@ -3387,10 +3563,15 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     var bannerDefault = !payload.banner.enabled && !payload.banner.text && !payload.banner.linkLabel && !payload.banner.linkUrl && payload.banner.theme === "navy";
     var sectionsChanged = Object.keys(sections).some(function (id) { return sections[id].visible === false; });
     var orderChanged = order.some(function (id, i) { return id !== SITE_SECTION_DEFAULT_ORDER[i]; });
+    var faqs = (Array.isArray(s.faqs) ? s.faqs : []).map(function (f) {
+      return { q: String(f.q || "").trim(), a: String(f.a || "").trim() };
+    });
     if (bannerDefault) delete payload.banner;
     if (sectionsChanged) payload.sections = sections;
     if (orderChanged) payload.sectionOrder = order;
     if (custom.length) payload.customSections = custom;
+    /* FAQ 는 항상 value.faqs 배열로 저장 (기존 14개 문구 키와 함께 유지) */
+    payload.faqs = faqs;
     return payload;
   }
 
@@ -3426,6 +3607,17 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     }
     if (b.linkUrl && !isAllowedSiteUrl(b.linkUrl)) {
       return { field: "sfBannerLinkUrl", msg: "버튼 링크 URL은 https://, http://, mailto:, #앵커 또는 상대경로만 사용할 수 있습니다." };
+    }
+    var faqs = payload.faqs || [];
+    if (!faqs.length) {
+      return { field: null, msg: "자주 묻는 질문(FAQ)을 최소 1개 이상 남겨 주세요. FAQ 섹션 자체를 숨기려면 ‘섹션 표시·순서’에서 끄면 됩니다." };
+    }
+    if (faqs.length > SITE_MAX_FAQ) {
+      return { field: null, msg: "자주 묻는 질문은 최대 " + SITE_MAX_FAQ + "개까지 저장할 수 있습니다." };
+    }
+    for (var fi = 0; fi < faqs.length; fi++) {
+      if (!faqs[fi].q) return { field: "sfFaqQ_" + fi, msg: "FAQ " + (fi + 1) + "의 질문을 입력해 주세요." };
+      if (!faqs[fi].a) return { field: "sfFaqA_" + fi, msg: "FAQ " + (fi + 1) + "의 답변을 입력해 주세요." };
     }
     var list = payload.customSections || [];
     if (list.length > SITE_MAX_CUSTOM) {
@@ -3477,7 +3669,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   function resetSiteDefaults() {
     if (state.mode !== "live" || state.busy) return;
-    confirmDialog("기본값으로 되돌리시겠습니까?", "저장된 홈페이지 편집 내용(문구·공지 띠·섹션 구성·커스텀 섹션)이 삭제되고, 홈페이지가 원래의 기본값으로 되돌아갑니다.", "되돌리기").then(function (ok) {
+    confirmDialog("기본값으로 되돌리시겠습니까?", "저장된 홈페이지 편집 내용(문구·공지 띠·섹션 구성·커스텀 섹션·자주 묻는 질문)이 삭제되고, 홈페이지가 원래의 기본값으로 되돌아갑니다.", "되돌리기").then(function (ok) {
       if (!ok) return;
       var defs = mergeSiteSettings(null);
       if (!state.siteExists) {
@@ -4342,6 +4534,38 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       var titles = siteCustomList.querySelectorAll('input[id^="sfCustomTitle_"]');
       var last = titles[titles.length - 1];
       if (last) { try { last.focus(); } catch (e) {} }
+    });
+    if (siteFaqAdd) siteFaqAdd.addEventListener("click", function () {
+      if (state.mode !== "live") return;
+      var s = state.site;
+      if (!s) return;
+      if (!Array.isArray(s.faqs)) s.faqs = [];
+      if (s.faqs.length >= SITE_MAX_FAQ) {
+        toast("자주 묻는 질문은 최대 " + SITE_MAX_FAQ + "개까지 추가할 수 있습니다.");
+        return;
+      }
+      s.faqs.push({ q: "", a: "" });
+      renderSiteFaqList();
+      var inputs = siteFaqList.querySelectorAll('input[id^="sfFaqQ_"]');
+      var lastQ = inputs[inputs.length - 1];
+      if (lastQ) { try { lastQ.focus(); } catch (e) {} }
+    });
+    if (siteFaqReset) siteFaqReset.addEventListener("click", function () {
+      if (state.mode !== "live") return;
+      var s = state.site;
+      if (!s) return;
+      var curSig = JSON.stringify(s.faqs || []);
+      var defs = defaultSiteFaqs();
+      if (curSig === JSON.stringify(defs)) {
+        toast("이미 기본 FAQ가 적용되어 있습니다.");
+        return;
+      }
+      confirmDialog("기본 FAQ를 불러오시겠습니까?", "편집 중인 자주 묻는 질문 목록이 기본 FAQ 5개로 바뀝니다. ‘저장 및 홈페이지 반영’을 누르기 전까지는 홈페이지에 반영되지 않습니다.", "불러오기").then(function (ok) {
+        if (!ok || state.mode !== "live") return;
+        s.faqs = defaultSiteFaqs();
+        renderSiteFaqList();
+        toast("기본 FAQ를 불러왔습니다. 저장하면 홈페이지에 반영됩니다.");
+      });
     });
 
     noticeModalClose.addEventListener("click", function () { closeModal(noticeModal); });
