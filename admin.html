@@ -107,6 +107,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .chip-draft { background: #EEF2F6; color: #5C6F84; }
 .chip-new { background: #FFF1E3; color: #A9560B; }
 .chip-checking { background: #E8F0FE; color: #2456A6; }
+.chip-hold { background: #EEF1F5; color: #55667A; }
 .chip-done { background: var(--teal-050); color: var(--teal-dark); }
 .chip-reply-done { background: var(--navy); color: #fff; }
 .chip-reply-done::before { background: #6FE3C8; }
@@ -1246,6 +1247,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
             <button type="button" data-istatus="all" aria-pressed="true">전체 <span class="cnt" id="cntInqAll">0</span></button>
             <button type="button" data-istatus="신규" aria-pressed="false">신규 <span class="cnt" id="cntInqNew">0</span></button>
             <button type="button" data-istatus="확인중" aria-pressed="false">확인중 <span class="cnt" id="cntInqChecking">0</span></button>
+            <button type="button" data-istatus="보류" aria-pressed="false">보류 <span class="cnt" id="cntInqHold">0</span></button>
             <button type="button" data-istatus="답변완료" aria-pressed="false">답변완료 <span class="cnt" id="cntInqDone">0</span></button>
           </div>
           <span class="result-count" id="inquiriesSummary"></span>
@@ -1969,12 +1971,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         <select id="iqStatus">
           <option value="신규">신규</option>
           <option value="확인중">확인중</option>
+          <option value="보류">보류</option>
           <option value="답변완료">답변완료</option>
         </select>
       </div>
       <div class="field">
         <label for="iqReply">고객에게 보이는 답변 <span class="reply-tag">고객 노출</span></label>
-        <textarea id="iqReply" rows="5" placeholder="고객의 마이페이지 ‘내 1:1 문의 내역’에 그대로 표시됩니다. 입력 후 저장하면 상태가 자동으로 ‘답변완료’로 바뀝니다. 비워 두면 고객 화면에는 ‘답변 준비 중입니다.’로 안내됩니다."></textarea>
+        <textarea id="iqReply" rows="5" placeholder="고객의 마이페이지 ‘내 1:1 문의 내역’에 그대로 표시됩니다. 입력 후 저장하면 상태가 자동으로 ‘답변완료’로 바뀝니다. (상태를 ‘보류’로 고른 경우에는 ‘보류’가 유지됩니다.) 비워 두면 고객 화면에는 ‘답변 준비 중입니다.’로 안내됩니다."></textarea>
         <p class="field-hint" id="iqReplyMeta" hidden></p>
       </div>
       <div class="field">
@@ -2323,7 +2326,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     { id: "demo-5", name: "정다은", contact: "daeun.jung@example.com", type: "기타",
       message: "홈페이지 공지사항에 안내된 운영시간이 공휴일에만 휴무인지, 금요일도 휴무인지 다시 한번 확인 부탁드립니다.",
       author_email: "daeun.jung@example.com",
-      source: "helplus.kr", status: "확인중", memo: "", reply: "", replied_at: null, replied_by: "", created_at: "2026-12-28T11:40:00+09:00" }
+      source: "helplus.kr", status: "확인중", memo: "", reply: "", replied_at: null, replied_by: "", created_at: "2026-12-28T11:40:00+09:00" },
+    { id: "demo-6", name: "오세훈", contact: "010-3390-6148", type: "제휴·협력",
+      message: "2월 중 용인 지역 행사 진행을 위한 공동 운영 제안서를 보내드렸습니다. 검토 후 회신 일정을 알려주실 수 있을까요?",
+      source: "helplus.kr", status: "보류", memo: "내부 검토 후 1/5 회신 예정.", reply: "", replied_at: null, replied_by: "", created_at: "2026-12-27T15:10:00+09:00" }
   ];
 
   /* 고객의 소리 미리보기 데이터 — 실제 고객 의견을 지어내지 않기 위해 비워 둡니다. */
@@ -2418,7 +2424,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   var inquirySearch = $("inquirySearch"), inquiriesSummary = $("inquiriesSummary");
   var inquiriesBody = $("inquiriesBody"), inquiriesEmpty = $("inquiriesEmpty");
-  var cntInqAll = $("cntInqAll"), cntInqNew = $("cntInqNew"), cntInqChecking = $("cntInqChecking"), cntInqDone = $("cntInqDone");
+  var cntInqAll = $("cntInqAll"), cntInqNew = $("cntInqNew"), cntInqChecking = $("cntInqChecking"), cntInqHold = $("cntInqHold"), cntInqDone = $("cntInqDone");
 
   var noticeModal = $("noticeModal"), noticeModalTitle = $("noticeModalTitle"), noticeModalNote = $("noticeModalNote");
   var noticeModalClose = $("noticeModalClose"), noticeCancelBtn = $("noticeCancelBtn");
@@ -2536,7 +2542,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   }
 
   function statusChip(status) {
-    var cls = status === "답변완료" ? "chip-done" : status === "확인중" ? "chip-checking" : "chip-new";
+    var cls = status === "답변완료" ? "chip-done" : status === "확인중" ? "chip-checking" : status === "보류" ? "chip-hold" : "chip-new";
     return el("span", "chip " + cls, status);
   }
   function replyBadge(replyText) {
@@ -3182,11 +3188,12 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   }
 
   function renderInquiries() {
-    var counts = { "신규": 0, "확인중": 0, "답변완료": 0 };
+    var counts = { "신규": 0, "확인중": 0, "보류": 0, "답변완료": 0 };
     state.inquiries.forEach(function (i) { if (counts[i.status] !== undefined) counts[i.status]++; });
     cntInqAll.textContent = String(state.inquiries.length);
     cntInqNew.textContent = String(counts["신규"]);
     cntInqChecking.textContent = String(counts["확인중"]);
+    cntInqHold.textContent = String(counts["보류"]);
     cntInqDone.textContent = String(counts["답변완료"]);
 
     var list = filteredInquiries();
@@ -5402,7 +5409,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     inquiryEmailChangeBtn.disabled = !live;
     inquiryEmailChangeBtn.title = live ? "" : "미리보기에서는 이메일(ID)을 변경할 수 없습니다.";
 
-    iqStatus.value = ["신규", "확인중", "답변완료"].indexOf(q.status) !== -1 ? q.status : "신규";
+    iqStatus.value = ["신규", "확인중", "보류", "답변완료"].indexOf(q.status) !== -1 ? q.status : "신규";
     iqMemo.value = q.memo || "";
     iqReply.value = q.reply || "";
     var hasSavedReply = !!String(q.reply || "").trim();
@@ -5460,9 +5467,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     if (nextMessage !== String(q.message || "").trim()) payload.message = nextMessage;
     var contentChanged = payload.type !== undefined || payload.message !== undefined;
     if (reply) {
-      /* 고객에게 보이는 답변 — 저장 시 고객 마이페이지 ‘내 1:1 문의 내역’에 바로 노출되고 상태는 ‘답변완료’가 됩니다. */
+      /* 고객에게 보이는 답변 — 저장 시 고객 마이페이지 ‘내 1:1 문의 내역’에 바로 노출되고 상태는 ‘답변완료’가 됩니다.
+         단, 관리자가 처리 상태를 ‘보류’로 고른 경우에는 ‘보류’를 유지합니다. (‘답변완료’를 직접 고른 경우에만 답변완료로 저장) */
       payload.reply = reply;
-      payload.status = "답변완료";
+      if (iqStatus.value !== "보류") payload.status = "답변완료";
       if (reply !== prevReply) {
         payload.replied_at = new Date().toISOString();
         payload.replied_by = state.email || "";
@@ -5488,6 +5496,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       var saveMsgs = [];
       if (contentChanged) saveMsgs.push("문의 유형·내용이 저장되었습니다. (대표 관리자 수정 · 무제한 · 0 P)");
       if (reply) saveMsgs.push(reply !== prevReply ? "고객 답변·상태가 저장되었습니다. 고객 마이페이지에 노출됩니다." : "고객 답변·상태가 저장되었습니다.");
+      if (iqStatus.value === "보류" && reply) saveMsgs.push("처리 상태는 ‘보류’로 유지됩니다.");
       toast(saveMsgs.length ? saveMsgs.join(" ") : "문의 정보가 저장되었습니다.");
     }).catch(function (err) {
       state.busy = false;

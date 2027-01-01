@@ -73,7 +73,7 @@ create table if not exists public.inquiries (
   replied_by  text,
   attachments jsonb not null default '[]'::jsonb,
   created_at  timestamptz not null default now(),
-  constraint inquiries_status_check check (status in ('신규', '확인중', '답변완료'))
+  constraint inquiries_status_check check (status in ('신규', '확인중', '보류', '답변완료'))
 );
 
 -- 이미 만들어진 테이블에도 첨부 메타데이터 컬럼을 추가 (재실행 안전)
@@ -93,6 +93,12 @@ alter table public.inquiries add column if not exists author_email text not null
 alter table public.inquiries add column if not exists reply text not null default '';
 alter table public.inquiries add column if not exists replied_at timestamptz;
 alter table public.inquiries add column if not exists replied_by text;
+
+-- 1:1 문의 처리 상태에 '보류' 추가 (2027-01-01 — 재실행 안전)
+--   · 기존 테이블(inquiries_status_check)에는 '보류'가 없어서 그대로 두면 PATCH inquiries { status: '보류' } 가
+--     check 제약 위반(23514)으로 실패합니다. 아래 두 줄을 라이브 DB에 한 번 실행해야 저장됩니다.
+alter table public.inquiries drop constraint if exists inquiries_status_check;
+alter table public.inquiries add constraint inquiries_status_check check (status in ('신규', '확인중', '보류', '답변완료'));
 
 create index if not exists inquiries_created_at_idx
   on public.inquiries (created_at desc);
@@ -1475,6 +1481,22 @@ grant execute on function public.flag_content_item(text,bigint,text,jsonb) to an
 --               · ‘대표 관리자는 문의 유형·내용을 횟수 제한 없이 무료(0 P)로 수정할 수 있습니다.’ 안내
 --           - board.html ‘💬 1:1 문의 답변’ 탭 고지 : ‘1:1 문의는 삭제 불가(관리자만) · 1회 무료 수정 가능 ·
 --             2회부터 관리자 수정 요청 (30 P 차감) · 대표 관리자는 수정 무제한 (0 P)’ (수정·삭제 버튼은 없음)
+
+-- 15-3) 1:1 문의 처리 상태 '보류' 추가 (2027-01-01 · 웹 반영 — 라이브 DB는 아래 SQL 적용 필요)
+--       · 상태 구분: 신규 / 확인중 / 보류 / 답변완료
+--         - 보류 : 관리자가 내부 확인·검토가 더 필요해 당장 답변하지 않고 미뤄 둔 문의 (고객에게는 ‘보류’ 배지로 표시)
+--       · admin.html ‘1:1 문의 관리’
+--           - 상태 필터: 전체 / 신규 / 확인중 / 보류 / 답변완료 (보류 건수 카운트 포함)
+--           - 문의 상세 모달 ‘처리 상태’ 드롭다운에 ‘보류’ 옵션 · 목록·상세 배지는 회색 계열 보류 칩(chip-hold)
+--           - 저장(PATCH inquiries): 상태를 ‘보류’로 고른 경우 답변(reply)을 입력해도 ‘보류’를 유지합니다.
+--             ‘답변완료’를 직접 고른 경우(또는 보류가 아닌 상태에서 답변을 입력한 경우)에만 ‘답변완료’로 저장됩니다.
+--           - 답변을 비우고 저장하면 상태는 선택한 값(보류 포함)을 그대로 유지합니다.
+--       · mypage.html ‘내 1:1 문의 내역’: ‘보류’ 상태 배지(my-inq-status hold · 관리자 콘솔과 같은 회색 계열)
+--       · board.html ‘💬 1:1 문의 답변’ 게시판: public.list_answered_inquiries() 가 status = '답변완료' 이고
+--         reply 가 비어 있지 않은 문의만 반환하므로 ‘보류’ 문의는 공개 게시판에 노출되지 않습니다. (코드 변경 없음)
+--       · 적용할 SQL(라이브 DB에 아직 미적용 — 적용해야 ‘보류’ 저장이 됩니다):
+--           alter table public.inquiries drop constraint if exists inquiries_status_check;
+--           alter table public.inquiries add constraint inquiries_status_check check (status in ('신규', '확인중', '보류', '답변완료'));
 
 -- ----------------------------------------------------------------------------
 -- 연결 확인용 (참고)
