@@ -109,6 +109,12 @@ ul { margin: 0; padding: 0; list-style: none; }
 .chip-checking { background: #E8F0FE; color: #2456A6; }
 .chip-done { background: var(--teal-050); color: var(--teal-dark); }
 .chip-rejected { background: #FDECEA; color: #B33626; }
+.chip[data-grade="일반"] { background: var(--teal-050); color: var(--teal-dark); }
+.chip[data-grade="우수"] { background: #E3EEFB; color: #1B5E9E; }
+.chip[data-grade="VIP"] { background: #1B2B44; color: #F3D58A; }
+.chip[data-grade="VVIP"] { background: linear-gradient(135deg, #3B2A6F, #5B3F9E); color: #F7E3A1; }
+.chip[data-grade="VVVIP"] { background: linear-gradient(135deg, #F6D879, #D9A63F); color: #2A1B00; }
+.chip[data-grade="관리자"] { background: var(--navy); color: #fff; }
 .cat-badge {
   display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
   font-size: 12.5px; font-weight: 800; white-space: nowrap;
@@ -514,6 +520,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .grade-select[data-grade="비회원"] { color: #55657A; border-color: #C9D5E2; background-color: #F1F4F8; }
 .grade-select[data-grade="우수"] { color: #1B5E9E; border-color: #B9D4F2; background-color: #F3F8FE; }
 .grade-select[data-grade="VIP"] { color: #8A6A12; border-color: #EBD9A6; background-color: #FDF8E9; }
+.grade-select[data-grade="VVIP"] { color: #4A2E8A; border-color: #C9B8EE; background-color: #F4F0FD; }
+.grade-select[data-grade="VVVIP"] { color: #3A2600; border-color: #C79A3B; background-color: #F7D97A; }
 .grade-select[data-grade="관리자"] { color: #fff; border-color: var(--navy); background-color: var(--navy); }
 .grade-fixed {
   display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px;
@@ -1244,7 +1252,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <div>
             <p class="eyebrow">MEMBERS</p>
             <h1 id="membersTitle">회원 승인 관리</h1>
-            <p class="page-sub">가입 신청을 확인하고 승인·거절을 처리합니다. 승인된 회원은 등급(비회원·일반·우수·VIP·관리자)을 이 화면에서 바로 바꿀 수 있으며, 등급에 따라 회원등급별 게시판 열람 범위가 달라집니다.</p>
+            <p class="page-sub">가입 신청을 확인하고 승인·거절을 처리합니다. 승인된 회원은 등급(비회원·일반·우수·VIP·VVIP·VVVIP·관리자)을 이 화면에서 바로 바꿀 수 있으며, 등급에 따라 회원등급별 게시판 열람 범위가 달라집니다.</p>
           </div>
         </div>
 
@@ -1265,6 +1273,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
             <option value="일반">일반</option>
             <option value="우수">우수</option>
             <option value="VIP">VIP</option>
+            <option value="VVIP">VVIP</option>
+            <option value="VVVIP">VVVIP</option>
             <option value="관리자">관리자</option>
           </select>
           <span class="result-count" id="membersSummary"></span>
@@ -2033,8 +2043,12 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var PREVIEW_VOC = [];
 
   /* 회원 가입 신청 미리보기 데이터 — 실제 회원 개인정보를 지어내지 않기 위해 예시(placeholder)만 둡니다.
-     등급 컬럼(비회원·일반·우수·VIP)과 대표 관리자 고정 배지를 확인하기 위한 화면용 예시입니다. */
+     등급 컬럼(비회원·일반·우수·VIP·VVIP·VVVIP)과 대표 관리자 고정 배지를 확인하기 위한 화면용 예시입니다. */
   var PREVIEW_MEMBERS = [
+    { id: "demo-m8", name: "예시 회원 G", email: "member-g@example.com", status: "승인", grade: "VVVIP", memo: "", points: 400000, points_refill_month: "2027-01",
+      created_at: "2026-12-28T14:10:00+09:00", reviewed_at: "2026-12-28T14:40:00+09:00", updated_at: "2026-12-31T10:34:00+09:00" },
+    { id: "demo-m7", name: "예시 회원 F", email: "member-f@example.com", status: "승인", grade: "VVIP", memo: "", points: 400000, points_refill_month: "2027-01",
+      created_at: "2026-12-28T16:20:00+09:00", reviewed_at: "2026-12-28T17:00:00+09:00", updated_at: "2026-12-31T10:33:00+09:00" },
     { id: "demo-m6", name: "예시 회원 E", email: "member-e@example.com", status: "승인", grade: "비회원", memo: "", points: 400000, points_refill_month: "2027-01",
       created_at: "2026-12-31T17:10:00+09:00", reviewed_at: "2026-12-31T17:40:00+09:00", updated_at: "2026-12-31T17:40:00+09:00" },
     { id: "demo-m5", name: "대표 관리자", email: "kpsclg01024067432@gmail.com", status: "승인", grade: "관리자", memo: "대표 관리자 계정 (관리자 등급 고정)", points: 400000, points_refill_month: "2027-01",
@@ -2378,7 +2392,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   }
   function normalizeMember(r) {
     var g = String(r.grade || "").trim();
-    if (["비회원", "일반", "우수", "VIP", "관리자"].indexOf(g) === -1) g = "일반";
+    if (["비회원", "일반", "우수", "VIP", "VVIP", "VVVIP", "관리자"].indexOf(g) === -1) g = "일반";
     var pts = Number(r.points);
     if (r.points === null || r.points === undefined || !isFinite(pts)) pts = 0;
     return {
@@ -2968,7 +2982,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         gradeSel.setAttribute("data-mgrade", String(m.id));
         gradeSel.setAttribute("data-grade", m.grade);
         gradeSel.setAttribute("aria-label", (m.name || m.email) + " 회원 등급 변경");
-        ["비회원", "일반", "우수", "VIP", "관리자"].forEach(function (g) {
+        ["비회원", "일반", "우수", "VIP", "VVIP", "VVVIP", "관리자"].forEach(function (g) {
           var opt = document.createElement("option");
           opt.value = g;
           opt.textContent = g;
@@ -2980,7 +2994,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         tdGrade.appendChild(gradeSel);
       } else {
         /* 대표 관리자가 아니면 등급은 읽기 전용 */
-        tdGrade.appendChild(el("span", "chip", m.grade));
+        var roGrade = el("span", "chip", m.grade);
+        roGrade.setAttribute("data-grade", m.grade);
+        tdGrade.appendChild(roGrade);
       }
       tr.appendChild(tdGrade);
 
@@ -3063,7 +3079,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
       var tdGrade = el("td");
       var gradeVal = isAdminEmail(m.email) ? "관리자" : (m.grade || "일반");
-      tdGrade.appendChild(el("span", "chip " + (gradeVal === "관리자" ? "chip-done" : ""), gradeVal));
+      var ptGradeChip = el("span", "chip", gradeVal);
+      ptGradeChip.setAttribute("data-grade", gradeVal);
+      tdGrade.appendChild(ptGradeChip);
       tr.appendChild(tdGrade);
 
       var tdPoints = el("td", "pt-right");

@@ -176,6 +176,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .auth-grade[data-grade="우수"] { background: #E3EEFB; border-color: #B9D4F2; color: #1B5E9E; }
 .auth-grade[data-grade="VIP"] { background: #1B2B44; border-color: #1B2B44; color: #F3D58A; }
+.auth-grade[data-grade="VVIP"] { background: linear-gradient(135deg, #3B2A6F, #5B3F9E); border-color: #4A3585; color: #F7E3A1; }
+.auth-grade[data-grade="VVVIP"] { background: linear-gradient(135deg, #F6D879, #D9A63F); border-color: #C4922E; color: #2A1B00; }
 .auth-grade[data-grade="관리자"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .auth-grade[hidden] { display: none !important; }
 
@@ -262,6 +264,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .mobile-auth-user .mobile-auth-grade[data-grade="우수"] { background: #E3EEFB; border-color: #B9D4F2; color: #1B5E9E; }
 .mobile-auth-user .mobile-auth-grade[data-grade="VIP"] { background: #1B2B44; border-color: #1B2B44; color: #F3D58A; }
+.mobile-auth-user .mobile-auth-grade[data-grade="VVIP"] { background: linear-gradient(135deg, #3B2A6F, #5B3F9E); border-color: #4A3585; color: #F7E3A1; }
+.mobile-auth-user .mobile-auth-grade[data-grade="VVVIP"] { background: linear-gradient(135deg, #F6D879, #D9A63F); border-color: #C4922E; color: #2A1B00; }
 .mobile-auth-user .mobile-auth-grade[data-grade="관리자"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .mobile-auth-user .mobile-auth-grade[hidden] { display: none !important; }
 .mobile-nav .mobile-logout {
@@ -1975,6 +1979,8 @@ ul { margin: 0; padding: 0; list-style: none; }
                 <option value="제휴·협력">제휴·협력</option>
                 <option value="우수 회원 등업 문의">우수 회원 등업 문의</option>
                 <option value="VIP 회원 등업 문의">VIP 회원 등업 문의</option>
+                <option value="VVIP 회원 등업 문의">VVIP 회원 등업 문의</option>
+                <option value="VVVIP 회원 등업 문의">VVVIP 회원 등업 문의</option>
                 <option value="기타">기타</option>
               </select>
               <p class="type-hint" id="cfTypeHint" hidden></p>
@@ -2325,6 +2331,8 @@ ul { margin: 0; padding: 0; list-style: none; }
             <option value="제휴·협력">제휴·협력</option>
             <option value="우수 회원 등업 문의">우수 회원 등업 문의</option>
             <option value="VIP 회원 등업 문의">VIP 회원 등업 문의</option>
+            <option value="VVIP 회원 등업 문의">VVIP 회원 등업 문의</option>
+            <option value="VVVIP 회원 등업 문의">VVVIP 회원 등업 문의</option>
             <option value="기타">기타</option>
           </select>
           <p class="type-hint" id="inqTypeHint" hidden></p>
@@ -3538,8 +3546,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   var mobileAuthGrade = document.getElementById("mobileAuthGrade");
   var mobileAuthAdmin = document.getElementById("mobileAuthAdmin");
   var mobileAuthLogout = document.getElementById("mobileAuthLogout");
-  /* 회원등급 배지 (일반 / 우수 / VIP / 관리자) — 로그인한 회원의 등급을 가볍게 표시합니다. */
-  var MEMBER_GRADES = ["일반", "우수", "VIP", "관리자"];
+  /* 회원등급 배지 (일반 / 우수 / VIP / VVIP / VVVIP / 관리자) — 로그인한 회원의 등급을 가볍게 표시합니다. */
+  var MEMBER_GRADES = ["일반", "우수", "VIP", "VVIP", "VVVIP", "관리자"];
   function normalizeGradeValue(g) {
     var v = String(g || "").trim();
     return MEMBER_GRADES.indexOf(v) !== -1 ? v : "";
@@ -4894,6 +4902,8 @@ ul { margin: 0; padding: 0; list-style: none; }
     "제휴·협력": "업체·기관명과 협력 제안 내용을 함께 적어 주시면 검토에 도움이 됩니다.",
     "우수 회원 등업 문의": "현재 가입하신 이메일(ID)과 우수 회원 등업 신청 사유·관련 증빙 자료를 첨부해 주세요. 관리자 확인 후 우수 회원 등급으로 변경됩니다.",
     "VIP 회원 등업 문의": "현재 가입하신 이메일(ID)과 VIP 회원 등업 신청 사유·관련 증빙 자료를 첨부해 주세요. 관리자 확인 후 VIP 회원 등급으로 변경됩니다.",
+    "VVIP 회원 등업 문의": "현재 가입하신 이메일(ID)과 VVIP 회원 등업 신청 사유·관련 증빙 자료를 첨부해 주세요. 관리자 확인 후 VVIP 회원 등급으로 변경됩니다.",
+    "VVVIP 회원 등업 문의": "현재 가입하신 이메일(ID)과 VVVIP 회원 등업 신청 사유·관련 증빙 자료를 첨부해 주세요. 관리자 확인 후 VVVIP 회원 등급으로 변경됩니다.",
     "기타": "궁금한 점을 편하게 적어 주시면 확인 후 답변드립니다."
   };
   var CONTACT_ERROR_EMPTY = "연락처 또는 이메일을 입력해 주세요.";
@@ -5157,6 +5167,8 @@ ul { margin: 0; padding: 0; list-style: none; }
     "제휴·협력": "partner",
     "우수 회원 등업 문의": "upgrade-우수",
     "VIP 회원 등업 문의": "upgrade-vip",
+    "VVIP 회원 등업 문의": "upgrade-vvip",
+    "VVVIP 회원 등업 문의": "upgrade-vvvip",
     "기타": "etc"
   };
   var INQ_SLUG_TOPICS = {
@@ -5166,6 +5178,8 @@ ul { margin: 0; padding: 0; list-style: none; }
     partner: "제휴·협력",
     "upgrade-우수": "우수 회원 등업 문의",
     "upgrade-vip": "VIP 회원 등업 문의",
+    "upgrade-vvip": "VVIP 회원 등업 문의",
+    "upgrade-vvvip": "VVVIP 회원 등업 문의",
     etc: "기타"
   };
   var inqSubmitting = false;

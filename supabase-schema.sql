@@ -314,7 +314,7 @@ create table if not exists public.member_requests (
 alter table public.member_requests add column if not exists grade text not null default '일반';
 alter table public.member_requests drop constraint if exists member_requests_grade_check;
 alter table public.member_requests add constraint member_requests_grade_check
-  check (grade in ('비회원', '일반', '우수', 'VIP', '관리자'));
+  check (grade in ('비회원', '일반', '우수', 'VIP', 'VVIP', 'VVVIP', '관리자'));
 
 create index if not exists member_requests_email_idx
   on public.member_requests (lower(email));
@@ -365,6 +365,8 @@ grant usage, select on all sequences in schema public to anon, authenticated;
 --     · 적용 완료(2027-01-01) — 운영 DB와 동일한 정의를 재현용으로 기록합니다.
 --     · 2027-01-01 비회원 등급 추가(운영 DB 반영 완료): '비회원' 은 rank 0(전체와 동치),
 --       비로그인 방문자·비회원 등급 회원은 전체·비회원 게시판만 열람(글쓰기는 일반 이상).
+--     · 2027-01-01 VVIP·VVVIP 등급 추가: 'VVIP' 는 rank 4, 'VVVIP' 는 rank 5,
+--       '관리자' 는 rank 6 으로 상향(전체 0 · 비회원 0 · 일반 1 · 우수 2 · VIP 3 · VVIP 4 · VVVIP 5 · 관리자 6).
 --     · 회원 등급은 대표 관리자(admin.html)만 바꿀 수 있고, 회원 화면(mypage·board)은
 --       이 값을 읽어 배지로만 표시합니다.
 -- ----------------------------------------------------------------------------
@@ -379,7 +381,9 @@ as $$
     when '일반'  then 1
     when '우수'  then 2
     when 'VIP'   then 3
-    when '관리자' then 4
+    when 'VVIP'  then 4
+    when 'VVVIP' then 5
+    when '관리자' then 6
     else 99
   end;
 $$;
@@ -422,7 +426,7 @@ create table if not exists public.grade_boards (
   published   boolean not null default true,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now(),
-  constraint grade_boards_min_grade_check check (min_grade in ('전체', '비회원', '일반', '우수', 'VIP', '관리자'))
+  constraint grade_boards_min_grade_check check (min_grade in ('전체', '비회원', '일반', '우수', 'VIP', 'VVIP', 'VVVIP', '관리자'))
 );
 
 create index if not exists grade_boards_min_grade_created_idx
