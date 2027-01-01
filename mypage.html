@@ -133,6 +133,21 @@ h1, h2, h3, p { margin: 0; }
 .eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--teal); border-radius: 2px; }
 .mp-hero h1 { margin-top: 10px; font-size: 32px; font-weight: 800; line-height: 1.25; letter-spacing: -0.035em; color: var(--navy); }
 .mp-sub { margin-top: 7px; font-size: 15px; color: var(--ink-2); }
+.mp-hero-actions { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+.mp-hero-actions .btn { height: 44px; padding: 0 18px; font-size: 14px; border-radius: 11px; }
+
+/* ============ 회원 등급 배지 ============ */
+.grade-head { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+.grade-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px;
+  background: var(--teal-050); border: 1px solid #B9E3DB; color: var(--teal-dark);
+  font-size: 13px; font-weight: 800; white-space: nowrap;
+}
+.grade-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.grade-badge[data-grade="우수"] { background: #E3EEFB; border-color: #B9D4F2; color: #1B5E9E; }
+.grade-badge[data-grade="VIP"] { background: #1B2B44; border-color: #1B2B44; color: #F3D58A; }
+.grade-badge[data-grade="관리자"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.grade-note { font-size: 12px; font-weight: 600; color: var(--ink-3); text-align: right; line-height: 1.5; }
 .preview-bar {
   display: flex; align-items: flex-start; gap: 11px;
   margin-bottom: 18px; padding: 13px 16px;
@@ -319,6 +334,8 @@ h1, h2, h3, p { margin: 0; }
 }
 @media (max-width: 640px) {
   .mp-header-inner { padding: 9px 14px; }
+  .grade-head { align-items: flex-start; }
+  .grade-note { text-align: left; }
   .brand-mark { width: 32px; height: 32px; }
   .brand-name { font-size: 18px; }
   .brand-sub { display: none; }
@@ -374,6 +391,7 @@ h1, h2, h3, p { margin: 0; }
     <div class="mp-header-right">
       <span class="mp-user-badge" id="headerUserBadge"></span>
       <a class="mp-nav-link" href="index.html">홈페이지로</a>
+      <a class="mp-nav-link" href="board.html">회원 게시판</a>
       <a class="mp-nav-link mp-admin-link" id="adminConsoleLink" href="admin.html" hidden>관리자 콘솔</a>
       <button type="button" class="mp-logout" id="logoutBtn">로그아웃</button>
     </div>
@@ -405,6 +423,9 @@ h1, h2, h3, p { margin: 0; }
     <p class="eyebrow">My Page</p>
     <h1>마이페이지</h1>
     <p class="mp-sub">회원정보와 비밀번호를 안전하게 관리할 수 있습니다.</p>
+    <div class="mp-hero-actions">
+      <a class="btn btn-primary" href="board.html">회원등급별 게시판 가기 →</a>
+    </div>
   </div>
 
   <!-- 계정 정보 (읽기 전용) -->
@@ -413,6 +434,10 @@ h1, h2, h3, p { margin: 0; }
       <div>
         <h2 id="acctTitle">내 계정 정보</h2>
         <p class="card-sub">로그인한 계정의 기본 정보입니다. 이메일(ID)은 직접 수정할 수 없습니다.</p>
+      </div>
+      <div class="grade-head">
+        <span class="grade-badge" id="gradeBadge" data-grade="일반" hidden>일반 회원</span>
+        <span class="grade-note" id="gradeNote" hidden></span>
       </div>
     </div>
     <dl class="info-list">
@@ -590,6 +615,7 @@ h1, h2, h3, p { margin: 0; }
     fatalBox: $("fatalBox"), fatalText: $("fatalText"), retryBtn: $("retryBtn"),
     mpMain: $("mpMain"), mpFooter: $("mpFooter"), previewBar: $("previewBar"),
     accountEmail: $("accountEmail"), accountBadge: $("accountBadge"),
+    gradeBadge: $("gradeBadge"), gradeNote: $("gradeNote"),
     accountNotice: $("accountNotice"), openEmailRequestBtn: $("openEmailRequestBtn"),
     profileForm: $("profileForm"), profileName: $("profileName"), profilePhone: $("profilePhone"), profileBio: $("profileBio"),
     fieldName: $("fieldName"), fieldPhone: $("fieldPhone"), nameError: $("nameError"), phoneError: $("phoneError"),
@@ -613,6 +639,7 @@ h1, h2, h3, p { margin: 0; }
     email: "",
     admin: false,
     statusLabel: "",
+    grade: "",
     meta: { name: "", phone: "", bio: "" },
     loaded: false,
     preview: false,
@@ -830,6 +857,21 @@ h1, h2, h3, p { margin: 0; }
   }
 
   /* ---------- Rendering (모든 동적 텍스트는 textContent 로만 주입) ---------- */
+  var GRADE_INFO = {
+    "일반": { label: "일반 회원", note: "전체·일반 게시판을 이용할 수 있습니다." },
+    "우수": { label: "우수 회원", note: "전체·일반·우수 게시판을 이용할 수 있습니다." },
+    "VIP": { label: "VIP 회원", note: "관리자 게시판을 제외한 모든 게시판을 이용할 수 있습니다." },
+    "관리자": { label: "관리자", note: "모든 등급 게시판을 열람·관리할 수 있습니다." }
+  };
+  function renderGradeBadge() {
+    var g = GRADE_INFO[state.grade] ? state.grade : "";
+    if (!g) { els.gradeBadge.hidden = true; els.gradeNote.hidden = true; return; }
+    els.gradeBadge.textContent = GRADE_INFO[g].label;
+    els.gradeBadge.setAttribute("data-grade", g);
+    els.gradeBadge.hidden = false;
+    els.gradeNote.textContent = GRADE_INFO[g].note;
+    els.gradeNote.hidden = false;
+  }
   function renderUserBadge() {
     var shown = (state.meta.name || (state.admin ? "관리자" : "")) + "님";
     els.headerUserBadge.textContent = shown;
@@ -841,6 +883,7 @@ h1, h2, h3, p { margin: 0; }
     els.accountBadge.textContent = state.statusLabel;
     els.accountBadge.classList.toggle("is-admin", !!state.admin);
     els.adminConsoleLink.hidden = !state.admin;
+    renderGradeBadge();
   }
   function fillProfileForm() {
     els.profileName.value = state.meta.name;
@@ -869,7 +912,7 @@ h1, h2, h3, p { margin: 0; }
   }
   function fetchMemberRecord(email, accessToken) {
     var g = startGuard(AUTH_TIMEOUT_MS);
-    return guardedFetch(g, base + "/rest/v1/member_requests?select=status,name&email=eq." +
+    return guardedFetch(g, base + "/rest/v1/member_requests?select=status,name,grade&email=eq." +
       encodeURIComponent(String(email || "").trim().toLowerCase()) + "&order=id.desc&limit=1", {
       headers: { apikey: anonKey, Authorization: "Bearer " + accessToken, Accept: "application/json" }
     }).then(function (r) {
@@ -878,7 +921,7 @@ h1, h2, h3, p { margin: 0; }
       return r.json().then(function (rows) {
         if (!Array.isArray(rows)) return null;
         var rec = rows[0] || {};
-        return { status: rec.status ? String(rec.status) : "", name: rec.name ? String(rec.name) : "" };
+        return { status: rec.status ? String(rec.status) : "", name: rec.name ? String(rec.name) : "", grade: rec.grade ? String(rec.grade) : "" };
       });
     }).catch(function () { stopGuard(g); return null; });
   }
@@ -899,6 +942,7 @@ h1, h2, h3, p { margin: 0; }
     state.email = "preview@example.com";
     state.admin = false;
     state.statusLabel = "승인 회원 (미리보기)";
+    state.grade = "일반";
     state.meta = { name: "미리보기 회원", phone: "010-1234-5678", bio: "마이페이지 화면 미리보기입니다." };
     showApp();
     els.previewBar.hidden = false;
@@ -955,6 +999,7 @@ h1, h2, h3, p { margin: 0; }
 
       if (state.admin) {
         state.statusLabel = "대표 관리자";
+        state.grade = "관리자";
         showApp();
         renderAccount();
         fillProfileForm();
@@ -965,6 +1010,7 @@ h1, h2, h3, p { margin: 0; }
       fetchMemberRecord(email, state.token).then(function (rec) {
         if (rec && rec.status === "승인") {
           state.statusLabel = "승인 회원";
+          state.grade = (rec.grade === "우수" || rec.grade === "VIP" || rec.grade === "관리자") ? rec.grade : "일반";
           showApp();
           renderAccount();
           fillProfileForm();

@@ -305,9 +305,16 @@ create table if not exists public.member_requests (
   name        text not null default '',
   memo        text not null default '',
   status      text not null default '대기',
+  grade       text not null default '일반',
   reviewed_at timestamptz,
   updated_at  timestamptz not null default now()
 );
+
+-- 이미 만들어진 테이블에도 회원 등급 컬럼을 추가 (재실행 안전) · 기본값은 '일반'
+alter table public.member_requests add column if not exists grade text not null default '일반';
+alter table public.member_requests drop constraint if exists member_requests_grade_check;
+alter table public.member_requests add constraint member_requests_grade_check
+  check (grade in ('일반', '우수', 'VIP', '관리자'));
 
 create index if not exists member_requests_email_idx
   on public.member_requests (lower(email));
@@ -323,15 +330,16 @@ create trigger member_requests_set_updated_at
 
 alter table public.member_requests enable row level security;
 
--- 공개(anon 포함): 가입 신청 INSERT — 단, status 는 반드시 '대기' 만 허용
+-- 공개(anon 포함): 가입 신청 INSERT — status 는 '대기', grade 는 '일반' 만 허용 (가입 시 등급 자가 조작 차단)
 drop policy if exists "member_requests_public_insert" on public.member_requests;
 create policy "member_requests_public_insert"
   on public.member_requests
   for insert
   to public
-  with check (status = '대기');
+  with check (status = '대기' and grade = '일반');
 
 -- 본인 확인용: authenticated 는 자신의 이메일 신청 상태만 조회 가능 (타인 신청 목록 노출 차단)
+--   일반 회원은 UPDATE 정책이 없어 등급을 스스로 바꿀 수 없습니다 (등급 변경은 아래 대표 관리자 전용).
 drop policy if exists "member_requests_own_read" on public.member_requests;
 create policy "member_requests_own_read"
   on public.member_requests
@@ -339,7 +347,7 @@ create policy "member_requests_own_read"
   to authenticated
   using (lower(coalesce(auth.jwt() ->> 'email', '')) = lower(email));
 
--- 관리자(대표 이메일로 로그인한 authenticated): ALL (조회·승인·거절·메모·삭제)
+-- 관리자(대표 이메일로 로그인한 authenticated): ALL (조회·승인·거절·등급 변경·메모·삭제)
 drop policy if exists "member_requests_admin_all" on public.member_requests;
 create policy "member_requests_admin_all"
   on public.member_requests
@@ -350,6 +358,131 @@ create policy "member_requests_admin_all"
 
 grant select, insert on public.member_requests to anon, authenticated;
 grant update, delete on public.member_requests to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+-- ----------------------------------------------------------------------------
+-- 9-1) 회원 등급 헬퍼 함수 + 등급별 게시판 (grade_boards)
+--     · 적용 완료(2027-01-01) — 운영 DB와 동일한 정의를 재현용으로 기록합니다.
+--     · 회원 등급은 대표 관리자(admin.html)만 바꿀 수 있고, 회원 화면(mypage·board)은
+--       이 값을 읽어 배지로만 표시합니다.
+-- ----------------------------------------------------------------------------
+create or replace function public.grade_rank(g text)
+returns int
+language sql
+immutable
+as $$
+  select case coalesce(g, '')
+    when '전체'  then 0
+    when '일반'  then 1
+    when '우수'  then 2
+    when 'VIP'   then 3
+    when '관리자' then 4
+    else 99
+  end;
+$$;
+
+-- 요청한 로그인 사용자의 등급: 대표 관리자 → '관리자', 승인된 회원 → member_requests.grade,
+-- 그 외(비로그인·미승인) → '전체'
+create or replace function public.current_member_grade()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select case
+    when lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com' then '관리자'
+    else coalesce((
+      select mr.grade
+      from public.member_requests mr
+      where lower(mr.email) = lower(auth.jwt() ->> 'email')
+        and mr.status = '승인'
+      order by mr.id desc
+      limit 1
+    ), '전체')
+  end;
+$$;
+
+grant execute on function public.grade_rank(text) to anon, authenticated;
+grant execute on function public.current_member_grade() to anon, authenticated;
+
+create table if not exists public.grade_boards (
+  id          bigint generated always as identity primary key,
+  min_grade   text not null default '일반',
+  category    text not null default '자유',
+  title       text not null,
+  body        text not null default '',
+  author_name text not null default '회원',
+  author_email text not null default '',
+  author_grade text not null default '일반',
+  attachments jsonb not null default '[]'::jsonb,
+  published   boolean not null default true,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  constraint grade_boards_min_grade_check check (min_grade in ('전체', '일반', '우수', 'VIP', '관리자'))
+);
+
+create index if not exists grade_boards_min_grade_created_idx
+  on public.grade_boards (min_grade, published, created_at desc);
+
+drop trigger if exists grade_boards_set_updated_at on public.grade_boards;
+create trigger grade_boards_set_updated_at
+  before update on public.grade_boards
+  for each row execute function public.set_updated_at();
+
+alter table public.grade_boards enable row level security;
+
+-- 읽기: 공개 글 중 내 등급 이상 게시판만 (RLS 가 서버 측에서 상위 등급 글 노출을 차단)
+drop policy if exists "grade_boards_read" on public.grade_boards;
+create policy "grade_boards_read"
+  on public.grade_boards
+  for select
+  to public
+  using (published = true and public.grade_rank(min_grade) <= public.grade_rank(public.current_member_grade()));
+
+-- 글쓰기: 승인된 회원(등급 rank ≥ 1) 이상, 내 등급 이하 게시판에 본인 이메일로만
+drop policy if exists "grade_boards_insert" on public.grade_boards;
+create policy "grade_boards_insert"
+  on public.grade_boards
+  for insert
+  to authenticated
+  with check (
+    public.grade_rank(public.current_member_grade()) >= 1
+    and public.grade_rank(min_grade) <= public.grade_rank(public.current_member_grade())
+    and lower(author_email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+
+-- 본인 글 수정만 (등급 상향 불가)
+drop policy if exists "grade_boards_own_update" on public.grade_boards;
+create policy "grade_boards_own_update"
+  on public.grade_boards
+  for update
+  to authenticated
+  using (lower(author_email) = lower(coalesce(auth.jwt() ->> 'email', '')))
+  with check (
+    lower(author_email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+    and public.grade_rank(min_grade) <= public.grade_rank(public.current_member_grade())
+  );
+
+-- 본인 글 삭제만
+drop policy if exists "grade_boards_own_delete" on public.grade_boards;
+create policy "grade_boards_own_delete"
+  on public.grade_boards
+  for delete
+  to authenticated
+  using (lower(author_email) = lower(coalesce(auth.jwt() ->> 'email', '')));
+
+-- 대표 관리자 전용 ALL
+drop policy if exists "grade_boards_admin_all" on public.grade_boards;
+create policy "grade_boards_admin_all"
+  on public.grade_boards
+  for all
+  to authenticated
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+
+grant select, insert, update, delete on public.grade_boards to authenticated;
+grant select on public.grade_boards to anon;
 grant usage, select on all sequences in schema public to anon, authenticated;
 
 -- ----------------------------------------------------------------------------
@@ -388,8 +521,10 @@ grant insert, update, delete on public.site_settings to authenticated;
 -- ----------------------------------------------------------------------------
 -- 11) 사진·파일 첨부 저장소 (Supabase Storage) — 운영 DB에 이미 적용됨 (문서화용)
 -- ----------------------------------------------------------------------------
---   · 공개 버킷 이름: uploads (Public ON, 파일 크기 제한 10 MB)
---   · 홈페이지(anon)는 Storage REST 로 직접 업로드합니다.
+--   · 공개 버킷 이름: uploads (Public ON, 파일 크기 제한 없음 — file_size_limit = NULL)
+--     · 버킷 레벨 제한은 해제되어 있으나, Supabase 무료 플랜 자체의 서버 상한은 단일 파일 50MB 입니다.
+--     · 홈페이지(anon)는 Storage REST 로 직접 업로드합니다.
+--       폴더: inquiries · voc · board
 --       POST {SUPABASE_URL}/storage/v1/object/uploads/{folder}/{timestamp}_{rand}_{safeName}
 --       헤더: apikey · Authorization Bearer(anon public key) · Content-Type · x-upsert: false
 --     성공하면 공개 URL 을 attachments[].url 에 저장합니다.
@@ -399,9 +534,9 @@ grant insert, update, delete on public.site_settings to authenticated;
 --   · 아래 SQL 은 Supabase Dashboard 의 SQL Editor 에서 그대로 실행해 재현할 수 있습니다.
 -- ----------------------------------------------------------------------------
 -- insert into storage.buckets (id, name, public, file_size_limit)
--- values ('uploads', 'uploads', true, 10485760)
+-- values ('uploads', 'uploads', true, null)
 -- on conflict (id) do update
---   set public = true, file_size_limit = 10485760;
+--   set public = true, file_size_limit = null;   -- 버킷 제한 해제 (무료 플랜 서버 상한: 파일당 50MB)
 --
 -- -- 누구나 읽기 (공개 버킷)
 -- drop policy if exists "uploads_public_read" on storage.objects;
@@ -431,5 +566,6 @@ grant insert, update, delete on public.site_settings to authenticated;
 --   select * from public.voc order by created_at desc;
 --   select * from public.voc_comments order by created_at desc;
 --   select * from public.member_requests order by created_at desc;
+--   select * from public.grade_boards order by created_at desc;
 --   select * from public.site_settings;
 -- ----------------------------------------------------------------------------

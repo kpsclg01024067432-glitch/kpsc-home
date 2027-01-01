@@ -471,9 +471,32 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 /* Column widths — members (회원 승인 관리) */
 .col-m-name { width: 120px; }
 .col-m-status { width: 100px; }
+.col-m-grade { width: 128px; }
 .col-m-date { width: 138px; }
 .col-m-date2 { width: 138px; }
 .col-m-actions { width: 316px; }
+
+/* 회원 등급 셀 (드롭다운 · 관리자 고정 배지) */
+.grade-select {
+  width: 100%; max-width: 112px; height: 32px; padding: 0 24px 0 10px;
+  border: 1.5px solid var(--line-strong); border-radius: 9px; background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2343556B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 7px center; background-size: 11px;
+  font-size: 12.5px; font-weight: 800; color: var(--navy); cursor: pointer;
+  appearance: none; -webkit-appearance: none; -moz-appearance: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.grade-select:hover:not(:disabled) { border-color: #9FB3C8; }
+.grade-select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(14, 138, 118, 0.13); }
+.grade-select:disabled { opacity: 0.72; cursor: not-allowed; }
+.grade-select[data-grade="우수"] { color: #1B5E9E; border-color: #B9D4F2; background-color: #F3F8FE; }
+.grade-select[data-grade="VIP"] { color: #8A6A12; border-color: #EBD9A6; background-color: #FDF8E9; }
+.grade-select[data-grade="관리자"] { color: #fff; border-color: var(--navy); background-color: var(--navy); }
+.grade-fixed {
+  display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px;
+  background: var(--navy); border: 1px solid var(--navy); color: #fff;
+  font-size: 11.5px; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap;
+}
 
 .table-empty { padding: 46px 20px; text-align: center; color: var(--ink-3); font-size: 14.5px; line-height: 1.7; }
 
@@ -707,11 +730,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   /* members: hide 신청일·처리일 columns (col + cells) */
   .col-m-date, .col-m-date2 { display: none; }
-  #view-members .data th:nth-child(4), #view-members .data td:nth-child(4),
-  #view-members .data th:nth-child(5), #view-members .data td:nth-child(5) { display: none; }
-  .col-m-name { width: 70px; }
-  .col-m-status { width: 60px; }
-  .col-m-actions { width: 140px; }
+  #view-members .data th:nth-child(5), #view-members .data td:nth-child(5),
+  #view-members .data th:nth-child(6), #view-members .data td:nth-child(6) { display: none; }
+  .col-m-name { width: 60px; }
+  .col-m-status { width: 52px; }
+  .col-m-grade { width: 86px; }
+  .col-m-actions { width: 128px; }
+  .grade-select { max-width: 82px; height: 30px; padding: 0 20px 0 7px; font-size: 11.5px; background-position: right 5px center; }
 
   .form-grid.two { grid-template-columns: 1fr; }
   .detail-grid { grid-template-columns: 1fr; }
@@ -1121,7 +1146,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <div>
             <p class="eyebrow">MEMBERS</p>
             <h1 id="membersTitle">회원 승인 관리</h1>
-            <p class="page-sub">가입 신청을 확인하고 승인·거절을 처리합니다. 대표 관리자가 승인한 회원만 helplus.kr 에 로그인할 수 있습니다.</p>
+            <p class="page-sub">가입 신청을 확인하고 승인·거절을 처리합니다. 승인된 회원은 등급(일반·우수·VIP·관리자)을 이 화면에서 바로 바꿀 수 있으며, 등급에 따라 회원등급별 게시판 열람 범위가 달라집니다.</p>
           </div>
         </div>
 
@@ -1136,19 +1161,27 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
             <button type="button" data-mfilter="승인" aria-pressed="false">승인 <span class="cnt" id="cntMemberApproved">0</span></button>
             <button type="button" data-mfilter="거절" aria-pressed="false">거절 <span class="cnt" id="cntMemberRejected">0</span></button>
           </div>
+          <select class="ctl" id="memberGradeFilter" aria-label="회원 등급 필터">
+            <option value="all">전체 등급</option>
+            <option value="일반">일반</option>
+            <option value="우수">우수</option>
+            <option value="VIP">VIP</option>
+            <option value="관리자">관리자</option>
+          </select>
           <span class="result-count" id="membersSummary"></span>
         </div>
 
         <div class="table-card">
           <table class="data" aria-label="회원 가입 신청 목록">
             <colgroup>
-              <col class="col-m-name"><col><col class="col-m-status"><col class="col-m-date"><col class="col-m-date2"><col class="col-m-actions">
+              <col class="col-m-name"><col><col class="col-m-status"><col class="col-m-grade"><col class="col-m-date"><col class="col-m-date2"><col class="col-m-actions">
             </colgroup>
             <thead>
               <tr>
                 <th scope="col">이름</th>
                 <th scope="col">이메일</th>
                 <th scope="col">상태</th>
+                <th scope="col">등급</th>
                 <th scope="col">신청일</th>
                 <th scope="col">처리일</th>
                 <th scope="col" style="text-align:right">관리</th>
@@ -1682,6 +1715,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     vocCat: "all",
     memberSearch: "",
     memberFilter: "all",
+    memberGradeFilter: "all",
     site: null,
     siteExists: false,
     siteUpdatedAt: null,
@@ -1733,8 +1767,20 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   /* 고객의 소리 미리보기 데이터 — 실제 고객 의견을 지어내지 않기 위해 비워 둡니다. */
   var PREVIEW_VOC = [];
 
-  /* 회원 가입 신청 미리보기 데이터 — 실제 회원 개인정보를 지어내지 않기 위해 비워 둡니다. */
-  var PREVIEW_MEMBERS = [];
+  /* 회원 가입 신청 미리보기 데이터 — 실제 회원 개인정보를 지어내지 않기 위해 예시(placeholder)만 둡니다.
+     등급 컬럼(일반·우수·VIP)과 대표 관리자 고정 배지를 확인하기 위한 화면용 예시입니다. */
+  var PREVIEW_MEMBERS = [
+    { id: "demo-m5", name: "대표 관리자", email: "kpsclg01024067432@gmail.com", status: "승인", grade: "관리자", memo: "대표 관리자 계정 (관리자 등급 고정)",
+      created_at: "2026-12-31T09:00:00+09:00", reviewed_at: "2026-12-31T09:00:00+09:00", updated_at: "2026-12-31T09:00:00+09:00" },
+    { id: "demo-m4", name: "예시 회원 A", email: "member-a@example.com", status: "승인", grade: "일반", memo: "",
+      created_at: "2026-12-31T15:20:00+09:00", reviewed_at: "2026-12-31T16:05:00+09:00", updated_at: "2026-12-31T16:05:00+09:00" },
+    { id: "demo-m3", name: "예시 회원 B", email: "member-b@example.com", status: "승인", grade: "우수", memo: "",
+      created_at: "2026-12-30T13:10:00+09:00", reviewed_at: "2026-12-30T14:00:00+09:00", updated_at: "2026-12-31T10:30:00+09:00" },
+    { id: "demo-m2", name: "예시 회원 C", email: "member-c@example.com", status: "승인", grade: "VIP", memo: "",
+      created_at: "2026-12-29T11:40:00+09:00", reviewed_at: "2026-12-29T12:15:00+09:00", updated_at: "2026-12-31T10:32:00+09:00" },
+    { id: "demo-m1", name: "예시 회원 D", email: "member-d@example.com", status: "대기", grade: "일반", memo: "",
+      created_at: "2026-12-31T18:45:00+09:00", reviewed_at: null, updated_at: "2026-12-31T18:45:00+09:00" }
+  ];
 
   /* ---------- Elements ---------- */
   var gate = $("gate"), app = $("app");
@@ -1783,7 +1829,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var vocReply = $("vocReply"), vocStatusSel = $("vocStatus"), vocPublished = $("vocPublished"), vocPubLabel = $("vocPubLabel");
   var vocSaveBtn = $("vocSaveBtn"), vocDeleteBtn = $("vocDeleteBtn"), vocFormError = $("vocFormError");
 
-  var memberSearch = $("memberSearch"), membersSummary = $("membersSummary");
+  var memberSearch = $("memberSearch"), membersSummary = $("membersSummary"), memberGradeFilter = $("memberGradeFilter");
   var membersBody = $("membersBody"), membersEmpty = $("membersEmpty");
   var cntMemberAll = $("cntMemberAll"), cntMemberPending = $("cntMemberPending"), cntMemberApproved = $("cntMemberApproved"), cntMemberRejected = $("cntMemberRejected");
   var memberModal = $("memberModal"), memberModalTitle = $("memberModalTitle"), memberModalSub = $("memberModalSub"), memberModalNote = $("memberModalNote");
@@ -2046,12 +2092,15 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     };
   }
   function normalizeMember(r) {
+    var g = String(r.grade || "").trim();
+    if (["일반", "우수", "VIP", "관리자"].indexOf(g) === -1) g = "일반";
     return {
       id: r.id,
       email: r.email || "",
       name: r.name || "",
       memo: r.memo || "",
       status: r.status || "대기",
+      grade: g,
       reviewed_at: r.reviewed_at || null,
       created_at: r.created_at || null,
       updated_at: r.updated_at || null
@@ -2126,7 +2175,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   function reloadInquiries() { return loadInquiries().then(function () { renderAll(); }); }
   function reloadVoc() { return loadVoc().then(function () { renderAll(); }); }
   function loadMembers() {
-    return rest("GET", "member_requests", "select=id,created_at,email,name,memo,status,reviewed_at,updated_at&order=created_at.desc,id.desc").then(function (rows) {
+    return rest("GET", "member_requests", "select=id,created_at,email,name,memo,status,grade,reviewed_at,updated_at&order=created_at.desc,id.desc").then(function (rows) {
       state.members = (rows || []).map(normalizeMember);
       sortMembers();
     });
@@ -2530,6 +2579,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     var q = state.memberSearch.trim().toLowerCase();
     return state.members.filter(function (m) {
       if (state.memberFilter !== "all" && m.status !== state.memberFilter) return false;
+      var mg = isAdminEmail(m.email) ? "관리자" : m.grade;
+      if (state.memberGradeFilter !== "all" && mg !== state.memberGradeFilter) return false;
       if (q) {
         var hay = (m.name + " " + m.email).toLowerCase();
         if (hay.indexOf(q) === -1) return false;
@@ -2580,6 +2631,36 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       var tdStatus = el("td");
       tdStatus.appendChild(memberChip(m.status));
       tr.appendChild(tdStatus);
+
+      /* 등급 컬럼: 대표 관리자 계정은 '관리자' 고정 배지,
+         그 외에는 대표 관리자 로그인(live) 상태에서만 드롭다운으로 즉시 변경(미리보기는 읽기 전용) */
+      var tdGrade = el("td");
+      var canChangeGrade = live && isAdminEmail(state.email);
+      if (isAdminEmail(m.email)) {
+        var fixedGrade = el("span", "grade-fixed", "관리자");
+        fixedGrade.title = "대표 관리자 계정은 관리자 등급으로 고정됩니다.";
+        tdGrade.appendChild(fixedGrade);
+      } else if (canChangeGrade || !live) {
+        var gradeSel = document.createElement("select");
+        gradeSel.className = "grade-select";
+        gradeSel.setAttribute("data-mgrade", String(m.id));
+        gradeSel.setAttribute("data-grade", m.grade);
+        gradeSel.setAttribute("aria-label", (m.name || m.email) + " 회원 등급 변경");
+        ["일반", "우수", "VIP", "관리자"].forEach(function (g) {
+          var opt = document.createElement("option");
+          opt.value = g;
+          opt.textContent = g;
+          if (g === m.grade) opt.selected = true;
+          gradeSel.appendChild(opt);
+        });
+        if (!canChangeGrade) { gradeSel.disabled = true; gradeSel.title = "미리보기에서는 등급을 변경할 수 없습니다."; }
+        else gradeSel.title = "등급을 바꾸면 즉시 저장됩니다. (대표 관리자만 변경 가능)";
+        tdGrade.appendChild(gradeSel);
+      } else {
+        /* 대표 관리자가 아니면 등급은 읽기 전용 */
+        tdGrade.appendChild(el("span", "chip", m.grade));
+      }
+      tr.appendChild(tdGrade);
 
       tr.appendChild(el("td", "date-cell", formatDateTime(m.created_at)));
       tr.appendChild(el("td", "date-cell", m.reviewed_at ? formatDateTime(m.reviewed_at) : "—"));
@@ -2703,6 +2784,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     memberDetail.appendChild(detailItem("이름 / 닉네임", m.name));
     memberDetail.appendChild(detailItem("이메일", m.email));
     memberDetail.appendChild(detailItem("가입 상태", m.status || "대기"));
+    memberDetail.appendChild(detailItem("회원 등급", isAdminEmail(m.email) ? "관리자 (고정)" : (m.grade || "일반")));
     memberDetail.appendChild(detailItem("신청일", formatDateTime(m.created_at)));
     memberDetail.appendChild(detailItem("처리일", m.reviewed_at ? formatDateTime(m.reviewed_at) : "—", { plain: true }));
     memberDetail.appendChild(detailItem("최근 수정", m.updated_at ? formatDateTime(m.updated_at) : "—", { plain: true }));
@@ -2731,8 +2813,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     try { (live ? mmMemo : memberModalClose).focus(); } catch (e) {}
   }
 
-  /* ---------- 이메일(ID) 즉시 변경 (Edge Function: admin-update-email) ---------- */
-  var EMAIL_CHANGE_TYPE = "이메일(ID) 변경 요청";
+  /* ---------- 이메일(ID) 즉시 변경 (Edge Function: admin-update-email) ---------- */  var EMAIL_CHANGE_TYPE = "이메일(ID) 변경 요청";
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var emailModalInquiryId = null;
 
@@ -4133,6 +4214,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
     /* ----- 회원 승인 관리 (member_requests) ----- */
     memberSearch.addEventListener("input", function () { state.memberSearch = memberSearch.value; renderMembers(); });
+    memberGradeFilter.addEventListener("change", function () { state.memberGradeFilter = memberGradeFilter.value; renderMembers(); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-mfilter]"), function (btn) {
       btn.addEventListener("click", function () {
         state.memberFilter = btn.getAttribute("data-mfilter");
@@ -4143,6 +4225,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       });
     });
     membersBody.addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest("select")) return; /* 등급 드롭다운 조작은 상세 모달을 열지 않음 */
       var btn = e.target.closest("button[data-mact]");
       if (btn) {
         e.stopPropagation();
@@ -4162,9 +4245,43 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       var m = findMember(tr.getAttribute("data-id"));
       if (m) openMemberModal(m);
     });
+    membersBody.addEventListener("change", function (e) {
+      var sel = (e.target && e.target.closest) ? e.target.closest("select[data-mgrade]") : null;
+      if (!sel) return;
+      var rowEl = sel.closest("tr[data-id]");
+      if (!rowEl) return;
+      var m = findMember(rowEl.getAttribute("data-id"));
+      if (!m) return;
+      var prevGrade = m.grade;
+      var nextGrade = sel.value;
+      /* 등급 변경은 대표 관리자 로그인(live) 상태에서만 허용 — 미리보기·비관리자는 읽기 전용 */
+      if (state.mode !== "live" || !isAdminEmail(state.email) || state.busy) {
+        sel.value = prevGrade;
+        if (!isAdminEmail(state.email)) toast("회원 등급 변경은 대표 관리자만 할 수 있습니다.");
+        return;
+      }
+      if (nextGrade === prevGrade) return;
+      state.busy = true;
+      sel.disabled = true;
+      rest("PATCH", "member_requests", "id=eq." + encodeURIComponent(m.id), { grade: nextGrade, updated_at: new Date().toISOString() }, "return=representation").then(function () {
+        return loadMembers();
+      }).then(function () {
+        state.busy = false;
+        var fresh = findMember(m.id);
+        renderAll();
+        toast((m.name || m.email) + " 님의 회원 등급을 '" + nextGrade + "'(으)로 변경했습니다.");
+        if (memberModal.classList.contains("open") && String(state.activeMemberId) === String(m.id) && fresh) fillMemberDetail(fresh);
+      }).catch(function (err) {
+        state.busy = false;
+        sel.disabled = false;
+        sel.value = prevGrade;
+        sel.setAttribute("data-grade", prevGrade);
+        toast("회원 등급 변경에 실패했습니다: " + errText(err));
+      });
+    });
     membersBody.addEventListener("keydown", function (e) {
       if (e.key !== "Enter" && e.key !== " ") return;
-      if (e.target.closest("button")) return;
+      if (e.target.closest("button, select, input, a")) return;
       var tr = e.target.closest("tr[data-id]");
       if (!tr) return;
       e.preventDefault();

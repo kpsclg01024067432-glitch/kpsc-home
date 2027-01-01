@@ -5,13 +5,13 @@
    · 절대 캐시하지 않음:
        - cross-origin 요청 (Supabase API · Auth · Storage 등)
        - GET 이외의 요청 (POST · PUT · PATCH · DELETE …)
-       - admin.html · mypage.html · login.html (관리자·회원·인증 화면)
+       - admin.html · mypage.html · login.html · board.html (관리자·회원·인증·등급별 게시판 화면)
        - 위 허용 목록에 없는 모든 경로 (쿼리 파라미터 포함 요청 중 허용 경로가 아닌 것)
    · install: skipWaiting() / activate: 오래된 캐시 정리 + clients.claim()
    ------------------------------------------------------------------ */
 "use strict";
 
-var CACHE_NAME = "kpsc-helplus-v1";
+var CACHE_NAME = "kpsc-helplus-v2";
 var CACHE_PREFIX = "kpsc-helplus-";
 
 /* 오프라인에서도 열 수 있도록 미리 캐시해 두는 공개 정적 파일 (인증 화면 제외) */
@@ -43,8 +43,8 @@ var CACHEABLE_PATHS = [
   "/icons/icon-maskable-512.png"
 ];
 
-/* 절대 캐시하지 않는 경로 (인증·관리 화면) */
-var NEVER_CACHE_PATHS = ["/admin.html", "/mypage.html", "/login.html", "/sw.js"];
+/* 절대 캐시하지 않는 경로 (인증·관리·등급별 게시판 화면) */
+var NEVER_CACHE_PATHS = ["/admin.html", "/mypage.html", "/login.html", "/board.html", "/sw.js"];
 
 function isCacheableUrl(url) {
   if (url.origin !== self.location.origin) return false;

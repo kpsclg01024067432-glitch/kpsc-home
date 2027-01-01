@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>회원등급별 게시판 | KPSC Korea Partners Service Center</title>
+<meta name="description" content="KPSC 회원등급별 게시판 — 전체·일반·우수·VIP·관리자 등급별로 열람하고 글을 작성할 수 있습니다.">
+<meta name="theme-color" content="#0D2036">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230D2036'/%3E%3Cpath d='M12 10v20' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M21.5 10l-7.5 10 8.5 10' stroke='%232CC5A8' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='29' cy='26' r='2.3' fill='%232CC5A8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root {
+  --navy: #0D2036;
+  --navy-800: #122B47;
+  --navy-700: #1C3B5E;
+  --navy-050: #EAF0F6;
+  --teal: #0E8A76;
+  --teal-dark: #0A6B5C;
+  --teal-bright: #2CC5A8;
+  --teal-050: #E5F4F1;
+  --mist: #F4F7FA;
+  --white: #FFFFFF;
+  --ink: #0E1B2A;
+  --ink-2: #43556B;
+  --ink-3: #6C7E93;
+  --line: #E1E8F0;
+  --line-strong: #C9D5E2;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow-sm: 0 4px 18px rgba(13, 32, 54, 0.06);
+  --shadow-md: 0 20px 52px rgba(13, 32, 54, 0.12);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(760px 420px at 100% 0%, rgba(14, 138, 118, 0.07), transparent 62%),
+    var(--mist);
+  color: var(--ink);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--teal-bright); outline-offset: 2px; border-radius: 4px; }
+
+.skip-link {
+  position: absolute; left: -9999px; top: 8px; z-index: 300;
+  background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700;
+}
+.skip-link:focus { left: 12px; }
+
+/* ============ Header ============ */
+.bd-header {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.bd-header-inner {
+  max-width: 1080px; margin: 0 auto; min-height: 64px; padding: 10px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+.brand-mark { width: 38px; height: 38px; flex: none; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.12; }
+.brand-name { font-size: 21px; font-weight: 800; letter-spacing: 0.04em; color: var(--navy); }
+.brand-sub { font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; margin-top: 2px; }
+.bd-header-right { display: flex; align-items: center; justify-content: flex-end; gap: 4px 6px; flex-wrap: wrap; min-width: 0; }
+.bd-user { font-size: 13.5px; font-weight: 800; color: var(--teal-dark); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.bd-nav-link {
+  display: inline-flex; align-items: center; height: 36px; padding: 0 10px;
+  border-radius: 9px; font-size: 13.5px; font-weight: 700; color: var(--ink-2); white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.bd-nav-link:hover { background: var(--mist); color: var(--navy); }
+.bd-login-link { color: var(--teal-dark); }
+.bd-admin-link { color: var(--teal-dark); }
+.bd-admin-link:hover { background: var(--teal-050); color: var(--teal-dark); }
+.bd-logout {
+  height: 36px; padding: 0 12px; border-radius: 9px;
+  border: 1.5px solid var(--line-strong); background: #fff;
+  font-size: 13px; font-weight: 800; color: var(--navy); white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.bd-logout:hover { border-color: var(--navy); background: var(--mist); }
+
+/* ============ 등급 배지 ============ */
+.grade-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 999px;
+  background: #EEF2F7; border: 1px solid var(--line-strong); color: var(--ink-2);
+  font-size: 12px; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap;
+}
+.grade-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.grade-chip[data-grade="일반"] { background: var(--teal-050); border-color: #B9E3DB; color: var(--teal-dark); }
+.grade-chip[data-grade="우수"] { background: #E3EEFB; border-color: #B9D4F2; color: #1B5E9E; }
+.grade-chip[data-grade="VIP"] { background: #1B2B44; border-color: #1B2B44; color: #F3D58A; }
+.grade-chip[data-grade="관리자"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.grade-chip.sm { height: 22px; padding: 0 8px; font-size: 11px; gap: 4px; }
+.grade-chip.sm::before { width: 5px; height: 5px; }
+
+/* ============ Main ============ */
+.bd-main { max-width: 1080px; margin: 0 auto; padding: 34px 24px 56px; }
+.bd-hero { margin-bottom: 18px; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal-dark);
+}
+.eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--teal); border-radius: 2px; }
+.bd-hero h1 { margin-top: 10px; font-size: 32px; font-weight: 800; line-height: 1.25; letter-spacing: -0.035em; color: var(--navy); }
+.bd-sub { margin-top: 7px; font-size: 15px; color: var(--ink-2); line-height: 1.65; }
+
+.preview-bar {
+  display: flex; align-items: flex-start; gap: 11px;
+  margin-bottom: 16px; padding: 13px 16px;
+  background: #FFF8E8; border: 1px solid #F0D9A4; border-radius: 14px;
+  color: #6E4D10;
+}
+.preview-bar svg { width: 19px; height: 19px; flex: none; margin-top: 2px; color: #B77A12; }
+.preview-bar strong { display: block; font-size: 14px; font-weight: 800; color: #5B3F0B; }
+.preview-bar p { margin-top: 2px; font-size: 12.5px; line-height: 1.6; color: #7A5A1B; }
+
+.bd-status {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  background: linear-gradient(135deg, #FFFFFF 0%, #F6FBFA 100%);
+  border: 1px solid var(--line); border-radius: 16px; padding: 15px 18px;
+  box-shadow: var(--shadow-sm); margin-bottom: 18px;
+}
+.bd-status-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.bd-status-label { font-size: 12.5px; font-weight: 800; letter-spacing: 0.04em; color: var(--ink-3); }
+.bd-status-guide { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+.bd-status-link { font-size: 13px; font-weight: 800; color: var(--teal-dark); white-space: nowrap; }
+.bd-status-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ============ Tabs ============ */
+.bd-tabs-wrap { margin-bottom: 16px; }
+.bd-tabs {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  padding: 6px; background: #E6EDF4; border-radius: 14px;
+}
+.bd-tab {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  flex: 1 1 0; min-width: 84px; height: 42px; padding: 0 12px;
+  border: 1.5px solid transparent; border-radius: 10px; background: transparent;
+  font-size: 14.5px; font-weight: 800; color: var(--ink-2); white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.bd-tab:hover { color: var(--navy); background: rgba(255, 255, 255, 0.6); }
+.bd-tab[aria-selected="true"] { background: var(--navy); color: #fff; box-shadow: 0 6px 16px rgba(13, 32, 54, 0.22); }
+.bd-tab[aria-selected="true"]:hover { background: var(--navy); color: #fff; }
+.bd-tab.is-locked { color: var(--ink-3); }
+.bd-tab.is-locked[aria-selected="true"] { background: #fff; color: var(--navy); border-color: var(--line-strong); box-shadow: none; }
+.bd-lock { display: none; font-size: 12px; line-height: 1; }
+.bd-tab.is-locked .bd-lock { display: inline; }
+.bd-tabs-note { margin-top: 8px; font-size: 12.5px; color: var(--ink-3); line-height: 1.55; }
+
+/* ============ Board panel ============ */
+.bd-panel {
+  background: #fff; border: 1px solid var(--line); border-radius: 20px;
+  padding: 20px 22px 22px; box-shadow: var(--shadow-sm);
+}
+.bd-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.bd-search {
+  position: relative; flex: 1 1 240px; min-width: 0; display: flex; align-items: center;
+}
+.bd-search svg { position: absolute; left: 12px; width: 17px; height: 17px; color: var(--ink-3); pointer-events: none; }
+.bd-search input {
+  width: 100%; height: 44px; padding: 0 14px 0 37px;
+  border: 1.5px solid var(--line-strong); border-radius: 11px; background: #fff;
+  font-size: 14.5px; color: var(--ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.bd-search input::placeholder { color: #9AAABD; }
+.bd-search input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(14, 138, 118, 0.14); }
+.bd-count { font-size: 12.5px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.bd-write-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 44px; padding: 0 18px; border-radius: 11px; border: 1.5px solid transparent;
+  background: var(--navy); color: #fff; font-size: 14px; font-weight: 800; white-space: nowrap;
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+.bd-write-btn:hover:not(:disabled) { background: var(--navy-700); box-shadow: 0 10px 22px rgba(13, 32, 54, 0.2); }
+.bd-write-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+.bd-write-hint { flex: 1 1 100%; font-size: 12.5px; font-weight: 600; color: var(--ink-3); line-height: 1.55; }
+
+.post-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.post-card { border: 1px solid var(--line); border-radius: 14px; background: #fff; transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
+.post-card:hover { border-color: #9AD6CB; background: #FBFEFD; box-shadow: 0 6px 18px rgba(13, 32, 54, 0.06); }
+.post-open {
+  display: block; width: 100%; padding: 15px 16px 14px; border: none; background: transparent;
+  text-align: left; border-radius: 14px;
+}
+.post-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cat-badge {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 7px;
+  font-size: 11.5px; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap;
+  background: var(--navy-050); color: var(--navy-700);
+}
+.cat-badge[data-cat="정보"] { background: var(--teal-050); color: var(--teal-dark); }
+.cat-badge[data-cat="질문"] { background: #E3EEFB; color: #1B5E9E; }
+.cat-badge[data-cat="공지"] { background: #FDECEA; color: #A33322; }
+.board-pill {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 7px;
+  border: 1px dashed var(--line-strong); font-size: 11px; font-weight: 700; color: var(--ink-3); white-space: nowrap;
+}
+.att-badge {
+  display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 8px; border-radius: 999px;
+  background: var(--mist); border: 1px solid var(--line); font-size: 11.5px; font-weight: 800; color: var(--ink-2); white-space: nowrap;
+}
+.post-title { margin-top: 8px; font-size: 16.5px; font-weight: 800; letter-spacing: -0.015em; color: var(--navy); line-height: 1.45; overflow-wrap: anywhere; }
+.post-meta { margin-top: 8px; display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-3); }
+.post-author { font-weight: 800; color: var(--ink-2); }
+.post-date { font-variant-numeric: tabular-nums; }
+
+.bd-loading { padding: 34px 10px; text-align: center; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.bd-loading .spinner { margin-right: 8px; vertical-align: -4px; }
+.spinner {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2.5px solid rgba(13, 32, 54, 0.16); border-top-color: var(--teal);
+  animation: spin 0.75s linear infinite; display: inline-block; flex: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.bd-empty { padding: 46px 16px; text-align: center; display: grid; gap: 6px; justify-items: center; }
+.bd-empty-icon { width: 54px; height: 54px; border-radius: 16px; background: var(--mist); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; color: var(--ink-3); }
+.bd-empty-icon svg { width: 26px; height: 26px; }
+.bd-empty strong { font-size: 16px; font-weight: 800; color: var(--navy); }
+.bd-empty p { font-size: 13.5px; color: var(--ink-3); line-height: 1.6; max-width: 460px; }
+.bd-error {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin: 4px 0 12px; padding: 12px 14px; border-radius: 12px;
+  background: #FDF1EF; border: 1px solid #F2C4BC; color: #A33322;
+  font-size: 13.5px; font-weight: 700; line-height: 1.55; overflow-wrap: anywhere;
+}
+.bd-error button {
+  height: 34px; padding: 0 12px; border-radius: 9px; border: 1.5px solid #E0B0A8; background: #fff;
+  font-size: 12.5px; font-weight: 800; color: #A33322; white-space: nowrap;
+}
+
+/* ============ Lock panel ============ */
+.lock-panel {
+  background: #fff; border: 1px dashed var(--line-strong); border-radius: 20px;
+  padding: 46px 24px 44px; text-align: center; display: grid; gap: 10px; justify-items: center;
+  box-shadow: var(--shadow-sm);
+}
+.lock-icon {
+  width: 68px; height: 68px; border-radius: 20px; background: var(--navy-050); border: 1px solid var(--line);
+  display: inline-flex; align-items: center; justify-content: center; color: var(--navy-700);
+}
+.lock-icon svg { width: 32px; height: 32px; }
+.lock-panel h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.025em; color: var(--navy); line-height: 1.4; overflow-wrap: anywhere; }
+.lock-panel p { font-size: 14px; color: var(--ink-2); line-height: 1.65; max-width: 520px; }
+.lock-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.lock-actions .btn { height: 46px; padding: 0 20px; font-size: 14.5px; }
+
+/* ============ Buttons ============ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 46px; padding: 0 20px; border-radius: 12px;
+  font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em;
+  border: 1.5px solid transparent; background: transparent; white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn-primary { background: var(--navy); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--navy-700); box-shadow: 0 10px 24px rgba(13, 32, 54, 0.22); }
+.btn-outline { background: #fff; color: var(--navy); border-color: var(--line-strong); }
+.btn-outline:hover:not(:disabled) { border-color: var(--navy); background: var(--mist); }
+.btn-danger { background: #fff; color: #A33322; border-color: #F2C4BC; }
+.btn-danger:hover:not(:disabled) { background: #FDF1EF; border-color: #E0B0A8; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+.btn .spinner { width: 16px; height: 16px; border-color: rgba(255, 255, 255, 0.35); border-top-color: #fff; }
+
+/* ============ Modals ============ */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 150;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(9, 22, 39, 0.56);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+}
+.modal-card {
+  width: 100%; max-width: 640px; max-height: calc(100vh - 40px); overflow-y: auto;
+  background: #fff; border-radius: 20px; padding: 24px 26px 22px;
+  box-shadow: 0 24px 64px rgba(9, 22, 39, 0.32);
+}
+.modal-card.modal-sm { max-width: 440px; }
+.modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.modal-head h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--navy); line-height: 1.4; overflow-wrap: anywhere; }
+.modal-sub { margin-top: 6px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+.modal-close {
+  flex: none; width: 38px; height: 38px; border-radius: 10px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink-2);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.modal-close:hover { background: var(--mist); color: var(--navy); }
+.modal-close svg { width: 18px; height: 18px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.modal-actions .btn { height: 46px; padding: 0 18px; font-size: 14.5px; }
+
+/* 상세 모달 */
+.detail-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
+.detail-title { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; color: var(--navy); line-height: 1.4; overflow-wrap: anywhere; }
+.detail-meta { margin-top: 10px; display: flex; align-items: center; gap: 6px 9px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.detail-author { font-weight: 800; color: var(--ink-2); }
+.detail-body { margin-top: 16px; font-size: 15.5px; line-height: 1.8; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.detail-attachments { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.detail-attachments[hidden] { display: none !important; }
+.att-head { font-size: 12.5px; font-weight: 800; letter-spacing: 0.03em; color: var(--ink-3); margin-bottom: 8px; }
+.att-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.att-thumb-link { display: block; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--mist); }
+.att-thumb-link:hover { border-color: var(--teal); }
+.att-thumb-link img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.att-file-link { display: flex; align-items: center; gap: 10px; padding: 9px 11px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--navy); min-width: 0; }
+.att-file-link:hover { border-color: var(--teal); background: var(--teal-050); }
+.att-file-badge { width: 40px; height: 40px; flex: none; border-radius: 9px; background: var(--navy-050); color: var(--navy-700); display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em; }
+.att-file-info { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.att-file-name { font-size: 13.5px; font-weight: 700; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.att-file-size { font-size: 12px; color: var(--ink-3); }
+
+/* ============ Forms ============ */
+.write-board-note {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: var(--mist); border: 1px solid var(--line);
+  font-size: 12.5px; font-weight: 700; color: var(--ink-2); line-height: 1.5;
+}
+.write-form { margin-top: 16px; display: grid; gap: 14px; }
+.field { display: grid; gap: 7px; }
+.field label { font-size: 14px; font-weight: 800; color: var(--navy); letter-spacing: -0.01em; }
+.field label small { font-size: 12.5px; font-weight: 600; color: var(--ink-3); margin-left: 2px; }
+.req { color: #C8402F; }
+.field input[type="text"], .field select, .field textarea {
+  width: 100%; padding: 0 15px; background: #fff; border: 1.5px solid var(--line-strong); border-radius: 12px;
+  font-size: 15.5px; font-weight: 500; color: var(--ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.field input[type="text"] { height: 48px; }
+.field select { height: 48px; padding: 0 12px; cursor: pointer; }
+.field textarea { padding: 12px 15px; min-height: 170px; resize: vertical; line-height: 1.65; }
+.field input::placeholder, .field textarea::placeholder { color: #9AAABD; font-weight: 500; }
+.field input:hover, .field select:hover, .field textarea:hover { border-color: #AEBFD0; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3.5px rgba(14, 138, 118, 0.15); }
+.field.invalid input, .field.invalid select, .field.invalid textarea { border-color: #C8402F; box-shadow: 0 0 0 3.5px rgba(200, 64, 47, 0.10); }
+.field-error { display: none; font-size: 13px; font-weight: 700; color: #B33626; }
+.field.invalid .field-error { display: block; }
+
+/* 첨부 박스 (무제한) */
+.attach-field { position: relative; }
+.field label.attach-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 50px; padding: 10px 16px; border-radius: 12px;
+  border: 1.5px dashed var(--line-strong); background: var(--mist);
+  color: var(--navy); font-size: 14.5px; font-weight: 800; cursor: pointer;
+  text-align: center; line-height: 1.4;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.field label.attach-btn:hover, .field label.attach-btn:focus-within { border-color: var(--teal); background: var(--teal-050); }
+.field label.attach-btn svg { width: 20px; height: 20px; color: var(--teal-dark); flex: none; }
+.field .attach-input {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; opacity: 0;
+}
+.attach-hint { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; flex-wrap: wrap; }
+.attach-count { flex: none; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.attach-limit-note { font-size: 11.5px; font-weight: 600; color: var(--ink-3); margin-left: 4px; }
+.attach-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.attach-list:empty { display: none; }
+.attach-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; min-width: 0; }
+.attach-thumb { width: 46px; height: 46px; flex: none; border-radius: 9px; overflow: hidden; background: var(--navy-050); }
+.attach-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.attach-fileicon { width: 46px; height: 46px; flex: none; border-radius: 9px; background: var(--navy-050); color: var(--navy-700); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; letter-spacing: 0.02em; }
+.attach-info { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.attach-name { font-size: 13.5px; font-weight: 700; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-size { font-size: 12px; color: var(--ink-3); }
+.attach-remove { width: 34px; height: 34px; flex: none; border-radius: 9px; border: 1px solid var(--line); background: #fff; color: var(--ink-2); font-size: 19px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.attach-remove:hover, .attach-remove:focus-visible { background: #FDF1EF; color: #B33626; border-color: #F2C4BC; }
+.attach-status { font-size: 13px; font-weight: 700; color: var(--teal-dark); line-height: 1.5; }
+.attach-error { font-size: 13px; font-weight: 700; color: #B33626; line-height: 1.55; padding: 10px 12px; background: #FDF1EF; border: 1px solid #F2C4BC; border-radius: 10px; }
+.attach-status[hidden], .attach-error[hidden] { display: none !important; }
+
+.form-error { font-size: 13.5px; font-weight: 700; color: #B33626; line-height: 1.6; padding: 11px 13px; background: #FDF1EF; border: 1px solid #F2C4BC; border-radius: 10px; overflow-wrap: anywhere; }
+.form-error[hidden] { display: none !important; }
+
+/* ============ Footer ============ */
+.bd-footer {
+  max-width: 1080px; margin: 0 auto; padding: 0 24px 40px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px;
+  font-size: 12.5px; color: var(--ink-3);
+}
+.bd-footer a { font-weight: 700; color: var(--ink-2); }
+.bd-footer a:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ============ Toast ============ */
+.toast {
+  position: fixed; left: 50%; bottom: 28px; z-index: 220;
+  max-width: calc(100vw - 32px); padding: 13px 20px; border-radius: 12px;
+  background: var(--navy); color: #fff; font-size: 14px; font-weight: 700; text-align: center;
+  box-shadow: 0 16px 40px rgba(13, 32, 54, 0.28);
+  opacity: 0; transform: translate(-50%, 14px); pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ============ Responsive ============ */
+@media (max-width: 720px) {
+  .bd-main { padding: 24px 16px 44px; }
+  .bd-hero h1 { font-size: 26px; }
+  .bd-header-inner { padding: 9px 14px; }
+  .brand-mark { width: 32px; height: 32px; }
+  .brand-name { font-size: 18px; }
+  .brand-sub { display: none; }
+  .bd-nav-link, .bd-logout { height: 34px; padding: 0 8px; font-size: 12.5px; }
+  .bd-tab { min-width: 62px; flex: 1 1 28%; height: 40px; font-size: 13.5px; padding: 0 8px; }
+  .bd-panel { padding: 16px 14px 18px; border-radius: 18px; }
+  .bd-status { padding: 13px 14px; }
+  .post-open { padding: 13px 13px 12px; }
+  .post-title { font-size: 15.5px; }
+  .modal-backdrop { padding: 0; align-items: flex-end; }
+  .modal-card { border-radius: 20px 20px 0 0; max-height: 92vh; padding: 20px 18px 20px; }
+  .modal-actions .btn { flex: 1; }
+  .detail-title { font-size: 19px; }
+  .lock-panel { padding: 36px 18px 34px; }
+  .lock-panel h2 { font-size: 18.5px; }
+  .toast { bottom: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+</style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KPSC">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<a class="skip-link" href="#bdMain">본문 바로가기</a>
+
+<!-- ================= Header ================= -->
+<header class="bd-header">
+  <div class="bd-header-inner">
+    <a class="brand" href="index.html" aria-label="KPSC 홈페이지로 이동">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="#0D2036"/>
+        <path d="M12 10v20" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M21.5 10l-7.5 10 8.5 10" stroke="#2CC5A8" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="29" cy="26" r="2.3" fill="#2CC5A8"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">KPSC</span>
+        <span class="brand-sub">Korea Partners Service Center</span>
+      </span>
+    </a>
+    <div class="bd-header-right">
+      <span class="bd-user" id="bdUser" hidden></span>
+      <span class="grade-chip" id="myGradeBadge" data-grade="비회원">비회원</span>
+      <a class="bd-nav-link" href="index.html">홈으로</a>
+      <a class="bd-nav-link" id="bdMyPageLink" href="mypage.html" hidden>마이페이지</a>
+      <a class="bd-nav-link bd-login-link" id="bdLoginLink" href="login.html?next=board.html">로그인</a>
+      <a class="bd-nav-link bd-admin-link" id="bdAdminLink" href="admin.html" hidden>관리자 콘솔</a>
+      <button type="button" class="bd-logout" id="bdLogoutBtn" hidden>로그아웃</button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= Main ================= -->
+<main class="bd-main" id="bdMain">
+  <div class="preview-bar" id="previewBar" role="status" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor"/></svg>
+    <div>
+      <strong>읽기 전용 미리보기 · 실제 게시글 아님</strong>
+      <p>지금 보시는 화면은 예시 데이터로 구성된 회원등급별 게시판 UI 미리보기입니다. 실제 게시글 조회·작성·삭제는 로그인 후 이용할 수 있습니다.</p>
+    </div>
+  </div>
+
+  <div class="bd-hero">
+    <p class="eyebrow">Member Board</p>
+    <h1>회원등급별 게시판</h1>
+    <p class="bd-sub">회원 등급에 따라 열람·작성할 수 있는 게시판이 달라집니다. 전체 게시판은 누구나 볼 수 있고, 일반·우수·VIP·관리자 게시판은 해당 등급 이상만 이용할 수 있습니다.</p>
+  </div>
+
+  <section class="bd-status" aria-label="내 회원 등급과 이용 가능 게시판">
+    <div class="bd-status-left">
+      <span class="bd-status-label">내 회원 등급</span>
+      <span class="grade-chip sm" id="statusGradeChip" data-grade="비회원">비회원</span>
+      <span class="bd-status-guide" id="gradeGuide">로그인하면 회원 등급에 맞는 게시판을 이용할 수 있습니다.</span>
+    </div>
+    <a class="bd-status-link" id="statusGradeLink" href="login.html?next=board.html">로그인 / 회원가입 신청 →</a>
+  </section>
+
+  <div class="bd-tabs-wrap">
+    <div class="bd-tabs" id="bdTabs" role="tablist" aria-label="회원등급별 게시판">
+      <button type="button" class="bd-tab" role="tab" data-tab="전체" aria-selected="true">전체 <span class="bd-lock" aria-hidden="true">🔒</span></button>
+      <button type="button" class="bd-tab" role="tab" data-tab="일반" aria-selected="false">일반 <span class="bd-lock" aria-hidden="true">🔒</span></button>
+      <button type="button" class="bd-tab" role="tab" data-tab="우수" aria-selected="false">우수 <span class="bd-lock" aria-hidden="true">🔒</span></button>
+      <button type="button" class="bd-tab" role="tab" data-tab="VIP" aria-selected="false">VIP <span class="bd-lock" aria-hidden="true">🔒</span></button>
+      <button type="button" class="bd-tab" role="tab" data-tab="관리자" aria-selected="false">관리자 <span class="bd-lock" aria-hidden="true">🔒</span></button>
+    </div>
+    <p class="bd-tabs-note">🔒 표시된 게시판은 내 등급보다 높아 잠겨 있습니다.</p>
+  </div>
+
+  <!-- 게시글 목록 -->
+  <section class="bd-panel" id="boardPanel" aria-label="게시글 목록">
+    <div class="bd-toolbar">
+      <div class="bd-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg>
+        <input type="search" id="postSearch" placeholder="제목·내용·작성자 검색" aria-label="게시글 검색" autocomplete="off">
+      </div>
+      <span class="bd-count" id="listSummary"></span>
+      <button type="button" class="bd-write-btn" id="writeBtn">✏️ 글쓰기</button>
+      <p class="bd-write-hint" id="writeHint" hidden></p>
+    </div>
+
+    <div class="bd-error" id="listError" role="alert" hidden>
+      <span id="listErrorText"></span>
+      <button type="button" id="listRetryBtn">다시 시도</button>
+    </div>
+
+    <div class="bd-loading" id="listLoading" role="status" hidden><span class="spinner" aria-hidden="true"></span>게시글을 불러오고 있습니다…</div>
+
+    <ul class="post-list" id="postList" aria-live="polite"></ul>
+
+    <div class="bd-empty" id="postEmpty" hidden>
+      <span class="bd-empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+      </span>
+      <strong id="postEmptyTitle">아직 등록된 게시글이 없습니다</strong>
+      <p id="postEmptyText">첫 게시글을 남겨 보세요.</p>
+    </div>
+  </section>
+
+  <!-- 잠금 안내 -->
+  <section class="lock-panel" id="lockPanel" aria-live="polite" hidden>
+    <span class="lock-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.2" r="1.1" fill="currentColor" stroke="none"/></svg>
+    </span>
+    <h2 id="lockTitle">이 게시판은 회원 이상만 열람·작성할 수 있어요</h2>
+    <p id="lockDesc"></p>
+    <div class="lock-actions" id="lockActions"></div>
+  </section>
+</main>
+
+<footer class="bd-footer">
+  <span>© 2026 KPSC (Korea Partners Service Center) · helplus.kr</span>
+  <span><a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보 처리방침</a> · <a href="index.html">홈페이지</a></span>
+</footer>
+
+<!-- ================= 게시글 상세 모달 ================= -->
+<div class="modal-backdrop" id="postModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="detail-badges">
+          <span class="cat-badge" id="postModalCat">자유</span>
+          <span class="board-pill" id="postModalBoard">전체 게시판</span>
+        </div>
+        <h2 class="detail-title" id="postModalTitle"></h2>
+        <div class="detail-meta">
+          <span class="detail-author" id="postModalAuthor"></span>
+          <span class="grade-chip sm" id="postModalGrade" data-grade="일반">일반</span>
+          <span id="postModalDate"></span>
+        </div>
+      </div>
+      <button type="button" class="modal-close" id="postModalClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="detail-body" id="postModalBody"></div>
+    <div class="detail-attachments" id="postModalAttachments" hidden></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-danger" id="postDeleteBtn" hidden>삭제</button>
+      <button type="button" class="btn btn-outline" id="postCloseBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 글쓰기 모달 ================= -->
+<div class="modal-backdrop" id="writeModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="writeModalTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="writeModalTitle">글쓰기</h2>
+        <p class="modal-sub">선택한 게시판의 등급 이상 회원만 글을 등록할 수 있습니다.</p>
+        <div class="write-board-note"><span>게시판</span><span class="board-pill" id="writeBoardLabel">전체</span><span id="writeBoardDesc"></span></div>
+      </div>
+      <button type="button" class="modal-close" id="writeModalClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form class="write-form" id="writeForm" novalidate>
+      <div class="field">
+        <label for="wfCategory">카테고리</label>
+        <select id="wfCategory">
+          <option value="자유">자유</option>
+          <option value="정보">정보</option>
+          <option value="질문">질문</option>
+          <option value="공지">공지</option>
+        </select>
+      </div>
+      <div class="field" id="fieldTitle">
+        <label for="wfTitle">제목 <span class="req">*</span></label>
+        <input id="wfTitle" type="text" maxlength="120" placeholder="제목을 입력해 주세요" autocomplete="off">
+        <span class="field-error">제목을 입력해 주세요.</span>
+      </div>
+      <div class="field" id="fieldBody">
+        <label for="wfBody">내용 <span class="req">*</span></label>
+        <textarea id="wfBody" maxlength="5000" placeholder="내용을 입력해 주세요"></textarea>
+        <span class="field-error">내용을 입력해 주세요.</span>
+      </div>
+      <div class="field attach-field" id="writeAttachField">
+        <label>사진 · 파일 첨부 <small>(선택 · 개수·용량 제한 없음<span class="attach-limit-note">무료 서버 기준 파일당 최대 50MB</span>)</small></label>
+        <input type="file" class="attach-input" id="writeFiles" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.txt,.zip">
+        <label class="attach-btn" for="writeFiles">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
+          <span>사진 찍기 · 사진첩 · 파일 선택</span>
+        </label>
+        <div class="attach-hint"><span>휴대폰 사진첩·카메라·파일에서 바로 고를 수 있어요.</span><span class="attach-count" data-attach-count>첨부 0개</span></div>
+        <ul class="attach-list" data-attach-list aria-live="polite"></ul>
+        <p class="attach-status" data-attach-status role="status" hidden></p>
+        <p class="attach-error" data-attach-error role="alert" hidden></p>
+      </div>
+      <p class="form-error" id="writeFormError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="writeCancelBtn">취소</button>
+        <button type="submit" class="btn btn-primary" id="writeSubmitBtn">등록하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= 삭제 확인 모달 ================= -->
+<div class="modal-backdrop" id="confirmModal" hidden>
+  <div class="modal-card modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 class="detail-title" id="confirmTitle" style="font-size:19px">게시글을 삭제하시겠습니까?</h2>
+    <p class="modal-sub" id="confirmText"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" id="confirmCancel">취소</button>
+      <button type="button" class="btn btn-danger" id="confirmOk">삭제</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="kpsc-config.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var SESSION_KEY = "kpsc_admin_session";
+  var MEMBER_GRADES = ["일반", "우수", "VIP", "관리자"];
+  var TABS = ["전체", "일반", "우수", "VIP", "관리자"];
+  var GRADE_RANK = { "전체": 0, "일반": 1, "우수": 2, "VIP": 3, "관리자": 4 };
+  var CATEGORIES = ["자유", "정보", "질문", "공지"];
+  var ATTACH_ACCEPT = "image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.txt,.zip";
+  var ATTACH_TOO_LARGE_MSG = "무료 서버 기본 상한(파일당 50MB)을 초과했습니다";
+  var GRADE_GUIDE = {
+    "일반": "전체·일반 게시판을 이용할 수 있습니다.",
+    "우수": "전체·일반·우수 게시판을 이용할 수 있습니다.",
+    "VIP": "관리자 게시판을 제외한 모든 게시판을 이용할 수 있습니다.",
+    "관리자": "모든 등급 게시판을 열람·관리할 수 있습니다."
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  var cfg = window.KPSC_BACKEND || {};
+  var base = String(cfg.supabaseUrl || "").replace(/\/+$/, "");
+  var anonKey = String(cfg.supabaseAnonKey || "");
+  var backendReady = cfg.enabled === true && cfg.provider === "supabase" && /^https?:\/\//i.test(base) && anonKey.length > 0;
+  var ADMIN_EMAILS = (Array.isArray(cfg.adminEmails) ? cfg.adminEmails : [])
+    .map(function (e) { return String(e || "").trim().toLowerCase(); })
+    .filter(Boolean);
+  function isAdminEmail(email) {
+    return ADMIN_EMAILS.indexOf(String(email || "").trim().toLowerCase()) !== -1;
+  }
+
+  var state = {
+    token: "", email: "", name: "", admin: false,
+    grade: "",            /* "" 이면 비회원 */
+    tab: "전체",
+    search: "",
+    posts: [],            /* 현재 탭에 불러온 게시글 */
+    loadedTab: "",
+    loading: false,
+    preview: false,
+    busy: false,
+    activePostId: null,
+    confirmAction: null
+  };
+
+  /* ---------- 미리보기(예시) 데이터 ---------- */
+  var PREVIEW_POSTS = [
+    { id: "demo-1", min_grade: "전체", category: "공지", title: "KPSC 회원등급별 게시판이 열렸습니다",
+      body: "회원 등급별로 열람하고 글을 작성할 수 있는 게시판이 새로 열렸습니다.\n\n· 전체 게시판 — 누구나 열람 (글쓰기는 승인된 회원 이상)\n· 일반 게시판 — 일반 회원 이상\n· 우수 게시판 — 우수 회원 이상\n· VIP 게시판 — VIP 회원 이상\n· 관리자 게시판 — 관리자 전용\n\n게시글에는 사진과 파일을 개수·용량 제한 없이 첨부할 수 있습니다. (무료 서버 기준 파일당 최대 50MB)",
+      author_name: "KPSC 관리자", author_email: "kpsclg01024067432@gmail.com", author_grade: "관리자",
+      attachments: [], created_at: "2027-01-01T10:10:00+09:00" },
+    { id: "demo-2", min_grade: "전체", category: "정보", title: "푸꾸옥 여행 준비물 체크리스트 공유",
+      body: "푸꾸옥 가족여행 준비하면서 정리한 체크리스트입니다.\n\n1. 여권 사본 1부\n2. 유심 또는 로밍\n3. 상비약 (해열제·소화제)\n4. 얇은 긴팔 (실내 냉방 대비)\n\n첨부한 사진도 참고해 주세요.",
+      author_name: "예시 회원 B", author_email: "member-b@example.com", author_grade: "우수",
+      attachments: [
+        { name: "푸꾸옥 여행 사진 (예시).png", url: "https://helplus.kr/travel.png", path: "demo/travel.png", size: 1714558, type: "image/png" },
+        { name: "운영 안내 이미지 (예시).png", url: "https://helplus.kr/ops.png", path: "demo/ops.png", size: 1009669, type: "image/png" },
+        { name: "게시판 이용 안내 (예시).md", url: "https://helplus.kr/README.md", path: "demo/README.md", size: 294, type: "text/markdown" }
+      ], created_at: "2026-12-31T17:40:00+09:00" },
+    { id: "demo-3", min_grade: "전체", category: "질문", title: "공항 픽업은 어떻게 신청하나요?",
+      body: "다음 주에 다낭으로 가는데 공항 픽업 신청 방법이 궁금합니다.",
+      author_name: "예시 회원 A", author_email: "member-a@example.com", author_grade: "일반",
+      attachments: [], created_at: "2026-12-30T14:05:00+09:00" },
+    { id: "demo-4", min_grade: "일반", category: "자유", title: "일반 회원 게시판 — 인사 남겨요",
+      body: "가입 승인 받고 첫 글 남깁니다. 잘 부탁드립니다!",
+      author_name: "예시 회원 A", author_email: "member-a@example.com", author_grade: "일반",
+      attachments: [], created_at: "2026-12-31T11:20:00+09:00" },
+    { id: "demo-5", min_grade: "일반", category: "정보", title: "설 연휴 운영 일정 참고하세요",
+      body: "설 연휴 기간 상담 업무가 중단됩니다. 자세한 내용은 홈페이지 공지사항을 확인해 주세요.",
+      author_name: "KPSC 관리자", author_email: "kpsclg01024067432@gmail.com", author_grade: "관리자",
+      attachments: [], created_at: "2026-12-30T09:30:00+09:00" },
+    { id: "demo-6", min_grade: "우수", category: "정보", title: "우수 회원 전용 — 겨울 여행 할인 정보",
+      body: "우수 회원 이상 공개 게시판입니다.\n\n· 동계 성수기 전 숙소 예약 할인\n· 가족 단위 여행 일정표 양식\n\n필요하신 분은 댓글 대신 새 글로 문의해 주세요.",
+      author_name: "예시 회원 B", author_email: "member-b@example.com", author_grade: "우수",
+      attachments: [], created_at: "2026-12-29T16:45:00+09:00" },
+    { id: "demo-7", min_grade: "VIP", category: "공지", title: "VIP 회원 전용 — 프라이빗 상담 안내",
+      body: "VIP 회원 전용 게시판입니다.\n\n전담 상담 일정과 우선 예약 안내를 이곳에 공지드립니다.",
+      author_name: "KPSC 관리자", author_email: "kpsclg01024067432@gmail.com", author_grade: "관리자",
+      attachments: [], created_at: "2026-12-28T10:00:00+09:00" },
+    { id: "demo-8", min_grade: "관리자", category: "공지", title: "관리자 게시판 — 운영 메모 (예시)",
+      body: "관리자 전용 게시판입니다. 승인 대기 회원과 문의 현황을 이곳에서 공유합니다.",
+      author_name: "KPSC 관리자", author_email: "kpsclg01024067432@gmail.com", author_grade: "관리자",
+      attachments: [], created_at: "2026-12-27T09:15:00+09:00" }
+  ];
+
+  var els = {
+    previewBar: $("previewBar"),
+    bdUser: $("bdUser"), myGradeBadge: $("myGradeBadge"),
+    bdMyPageLink: $("bdMyPageLink"), bdLoginLink: $("bdLoginLink"),
+    bdAdminLink: $("bdAdminLink"), bdLogoutBtn: $("bdLogoutBtn"),
+    statusGradeChip: $("statusGradeChip"), gradeGuide: $("gradeGuide"), statusGradeLink: $("statusGradeLink"),
+    tabs: $("bdTabs"),
+    boardPanel: $("boardPanel"), lockPanel: $("lockPanel"),
+    postSearch: $("postSearch"), listSummary: $("listSummary"),
+    writeBtn: $("writeBtn"), writeHint: $("writeHint"),
+    listError: $("listError"), listErrorText: $("listErrorText"), listRetryBtn: $("listRetryBtn"),
+    listLoading: $("listLoading"), postList: $("postList"), postEmpty: $("postEmpty"),
+    postEmptyTitle: $("postEmptyTitle"), postEmptyText: $("postEmptyText"),
+    lockTitle: $("lockTitle"), lockDesc: $("lockDesc"), lockActions: $("lockActions"),
+    postModal: $("postModal"), postModalClose: $("postModalClose"), postCloseBtn: $("postCloseBtn"),
+    postModalCat: $("postModalCat"), postModalBoard: $("postModalBoard"), postModalTitle: $("postModalTitle"),
+    postModalAuthor: $("postModalAuthor"), postModalGrade: $("postModalGrade"), postModalDate: $("postModalDate"),
+    postModalBody: $("postModalBody"), postModalAttachments: $("postModalAttachments"), postDeleteBtn: $("postDeleteBtn"),
+    writeModal: $("writeModal"), writeModalClose: $("writeModalClose"), writeForm: $("writeForm"),
+    writeBoardLabel: $("writeBoardLabel"), writeBoardDesc: $("writeBoardDesc"),
+    wfCategory: $("wfCategory"), wfTitle: $("wfTitle"), wfBody: $("wfBody"),
+    fieldTitle: $("fieldTitle"), fieldBody: $("fieldBody"),
+    writeAttachField: $("writeAttachField"), writeFiles: $("writeFiles"),
+    writeFormError: $("writeFormError"), writeCancelBtn: $("writeCancelBtn"), writeSubmitBtn: $("writeSubmitBtn"),
+    confirmModal: $("confirmModal"), confirmTitle: $("confirmTitle"), confirmText: $("confirmText"),
+    confirmCancel: $("confirmCancel"), confirmOk: $("confirmOk"),
+    toast: $("toast")
+  };
+
+  /* ---------- 공통 helpers ---------- */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function clear(node) { while (node && node.firstChild) node.removeChild(node.firstChild); }
+  var toastTimer = null;
+  function toast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { els.toast.classList.remove("show"); }, 3400);
+  }
+  function normalizeGrade(g) {
+    var v = String(g || "").trim();
+    return MEMBER_GRADES.indexOf(v) !== -1 ? v : "";
+  }
+  function gradeLabel() { return state.grade || "비회원"; }
+  function myRank() { return GRADE_RANK[state.grade] || 0; }
+  function tabRank(tab) { return GRADE_RANK[tab] || 0; }
+  function isTabLocked(tab) { return myRank() < tabRank(tab); }
+
+  function formatFileSize(bytes) {
+    var n = Number(bytes) || 0;
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+    return (n / (1024 * 1024)).toFixed(n < 10485760 ? 1 : 0) + " MB";
+  }
+  function attachExt(name) {
+    var s = String(name || "").trim();
+    var i = s.lastIndexOf(".");
+    if (i <= 0 || i === s.length - 1) return "";
+    return s.slice(i + 1).toLowerCase();
+  }
+  /* 스토리지 경로용: ASCII 안전 문자만 남김 (원본 파일명은 name 에 UTF-8 그대로 보존) */
+  function attachSafeName(name) {
+    var s = String(name || "");
+    var ext = attachExt(s).replace(/[^a-z0-9]/g, "").slice(0, 10);
+    var baseName = ext ? s.slice(0, s.length - ext.length - 1) : s;
+    baseName = baseName.replace(/[^A-Za-z0-9._-]+/g, "_").replace(/_+/g, "_").replace(/^[._-]+|[._-]+$/g, "");
+    if (!baseName) baseName = "file";
+    baseName = baseName.slice(0, 60);
+    return baseName + (ext ? "." + ext : "");
+  }
+  function attachmentIsImage(a) {
+    if (!a) return false;
+    if (/^image\//i.test(String(a.type || ""))) return true;
+    return /\.(png|jpe?g|gif|webp|bmp|avif|heic|heif)(\?|#|$)/i.test(String(a.url || ""));
+  }
+  function safeAttachmentUrl(url) {
+    var u = String(url || "").trim();
+    return /^https?:\/\//i.test(u) ? u : "";
+  }
+  function normalizeAttachments(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    list.forEach(function (a) {
+      if (!a || typeof a !== "object") return;
+      var url = safeAttachmentUrl(a.url);
+      if (!url) return;
+      out.push({
+        name: String(a.name || "첨부파일"),
+        url: url,
+        path: String(a.path || ""),
+        size: Number(a.size) || 0,
+        type: String(a.type || "")
+      });
+    });
+    return out;
+  }
+  function normalizePost(r) {
+    r = r || {};
+    return {
+      id: r.id,
+      min_grade: TABS.indexOf(String(r.min_grade)) !== -1 ? String(r.min_grade) : "전체",
+      category: CATEGORIES.indexOf(String(r.category)) !== -1 ? String(r.category) : "자유",
+      title: String(r.title || ""),
+      body: String(r.body || ""),
+      author_name: String(r.author_name || "회원"),
+      author_email: String(r.author_email || ""),
+      author_grade: normalizeGrade(r.author_grade) || "일반",
+      attachments: normalizeAttachments(r.attachments),
+      published: r.published !== false,
+      created_at: r.created_at || null
+    };
+  }
+  var dtf = null;
+  try {
+    dtf = new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    });
+  } catch (e) { dtf = null; }
+  function formatDateTime(iso) {
+    var d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return String(iso || "").slice(0, 16).replace("T", " ");
+    if (!dtf) return d.toISOString().slice(0, 16).replace("T", " ");
+    var parts = {};
+    dtf.formatToParts(d).forEach(function (p) { parts[p.type] = p.value; });
+    return parts.year + "-" + parts.month + "-" + parts.day + " " + parts.hour + ":" + parts.minute;
+  }
+  function errMessage(err) {
+    return (err && err.message) ? String(err.message) : "알 수 없는 오류";
+  }
+
+  /* ---------- 첨부 표시 (상세 모달) ---------- */
+  function renderAttachmentsInto(container, list, opts) {
+    if (!container) return;
+    opts = opts || {};
+    var items = normalizeAttachments(list);
+    clear(container);
+    if (!items.length) { container.hidden = true; return; }
+    container.hidden = false;
+    var head = el("div", "att-head", (opts.head || "첨부") + " (" + items.length + ")");
+    container.appendChild(head);
+    var images = items.filter(attachmentIsImage);
+    var files = items.filter(function (a) { return !attachmentIsImage(a); });
+    if (images.length) {
+      var grid = el("div", "att-grid");
+      images.forEach(function (a) {
+        var link = document.createElement("a");
+        link.className = "att-thumb-link";
+        link.href = a.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.title = a.name;
+        link.setAttribute("aria-label", a.name + " 원본 보기");
+        var img = document.createElement("img");
+        img.src = a.url;
+        img.alt = a.name;
+        img.loading = "lazy";
+        link.appendChild(img);
+        grid.appendChild(link);
+      });
+      container.appendChild(grid);
+    }
+    files.forEach(function (a) {
+      var link = document.createElement("a");
+      link.className = "att-file-link";
+      link.href = a.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      var badge = el("span", "att-file-badge");
+      badge.textContent = (attachExt(a.name) || "file").slice(0, 4).toUpperCase();
+      var info = el("span", "att-file-info");
+      info.appendChild(el("span", "att-file-name", a.name));
+      info.appendChild(el("span", "att-file-size", formatFileSize(a.size) + " · 새 탭에서 열기"));
+      link.appendChild(badge);
+      link.appendChild(info);
+      container.appendChild(link);
+    });
+  }
+
+  /* ---------- 모달 공통 ---------- */
+  var modalStack = [];
+  function openModal(node) {
+    modalStack.push(document.activeElement);
+    node.hidden = false;
+    node.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+  function closeModal(node) {
+    node.hidden = true;
+    node.setAttribute("aria-hidden", "true");
+    if (!document.querySelector(".modal-backdrop:not([hidden])")) document.body.style.overflow = "";
+    var prev = modalStack.pop();
+    if (prev && prev.focus) { try { prev.focus(); } catch (e) {} }
+  }
+
+  /* =====================================================================
+     세션 · 회원 등급
+     ===================================================================== */
+  function readSession() {
+    var stores = [window.localStorage, window.sessionStorage];
+    for (var i = 0; i < stores.length; i++) {
+      try {
+        var raw = stores[i].getItem(SESSION_KEY);
+        if (!raw) continue;
+        var s = JSON.parse(raw);
+        if (!s || !s.access_token) continue;
+        return s;
+      } catch (e) {}
+    }
+    return null;
+  }
+  function clearSession() {
+    try { window.localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    try { window.sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+  function updateStoredSessionGrade(accessToken, grade) {
+    if (!accessToken || !grade) return;
+    [window.localStorage, window.sessionStorage].forEach(function (store) {
+      try {
+        var raw = store.getItem(SESSION_KEY);
+        if (!raw) return;
+        var s = JSON.parse(raw);
+        if (!s || s.access_token !== accessToken) return;
+        if (s.grade === grade) return;
+        s.grade = grade;
+        store.setItem(SESSION_KEY, JSON.stringify(s));
+      } catch (e) {}
+    });
+  }
+
+  function setGradeBadge(node, grade) {
+    if (!node) return;
+    var g = grade || "비회원";
+    node.textContent = g;
+    node.setAttribute("data-grade", g);
+  }
+
+  function renderIdentity() {
+    var loggedIn = !!(state.token && state.email) && !state.preview;
+    setGradeBadge(els.myGradeBadge, gradeLabel());
+    setGradeBadge(els.statusGradeChip, gradeLabel());
+
+    if (els.bdUser) {
+      if (loggedIn) { els.bdUser.textContent = (state.name || (state.admin ? "관리자" : state.email.split("@")[0])) + "님"; els.bdUser.hidden = false; }
+      else { els.bdUser.textContent = ""; els.bdUser.hidden = true; }
+    }
+    if (els.bdMyPageLink) els.bdMyPageLink.hidden = !loggedIn;
+    if (els.bdLoginLink) els.bdLoginLink.hidden = loggedIn || state.preview;
+    if (els.bdAdminLink) els.bdAdminLink.hidden = !(state.admin && !state.preview);
+    if (els.bdLogoutBtn) els.bdLogoutBtn.hidden = !loggedIn;
+
+    if (els.gradeGuide) {
+      if (state.preview) {
+        els.gradeGuide.textContent = "미리보기 등급: " + gradeLabel() + " — " + (GRADE_GUIDE[state.grade] || "로그인하면 등급에 맞는 게시판을 이용할 수 있습니다.");
+        els.statusGradeLink.hidden = true;
+      } else if (state.admin) {
+        els.gradeGuide.textContent = "대표 관리자 계정입니다. 모든 등급 게시판을 열람·관리할 수 있습니다.";
+        els.statusGradeLink.hidden = true;
+      } else if (state.grade) {
+        els.gradeGuide.textContent = GRADE_GUIDE[state.grade] || "";
+        els.statusGradeLink.textContent = "마이페이지에서 내 정보 보기 →";
+        els.statusGradeLink.href = "mypage.html";
+        els.statusGradeLink.hidden = false;
+      } else {
+        els.gradeGuide.textContent = "로그인하면 회원 등급에 맞는 게시판을 이용할 수 있습니다.";
+        els.statusGradeLink.textContent = "로그인 / 회원가입 신청 →";
+        els.statusGradeLink.href = "login.html?next=board.html";
+        els.statusGradeLink.hidden = false;
+      }
+    }
+  }
+
+  /* =====================================================================
+     탭 · 잠금 안내
+     ===================================================================== */
+  function renderTabs() {
+    Array.prototype.forEach.call(els.tabs.querySelectorAll(".bd-tab"), function (btn) {
+      var tab = btn.getAttribute("data-tab");
+      var locked = isTabLocked(tab);
+      btn.classList.toggle("is-locked", locked);
+      btn.setAttribute("aria-selected", btn.getAttribute("data-tab") === state.tab ? "true" : "false");
+      btn.setAttribute("aria-label", tab + " 게시판" + (locked ? " (잠김 — " + tab + " 등급 이상)" : ""));
+    });
+  }
+
+  function renderLockPanel(tab) {
+    var isAdminBoard = tab === "관리자";
+    els.lockTitle.textContent = isAdminBoard
+      ? "이 게시판은 관리자만 열람·작성할 수 있어요"
+      : "이 게시판은 " + tab + " 회원 이상만 열람·작성할 수 있어요";
+    clear(els.lockActions);
+
+    if (!state.grade) {
+      els.lockDesc.textContent = "현재는 비회원 상태입니다. 로그인하거나 회원가입 신청 후 관리자 승인을 받으면 등급에 맞는 게시판을 이용할 수 있습니다.";
+      var login = el("a", "btn btn-primary", "로그인");
+      login.href = "login.html?next=board.html";
+      var signup = el("a", "btn btn-outline", "회원가입 신청");
+      signup.href = "login.html?mode=signup";
+      els.lockActions.appendChild(login);
+      els.lockActions.appendChild(signup);
+      if (state.preview) {
+        els.lockDesc.textContent = "미리보기(비회원) 상태입니다. 로그인하면 등급에 맞는 게시판을 이용할 수 있습니다.";
+        login.href = "#"; signup.href = "#";
+        login.addEventListener("click", function (e) { e.preventDefault(); toast("미리보기에서는 로그인 페이지로 이동하지 않습니다."); });
+        signup.addEventListener("click", function (e) { e.preventDefault(); toast("미리보기에서는 로그인 페이지로 이동하지 않습니다."); });
+      }
+    } else {
+      els.lockDesc.textContent = "현재 내 등급은 ‘" + gradeLabel() + "’입니다. 이 게시판을 이용하려면 " + (isAdminBoard ? "관리자" : tab + " 회원 이상") + " 등급이 필요합니다. 등급 조정이 필요하면 관리자에게 문의해 주세요.";
+      var ask = el("a", "btn btn-outline", "관리자에게 등업 문의");
+      ask.href = "index.html#inquiry";
+      els.lockActions.appendChild(ask);
+      if (state.preview) {
+        ask.href = "#";
+        ask.addEventListener("click", function (e) { e.preventDefault(); toast("미리보기에서는 문의 페이지로 이동하지 않습니다."); });
+      }
+      var mypage = el("a", "btn btn-primary", "마이페이지");
+      mypage.href = "mypage.html";
+      els.lockActions.appendChild(mypage);
+    }
+  }
+
+  function selectTab(tab, opts) {
+    opts = opts || {};
+    if (TABS.indexOf(tab) === -1) tab = "전체";
+    state.tab = tab;
+    renderTabs();
+    if (isTabLocked(tab)) {
+      els.boardPanel.hidden = true;
+      els.lockPanel.hidden = false;
+      renderLockPanel(tab);
+      return;
+    }
+    els.lockPanel.hidden = true;
+    els.boardPanel.hidden = false;
+    renderWriteControl();
+    if (opts.force || state.loadedTab !== tab) loadPosts();
+    else renderPosts();
+  }
+
+  /* =====================================================================
+     글쓰기 버튼 상태
+     ===================================================================== */
+  function canWriteHere() {
+    return myRank() >= 1 && myRank() >= tabRank(state.tab);
+  }
+  function renderWriteControl() {
+    var ok = canWriteHere();
+    els.writeBtn.disabled = !ok;
+    if (ok) {
+      els.writeBtn.title = "";
+      els.writeHint.hidden = true;
+      els.writeHint.textContent = "";
+      return;
+    }
+    var msg;
+    if (!state.grade) msg = "글쓰기는 승인된 회원부터 가능합니다. 로그인 후 이용해 주세요.";
+    else msg = "현재 등급(" + gradeLabel() + ")으로는 이 게시판에 글을 쓸 수 없습니다.";
+    els.writeBtn.title = msg;
+    els.writeHint.textContent = msg;
+    els.writeHint.hidden = false;
+  }
+
+  /* =====================================================================
+     게시글 목록
+     ===================================================================== */
+  function authHeader() {
+    /* 승인된 회원은 자신의 토큰으로 요청해야 RLS 가 등급에 맞는 글을 내려줍니다. */
+    return "Bearer " + (state.token || anonKey);
+  }
+  function loadPosts() {
+    var tab = state.tab;
+    state.loading = true;
+    state.loadedTab = tab;
+    els.listError.hidden = true;
+    els.postEmpty.hidden = true;
+    els.listLoading.hidden = false;
+    els.postList.hidden = true;
+
+    var done = function (posts, err) {
+      state.loading = false;
+      els.listLoading.hidden = true;
+      els.postList.hidden = false;
+      if (err) {
+        els.listErrorText.textContent = err;
+        els.listError.hidden = false;
+        state.posts = [];
+        renderPosts();
+        return;
+      }
+      state.posts = posts;
+      renderPosts();
+    };
+
+    if (state.preview) {
+      var demo = PREVIEW_POSTS.filter(function (p) { return p.min_grade === tab; }).map(normalizePost);
+      setTimeout(function () { done(demo, null); }, 80);
+      return;
+    }
+    if (!backendReady) { done([], "게시판 서버 설정을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요."); return; }
+
+    var url = base + "/rest/v1/grade_boards?select=*&published=eq.true&min_grade=eq." +
+      encodeURIComponent(tab) + "&order=created_at.desc,id.desc";
+    fetch(url, {
+      method: "GET",
+      headers: { apikey: anonKey, Authorization: authHeader(), Accept: "application/json" }
+    }).then(function (r) {
+      if (!r.ok) {
+        return r.text().catch(function () { return ""; }).then(function (t) {
+          var m = "";
+          try { var j = JSON.parse(t); m = j.message || j.hint || ""; } catch (e) {}
+          throw new Error(m || ("HTTP " + r.status));
+        });
+      }
+      return r.json();
+    }).then(function (rows) {
+      if (state.tab !== tab) return; /* 탭이 바뀐 뒤 도착한 응답은 버림 */
+      done(Array.isArray(rows) ? rows.map(normalizePost) : [], null);
+    }).catch(function (err) {
+      if (state.tab !== tab) return;
+      done([], "게시글을 불러오지 못했습니다: " + errMessage(err) + " — 잠시 후 다시 시도해 주세요.");
+    });
+  }
+
+  function filteredPosts() {
+    var q = state.search.trim().toLowerCase();
+    if (!q) return state.posts;
+    return state.posts.filter(function (p) {
+      return (p.title + " " + p.body + " " + p.author_name + " " + p.category).toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
+  function renderPosts() {
+    var list = filteredPosts();
+    clear(els.postList);
+    els.listSummary.textContent = state.posts.length + "개 중 " + list.length + "개 표시";
+
+    if (!list.length) {
+      els.postEmpty.hidden = false;
+      if (state.posts.length) {
+        els.postEmptyTitle.textContent = "검색 결과가 없습니다";
+        els.postEmptyText.textContent = "다른 검색어로 다시 찾아보세요.";
+      } else {
+        els.postEmptyTitle.textContent = "아직 등록된 게시글이 없습니다";
+        els.postEmptyText.textContent = canWriteHere()
+          ? "첫 게시글을 남겨 보세요. 사진과 파일도 자유롭게 첨부할 수 있습니다."
+          : (state.grade ? "이 게시판에 쓸 수 있는 등급이 되면 첫 글을 남길 수 있습니다." : "승인된 회원이 되면 글을 작성할 수 있습니다.");
+      }
+      return;
+    }
+    els.postEmpty.hidden = true;
+
+    list.forEach(function (p) {
+      var li = el("li", "post-card");
+      li.setAttribute("data-id", String(p.id));
+      var btn = el("button", "post-open");
+      btn.type = "button";
+      btn.setAttribute("aria-label", p.title + " — " + p.author_name + " · " + p.category + " 상세 보기");
+
+      var top = el("div", "post-top");
+      var cat = el("span", "cat-badge", p.category);
+      cat.setAttribute("data-cat", p.category);
+      top.appendChild(cat);
+      var board = el("span", "board-pill", p.min_grade + " 게시판");
+      top.appendChild(board);
+      if (p.attachments.length) {
+        top.appendChild(el("span", "att-badge", "📎 " + p.attachments.length));
+      }
+      btn.appendChild(top);
+
+      btn.appendChild(el("h3", "post-title", p.title));
+
+      var meta = el("div", "post-meta");
+      meta.appendChild(el("span", "post-author", p.author_name));
+      var g = el("span", "grade-chip sm", p.author_grade);
+      g.setAttribute("data-grade", p.author_grade);
+      meta.appendChild(g);
+      meta.appendChild(el("span", "post-date", formatDateTime(p.created_at)));
+      btn.appendChild(meta);
+
+      btn.addEventListener("click", function () { openPost(p); });
+      li.appendChild(btn);
+      els.postList.appendChild(li);
+    });
+  }
+
+  /* =====================================================================
+     게시글 상세 · 삭제
+     ===================================================================== */
+  function canDeletePost(p) {
+    if (state.admin && !state.preview) return true;
+    if (state.preview) return state.admin;
+    if (!state.email || !p.author_email) return false;
+    return state.email.trim().toLowerCase() === p.author_email.trim().toLowerCase();
+  }
+
+  function openPost(p) {
+    state.activePostId = p.id;
+    els.postModalCat.textContent = p.category;
+    els.postModalCat.setAttribute("data-cat", p.category);
+    els.postModalBoard.textContent = p.min_grade + " 게시판";
+    els.postModalTitle.textContent = p.title;
+    els.postModalAuthor.textContent = p.author_name;
+    setGradeBadge(els.postModalGrade, p.author_grade);
+    els.postModalDate.textContent = formatDateTime(p.created_at);
+    els.postModalBody.textContent = p.body;
+    renderAttachmentsInto(els.postModalAttachments, p.attachments, { head: "첨부 사진 · 파일" });
+    var del = canDeletePost(p);
+    els.postDeleteBtn.hidden = !del;
+    els.postDeleteBtn.disabled = state.preview;
+    els.postDeleteBtn.title = state.preview ? "미리보기에서는 삭제할 수 없습니다." : "";
+    openModal(els.postModal);
+    try { els.postModalClose.focus(); } catch (e) {}
+  }
+
+  function askConfirm(title, text, okLabel, onOk) {
+    els.confirmTitle.textContent = title;
+    els.confirmText.textContent = text;
+    els.confirmOk.textContent = okLabel || "삭제";
+    state.confirmAction = onOk;
+    openModal(els.confirmModal);
+    try { els.confirmCancel.focus(); } catch (e) {}
+  }
+
+  function deleteActivePost() {
+    var id = state.activePostId;
+    if (id === null || state.preview || state.busy) return;
+    state.busy = true;
+    els.confirmOk.disabled = true;
+    fetch(base + "/rest/v1/grade_boards?id=eq." + encodeURIComponent(id), {
+      method: "DELETE",
+      headers: { apikey: anonKey, Authorization: "Bearer " + state.token }
+    }).then(function (r) {
+      if (!r.ok) {
+        return r.text().catch(function () { return ""; }).then(function (t) {
+          var m = "";
+          try { var j = JSON.parse(t); m = j.message || j.hint || ""; } catch (e) {}
+          throw new Error(m || ("HTTP " + r.status));
+        });
+      }
+      return true;
+    }).then(function () {
+      state.busy = false;
+      els.confirmOk.disabled = false;
+      closeModal(els.confirmModal);
+      closeModal(els.postModal);
+      toast("게시글이 삭제되었습니다.");
+      loadPosts();
+    }).catch(function (err) {
+      state.busy = false;
+      els.confirmOk.disabled = false;
+      closeModal(els.confirmModal);
+      toast("게시글 삭제에 실패했습니다: " + errMessage(err) + " — 잠시 후 다시 시도해 주세요.");
+    });
+  }
+
+  /* =====================================================================
+     글쓰기 · 첨부 업로드 (개수·용량 제한 없음 / 서버 상한 파일당 50MB)
+     ===================================================================== */
+  function createAttachBox(root) {
+    if (!root) return null;
+    var input = root.querySelector(".attach-input");
+    var listEl = root.querySelector("[data-attach-list]");
+    var countEl = root.querySelector("[data-attach-count]");
+    var statusEl = root.querySelector("[data-attach-status]");
+    var errorEl = root.querySelector("[data-attach-error]");
+    var items = [];
+    var seq = 0;
+
+    function setError(msg) {
+      if (!errorEl) return;
+      errorEl.textContent = msg || "";
+      errorEl.hidden = !msg;
+    }
+    function setStatus(msg) {
+      if (!statusEl) return;
+      statusEl.textContent = msg || "";
+      statusEl.hidden = !msg;
+    }
+    function revoke(it) {
+      if (it && it.previewUrl) { try { URL.revokeObjectURL(it.previewUrl); } catch (e) {} }
+    }
+    function render() {
+      if (countEl) countEl.textContent = "첨부 " + items.length + "개";
+      if (!listEl) return;
+      clear(listEl);
+      items.forEach(function (it) {
+        var li = el("li", "attach-item");
+        var thumb;
+        if (it.previewUrl) {
+          thumb = el("span", "attach-thumb");
+          var img = document.createElement("img");
+          img.src = it.previewUrl;
+          img.alt = "";
+          thumb.appendChild(img);
+        } else {
+          thumb = el("span", "attach-fileicon", (attachExt(it.file.name) || "file").slice(0, 4).toUpperCase());
+        }
+        li.appendChild(thumb);
+        var info = el("span", "attach-info");
+        var nm = el("span", "attach-name", it.file.name);
+        nm.title = it.file.name;
+        info.appendChild(nm);
+        info.appendChild(el("span", "attach-size", formatFileSize(it.file.size)));
+        li.appendChild(info);
+        var rm = el("button", "attach-remove", "×");
+        rm.type = "button";
+        rm.setAttribute("aria-label", it.file.name + " 첨부 삭제");
+        rm.addEventListener("click", function () {
+          revoke(it);
+          var idx = items.indexOf(it);
+          if (idx !== -1) items.splice(idx, 1);
+          setStatus("");
+          setError("");
+          render();
+        });
+        li.appendChild(rm);
+        listEl.appendChild(li);
+      });
+    }
+
+    if (input) {
+      input.setAttribute("accept", ATTACH_ACCEPT);
+      input.addEventListener("change", function () {
+        setError("");
+        var picked = Array.prototype.slice.call(input.files || []);
+        try { input.value = ""; } catch (e) {}
+        if (!picked.length) return;
+        /* 개수·용량 제한 없음 — 고른 파일을 모두 첨부합니다. (서버 상한 초과 시 업로드 응답으로 안내) */
+        picked.forEach(function (f) {
+          var previewUrl = /^image\//i.test(f.type || "") ? URL.createObjectURL(f) : null;
+          items.push({ file: f, previewUrl: previewUrl, key: ++seq });
+        });
+        render();
+      });
+    }
+    render();
+
+    return {
+      getFiles: function () { return items.map(function (it) { return it.file; }); },
+      clear: function () {
+        items.forEach(revoke);
+        items = [];
+        setStatus("");
+        setError("");
+        render();
+      },
+      setError: setError,
+      setStatus: setStatus
+    };
+  }
+
+  function uploadAttachmentFiles(files, onProgress) {
+    files = Array.isArray(files) ? files : [];
+    if (!files.length) return Promise.resolve([]);
+    if (!base || !anonKey) return Promise.reject(new Error("업로드 설정을 찾을 수 없습니다."));
+    var stamp = Date.now();
+    var results = [];
+    var chain = Promise.resolve();
+    files.forEach(function (file, idx) {
+      chain = chain.then(function () {
+        if (typeof onProgress === "function") onProgress(idx + 1, files.length);
+        var rand = Math.random().toString(36).slice(2, 8);
+        var path = "board/" + stamp + "_" + rand + "_" + attachSafeName(file.name);
+        var type = file.type || "application/octet-stream";
+        return fetch(base + "/storage/v1/object/uploads/" + path, {
+          method: "POST",
+          headers: {
+            apikey: anonKey,
+            Authorization: "Bearer " + anonKey,
+            "Content-Type": type,
+            "x-upsert": "false"
+          },
+          body: file
+        }).then(function (r) {
+          if (!r.ok) {
+            return r.text().catch(function () { return ""; }).then(function (t) {
+              var msg = "";
+              try { var j = JSON.parse(t); msg = j.message || j.error || j.hint || ""; } catch (e) {}
+              var err;
+              if (r.status === 413 || /payload too large|exceeded|too large|maximum.{0,12}size|file size/i.test(msg)) {
+                err = new Error(ATTACH_TOO_LARGE_MSG + " · ‘" + file.name + "’ (" + formatFileSize(file.size) + ")");
+                err.status = 413;
+                err.tooLarge = true;
+              } else {
+                err = new Error(msg || ("HTTP " + r.status));
+                err.status = r.status;
+              }
+              throw err;
+            });
+          }
+          return base + "/storage/v1/object/public/uploads/" + path;
+        }).then(function (publicUrl) {
+          results.push({ name: file.name, url: publicUrl, path: path, size: file.size, type: type });
+        });
+      });
+    });
+    return chain.then(function () { return results; });
+  }
+
+  var writeAttach = null;
+
+  function openWrite() {
+    if (!canWriteHere()) {
+      toast(state.grade ? "현재 등급으로는 이 게시판에 글을 쓸 수 없습니다." : "글쓰기는 승인된 회원부터 가능합니다. 로그인 후 이용해 주세요.");
+      return;
+    }
+    els.writeBoardLabel.textContent = state.tab + " 게시판";
+    els.writeBoardDesc.textContent = state.tab === "전체"
+      ? "· 승인된 회원 이상 작성 가능"
+      : "· " + state.tab + " 회원 이상 작성 가능";
+    els.wfCategory.value = "자유";
+    els.wfTitle.value = "";
+    els.wfBody.value = "";
+    els.fieldTitle.classList.remove("invalid");
+    els.fieldBody.classList.remove("invalid");
+    els.writeFormError.hidden = true;
+    els.writeFormError.textContent = "";
+    if (writeAttach) writeAttach.clear();
+    openModal(els.writeModal);
+    try { els.wfTitle.focus(); } catch (e) {}
+  }
+
+  function setWriteBusy(on, label) {
+    els.writeSubmitBtn.disabled = on;
+    els.writeCancelBtn.disabled = on;
+    els.writeSubmitBtn.textContent = on ? (label || "등록 중…") : "등록하기";
+  }
+
+  function submitWrite(e) {
+    if (e) e.preventDefault();
+    if (state.busy) return;
+    var title = els.wfTitle.value.trim();
+    var body = els.wfBody.value.trim();
+    var category = CATEGORIES.indexOf(els.wfCategory.value) !== -1 ? els.wfCategory.value : "자유";
+    els.fieldTitle.classList.toggle("invalid", !title);
+    els.fieldBody.classList.toggle("invalid", !body);
+    els.writeFormError.hidden = true;
+    if (!title) { try { els.wfTitle.focus(); } catch (e2) {} return; }
+    if (!body) { try { els.wfBody.focus(); } catch (e2) {} return; }
+    if (!canWriteHere()) { toast("글쓰기 권한이 없습니다."); return; }
+
+    if (state.preview) {
+      els.writeFormError.textContent = "미리보기에서는 글을 등록할 수 없습니다. 로그인 후 이용해 주세요.";
+      els.writeFormError.hidden = false;
+      return;
+    }
+    if (!state.token) { toast("로그인 후 이용해 주세요."); return; }
+
+    state.busy = true;
+    var files = writeAttach ? writeAttach.getFiles() : [];
+    setWriteBusy(true, files.length ? ("파일 업로드 중... (1/" + files.length + ")") : "등록 중…");
+
+    uploadAttachmentFiles(files, function (cur, total) {
+      setWriteBusy(true, "파일 업로드 중... (" + cur + "/" + total + ")");
+    }).then(function (atts) {
+      setWriteBusy(true, "등록 중…");
+      var payload = {
+        min_grade: state.tab,
+        category: category,
+        title: title,
+        body: body,
+        author_name: state.name || (state.admin ? "관리자" : state.email.split("@")[0]),
+        author_email: state.email,
+        author_grade: state.grade,
+        attachments: atts || [],
+        published: true
+      };
+      return fetch(base + "/rest/v1/grade_boards", {
+        method: "POST",
+        headers: {
+          apikey: anonKey,
+          Authorization: "Bearer " + state.token,
+          "Content-Type": "application/json",
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        if (!r.ok) {
+          return r.text().catch(function () { return ""; }).then(function (t) {
+            var m = "";
+            try { var j = JSON.parse(t); m = j.message || j.hint || j.details || ""; } catch (e) {}
+            var err = new Error(m || ("HTTP " + r.status));
+            err.status = r.status;
+            throw err;
+          });
+        }
+        return true;
+      });
+    }).then(function () {
+      state.busy = false;
+      setWriteBusy(false);
+      closeModal(els.writeModal);
+      if (writeAttach) writeAttach.clear();
+      toast("게시글이 등록되었습니다.");
+      loadPosts();
+    }).catch(function (err) {
+      state.busy = false;
+      setWriteBusy(false);
+      var msg;
+      if (err && err.tooLarge) msg = err.message + " — 파일을 나누거나 크기를 줄여 다시 첨부해 주세요.";
+      else if (err && (err.status === 401 || err.status === 403)) msg = "게시글을 등록할 권한이 없습니다. 회원 등급과 승인 상태를 확인해 주세요. (" + errMessage(err) + ")";
+      else msg = "게시글 등록에 실패했습니다: " + errMessage(err) + " — 잠시 후 다시 시도해 주세요.";
+      els.writeFormError.textContent = msg;
+      els.writeFormError.hidden = false;
+    });
+  }
+
+  /* =====================================================================
+     로그아웃
+     ===================================================================== */
+  function signOut() {
+    var token = state.token;
+    var finish = function () {
+      clearSession();
+      window.location.replace("board.html");
+    };
+    if (token && base) {
+      fetch(base + "/auth/v1/logout", {
+        method: "POST",
+        headers: { apikey: anonKey, Authorization: "Bearer " + token }
+      }).then(finish, finish);
+    } else {
+      finish();
+    }
+  }
+
+  /* =====================================================================
+     초기화
+     ===================================================================== */
+  function bindEvents() {
+    els.tabs.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest(".bd-tab") : null;
+      if (!btn) return;
+      selectTab(btn.getAttribute("data-tab"));
+    });
+    els.postSearch.addEventListener("input", function () {
+      state.search = els.postSearch.value;
+      if (!els.boardPanel.hidden) renderPosts();
+    });
+    els.writeBtn.addEventListener("click", openWrite);
+    els.listRetryBtn.addEventListener("click", function () { loadPosts(); });
+
+    els.postModalClose.addEventListener("click", function () { closeModal(els.postModal); });
+    els.postCloseBtn.addEventListener("click", function () { closeModal(els.postModal); });
+    els.postModal.addEventListener("click", function (e) { if (e.target === els.postModal) closeModal(els.postModal); });
+    els.postDeleteBtn.addEventListener("click", function () {
+      if (state.preview) return;
+      var post = null;
+      for (var i = 0; i < state.posts.length; i++) if (String(state.posts[i].id) === String(state.activePostId)) post = state.posts[i];
+      askConfirm("게시글을 삭제하시겠습니까?", "‘" + (post ? post.title : "선택한 게시글") + "’ 게시글이 완전히 삭제되며 복구할 수 없습니다.", "삭제", deleteActivePost);
+    });
+
+    els.writeModalClose.addEventListener("click", function () { if (!state.busy) closeModal(els.writeModal); });
+    els.writeCancelBtn.addEventListener("click", function () { if (!state.busy) closeModal(els.writeModal); });
+    els.writeModal.addEventListener("click", function (e) { if (e.target === els.writeModal && !state.busy) closeModal(els.writeModal); });
+    els.writeForm.addEventListener("submit", submitWrite);
+    els.wfTitle.addEventListener("input", function () { if (els.wfTitle.value.trim()) els.fieldTitle.classList.remove("invalid"); });
+    els.wfBody.addEventListener("input", function () { if (els.wfBody.value.trim()) els.fieldBody.classList.remove("invalid"); });
+
+    els.confirmCancel.addEventListener("click", function () { state.confirmAction = null; closeModal(els.confirmModal); });
+    els.confirmModal.addEventListener("click", function (e) { if (e.target === els.confirmModal) { state.confirmAction = null; closeModal(els.confirmModal); } });
+    els.confirmOk.addEventListener("click", function () {
+      var fn = state.confirmAction;
+      state.confirmAction = null;
+      if (typeof fn === "function") fn();
+    });
+
+    if (els.bdLogoutBtn) els.bdLogoutBtn.addEventListener("click", signOut);
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (!els.confirmModal.hidden) { state.confirmAction = null; closeModal(els.confirmModal); return; }
+      if (!els.postModal.hidden) { closeModal(els.postModal); return; }
+      if (!els.writeModal.hidden && !state.busy) { closeModal(els.writeModal); return; }
+    });
+  }
+
+  function startPreview(gradeParam) {
+    state.preview = true;
+    state.grade = MEMBER_GRADES.indexOf(gradeParam) !== -1 ? gradeParam : "일반";
+    state.admin = state.grade === "관리자";
+    state.name = "미리보기 회원";
+    state.email = "preview@example.com";
+    if (els.previewBar) els.previewBar.hidden = false;
+    renderIdentity();
+    selectTab("전체");
+  }
+
+  function boot() {
+    writeAttach = createAttachBox(els.writeAttachField);
+
+    var params = null;
+    try { params = new URLSearchParams(window.location.search); } catch (e) {}
+    var preview = params && params.get("preview") === "1";
+    var previewGrade = params ? params.get("grade") : "";
+
+    bindEvents();
+
+    if (preview) { startPreview(previewGrade); return; }
+
+    if (!backendReady) {
+      renderIdentity();
+      selectTab("전체");
+      return;
+    }
+
+    var s = readSession();
+    var expired = !!(s && s.expires_at && Number(s.expires_at) <= Date.now());
+    if (!s || expired) {
+      /* 비로그인(또는 만료된 세션) → 전체 게시판만 열람 */
+      if (expired) clearSession();
+      renderIdentity();
+      selectTab("전체");
+      return;
+    }
+
+    var email = String(s.email || "").trim();
+    state.token = s.access_token;
+    state.email = email;
+    state.name = String(s.name || "").trim();
+    state.admin = isAdminEmail(email);
+
+    if (state.admin) {
+      state.grade = "관리자";
+      state.name = state.name || "관리자";
+      renderIdentity();
+      selectTab("전체");
+      return;
+    }
+
+    /* 일반 회원: 승인 상태와 등급을 member_requests 에서 확인 */
+    fetch(base + "/rest/v1/member_requests?select=status,name,grade&email=eq." +
+      encodeURIComponent(email.toLowerCase()) + "&order=id.desc&limit=1", {
+      headers: { apikey: anonKey, Authorization: "Bearer " + state.token, Accept: "application/json" }
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (rows) {
+      var rec = Array.isArray(rows) && rows[0] ? rows[0] : null;
+      if (!rec || rec.status !== "승인") throw new Error("not-approved");
+      state.grade = normalizeGrade(rec.grade) || "일반";
+      if (!state.name) state.name = String(rec.name || "").trim();
+      updateStoredSessionGrade(state.token, state.grade);
+      renderIdentity();
+      selectTab("전체");
+    }).catch(function (err) {
+      /* 승인 전·조회 실패 → 비로그인 상태로 전체 게시판만 열람 */
+      state.token = ""; state.email = ""; state.name = ""; state.grade = ""; state.admin = false;
+      if (err && err.message === "not-approved") clearSession();
+      renderIdentity();
+      selectTab("전체");
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

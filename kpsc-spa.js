@@ -1,7 +1,7 @@
 /* kpsc-spa.js — KPSC 경량 SPA 화면 전환 레이어 (helplus.kr)
    대상: index.html(/) · terms.html · privacy.html (동일 출처 내부 링크만)
    내부 링크를 fetch+DOMParser 로 받아 본문·전용 스타일·제목을 새로고침 없이 페이드 전환.
-   제외(전체 페이지 이동): login.html · admin.html · mypage.html · 외부 · mailto: · tel: · target=_blank ·
+   제외(전체 페이지 이동): login.html · admin.html · mypage.html · board.html · 외부 · mailto: · tel: · target=_blank ·
    download · 수정키 클릭 · 같은 페이지 #앵커. 실패 시 location.href 로 자동 폴백.
    홈 DOM 은 보관한 실제 노드를 그대로 다시 붙여 실시간 동기화·캐러셀·모달·로그인이 이어짐. */
 (function () {
@@ -13,6 +13,8 @@
 
   var TIMEOUT = 7000;
   var ROUTES = { "/": 1, "/terms.html": 1, "/privacy.html": 1 };
+  /* SPA 전환 제외 — 전체 페이지 이동 (로그인·관리자·마이페이지·회원등급별 게시판) */
+  var FULL_PAGE_ONLY = { "/login.html": 1, "/admin.html": 1, "/mypage.html": 1, "/board.html": 1 };
   var reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   var SPA_ATTR = "data-kpsc-spa-el";
 
@@ -270,7 +272,8 @@
     try { url = new URL(a.href, location.href); } catch (err) { return; }
     if (url.origin !== location.origin || (url.protocol !== "https:" && url.protocol !== "http:")) return;
     var p = normPath(url.pathname);
-    if (!ROUTES[p]) return; /* login.html · admin.html 등은 전체 페이지 이동 */
+    if (FULL_PAGE_ONLY[p]) return; /* board.html 등 — 항상 전체 페이지 이동 */
+    if (!ROUTES[p]) return; /* login.html · admin.html · mypage.html 등도 전체 페이지 이동 */
     if (p === cur.path) {
       if (url.hash) return;
       e.preventDefault();

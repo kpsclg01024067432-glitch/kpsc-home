@@ -169,6 +169,15 @@ ul { margin: 0; padding: 0; list-style: none; }
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 .auth-email:hover { background: #D5EFEA; border-color: var(--teal); }
+.auth-grade {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 9px; margin-left: 5px;
+  border-radius: 999px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.01em;
+  background: var(--navy-050); color: var(--navy-700); border: 1px solid var(--line-strong); white-space: nowrap;
+}
+.auth-grade[data-grade="우수"] { background: #E3EEFB; border-color: #B9D4F2; color: #1B5E9E; }
+.auth-grade[data-grade="VIP"] { background: #1B2B44; border-color: #1B2B44; color: #F3D58A; }
+.auth-grade[data-grade="관리자"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.auth-grade[hidden] { display: none !important; }
 
 /* ============ Live KST status badge ============ */
 .status-badge {
@@ -245,6 +254,16 @@ ul { margin: 0; padding: 0; list-style: none; }
 .mobile-auth-user span { color: var(--ink-3); font-weight: 500; font-size: 14px; }
 .mobile-auth-user strong, .mobile-auth-user a.mobile-auth-name { font-size: 14.5px; font-weight: 800; color: var(--teal-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mobile-auth-user a.mobile-auth-name { text-decoration: underline; text-underline-offset: 3px; }
+.mobile-auth-who { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.mobile-auth-user .mobile-auth-grade {
+  display: inline-flex; align-items: center; flex: none; height: 22px; padding: 0 8px; border-radius: 999px;
+  background: var(--navy-050); border: 1px solid var(--line-strong); color: var(--navy-700);
+  font-size: 11px; font-weight: 800; white-space: nowrap;
+}
+.mobile-auth-user .mobile-auth-grade[data-grade="우수"] { background: #E3EEFB; border-color: #B9D4F2; color: #1B5E9E; }
+.mobile-auth-user .mobile-auth-grade[data-grade="VIP"] { background: #1B2B44; border-color: #1B2B44; color: #F3D58A; }
+.mobile-auth-user .mobile-auth-grade[data-grade="관리자"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.mobile-auth-user .mobile-auth-grade[hidden] { display: none !important; }
 .mobile-nav .mobile-logout {
   display: flex; align-items: center; justify-content: space-between; width: 100%;
   padding: 14px 8px; border: none; border-bottom: 1px solid var(--line);
@@ -1142,6 +1161,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .attach-hint { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
 .attach-count { flex: none; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.attach-limit-note { font-size: 11.5px; font-weight: 600; color: var(--ink-3); margin-left: 4px; white-space: nowrap; }
+@media (max-width: 420px) { .attach-limit-note { white-space: normal; } }
 .attach-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .attach-list:empty { display: none; }
 .attach-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; min-width: 0; }
@@ -1257,6 +1278,7 @@ ul { margin: 0; padding: 0; list-style: none; }
       <a href="#process">상담 안내</a>
       <a href="#notices">공지사항</a>
       <a href="#voc">고객의 소리</a>
+      <a href="board.html">회원 게시판</a>
       <a href="#contact">문의하기</a>
     </nav>
 
@@ -1271,6 +1293,7 @@ ul { margin: 0; padding: 0; list-style: none; }
         </div>
         <div class="auth-member" id="authMember" hidden>
           <a class="auth-email" id="authEmail" href="mypage.html" title="마이페이지로 이동"></a>
+          <span class="auth-grade" id="authGrade" hidden></span>
           <a class="auth-link auth-admin" id="authAdminLink" href="admin.html" hidden>관리자</a>
           <button type="button" class="auth-link auth-logout" id="authLogout">로그아웃</button>
         </div>
@@ -1293,6 +1316,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   <a href="#faq">자주 묻는 질문 <span>FAQ</span></a>
   <a href="#notices">공지사항 <span>NOTICE</span></a>
   <a href="#voc">고객의 소리 <span>VOC</span></a>
+  <a href="board.html">회원 게시판 <span>BOARD</span></a>
   <a href="#contact">문의하기 <span>CONTACT</span></a>
   <a class="btn btn-primary" href="#contact">1:1 문의하기</a>
   <button type="button" class="mobile-install" id="pwaMobileBtn" hidden>앱으로 설치 <span>INSTALL APP</span></button>
@@ -1302,7 +1326,7 @@ ul { margin: 0; padding: 0; list-style: none; }
       <a href="login.html?mode=signup">회원가입 <span>SIGN UP</span></a>
     </div>
     <div class="mobile-auth-member" id="mobileAuthMember" hidden>
-      <div class="mobile-auth-user"><span>로그인 계정</span><a href="mypage.html" class="mobile-auth-name" id="mobileAuthEmail" title="마이페이지로 이동"></a></div>
+      <div class="mobile-auth-user"><span>로그인 계정</span><span class="mobile-auth-who"><a href="mypage.html" class="mobile-auth-name" id="mobileAuthEmail" title="마이페이지로 이동"></a><span class="mobile-auth-grade" id="mobileAuthGrade" hidden></span></span></div>
       <a href="mypage.html" id="mobileAuthMypage">마이페이지 <span>MY PAGE</span></a>
       <a href="admin.html" id="mobileAuthAdmin" hidden>관리자 <span>ADMIN</span></a>
       <button type="button" class="mobile-logout" id="mobileAuthLogout">로그아웃 <span>LOG OUT</span></button>
@@ -1942,13 +1966,13 @@ ul { margin: 0; padding: 0; list-style: none; }
             </div>
 
             <div class="field attach-field" id="cfAttachField">
-              <label>사진 · 파일 첨부 <small>(선택 · 최대 5개 / 파일당 10MB)</small></label>
+              <label>사진 · 파일 첨부 <small>(선택 · 개수·용량 제한 없음<span class="attach-limit-note">무료 서버 기준 파일당 최대 50MB</span>)</small></label>
               <input type="file" class="attach-input" id="cfFiles" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.txt,.zip">
               <label class="attach-btn" for="cfFiles">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
                 <span>사진 찍기 · 사진첩 · 파일 선택</span>
               </label>
-              <div class="attach-hint"><span>휴대폰 사진첩·카메라·파일에서 바로 고를 수 있어요.</span><span class="attach-count" data-attach-count>0 / 5</span></div>
+              <div class="attach-hint"><span>휴대폰 사진첩·카메라·파일에서 바로 고를 수 있어요.</span><span class="attach-count" data-attach-count>첨부 0개</span></div>
               <ul class="attach-list" data-attach-list aria-live="polite"></ul>
               <p class="attach-status" data-attach-status role="status" hidden></p>
               <p class="attach-error" data-attach-error role="alert" hidden></p>
@@ -2049,6 +2073,7 @@ ul { margin: 0; padding: 0; list-style: none; }
           <li><a href="#faq">자주 묻는 질문</a></li>
           <li><a href="#notices">공지사항</a></li>
           <li><a href="#voc">고객의 소리</a></li>
+          <li><a href="board.html">회원 게시판</a></li>
           <li><a href="#contact">문의하기</a></li>
           <li><a href="mailto:helplus_kr@naver.com" data-site-edit="emailText" data-site-href="email">helplus_kr@naver.com</a></li>
           <li><a href="http://pf.kakao.com/_VqFIX" target="_blank" rel="noopener noreferrer">KPSC브랜드톡 (카카오톡)</a></li>
@@ -2212,13 +2237,13 @@ ul { margin: 0; padding: 0; list-style: none; }
           <span class="field-error">내용을 입력해 주세요.</span>
         </div>
         <div class="field attach-field" id="vocAttachField">
-          <label>사진 · 파일 첨부 <small>(선택 · 최대 5개 / 파일당 10MB)</small></label>
+          <label>사진 · 파일 첨부 <small>(선택 · 개수·용량 제한 없음<span class="attach-limit-note">무료 서버 기준 파일당 최대 50MB</span>)</small></label>
           <input type="file" class="attach-input" id="vocFiles" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.txt,.zip">
           <label class="attach-btn" for="vocFiles">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
             <span>사진 찍기 · 사진첩 · 파일 선택</span>
           </label>
-          <div class="attach-hint"><span>휴대폰 사진첩·카메라·파일에서 바로 고를 수 있어요.</span><span class="attach-count" data-attach-count>0 / 5</span></div>
+          <div class="attach-hint"><span>휴대폰 사진첩·카메라·파일에서 바로 고를 수 있어요.</span><span class="attach-count" data-attach-count>첨부 0개</span></div>
           <ul class="attach-list" data-attach-list aria-live="polite"></ul>
           <p class="attach-status" data-attach-status role="status" hidden></p>
           <p class="attach-error" data-attach-error role="alert" hidden></p>
@@ -2287,13 +2312,13 @@ ul { margin: 0; padding: 0; list-style: none; }
           <span class="field-error">문의 내용을 입력해 주세요.</span>
         </div>
         <div class="field attach-field" id="inqAttachField">
-          <label>사진 · 파일 첨부 <small>(선택 · 최대 5개 / 파일당 10MB)</small></label>
+          <label>사진 · 파일 첨부 <small>(선택 · 개수·용량 제한 없음<span class="attach-limit-note">무료 서버 기준 파일당 최대 50MB</span>)</small></label>
           <input type="file" class="attach-input" id="inqFiles" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.txt,.zip">
           <label class="attach-btn" for="inqFiles">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
             <span>사진 찍기 · 사진첩 · 파일 선택</span>
           </label>
-          <div class="attach-hint"><span>휴대폰 사진첩·카메라·파일에서 바로 고를 수 있어요.</span><span class="attach-count" data-attach-count>0 / 5</span></div>
+          <div class="attach-hint"><span>휴대폰 사진첩·카메라·파일에서 바로 고를 수 있어요.</span><span class="attach-count" data-attach-count>첨부 0개</span></div>
           <ul class="attach-list" data-attach-list aria-live="polite"></ul>
           <p class="attach-status" data-attach-status role="status" hidden></p>
           <p class="attach-error" data-attach-error role="alert" hidden></p>
@@ -2981,13 +3006,14 @@ ul { margin: 0; padding: 0; list-style: none; }
 
   /* =====================================================================
      사진 · 파일 첨부 (1:1 문의 인라인/모달 · 고객의 소리 공용)
-     · Supabase Storage 공개 버킷 uploads (최대 5개 · 파일당 10MB)
+     · 개수·용량 제한 없음 (클라이언트 제한 없음 · Supabase 무료 서버 기본 상한 파일당 50MB)
+     · Supabase Storage 공개 버킷 uploads
      · POST {SUPABASE_URL}/storage/v1/object/uploads/{folder}/{ts}_{rand}_{safeName}
      · 업로드 성공 시 공개 URL 로 attachments 배열 구성
        { name, url, path, size, type }
      ===================================================================== */
-  var ATTACH_MAX_FILES = 5;
-  var ATTACH_MAX_BYTES = 10 * 1024 * 1024;
+  var ATTACH_SERVER_LIMIT_MB = 50;
+  var ATTACH_TOO_LARGE_MSG = "무료 서버 기본 상한(파일당 " + ATTACH_SERVER_LIMIT_MB + "MB)을 초과했습니다";
   var ATTACH_ACCEPT = "image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.txt,.zip";
 
   function formatFileSize(bytes) {
@@ -3125,7 +3151,7 @@ ul { margin: 0; padding: 0; list-style: none; }
       if (it && it.previewUrl) { try { URL.revokeObjectURL(it.previewUrl); } catch (e) {} }
     }
     function render() {
-      if (countEl) countEl.textContent = items.length + " / " + ATTACH_MAX_FILES;
+      if (countEl) countEl.textContent = "첨부 " + items.length + "개";
       if (!listEl) return;
       listEl.textContent = "";
       items.forEach(function (it) {
@@ -3181,24 +3207,12 @@ ul { margin: 0; padding: 0; list-style: none; }
         var picked = Array.prototype.slice.call(input.files || []);
         try { input.value = ""; } catch (e) {}
         if (!picked.length) return;
-        var errs = [];
+        /* 개수·용량 제한 없음 — 고른 파일을 모두 첨부합니다. (서버 상한 초과 시 업로드 응답으로 안내) */
         picked.forEach(function (f) {
-          if (items.length >= ATTACH_MAX_FILES) {
-            errs.push("파일은 최대 " + ATTACH_MAX_FILES + "개까지 첨부할 수 있습니다.");
-            return;
-          }
-          if (f.size > ATTACH_MAX_BYTES) {
-            errs.push("‘" + f.name + "’ 파일은 " + formatFileSize(f.size) + "로 10MB를 넘어 첨부할 수 없습니다.");
-            return;
-          }
           var previewUrl = /^image\//i.test(f.type || "") ? URL.createObjectURL(f) : null;
           items.push({ file: f, previewUrl: previewUrl, key: ++seq });
         });
         render();
-        if (errs.length) {
-          var uniq = errs.filter(function (m, i) { return errs.indexOf(m) === i; });
-          setError(uniq.join(" "));
-        }
       });
     }
     render();
@@ -3251,7 +3265,16 @@ ul { margin: 0; padding: 0; list-style: none; }
             return r.text().catch(function () { return ""; }).then(function (t) {
               var msg = "";
               try { var j = JSON.parse(t); msg = j.message || j.error || j.hint || ""; } catch (e) {}
-              throw new Error(msg || ("HTTP " + r.status));
+              var err;
+              if (r.status === 413 || /payload too large|exceeded|too large|maximum.{0,12}size|file size/i.test(msg)) {
+                err = new Error(ATTACH_TOO_LARGE_MSG + " · ‘" + file.name + "’ (" + formatFileSize(file.size) + ")");
+                err.status = 413;
+                err.tooLarge = true;
+              } else {
+                err = new Error(msg || ("HTTP " + r.status));
+                err.status = r.status;
+              }
+              throw err;
             });
           }
           return base + "/storage/v1/object/public/uploads/" + path;
@@ -3275,10 +3298,11 @@ ul { margin: 0; padding: 0; list-style: none; }
 
   function refreshScrollSpy() {
     gnbLinks = Array.prototype.slice.call(document.querySelectorAll("#gnb a")).filter(function (a) {
-      return !a.hidden;
+      return !a.hidden && (a.getAttribute("href") || "").charAt(0) === "#";
     });
     sections = gnbLinks.map(function (a) {
-      return document.querySelector(a.getAttribute("href"));
+      var href = a.getAttribute("href") || "";
+      try { return href.charAt(0) === "#" ? document.querySelector(href) : null; } catch (e) { return null; }
     });
   }
   refreshScrollSpy();
@@ -3349,13 +3373,31 @@ ul { margin: 0; padding: 0; list-style: none; }
   var authGuest = document.getElementById("authGuest");
   var authMember = document.getElementById("authMember");
   var authEmail = document.getElementById("authEmail");
+  var authGrade = document.getElementById("authGrade");
   var authAdminLink = document.getElementById("authAdminLink");
   var authLogout = document.getElementById("authLogout");
   var mobileAuthGuest = document.getElementById("mobileAuthGuest");
   var mobileAuthMember = document.getElementById("mobileAuthMember");
   var mobileAuthEmail = document.getElementById("mobileAuthEmail");
+  var mobileAuthGrade = document.getElementById("mobileAuthGrade");
   var mobileAuthAdmin = document.getElementById("mobileAuthAdmin");
   var mobileAuthLogout = document.getElementById("mobileAuthLogout");
+  /* 회원등급 배지 (일반 / 우수 / VIP / 관리자) — 로그인한 회원의 등급을 가볍게 표시합니다. */
+  var MEMBER_GRADES = ["일반", "우수", "VIP", "관리자"];
+  function normalizeGradeValue(g) {
+    var v = String(g || "").trim();
+    return MEMBER_GRADES.indexOf(v) !== -1 ? v : "";
+  }
+  function setAuthGradeBadge(grade) {
+    var g = normalizeGradeValue(grade);
+    [authGrade, mobileAuthGrade].forEach(function (el) {
+      if (!el) return;
+      if (!g) { el.hidden = true; el.textContent = ""; el.removeAttribute("data-grade"); return; }
+      el.textContent = g;
+      el.setAttribute("data-grade", g);
+      el.hidden = false;
+    });
+  }
 
   function isAdminEmail(email) {
     return ADMIN_EMAILS.indexOf(String(email || "").trim().toLowerCase()) !== -1;
@@ -3414,6 +3456,21 @@ ul { margin: 0; padding: 0; list-style: none; }
       } catch (e) {}
     }
   }
+  function updateStoredSessionGrade(token, grade) {
+    if (!token || !grade) return;
+    var stores = [window.localStorage, window.sessionStorage];
+    for (var i = 0; i < stores.length; i++) {
+      try {
+        var raw = stores[i].getItem(AUTH_SESSION_KEY);
+        if (!raw) continue;
+        var s = JSON.parse(raw);
+        if (!s || s.access_token !== token) continue;
+        if (s.grade === grade) continue;
+        s.grade = grade;
+        stores[i].setItem(AUTH_SESSION_KEY, JSON.stringify(s));
+      } catch (e) {}
+    }
+  }
   function renderAuthUI() {
     var s = readAuthSession();
     var loggedIn = !!s;
@@ -3421,7 +3478,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     if (authMember) authMember.hidden = !loggedIn;
     if (mobileAuthGuest) mobileAuthGuest.hidden = loggedIn;
     if (mobileAuthMember) mobileAuthMember.hidden = !loggedIn;
-    if (!loggedIn) return;
+    if (!loggedIn) { setAuthGradeBadge(""); return; }
     var email = String(s.email || "").trim();
     var admin = isAdminEmail(email);
     var shown = authDisplayName(s, admin);
@@ -3429,6 +3486,8 @@ ul { margin: 0; padding: 0; list-style: none; }
     if (authAdminLink) authAdminLink.hidden = !admin;
     if (mobileAuthEmail) { mobileAuthEmail.textContent = shown; mobileAuthEmail.title = "마이페이지로 이동 · " + email; mobileAuthEmail.setAttribute("aria-label", shown + " 마이페이지로 이동"); }
     if (mobileAuthAdmin) mobileAuthAdmin.hidden = !admin;
+    if (admin) setAuthGradeBadge("관리자");
+    else setAuthGradeBadge(normalizeGradeValue(s.grade));
     /* 일반 회원 세션은 페이지 로드 시 관리자 승인 상태를 한 번 재확인합니다.
        승인되지 않았으면 즉시 세션을 지우고 비로그인 상태로 되돌립니다. */
     if (!admin) verifyMemberApproval(s);
@@ -3441,7 +3500,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     if (!baseUrl || !anonKey || !s || !s.access_token) return;
     if (memberCheckedToken === s.access_token) return;
     memberCheckedToken = s.access_token;
-    fetch(baseUrl + "/rest/v1/member_requests?select=status,name&email=eq." +
+    fetch(baseUrl + "/rest/v1/member_requests?select=status,name,grade&email=eq." +
       encodeURIComponent(String(s.email || "").trim().toLowerCase()) + "&order=id.desc&limit=1", {
       headers: { apikey: anonKey, Authorization: "Bearer " + s.access_token, Accept: "application/json" }
     }).then(function (r) {
@@ -3462,14 +3521,22 @@ ul { margin: 0; padding: 0; list-style: none; }
         renderAuthUI();
         return;
       }
-      /* 승인된 회원: 세션에 이름이 없을 때만 member_requests.name 을 보완합니다.
+      /* 승인된 회원: 세션에 이름·등급이 없을 때만 member_requests 값으로 보완합니다.
          (이름 변경은 Auth user_metadata 가 최신 기준이므로 기존 이름을 덮어쓰지 않습니다.) */
       var nm = rec && rec.name ? String(rec.name).trim() : "";
+      var gr = normalizeGradeValue(rec && rec.grade) || "일반";
+      var changed = false;
       if (nm && !String(s.name || "").trim()) {
         updateStoredSessionName(s.access_token, nm);
         s.name = nm;
-        renderAuthUI();
+        changed = true;
       }
+      if (normalizeGradeValue(s.grade) !== gr) {
+        updateStoredSessionGrade(s.access_token, gr);
+        s.grade = gr;
+        changed = true;
+      }
+      if (changed) renderAuthUI();
     }).catch(function () { memberCheckedToken = ""; });
   }
   function signOutAuthUI() {
@@ -4404,7 +4471,9 @@ ul { margin: 0; padding: 0; list-style: none; }
       });
     }, function (err) {
       var um = (err && err.message) ? err.message : "알 수 없는 오류";
-      var upErr = new Error("사진·파일 업로드에 실패해 등록하지 않았습니다: " + um + " — 잠시 후 다시 시도해 주세요.");
+      var upErr = new Error((err && err.tooLarge)
+        ? (um + " — 파일을 나누거나 크기를 줄여 다시 첨부해 주세요.")
+        : ("사진·파일 업로드에 실패해 등록하지 않았습니다: " + um + " — 잠시 후 다시 시도해 주세요."));
       upErr.isUpload = true;
       throw upErr;
     }).then(function () {
@@ -4837,7 +4906,9 @@ ul { margin: 0; padding: 0; list-style: none; }
         showInlineReceipt(type, name, contact);
       } else if (res && res.uploadError) {
         var um = (res.error && res.error.message) ? res.error.message : "알 수 없는 오류";
-        if (cfAttach) cfAttach.setError("사진·파일 업로드에 실패해 문의를 접수하지 않았습니다: " + um + " — 잠시 후 다시 시도해 주세요.");
+        if (cfAttach) cfAttach.setError((res.error && res.error.tooLarge)
+          ? (um + " — 파일을 나누거나 크기를 줄여 다시 첨부해 주세요.")
+          : ("사진·파일 업로드에 실패해 문의를 접수하지 않았습니다: " + um + " — 잠시 후 다시 시도해 주세요."));
         try { document.getElementById("cfAttachField").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); } catch (e3) {}
       } else {
         formFallback.hidden = false;
@@ -5219,7 +5290,9 @@ ul { margin: 0; padding: 0; list-style: none; }
         }
         if (res && res.uploadError) {
           var um = (res.error && res.error.message) ? res.error.message : "알 수 없는 오류";
-          inqFormError.textContent = "사진·파일 업로드에 실패해 문의를 접수하지 않았습니다: " + um + " — 잠시 후 다시 시도해 주세요.";
+          inqFormError.textContent = (res.error && res.error.tooLarge)
+            ? (um + " — 파일을 나누거나 크기를 줄여 다시 첨부해 주세요.")
+            : ("사진·파일 업로드에 실패해 문의를 접수하지 않았습니다: " + um + " — 잠시 후 다시 시도해 주세요.");
           inqFormError.hidden = false;
           try { inqFormError.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" }); } catch (e3) {}
           return;
