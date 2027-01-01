@@ -213,6 +213,7 @@
     if (hash) {
       var id = hash.charAt(0) === "#" ? hash.slice(1) : hash;
       try { id = decodeURIComponent(id); } catch (e) {}
+      id = id.split("?")[0]; /* #inquiry?type=upgrade-general 같은 해시 파라미터는 요소 id 에서 제외 */
       var el = id ? document.getElementById(id) : null;
       if (el) {
         try { el.scrollIntoView({ behavior: "auto", block: "start" }); } catch (e) { el.scrollIntoView(); }
@@ -246,7 +247,13 @@
         applyScroll(url.hash, opts.state);
         fadeIn();
         progress(false);
-        if (targetPath === "/") { try { window.dispatchEvent(new Event("scroll")); } catch (e) {} }
+        if (targetPath === "/") {
+          try { window.dispatchEvent(new Event("scroll")); } catch (e) {}
+          /* #inquiry?type=… 딥링크로 홈에 들어오면 문의 모달(등급별 등업 문의 프리필 포함)이 열리도록 홈에 알림 */
+          if (/^#inquiry(?:\?|$)/i.test(url.hash || "")) {
+            try { window.dispatchEvent(new PopStateEvent("popstate", { state: history.state })); } catch (e) {}
+          }
+        }
       });
     }).catch(function () {
       if (id !== navId) return;
