@@ -2275,8 +2275,8 @@ h1, h2, h3, p { margin: 0; }
     if (!list.length) {
       els.inqEmpty.hidden = false;
       els.inqEmptyText.textContent = state.admin
-        ? "아직 답변 완료된 1:1 문의가 없습니다. 관리자 콘솔에서 답변을 저장하면 이곳에 공개됩니다."
-        : "아직 답변 완료된 1:1 문의가 없습니다. 관리자 답변이 등록된 문의는 이곳에 문의 내용과 답변으로 공개됩니다.";
+        ? "관리자 콘솔에서 고객 공개 답변을 저장하면 이곳에 공개됩니다."
+        : "관리자 답변이 등록된 문의는 이곳에 문의 내용과 답변으로 공개됩니다.";
       return;
     }
     els.inqEmpty.hidden = true;
