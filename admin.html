@@ -2290,6 +2290,27 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   /* 고객의 소리 미리보기 데이터 — 실제 고객 의견을 지어내지 않기 위해 비워 둡니다. */
   var PREVIEW_VOC = [];
 
+  /* 홈페이지 편집 미리보기용 예시 값 (배너 · 팝업 — ?preview=1 읽기 전용 화면에서만 사용) */
+  var PREVIEW_SITE_SETTINGS = {
+    topBanner: {
+      enabled: true,
+      text: "2027년 설 연휴 상담 운영 안내 — 2월 5일(금)~8일(월) 휴무",
+      linkLabel: "공지사항 보기",
+      linkUrl: "#notices",
+      bgColor: "#1d4ed8",
+      dismissible: true
+    },
+    popup: {
+      enabled: true,
+      title: "KPSC여행사 봄 여행 상담 안내",
+      body: "가족·소그룹·단체 여행을 목적과 인원에 맞게 맞춤 설계해 드립니다.\n상담은 KPSC브랜드톡 또는 홈페이지 1:1 문의로 접수해 주세요.",
+      imageUrl: "",
+      buttonLabel: "여행 상담 보기",
+      buttonUrl: "#travel",
+      hideTodayEnabled: true
+    }
+  };
+
   /* 징계위원회 미리보기 데이터 (예시) */
   var PREVIEW_DISC_CASES = [
     { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_email: "member-b@example.com", member_name: "예시 회원 B", source_table: "voc", item_id: 101,
@@ -6094,7 +6115,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     state.discCases = PREVIEW_DISC_CASES.map(function (r) { return Object.assign({}, r); });
     state.flaggedLogs = PREVIEW_FLAGGED_LOGS.map(function (r) { return Object.assign({}, r); });
     state.removedItems = PREVIEW_REMOVED.map(function (r) { return Object.assign({}, r); });
-    state.site = mergeSiteSettings(null);
+    state.site = mergeSiteSettings(PREVIEW_SITE_SETTINGS);
     applyModeUI();
     fillSiteForm();
     renderAll();
