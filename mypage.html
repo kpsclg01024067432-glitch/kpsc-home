@@ -514,6 +514,10 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
 .my-inq-reply-head .my-inq-reply-date { font-weight: 700; color: #5C7A74; }
 .my-inq-reply-body { font-size: 13.5px; line-height: 1.75; color: #123B34; white-space: pre-wrap; word-break: break-word; }
 .my-inq-wait { font-size: 12.5px; font-weight: 700; color: #6C7E93; background: #F7F9FB; border: 1px dashed #C7D3E0; border-radius: 10px; padding: 9px 11px; }
+.my-inq-notice { margin: 10px 0 0; padding: 9px 12px; border: 1px dashed #C7D3E0; border-radius: 10px; background: #F7F9FB; color: #4A5B70; font-size: 12.5px; font-weight: 700; line-height: 1.55; word-break: keep-all; }
+.my-inq-public-link { margin: 10px 0 0; font-size: 12.5px; color: #43556B; line-height: 1.55; }
+.my-inq-public-link a { color: #0A6B5C; font-weight: 800; }
+.my-inq-public-link a:hover { text-decoration: underline; text-underline-offset: 3px; }
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -688,6 +692,8 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       <div>
         <h2 id="myInquiryTitle">내 1:1 문의 내역</h2>
         <p class="card-sub">로그인한 계정으로 접수한 1:1 문의와 관리자 답변을 확인할 수 있습니다. 본인 문의만 표시되며 다른 회원의 문의는 보이지 않습니다.</p>
+        <p class="my-inq-notice" id="myInqEditNotice">1:1 문의는 접수 후 작성자의 수정·삭제가 불가합니다. (추가 문의는 새로 접수해 주세요.)</p>
+        <p class="my-inq-public-link">답변 완료된 문의·관리자 답변은 <a href="board.html?tab=inq">💬 1:1 문의 답변 게시판</a>에서도 확인할 수 있습니다. (연락처·이메일 등 개인정보는 대표 관리자와 문의자 본인에게만 보입니다.)</p>
       </div>
       <button type="button" class="btn-request" id="myInquiryReload">새로고침</button>
     </div>

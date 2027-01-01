@@ -483,6 +483,37 @@ h1, h2, h3, p { margin: 0; }
 .disc-body { font-size: 13px; color: var(--ink-2); background: var(--mist); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; max-height: 180px; overflow: auto; }
 .disc-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .release-note { font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; }
+
+/* 1:1 문의 답변 게시판 (답변 완료 문의 공개 · 개인정보는 관리자·문의자 본인만) */
+.bd-tab-inq { border-color: #9AD9CC; flex: 1.25 1 auto; }
+.bd-tab-inq[aria-selected="true"] { border-color: var(--navy); }
+.inq-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+.inq-head h2 { font-size: 18px; font-weight: 800; color: var(--navy); margin: 0; }
+.inq-head .row-btn { margin-left: auto; }
+.inq-privacy { margin: 0 0 8px; padding: 10px 12px; border: 1px solid #B9E3DB; border-radius: 10px; background: #F1FAF7; color: #0A5A4C; font-size: 12.5px; font-weight: 700; line-height: 1.6; word-break: keep-all; }
+.inq-edit-note { margin: 0 0 14px; padding: 9px 12px; border: 1px dashed #C7D3E0; border-radius: 10px; background: #F7F9FB; color: #4A5B70; font-size: 12.5px; font-weight: 700; line-height: 1.55; word-break: keep-all; }
+.inq-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.inq-item { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: #fff; display: grid; gap: 9px; }
+.inq-item.is-mine { border-color: #9AD9CC; background: #FAFFFD; }
+.inq-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inq-chip { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+.inq-chip.type { background: #EAF0F6; color: #1C3B5E; }
+.inq-chip.done { background: #E5F4F1; color: #0A6B5C; }
+.inq-chip.mine { background: var(--navy); color: #fff; }
+.inq-author { font-size: 14px; font-weight: 800; color: var(--navy); }
+.inq-meta { font-size: 12.5px; color: var(--ink-3); line-height: 1.55; }
+.inq-contact { font-size: 12.5px; font-weight: 700; color: #1C3B5E; background: #EEF4FA; border: 1px solid #D3E0EE; border-radius: 9px; padding: 8px 10px; word-break: break-all; }
+.inq-contact b { font-weight: 800; color: #0D2036; }
+.inq-msg { font-size: 13.5px; color: #33455A; background: #F4F7FA; border-radius: 10px; padding: 11px 12px; white-space: pre-wrap; word-break: break-word; line-height: 1.7; }
+.inq-reply { border: 1px solid #B7E0D6; border-left: 4px solid #0E8A76; background: #F1FAF7; border-radius: 12px; padding: 11px 13px; display: grid; gap: 6px; }
+.inq-reply-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.02em; color: #0A6B5C; }
+.inq-reply-date { font-weight: 700; color: #5C7A74; }
+.inq-reply-body { font-size: 13.5px; line-height: 1.75; color: #123B34; white-space: pre-wrap; word-break: break-word; }
+.inq-ask { margin: 14px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.55; }
+.inq-ask a { color: var(--teal-dark); font-weight: 800; }
+@media (max-width: 720px) {
+  .bd-tab-inq { flex: 1 1 100%; }
+}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -534,7 +565,7 @@ h1, h2, h3, p { margin: 0; }
   <div class="bd-hero">
     <p class="eyebrow">Member Board</p>
     <h1>회원등급별 게시판</h1>
-    <p class="bd-sub">회원 등급에 따라 열람·작성할 수 있는 게시판이 달라집니다. 전체·비회원 게시판은 누구나 볼 수 있고, 일반·우수·VIP·VVIP·VVVIP·관리자 게시판은 해당 등급 이상만 이용할 수 있습니다.</p>
+    <p class="bd-sub">회원 등급에 따라 열람·작성할 수 있는 게시판이 달라집니다. 전체·비회원 게시판은 누구나 볼 수 있고, 일반·우수·VIP·VVIP·VVVIP·관리자 게시판은 해당 등급 이상만 이용할 수 있습니다.<br>‘💬 1:1 문의 답변’은 누구나 볼 수 있는 공개 게시판으로, 답변이 완료된 1:1 문의와 관리자 답변만 개인정보 보호 처리 후 보여 드립니다.</p>
   </div>
 
   <section class="bd-status" aria-label="내 회원 등급과 이용 가능 게시판">
@@ -556,6 +587,7 @@ h1, h2, h3, p { margin: 0; }
       <button type="button" class="bd-tab" role="tab" data-tab="VVIP" aria-selected="false">VVIP <span class="bd-lock" aria-hidden="true">🔒</span></button>
       <button type="button" class="bd-tab" role="tab" data-tab="VVVIP" aria-selected="false">VVVIP <span class="bd-lock" aria-hidden="true">🔒</span></button>
       <button type="button" class="bd-tab" role="tab" data-tab="관리자" aria-selected="false">관리자 <span class="bd-lock" aria-hidden="true">🔒</span></button>
+      <button type="button" class="bd-tab bd-tab-inq" role="tab" data-tab="문의답변" aria-selected="false">💬 1:1 문의 답변</button>
       <button type="button" class="bd-tab bd-tab-disc" role="tab" data-tab="징계위원회" aria-selected="false" hidden>⚖️ 징계위원회</button>
     </div>
     <p class="bd-tabs-note">🔒 표시된 게시판은 내 등급보다 높아 잠겨 있습니다.</p>
@@ -624,6 +656,25 @@ h1, h2, h3, p { margin: 0; }
       <strong>징계 내역이 없습니다</strong>
       <p id="discEmptyText">현재 등록된 징계가 없습니다.</p>
     </div>
+  </section>
+
+  <!-- 1:1 문의 답변 (답변 완료 문의 공개) -->
+  <section class="bd-panel" id="inquiryPanel" aria-labelledby="inqTitle" hidden>
+    <div class="inq-head">
+      <h2 id="inqTitle">💬 1:1 문의 답변</h2>
+      <span class="bd-count" id="inqSummary"></span>
+      <button type="button" class="row-btn" id="inqReloadBtn">새로고침</button>
+    </div>
+    <p class="inq-privacy" id="inqPrivacyNotice">🔒 개인정보 보호 안내: 작성자 이름(마스킹)과 답변 완료된 문의·답변만 공개되며, 연락처·이메일 등 개인정보는 대표 관리자와 문의자 본인에게만 보입니다.</p>
+    <p class="inq-edit-note" id="inqEditNotice">1:1 문의는 접수 후 작성자의 수정·삭제가 불가합니다. (추가 문의는 새로 접수해 주세요.)</p>
+    <div class="bd-error" id="inqError" role="alert" hidden><span id="inqErrorText"></span></div>
+    <div class="bd-loading" id="inqLoading" role="status" hidden><span class="spinner" aria-hidden="true"></span>문의 답변을 불러오고 있습니다…</div>
+    <ul class="inq-list" id="inqList" aria-live="polite"></ul>
+    <div class="bd-empty" id="inqEmpty" hidden>
+      <strong>아직 답변 완료된 1:1 문의가 없습니다</strong>
+      <p id="inqEmptyText">관리자 답변이 등록된 문의는 이곳에 문의 내용과 답변으로 공개됩니다.</p>
+    </div>
+    <p class="inq-ask">새 문의는 <a href="index.html#inquiry">홈페이지 1:1 문의</a>로 접수해 주세요. 내가 접수한 문의의 상태와 답변은 <a href="mypage.html">마이페이지</a>에서도 확인할 수 있습니다.</p>
   </section>
 </main>
 
@@ -755,6 +806,22 @@ h1, h2, h3, p { margin: 0; }
   var MEMBER_GRADES = ["비회원", "일반", "우수", "VIP", "VVIP", "VVVIP", "관리자"];
   var TABS = ["전체", "비회원", "일반", "우수", "VIP", "VVIP", "VVVIP", "관리자"];
   var DISC_TAB = "징계위원회";
+  var INQ_TAB = "문의답변";
+  /* 1:1 문의 답변 미리보기(예시) — 실제 서버(RPC list_answered_inquiries)와 같은 응답 모양.
+     · 비관리자·타인 문의: author_name 마스킹 + contact null (연락처 미전송)
+     · 내 문의(is_mine) · 관리자: 실명 + contact 표시 */
+  var PREVIEW_INQUIRIES = [
+    { id: "demo-inq-1", type: "KPSC여행사",
+      message: "푸꾸옥 4인 가족 여행 견적 문의드립니다.\n2027년 2월 중순 출발 예정이고, 공항 픽업과 조식 포함 숙소를 희망합니다.",
+      reply: "안녕하세요, KPSC입니다.\n문의 주신 푸꾸옥 4인 가족 여행 일정을 확인했습니다. 2월 중순 출발 기준으로 공항 픽업·조식 포함 숙소를 포함한 견적을 정리해 안내드리겠습니다.\n추가로 원하시는 일정이 있으시면 새 1:1 문의로 남겨 주세요.",
+      status: "답변완료", replied_at: "2027-01-01T10:40:00+09:00", created_at: "2027-01-01T09:15:00+09:00",
+      author_name: "홍*동", contact: "010-0000-0001", is_mine: false },
+    { id: "demo-inq-2", type: "VIP 회원 등업 문의",
+      message: "VIP 회원 등업 조건을 알고 싶습니다.",
+      reply: "안녕하세요, KPSC입니다.\nVIP 등업은 관리자 확인 후 순차적으로 안내드리고 있습니다. 현재 등급과 이용 내역을 확인한 뒤 안내드리겠습니다.",
+      status: "답변완료", replied_at: "2026-12-30T16:20:00+09:00", created_at: "2026-12-30T15:02:00+09:00",
+      author_name: "미리보기 회원", contact: "preview@example.com", is_mine: true }
+  ];
   var TABLE_LABELS = { grade_boards: "게시판 글", voc: "고객의 소리", voc_comments: "댓글" }; 
   var PREVIEW_DISC_CASES = [
     { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_email: "member-b@example.com", member_name: "예시 회원 B", source_table: "grade_boards", item_id: "demo-2",
@@ -811,7 +878,9 @@ h1, h2, h3, p { margin: 0; }
     myDeleted: [],
     discCases: [],
     discLoaded: false,
-    releaseCaseId: null
+    releaseCaseId: null,
+    inquiries: [],
+    inqLoaded: false
   };
 
   /* ---------- 미리보기(예시) 데이터 ---------- */
@@ -891,6 +960,9 @@ h1, h2, h3, p { margin: 0; }
     releaseModal: $("releaseModal"), releaseText: $("releaseText"), releaseNote: $("releaseNote"),
     releaseCancel: $("releaseCancel"), releaseConfirm: $("releaseConfirm"),
     discTab: document.querySelector(".bd-tab-disc"),
+    inquiryPanel: $("inquiryPanel"), inqSummary: $("inqSummary"), inqReloadBtn: $("inqReloadBtn"),
+    inqError: $("inqError"), inqErrorText: $("inqErrorText"), inqLoading: $("inqLoading"),
+    inqList: $("inqList"), inqEmpty: $("inqEmpty"), inqEmptyText: $("inqEmptyText"),
     writeModal: $("writeModal"), writeModalClose: $("writeModalClose"), writeForm: $("writeForm"),
     writeBoardLabel: $("writeBoardLabel"), writeBoardDesc: $("writeBoardDesc"),
     wfCategory: $("wfCategory"), wfTitle: $("wfTitle"), wfBody: $("wfBody"),
@@ -1163,10 +1235,10 @@ h1, h2, h3, p { margin: 0; }
   function renderTabs() {
     Array.prototype.forEach.call(els.tabs.querySelectorAll(".bd-tab"), function (btn) {
       var tab = btn.getAttribute("data-tab");
-      if (tab === DISC_TAB) {
+      if (tab === DISC_TAB || tab === INQ_TAB) {
         btn.classList.remove("is-locked");
         btn.setAttribute("aria-selected", tab === state.tab ? "true" : "false");
-        btn.setAttribute("aria-label", "징계위원회");
+        btn.setAttribute("aria-label", tab === INQ_TAB ? "1:1 문의 답변 게시판" : "징계위원회");
         return;
       }
       var locked = isTabLocked(tab);
@@ -1218,17 +1290,27 @@ h1, h2, h3, p { margin: 0; }
 
   function selectTab(tab, opts) {
     opts = opts || {};
-    if (tab !== DISC_TAB && TABS.indexOf(tab) === -1) tab = "전체";
+    if (tab !== DISC_TAB && tab !== INQ_TAB && TABS.indexOf(tab) === -1) tab = "전체";
     state.tab = tab;
     renderTabs();
     if (tab === DISC_TAB) {
       els.lockPanel.hidden = true;
       els.boardPanel.hidden = true;
+      els.inquiryPanel.hidden = true;
       els.disciplinaryPanel.hidden = false;
       if (opts.force || !state.discLoaded) loadDisciplinary();
       return;
     }
     els.disciplinaryPanel.hidden = true;
+    if (tab === INQ_TAB) {
+      /* 💬 1:1 문의 답변 — 등급 제한 없이 누구나 열람 (답변 완료 문의만, 개인정보는 DB에서 보호) */
+      els.lockPanel.hidden = true;
+      els.boardPanel.hidden = true;
+      els.inquiryPanel.hidden = false;
+      if (opts.force || !state.inqLoaded) loadInquiries();
+      return;
+    }
+    els.inquiryPanel.hidden = true;
     if (isTabLocked(tab)) {
       els.boardPanel.hidden = true;
       els.lockPanel.hidden = false;
@@ -2108,6 +2190,134 @@ h1, h2, h3, p { margin: 0; }
   }
 
   /* =====================================================================
+     💬 1:1 문의 답변 게시판 — 답변 완료(status '답변완료' + reply 있음) 문의 공개
+     · Supabase RPC public.list_answered_inquiries() (anon·authenticated 허용)
+     · 개인정보 보호는 DB(RPC)에서 강제: contact 는 대표 관리자·문의자 본인에게만 내려오고
+       그 외에는 null(전송 안 됨), author_name 은 그 외에 마스킹(홍*동)되어 내려옵니다.
+     · 1:1 문의는 접수 후 수정·삭제 불가 (회원은 SELECT 전용 RLS, 수정·삭제는 관리자만)
+       → 이 게시판에는 수정·삭제 버튼을 두지 않습니다.
+     ===================================================================== */
+  function normalizeInquiry(r) {
+    r = r || {};
+    var hasContact = r.contact !== null && r.contact !== undefined && String(r.contact).trim() !== "";
+    return {
+      id: r.id,
+      type: String(r.type || "문의"),
+      message: String(r.message || ""),
+      reply: String(r.reply || ""),
+      status: String(r.status || "답변완료"),
+      replied_at: r.replied_at || null,
+      created_at: r.created_at || null,
+      author_name: String(r.author_name || "회원"),
+      contact: hasContact ? String(r.contact) : "",
+      is_mine: r.is_mine === true
+    };
+  }
+
+  function previewInquiries() {
+    return PREVIEW_INQUIRIES.map(function (r) {
+      var row = {};
+      for (var k in r) if (Object.prototype.hasOwnProperty.call(r, k)) row[k] = r[k];
+      /* 서버(RPC)와 동일한 마스킹: 관리자·본인 외에는 연락처 미전송 */
+      if (!state.admin && !row.is_mine) row.contact = null;
+      return normalizeInquiry(row);
+    });
+  }
+
+  function loadInquiries() {
+    state.inqLoaded = true;
+    els.inqError.hidden = true;
+    els.inqEmpty.hidden = true;
+    clear(els.inqList);
+
+    if (state.preview) {
+      state.inquiries = previewInquiries();
+      renderInquiries();
+      return;
+    }
+    if (!backendReady) {
+      state.inquiries = [];
+      els.inqErrorText.textContent = "1:1 문의 답변 서버 설정을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.";
+      els.inqError.hidden = false;
+      renderInquiries();
+      return;
+    }
+    els.inqLoading.hidden = false;
+    fetch(base + "/rest/v1/rpc/list_answered_inquiries", {
+      method: "POST",
+      headers: { apikey: anonKey, Authorization: authHeader(), "Content-Type": "application/json", Accept: "application/json" },
+      body: "{}"
+    }).then(function (r) {
+      if (!r.ok) {
+        return r.text().catch(function () { return ""; }).then(function (t) {
+          var m = "";
+          try { var j = JSON.parse(t); m = j.message || j.hint || ""; } catch (e) {}
+          throw new Error(m || ("HTTP " + r.status));
+        });
+      }
+      return r.json();
+    }).then(function (rows) {
+      state.inquiries = (Array.isArray(rows) ? rows : []).map(normalizeInquiry);
+    }).catch(function (err) {
+      state.inquiries = [];
+      els.inqErrorText.textContent = "1:1 문의 답변을 불러오지 못했습니다: " + errMessage(err) + " — 잠시 후 다시 시도해 주세요.";
+      els.inqError.hidden = false;
+    }).then(function () {
+      els.inqLoading.hidden = true;
+      renderInquiries();
+    });
+  }
+
+  function renderInquiries() {
+    var list = state.inquiries || [];
+    els.inqSummary.textContent = "전체 " + list.length + "건";
+    clear(els.inqList);
+    if (!list.length) {
+      els.inqEmpty.hidden = false;
+      els.inqEmptyText.textContent = state.admin
+        ? "아직 답변 완료된 1:1 문의가 없습니다. 관리자 콘솔에서 답변을 저장하면 이곳에 공개됩니다."
+        : "아직 답변 완료된 1:1 문의가 없습니다. 관리자 답변이 등록된 문의는 이곳에 문의 내용과 답변으로 공개됩니다.";
+      return;
+    }
+    els.inqEmpty.hidden = true;
+    list.forEach(function (q) {
+      var li = el("li", "inq-item" + (q.is_mine ? " is-mine" : ""));
+
+      var top = el("div", "inq-top");
+      top.appendChild(el("span", "inq-chip type", q.type));
+      top.appendChild(el("span", "inq-chip done", q.status || "답변완료"));
+      top.appendChild(el("span", "inq-author", q.author_name));
+      if (q.is_mine) top.appendChild(el("span", "inq-chip mine", "내 문의"));
+      li.appendChild(top);
+
+      var metaParts = [];
+      if (q.created_at) metaParts.push("접수 " + formatDateTime(q.created_at) + " (KST)");
+      if (q.replied_at) metaParts.push("답변 " + formatDateTime(q.replied_at) + " (KST)");
+      if (metaParts.length) li.appendChild(el("div", "inq-meta", metaParts.join(" · ")));
+
+      /* 연락처는 서버가 대표 관리자·문의자 본인에게만 내려줌 — null 이면 아예 표시하지 않음 */
+      if (q.contact) {
+        var cRow = el("div", "inq-contact");
+        cRow.appendChild(el("b", null, "연락처 (본인/관리자 전용)"));
+        cRow.appendChild(document.createTextNode(" · " + q.contact));
+        li.appendChild(cRow);
+      }
+
+      li.appendChild(el("div", "inq-msg", q.message || "(내용 없음)"));
+
+      var replyBox = el("div", "inq-reply");
+      var rHead = el("div", "inq-reply-head");
+      rHead.appendChild(el("span", null, "관리자 답변"));
+      if (q.replied_at) rHead.appendChild(el("span", "inq-reply-date", formatDateTime(q.replied_at) + " (KST)"));
+      replyBox.appendChild(rHead);
+      replyBox.appendChild(el("div", "inq-reply-body", q.reply || ""));
+      li.appendChild(replyBox);
+
+      els.inqList.appendChild(li);
+    });
+  }
+
+  /* =====================================================================
      로그아웃
      ===================================================================== */
   function signOut() {
@@ -2161,6 +2371,7 @@ h1, h2, h3, p { margin: 0; }
       });
     }
     if (els.discReloadBtn) els.discReloadBtn.addEventListener("click", function () { loadDisciplinary(); });
+    if (els.inqReloadBtn) els.inqReloadBtn.addEventListener("click", function () { loadInquiries(); });
     if (els.discList) {
       els.discList.addEventListener("click", function (e) {
         var btn = e.target.closest ? e.target.closest("button[data-release-id]") : null;
@@ -2201,7 +2412,7 @@ h1, h2, h3, p { margin: 0; }
     });
   }
 
-  function startPreview(gradeParam) {
+  function startPreview(gradeParam, startTab) {
     state.preview = true;
     state.grade = MEMBER_GRADES.indexOf(gradeParam) !== -1 ? gradeParam : "일반";
     state.admin = state.grade === "관리자";
@@ -2209,7 +2420,7 @@ h1, h2, h3, p { margin: 0; }
     state.email = "preview@example.com";
     if (els.previewBar) els.previewBar.hidden = false;
     renderIdentity();
-    selectTab("전체");
+    selectTab(startTab === INQ_TAB ? INQ_TAB : "전체");
   }
 
   function boot() {
@@ -2219,14 +2430,16 @@ h1, h2, h3, p { margin: 0; }
     try { params = new URLSearchParams(window.location.search); } catch (e) {}
     var preview = params && params.get("preview") === "1";
     var previewGrade = params ? params.get("grade") : "";
+    /* ?tab=inq (또는 #inq) 딥링크 → 💬 1:1 문의 답변 탭 바로 열기 (누구나 열람 가능) */
+    var requestedTab = (params && params.get("tab") === "inq") || /^#inq/i.test(window.location.hash || "") ? INQ_TAB : "전체";
 
     bindEvents();
 
-    if (preview) { startPreview(previewGrade); return; }
+    if (preview) { startPreview(previewGrade, requestedTab); return; }
 
     if (!backendReady) {
       renderIdentity();
-      selectTab("전체");
+      selectTab(requestedTab);
       return;
     }
 
@@ -2236,7 +2449,7 @@ h1, h2, h3, p { margin: 0; }
       /* 비로그인(또는 만료된 세션) → 전체 게시판만 열람 */
       if (expired) clearSession();
       renderIdentity();
-      selectTab("전체");
+      selectTab(requestedTab);
       return;
     }
 
@@ -2250,7 +2463,7 @@ h1, h2, h3, p { margin: 0; }
       state.grade = "관리자";
       state.name = state.name || "관리자";
       renderIdentity();
-      selectTab("전체");
+      selectTab(requestedTab);
       return;
     }
 
@@ -2268,13 +2481,13 @@ h1, h2, h3, p { margin: 0; }
       if (!state.name) state.name = String(rec.name || "").trim();
       updateStoredSessionGrade(state.token, state.grade);
       renderIdentity();
-      selectTab("전체");
+      selectTab(requestedTab);
     }).catch(function (err) {
       /* 승인 전·조회 실패 → 비로그인 상태로 전체 게시판만 열람 */
       state.token = ""; state.email = ""; state.name = ""; state.grade = ""; state.admin = false;
       if (err && err.message === "not-approved") clearSession();
       renderIdentity();
-      selectTab("전체");
+      selectTab(requestedTab);
     });
   }
 

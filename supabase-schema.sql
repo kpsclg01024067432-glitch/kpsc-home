@@ -1419,6 +1419,28 @@ grant execute on function public.flag_content_item(text,bigint,text,jsonb) to an
 --         using (lower(coalesce(auth.jwt() ->> 'email','')) <> '' and
 --               (lower(coalesce(author_email,'')) = lower(auth.jwt() ->> 'email')
 --                or lower(coalesce(contact,'')) = lower(auth.jwt() ->> 'email')));
+--   · 1:1 문의는 접수 후 작성자(회원)의 수정·삭제 불가 — 회원은 SELECT 전용(inquiries_own_read),
+--     UPDATE·DELETE 는 대표 관리자만 가능합니다. mypage.html ‘내 1:1 문의 내역’·board.html ‘💬 1:1 문의 답변’에
+--     ‘1:1 문의는 접수 후 작성자의 수정·삭제가 불가합니다. (추가 문의는 새로 접수해 주세요.)’ 안내를 표시합니다.
+--
+-- 15-1) 고객문의게시판 — public.list_answered_inquiries() RPC (라이브 DB 적용 완료 · 2027-01-01)
+--       · board.html ‘💬 1:1 문의 답변’ 탭(등급 제한 없음 · 비회원·회원 모두 열람)에서 호출
+--         POST /rest/v1/rpc/list_answered_inquiries  (body: {} · apikey + Authorization: Bearer <JWT or anon key>)
+--         grant execute to anon, authenticated
+--       · 반환 행: status = '답변완료' 이고 reply 가 비어 있지 않은 문의만.
+--         내부용 유형(‘기본정보 변경 알림’, ‘허위 작성 자동 감지’, ‘이메일 변경 요청’)은 제외.
+--       · 반환 컬럼: id, type, message, reply, status, replied_at, created_at, author_name, contact, is_mine
+--       · 개인정보 보호는 RPC(DB) 안에서 강제 — 화면은 받은 값만 그대로 표시합니다:
+--           - contact : 대표 관리자(kpsclg01024067432@gmail.com)와 문의자 본인(is_mine = true)에게만 값이 내려가고,
+--                       그 외에는 null (연락처가 아예 전송되지 않음)
+--           - author_name : 대표 관리자·문의자 본인 외에는 마스킹(예: 홍*동, 김*)되어 내려감
+--           - is_mine : 요청자 토큰의 이메일이 그 문의의 author_email(또는 contact 이메일)과 같을 때 true
+--       · 화면 표시: 유형 칩 · 답변완료 칩 · author_name(본인이면 ‘내 문의’ 배지) ·
+--         contact 는 값이 있을 때만 ‘연락처 (본인/관리자 전용)’ 로 표시 · 문의 내용/관리자 답변은
+--         textContent 로 이스케이프하고 줄바꿈 유지(pre-wrap) · replied_at 은 KST 표시
+--       · board.html?preview=1&tab=inq 로 DB를 건드리지 않고 예시 행(마스킹된 타인 문의 contact null +
+--         내 문의 is_mine contact 표시) 미리보기를 확인할 수 있습니다.
+--       · 진입 링크: index.html #contact 상단 · mypage.html ‘내 1:1 문의 내역’ 카드 · board.html 탭(?tab=inq)
 
 -- ----------------------------------------------------------------------------
 -- 연결 확인용 (참고)
