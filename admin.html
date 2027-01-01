@@ -736,7 +736,30 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ============ 첨부 사진·파일 (1:1 문의 · 고객의 소리 상세) ============ */
+.attachments-box { margin-top: 14px; padding: 14px 16px; background: var(--mist); border: 1px solid var(--line); border-radius: 12px; }
+.attachments-box[hidden] { display: none !important; }
+.attachments-title { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: var(--ink-3); margin-bottom: 10px; }
+.att-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.att-thumb-link { display: block; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-strong); background: #fff; }
+.att-thumb-link:hover { border-color: var(--teal); }
+.att-thumb-link img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.att-file-link { display: flex; align-items: center; gap: 10px; padding: 9px 11px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: 12px; background: #fff; text-decoration: none; color: var(--navy); min-width: 0; }
+.att-file-link:last-child { margin-bottom: 0; }
+.att-file-link:hover { border-color: var(--teal); background: var(--teal-050); }
+.att-file-badge { width: 40px; height: 40px; flex: none; border-radius: 9px; background: var(--navy-050); color: var(--navy-700); display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em; }
+.att-file-info { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.att-file-name { font-size: 13.5px; font-weight: 700; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.att-file-size { font-size: 12px; color: var(--ink-3); }
+.att-open-hint { flex: none; font-size: 11.5px; font-weight: 700; color: var(--teal-dark); }
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KPSC">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
 <a class="skip-link" href="#main">본문 바로가기</a>
@@ -1422,6 +1445,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         <span class="message-label">문의 내용</span>
         <p class="message-text" id="inquiryMessage"></p>
       </div>
+      <div class="attachments-box" id="inquiryAttachments" hidden></div>
       <div class="field">
         <label for="iqStatus">처리 상태</label>
         <select id="iqStatus">
@@ -1468,6 +1492,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         <span class="message-label">의견 내용</span>
         <p class="message-text" id="vocMessage"></p>
       </div>
+      <div class="attachments-box" id="vocAttachments" hidden></div>
       <div class="voc-admin-comments">
         <div class="voc-admin-comments-head">
           <span class="message-label">댓글 <span id="vocAdminCommentCount">0</span></span>
@@ -1687,6 +1712,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var PREVIEW_INQUIRIES = [
     { id: "demo-1", name: "김민수", contact: "010-2841-7730", type: "KPSC여행사",
       message: "내년 2월에 부모님 모시고 다낭 4박 5일 다녀오려고 합니다. 항공+숙소+공항 픽업 포함 견적을 받아볼 수 있을까요?\n어머니가 거동이 불편하셔서 휠체어 지원도 가능한지 궁금합니다.",
+      attachments: [
+        { name: "다낭 여행지 사진 (예시).png", url: "https://helplus.kr/travel.png", path: "demo/travel.png", size: 1714558, type: "image/png" }
+      ],
       source: "helplus.kr", status: "신규", memo: "", created_at: "2026-12-31T10:42:00+09:00" },
     { id: "demo-2", name: "박서연", contact: "seoyeon.park@example.com", type: "종합서비스 운영",
       message: "법인 설립 관련 서류 대행도 가능하신가요? 가능하다면 필요 서류와 예상 비용 안내 부탁드립니다.",
@@ -1740,7 +1768,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   var inquiryModal = $("inquiryModal"), inquiryModalTitle = $("inquiryModalTitle"), inquiryModalSub = $("inquiryModalSub"), inquiryModalNote = $("inquiryModalNote");
   var inquiryModalClose = $("inquiryModalClose"), inquiryCancelBtn = $("inquiryCancelBtn");
-  var inquiryDetail = $("inquiryDetail"), inquiryMessage = $("inquiryMessage");
+  var inquiryDetail = $("inquiryDetail"), inquiryMessage = $("inquiryMessage"), inquiryAttachments = $("inquiryAttachments");
   var iqStatus = $("iqStatus"), iqMemo = $("iqMemo");
   var inquirySaveBtn = $("inquirySaveBtn"), inquiryDeleteBtn = $("inquiryDeleteBtn"), inquiryFormError = $("inquiryFormError");
 
@@ -1750,7 +1778,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   var vocModal = $("vocModal"), vocModalTitle = $("vocModalTitle"), vocModalSub = $("vocModalSub"), vocModalNote = $("vocModalNote");
   var vocModalClose = $("vocModalClose"), vocCancelBtn = $("vocCancelBtn");
-  var vocDetail = $("vocDetail"), vocMessage = $("vocMessage");
+  var vocDetail = $("vocDetail"), vocMessage = $("vocMessage"), vocAttachments = $("vocAttachments");
   var vocAdminCommentCount = $("vocAdminCommentCount"), vocAdminCommentList = $("vocAdminCommentList"), vocAdminCommentEmpty = $("vocAdminCommentEmpty");
   var vocReply = $("vocReply"), vocStatusSel = $("vocStatus"), vocPublished = $("vocPublished"), vocPubLabel = $("vocPubLabel");
   var vocSaveBtn = $("vocSaveBtn"), vocDeleteBtn = $("vocDeleteBtn"), vocFormError = $("vocFormError");
@@ -1997,6 +2025,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       source: r.source || "",
       status: r.status || "신규",
       memo: r.memo || "",
+      attachments: Array.isArray(r.attachments) ? r.attachments : [],
       created_at: r.created_at || null
     };
   }
@@ -2011,6 +2040,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       reply: r.reply || "",
       replied_at: r.replied_at || null,
       published: r.published !== false,
+      attachments: Array.isArray(r.attachments) ? r.attachments : [],
       created_at: r.created_at || null,
       updated_at: r.updated_at || null
     };
@@ -2081,13 +2111,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     });
   }
   function loadInquiries() {
-    return rest("GET", "inquiries", "select=id,name,contact,type,message,source,status,memo,created_at&order=created_at.desc").then(function (rows) {
+    return rest("GET", "inquiries", "select=id,name,contact,type,message,source,status,memo,attachments,created_at&order=created_at.desc").then(function (rows) {
       state.inquiries = (rows || []).map(normalizeInquiry);
       sortInquiries();
     });
   }
   function loadVoc() {
-    return rest("GET", "voc", "select=id,cat,title,author,body,status,reply,replied_at,published,created_at,updated_at&order=created_at.desc,id.desc").then(function (rows) {
+    return rest("GET", "voc", "select=id,cat,title,author,body,status,reply,replied_at,published,attachments,created_at,updated_at&order=created_at.desc,id.desc").then(function (rows) {
       state.voc = (rows || []).map(normalizeVoc);
       sortVoc();
     });
@@ -3532,6 +3562,69 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     return box;
   }
 
+  /* 첨부 사진·파일: 이미지 미리보기(새 탭 원본) + 파일명·용량·다운로드/새 탭 열기 링크 */
+  function attachFileSize(bytes) {
+    var n = Number(bytes) || 0;
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+    return (n / (1024 * 1024)).toFixed(n < 10485760 ? 1 : 0) + " MB";
+  }
+  function attachExtOf(name) {
+    var s = String(name || "").trim();
+    var i = s.lastIndexOf(".");
+    return (i > 0 && i < s.length - 1) ? s.slice(i + 1).toLowerCase() : "";
+  }
+  function attachIsImage(a) {
+    if (!a) return false;
+    if (/^image\//i.test(String(a.type || ""))) return true;
+    return /\.(png|jpe?g|gif|webp|bmp|avif|heic|heif)(\?|#|$)/i.test(String(a.url || ""));
+  }
+  function renderAdminAttachments(container, list) {
+    if (!container) return;
+    container.textContent = "";
+    var items = (Array.isArray(list) ? list : []).filter(function (a) {
+      return a && typeof a === "object" && /^https?:\/\//i.test(String(a.url || ""));
+    });
+    if (!items.length) { container.hidden = true; return; }
+    container.hidden = false;
+    var title = el("div", "attachments-title", "첨부 사진 · 파일 " + items.length + "개");
+    container.appendChild(title);
+    var images = items.filter(attachIsImage);
+    var files = items.filter(function (a) { return !attachIsImage(a); });
+    if (images.length) {
+      var grid = el("div", "att-grid");
+      images.forEach(function (a) {
+        var link = el("a", "att-thumb-link");
+        link.href = a.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.title = a.name || "첨부 이미지";
+        link.setAttribute("aria-label", (a.name || "첨부 이미지") + " 새 탭에서 원본 보기");
+        var img = el("img");
+        img.src = a.url;
+        img.alt = a.name || "첨부 이미지";
+        img.loading = "lazy";
+        link.appendChild(img);
+        grid.appendChild(link);
+      });
+      container.appendChild(grid);
+    }
+    files.forEach(function (a) {
+      var link = el("a", "att-file-link");
+      link.href = a.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      var badge = el("span", "att-file-badge", (attachExtOf(a.name) || attachExtOf(a.url) || "file").slice(0, 4).toUpperCase());
+      var info = el("span", "att-file-info");
+      info.appendChild(el("span", "att-file-name", a.name || "첨부파일"));
+      info.appendChild(el("span", "att-file-size", attachFileSize(a.size) + " · 다운로드 / 새 탭 열기"));
+      link.appendChild(badge);
+      link.appendChild(info);
+      link.appendChild(el("span", "att-open-hint", "열기 ↗"));
+      container.appendChild(link);
+    });
+  }
+
   function openInquiryModal(id) {
     var q = findInquiry(id);
     if (!q) return;
@@ -3550,6 +3643,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     inquiryDetail.appendChild(detailItem("처리 상태", q.status));
 
     inquiryMessage.textContent = q.message || "문의 내용이 없습니다.";
+    renderAdminAttachments(inquiryAttachments, q.attachments);
 
     var isEmailRequest = String(q.type || "").trim() === EMAIL_CHANGE_TYPE;
     inquiryEmailAction.hidden = !isEmailRequest;
@@ -3771,6 +3865,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     vocDetail.appendChild(detailItem("답변일", v.replied_at ? formatDateTime(v.replied_at) : "—", { plain: true }));
 
     vocMessage.textContent = v.body || "의견 내용이 없습니다.";
+    renderAdminAttachments(vocAttachments, v.attachments);
 
     vocReply.value = v.reply || "";
     vocStatusSel.value = ["접수", "확인중", "답변완료"].indexOf(v.status) !== -1 ? v.status : "접수";

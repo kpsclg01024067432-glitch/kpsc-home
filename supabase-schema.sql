@@ -67,9 +67,14 @@ create table if not exists public.inquiries (
   source      text not null default 'helplus.kr',
   status      text not null default '신규',
   memo        text not null default '',
+  attachments jsonb not null default '[]'::jsonb,
   created_at  timestamptz not null default now(),
   constraint inquiries_status_check check (status in ('신규', '확인중', '답변완료'))
 );
+
+-- 이미 만들어진 테이블에도 첨부 메타데이터 컬럼을 추가 (재실행 안전)
+-- 형식: [{ "name": 원본파일명, "url": 공개URL, "path": 스토리지경로, "size": bytes, "type": mime }]
+alter table public.inquiries add column if not exists attachments jsonb not null default '[]'::jsonb;
 
 create index if not exists inquiries_created_at_idx
   on public.inquiries (created_at desc);
@@ -187,11 +192,15 @@ create table if not exists public.voc (
   reply       text not null default '',
   replied_at  timestamptz,
   published   boolean not null default true,
+  attachments jsonb not null default '[]'::jsonb,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now(),
   constraint voc_cat_check check (cat in ('칭찬', '제안', '불편', '기타')),
   constraint voc_status_check check (status in ('접수', '확인중', '답변완료'))
 );
+
+-- 이미 만들어진 테이블에도 첨부 메타데이터 컬럼을 추가 (재실행 안전)
+alter table public.voc add column if not exists attachments jsonb not null default '[]'::jsonb;
 
 create index if not exists voc_published_created_idx
   on public.voc (published, created_at desc);
@@ -375,6 +384,45 @@ create policy "site_settings_admin_all"
 
 grant select on public.site_settings to anon, authenticated;
 grant insert, update, delete on public.site_settings to authenticated;
+
+-- ----------------------------------------------------------------------------
+-- 11) 사진·파일 첨부 저장소 (Supabase Storage) — 운영 DB에 이미 적용됨 (문서화용)
+-- ----------------------------------------------------------------------------
+--   · 공개 버킷 이름: uploads (Public ON, 파일 크기 제한 10 MB)
+--   · 홈페이지(anon)는 Storage REST 로 직접 업로드합니다.
+--       POST {SUPABASE_URL}/storage/v1/object/uploads/{folder}/{timestamp}_{rand}_{safeName}
+--       헤더: apikey · Authorization Bearer(anon public key) · Content-Type · x-upsert: false
+--     성공하면 공개 URL 을 attachments[].url 에 저장합니다.
+--       {SUPABASE_URL}/storage/v1/object/public/uploads/{path}
+--   · attachments 원소 형식:
+--       { "name": 원본파일명(UTF-8), "url": 공개URL, "path": 스토리지경로, "size": bytes, "type": mime }
+--   · 아래 SQL 은 Supabase Dashboard 의 SQL Editor 에서 그대로 실행해 재현할 수 있습니다.
+-- ----------------------------------------------------------------------------
+-- insert into storage.buckets (id, name, public, file_size_limit)
+-- values ('uploads', 'uploads', true, 10485760)
+-- on conflict (id) do update
+--   set public = true, file_size_limit = 10485760;
+--
+-- -- 누구나 읽기 (공개 버킷)
+-- drop policy if exists "uploads_public_read" on storage.objects;
+-- create policy "uploads_public_read"
+--   on storage.objects for select
+--   to public
+--   using (bucket_id = 'uploads');
+--
+-- -- 누구나 업로드 (anon 포함 · 1:1 문의 · 고객의 소리 첨부)
+-- drop policy if exists "uploads_public_insert" on storage.objects;
+-- create policy "uploads_public_insert"
+--   on storage.objects for insert
+--   to public
+--   with check (bucket_id = 'uploads');
+--
+-- -- 삭제는 대표 관리자(대표 이메일로 로그인한 authenticated)만
+-- drop policy if exists "uploads_admin_delete" on storage.objects;
+-- create policy "uploads_admin_delete"
+--   on storage.objects for delete
+--   to authenticated
+--   using (bucket_id = 'uploads' and lower(auth.jwt() ->> 'email') = 'kpsclg01024067432@gmail.com');
 
 -- ----------------------------------------------------------------------------
 -- 연결 확인용 (참고)

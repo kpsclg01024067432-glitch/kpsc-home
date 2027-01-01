@@ -1122,6 +1122,93 @@ ul { margin: 0; padding: 0; list-style: none; }
 @media (prefers-reduced-motion: reduce) {
   .inq-receipt { animation: none !important; }
 }
+
+/* ============ 사진·파일 첨부 (1:1 문의 · 고객의 소리) ============ */
+.attach-field { position: relative; }
+.field label.attach-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 50px; padding: 10px 16px; border-radius: 12px;
+  border: 1.5px dashed var(--line-strong); background: var(--mist);
+  color: var(--navy); font-size: 14.5px; font-weight: 800; cursor: pointer;
+  text-align: center; line-height: 1.4;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.field label.attach-btn:hover, .field label.attach-btn:focus-within { border-color: var(--teal); background: var(--teal-050); }
+.field label.attach-btn svg { width: 20px; height: 20px; color: var(--teal-dark); flex: none; }
+.field .attach-input {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; opacity: 0;
+}
+.attach-hint { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
+.attach-count { flex: none; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.attach-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.attach-list:empty { display: none; }
+.attach-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; min-width: 0; }
+.attach-thumb { width: 46px; height: 46px; flex: none; border-radius: 9px; overflow: hidden; background: var(--navy-050); }
+.attach-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.attach-fileicon { width: 46px; height: 46px; flex: none; border-radius: 9px; background: var(--navy-050); color: var(--navy-700); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; letter-spacing: 0.02em; }
+.attach-info { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.attach-name { font-size: 13.5px; font-weight: 700; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-size { font-size: 12px; color: var(--ink-3); }
+.attach-remove { width: 34px; height: 34px; flex: none; border-radius: 9px; border: 1px solid var(--line); background: #fff; color: var(--ink-2); font-size: 19px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.attach-remove:hover, .attach-remove:focus-visible { background: #FDF1EF; color: #B33626; border-color: #F2C4BC; }
+.attach-status { font-size: 13px; font-weight: 700; color: var(--teal-dark); line-height: 1.5; }
+.attach-error { font-size: 13px; font-weight: 700; color: #B33626; line-height: 1.55; padding: 10px 12px; background: #FDF1EF; border: 1px solid #F2C4BC; border-radius: 10px; }
+.attach-status[hidden], .attach-error[hidden] { display: none !important; }
+
+/* 첨부 사진·파일 보기 (고객의 소리 상세) */
+.voc-attachments { padding: 0 32px 6px; }
+.voc-attachments[hidden] { display: none !important; }
+.att-head { font-size: 12.5px; font-weight: 800; letter-spacing: 0.03em; color: var(--ink-3); margin-bottom: 8px; }
+.att-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.att-thumb-link { display: block; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--mist); }
+.att-thumb-link:hover { border-color: var(--teal); }
+.att-thumb-link img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.att-file-link { display: flex; align-items: center; gap: 10px; padding: 9px 11px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: 12px; background: #fff; text-decoration: none; color: var(--navy); min-width: 0; }
+.att-file-link:hover { border-color: var(--teal); background: var(--teal-050); }
+.att-file-badge { width: 40px; height: 40px; flex: none; border-radius: 9px; background: var(--navy-050); color: var(--navy-700); display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em; }
+.att-file-info { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.att-file-name { font-size: 13.5px; font-weight: 700; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.att-file-size { font-size: 12px; color: var(--ink-3); }
+@media (max-width: 640px) {
+  .voc-attachments { padding: 0 22px 6px; }
+}
+
+/* ============ PWA 설치 배너 · 안내 ============ */
+.pwa-banner {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  z-index: 78; width: min(480px, calc(100vw - 24px));
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 16px;
+  background: rgba(13, 32, 54, 0.96); color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 44px rgba(4, 12, 24, 0.45);
+  backdrop-filter: blur(8px);
+}
+.pwa-banner[hidden] { display: none !important; }
+.pwa-banner-icon { flex: none; }
+.pwa-banner-icon img { width: 44px; height: 44px; border-radius: 11px; display: block; }
+.pwa-banner-text { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.pwa-banner-text strong { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; color: #fff; }
+.pwa-banner-text span { font-size: 12px; color: #B9C9DA; line-height: 1.45; }
+.pwa-banner-install { flex: none; min-height: 40px; padding: 0 14px; border-radius: 10px; border: none; background: var(--teal-bright); color: var(--navy); font-size: 13.5px; font-weight: 800; cursor: pointer; }
+.pwa-banner-install:hover { background: #fff; }
+.pwa-banner-close { flex: none; width: 32px; height: 32px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.18); background: transparent; color: #B9C9DA; font-size: 18px; line-height: 1; cursor: pointer; }
+.pwa-banner-close:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.footer-pwa-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.06); color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.footer-pwa-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.footer-pwa-btn svg { width: 17px; height: 17px; color: var(--teal-bright); }
+.footer-pwa-btn[hidden] { display: none !important; }
+.mobile-nav .mobile-install { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 10px; padding: 14px 8px; border: none; border-bottom: 1px solid var(--line); background: transparent; font-size: 17px; font-weight: 700; color: var(--navy); text-align: left; cursor: pointer; }
+.mobile-nav .mobile-install span { color: var(--ink-3); font-weight: 500; font-size: 14px; }
+.mobile-nav .mobile-install[hidden] { display: none !important; }
+.pwa-guide-modal { max-width: 440px; }
+.pwa-guide-steps { margin: 0; padding-left: 20px; display: grid; gap: 10px; font-size: 15px; line-height: 1.65; color: var(--ink-2); white-space: normal; }
+.pwa-guide-steps li::marker { color: var(--teal-dark); font-weight: 800; }
+@media (max-width: 640px) {
+  .pwa-banner { left: 12px; right: 12px; width: auto; transform: none; bottom: 76px; }
+}
 </style>
 <noscript>
 <style>
@@ -1131,6 +1218,12 @@ ul { margin: 0; padding: 0; list-style: none; }
 </style>
 </noscript>
 <script src="kpsc-spa.js" defer></script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KPSC">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
 <a class="skip-link" href="#main">본문 바로가기</a>
@@ -1202,6 +1295,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   <a href="#voc">고객의 소리 <span>VOC</span></a>
   <a href="#contact">문의하기 <span>CONTACT</span></a>
   <a class="btn btn-primary" href="#contact">1:1 문의하기</a>
+  <button type="button" class="mobile-install" id="pwaMobileBtn" hidden>앱으로 설치 <span>INSTALL APP</span></button>
   <div class="mobile-auth" id="mobileAuth">
     <div class="mobile-auth-guest" id="mobileAuthGuest">
       <a href="login.html">로그인 <span>LOGIN</span></a>
@@ -1847,6 +1941,19 @@ ul { margin: 0; padding: 0; list-style: none; }
               <span class="field-error">문의 내용을 입력해 주세요.</span>
             </div>
 
+            <div class="field attach-field" id="cfAttachField">
+              <label>사진 · 파일 첨부 <small>(선택 · 최대 5개 / 파일당 10MB)</small></label>
+              <input type="file" class="attach-input" id="cfFiles" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.txt,.zip">
+              <label class="attach-btn" for="cfFiles">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
+                <span>사진 찍기 · 사진첩 · 파일 선택</span>
+              </label>
+              <div class="attach-hint"><span>휴대폰 사진첩·카메라·파일에서 바로 고를 수 있어요.</span><span class="attach-count" data-attach-count>0 / 5</span></div>
+              <ul class="attach-list" data-attach-list aria-live="polite"></ul>
+              <p class="attach-status" data-attach-status role="status" hidden></p>
+              <p class="attach-error" data-attach-error role="alert" hidden></p>
+            </div>
+
             <div class="field field-consent" id="fieldConsent">
               <label class="consent-label" for="cfConsent"><input type="checkbox" id="cfConsent" name="consent" required> 문의 접수 및 답변을 위한 성함·연락처 수집·이용에 동의합니다.</label>
               <span class="field-error">개인정보 수집·이용에 동의해 주세요.</span>
@@ -1910,6 +2017,10 @@ ul { margin: 0; padding: 0; list-style: none; }
         </div>
         <p class="footer-tagline" data-site-edit="brandTagline">함께 성장하고 가치를 나누는 변화.<br>2017년부터 대표가 직접 1:1로 상담·운영하는 종합서비스운영브랜드입니다.</p>
         <p class="footer-affil" data-site-edit="businessInfo">용인에너지협동조합 조합원 · 자체 여행 브랜드 KPSC여행사</p>
+        <button type="button" class="footer-pwa-btn" id="pwaFooterBtn" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg>
+          <span>폰에 앱으로 설치</span>
+        </button>
       </div>
 
       <div class="footer-col">
@@ -2014,6 +2125,7 @@ ul { margin: 0; padding: 0; list-style: none; }
       </button>
     </div>
     <div class="modal-body" id="vocModalBody"></div>
+    <div class="voc-attachments" id="vocAttachments" hidden></div>
     <div class="voc-reply" id="vocModalReply" hidden>
       <div class="voc-reply-head">
         <strong>대표 답변</strong>
@@ -2099,6 +2211,18 @@ ul { margin: 0; padding: 0; list-style: none; }
           <textarea id="vocBodyInput" maxlength="2000" placeholder="칭찬·제안·불편 사항 등 남기고 싶은 내용을 편하게 적어 주세요." required></textarea>
           <span class="field-error">내용을 입력해 주세요.</span>
         </div>
+        <div class="field attach-field" id="vocAttachField">
+          <label>사진 · 파일 첨부 <small>(선택 · 최대 5개 / 파일당 10MB)</small></label>
+          <input type="file" class="attach-input" id="vocFiles" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.txt,.zip">
+          <label class="attach-btn" for="vocFiles">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
+            <span>사진 찍기 · 사진첩 · 파일 선택</span>
+          </label>
+          <div class="attach-hint"><span>휴대폰 사진첩·카메라·파일에서 바로 고를 수 있어요.</span><span class="attach-count" data-attach-count>0 / 5</span></div>
+          <ul class="attach-list" data-attach-list aria-live="polite"></ul>
+          <p class="attach-status" data-attach-status role="status" hidden></p>
+          <p class="attach-error" data-attach-error role="alert" hidden></p>
+        </div>
         <p class="voc-form-note">개인 연락처는 적지 마세요. 답변이 필요한 비공개 문의는 1:1 문의를 이용해 주세요.</p>
         <p class="voc-form-error" id="vocFormError" role="alert" hidden></p>
       </div>
@@ -2161,6 +2285,18 @@ ul { margin: 0; padding: 0; list-style: none; }
           <textarea id="inqMessage" name="message" placeholder="필요한 서비스나 궁금한 점을 편하게 적어 주세요." required></textarea>
           <div class="char-count" id="inqMessageCount" aria-live="polite">현재 0자</div>
           <span class="field-error">문의 내용을 입력해 주세요.</span>
+        </div>
+        <div class="field attach-field" id="inqAttachField">
+          <label>사진 · 파일 첨부 <small>(선택 · 최대 5개 / 파일당 10MB)</small></label>
+          <input type="file" class="attach-input" id="inqFiles" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.txt,.zip">
+          <label class="attach-btn" for="inqFiles">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
+            <span>사진 찍기 · 사진첩 · 파일 선택</span>
+          </label>
+          <div class="attach-hint"><span>휴대폰 사진첩·카메라·파일에서 바로 고를 수 있어요.</span><span class="attach-count" data-attach-count>0 / 5</span></div>
+          <ul class="attach-list" data-attach-list aria-live="polite"></ul>
+          <p class="attach-status" data-attach-status role="status" hidden></p>
+          <p class="attach-error" data-attach-error role="alert" hidden></p>
         </div>
         <div class="field field-consent" id="inqFieldConsent">
           <label class="consent-label" for="inqConsent"><input type="checkbox" id="inqConsent" name="consent" required> 문의 접수 및 답변을 위한 성함·연락처 수집·이용에 동의합니다.</label>
@@ -2235,6 +2371,37 @@ ul { margin: 0; padding: 0; list-style: none; }
 <div class="site-sync-toast" id="siteSyncToast" role="status" aria-live="polite">
   <span class="dot" aria-hidden="true"></span>
   <span id="siteSyncToastText">최신 내용으로 자동 업데이트되었습니다</span>
+</div>
+
+<!-- ================= PWA 설치 배너 (하단 칩) ================= -->
+<div class="pwa-banner" id="pwaBanner" role="region" aria-label="앱 설치 안내" hidden>
+  <div class="pwa-banner-icon" aria-hidden="true"><img src="/icons/icon-192.png" alt="" width="44" height="44"></div>
+  <div class="pwa-banner-text">
+    <strong>KPSC를 폰 앱처럼 설치</strong>
+    <span id="pwaBannerDesc">홈 화면에 추가하면 앱처럼 빠르게 열려요.</span>
+  </div>
+  <button type="button" class="pwa-banner-install" id="pwaBannerInstall">앱 설치</button>
+  <button type="button" class="pwa-banner-close" id="pwaBannerClose" aria-label="앱 설치 안내 닫기">×</button>
+</div>
+
+<!-- ================= PWA 설치 안내 모달 ================= -->
+<div class="modal-backdrop" id="pwaGuideModal" role="dialog" aria-modal="true" aria-labelledby="pwaGuideTitle">
+  <div class="modal pwa-guide-modal" role="document">
+    <div class="modal-head">
+      <div>
+        <div class="modal-meta"><span class="badge badge-guide">PWA · 앱 설치</span></div>
+        <h3 id="pwaGuideTitle">홈 화면에 앱으로 설치하기</h3>
+      </div>
+      <button type="button" class="modal-close" id="pwaGuideClose" aria-label="설치 안내 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="pwaGuideBody"></div>
+    <div class="modal-foot">
+      <span></span>
+      <button type="button" class="btn btn-primary btn-sm" id="pwaGuideOk">확인</button>
+    </div>
+  </div>
 </div>
 
 <!-- 공용 백엔드 설정 (window.KPSC_BACKEND — index · login · admin 공용 단일 소스) -->
@@ -2692,6 +2859,7 @@ ul { margin: 0; padding: 0; list-style: none; }
         status: VOC_STATUSES.indexOf(row.status) !== -1 ? row.status : "접수",
         reply: row.reply || "",
         replied_at: row.replied_at || null,
+        attachments: Array.isArray(row.attachments) ? row.attachments : [],
         created_at: row.created_at || null
       };
     });
@@ -2704,7 +2872,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     siteSyncInFlight = true;
     var reqSite = fetchSiteSettingsRow().catch(function () { return undefined; });
     var reqNotices = fetchRestJson("notices?select=id,cat,title,date,body&published=eq.true&order=date.desc").catch(function () { return undefined; });
-    var reqVoc = fetchRestJson("voc?select=id,cat,title,author,body,status,reply,replied_at,published,created_at&published=eq.true&order=created_at.desc,id.desc").catch(function () { return undefined; });
+    var reqVoc = fetchRestJson("voc?select=id,cat,title,author,body,status,reply,replied_at,published,created_at,attachments&published=eq.true&order=created_at.desc,id.desc").catch(function () { return undefined; });
     return Promise.all([reqSite, reqNotices, reqVoc]).then(function (res) {
       siteSyncInFlight = false;
       var changed = false;
@@ -2810,6 +2978,294 @@ ul { margin: 0; padding: 0; list-style: none; }
     }
     return Promise.resolve({ ok: false, mode: "draft", reason: "backend-misconfigured" });
   }
+
+  /* =====================================================================
+     사진 · 파일 첨부 (1:1 문의 인라인/모달 · 고객의 소리 공용)
+     · Supabase Storage 공개 버킷 uploads (최대 5개 · 파일당 10MB)
+     · POST {SUPABASE_URL}/storage/v1/object/uploads/{folder}/{ts}_{rand}_{safeName}
+     · 업로드 성공 시 공개 URL 로 attachments 배열 구성
+       { name, url, path, size, type }
+     ===================================================================== */
+  var ATTACH_MAX_FILES = 5;
+  var ATTACH_MAX_BYTES = 10 * 1024 * 1024;
+  var ATTACH_ACCEPT = "image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.txt,.zip";
+
+  function formatFileSize(bytes) {
+    var n = Number(bytes) || 0;
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+    return (n / (1024 * 1024)).toFixed(n < 10485760 ? 1 : 0) + " MB";
+  }
+  function attachExt(name) {
+    var s = String(name || "").trim();
+    var i = s.lastIndexOf(".");
+    if (i <= 0 || i === s.length - 1) return "";
+    return s.slice(i + 1).toLowerCase();
+  }
+  /* 스토리지 경로용: ASCII 안전 문자만 남김 (원본 파일명은 name 에 UTF-8 그대로 보존) */
+  function attachSafeName(name) {
+    var s = String(name || "");
+    var ext = attachExt(s).replace(/[^a-z0-9]/g, "").slice(0, 10);
+    var base = ext ? s.slice(0, s.length - ext.length - 1) : s;
+    base = base.replace(/[^A-Za-z0-9._-]+/g, "_").replace(/_+/g, "_").replace(/^[._-]+|[._-]+$/g, "");
+    if (!base) base = "file";
+    base = base.slice(0, 60);
+    return base + (ext ? "." + ext : "");
+  }
+  function attachmentIsImage(a) {
+    if (!a) return false;
+    if (/^image\//i.test(String(a.type || ""))) return true;
+    return /\.(png|jpe?g|gif|webp|bmp|avif|heic|heif)(\?|#|$)/i.test(String(a.url || ""));
+  }
+  function safeAttachmentUrl(url) {
+    var u = String(url || "").trim();
+    return /^https?:\/\//i.test(u) ? u : "";
+  }
+  function normalizeAttachments(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    list.forEach(function (a) {
+      if (!a || typeof a !== "object") return;
+      var url = safeAttachmentUrl(a.url);
+      if (!url) return;
+      out.push({
+        name: String(a.name || "첨부파일"),
+        url: url,
+        path: String(a.path || ""),
+        size: Number(a.size) || 0,
+        type: String(a.type || "")
+      });
+    });
+    return out;
+  }
+  /* attachments 배열을 이미지 썸네일(새 탭 원본 보기) + 파일 링크 카드로 렌더링 */
+  function renderAttachmentsInto(container, list, opts) {
+    if (!container) return;
+    opts = opts || {};
+    var items = normalizeAttachments(list);
+    container.textContent = "";
+    if (!items.length) { container.hidden = true; return; }
+    container.hidden = false;
+    if (opts.head) {
+      var head = document.createElement("div");
+      head.className = "att-head";
+      head.textContent = opts.head + " (" + items.length + ")";
+      container.appendChild(head);
+    }
+    var images = items.filter(attachmentIsImage);
+    var files = items.filter(function (a) { return !attachmentIsImage(a); });
+    if (images.length) {
+      var grid = document.createElement("div");
+      grid.className = "att-grid";
+      images.forEach(function (a) {
+        var link = document.createElement("a");
+        link.className = "att-thumb-link";
+        link.href = a.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.setAttribute("aria-label", a.name + " 원본 보기");
+        link.title = a.name;
+        var img = document.createElement("img");
+        img.src = a.url;
+        img.alt = a.name;
+        img.loading = "lazy";
+        link.appendChild(img);
+        grid.appendChild(link);
+      });
+      container.appendChild(grid);
+    }
+    files.forEach(function (a) {
+      var link = document.createElement("a");
+      link.className = "att-file-link";
+      link.href = a.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      var badge = document.createElement("span");
+      badge.className = "att-file-badge";
+      var ext = attachExt(a.name) || attachExt(a.url) || "file";
+      badge.textContent = ext.slice(0, 4).toUpperCase();
+      var info = document.createElement("span");
+      info.className = "att-file-info";
+      var nm = document.createElement("span");
+      nm.className = "att-file-name";
+      nm.textContent = a.name;
+      var sz = document.createElement("span");
+      sz.className = "att-file-size";
+      sz.textContent = formatFileSize(a.size) + " · 새 탭에서 열기";
+      info.appendChild(nm);
+      info.appendChild(sz);
+      link.appendChild(badge);
+      link.appendChild(info);
+      container.appendChild(link);
+    });
+  }
+
+  /* 파일 선택 · 미리보기 · 개별 삭제를 관리하는 첨부 박스 */
+  function createAttachBox(root, folder) {
+    if (!root) return null;
+    var input = root.querySelector(".attach-input");
+    var listEl = root.querySelector("[data-attach-list]");
+    var countEl = root.querySelector("[data-attach-count]");
+    var statusEl = root.querySelector("[data-attach-status]");
+    var errorEl = root.querySelector("[data-attach-error]");
+    var items = [];
+    var seq = 0;
+
+    function setError(msg) {
+      if (!errorEl) return;
+      errorEl.textContent = msg || "";
+      errorEl.hidden = !msg;
+    }
+    function setStatus(msg) {
+      if (!statusEl) return;
+      statusEl.textContent = msg || "";
+      statusEl.hidden = !msg;
+    }
+    function revoke(it) {
+      if (it && it.previewUrl) { try { URL.revokeObjectURL(it.previewUrl); } catch (e) {} }
+    }
+    function render() {
+      if (countEl) countEl.textContent = items.length + " / " + ATTACH_MAX_FILES;
+      if (!listEl) return;
+      listEl.textContent = "";
+      items.forEach(function (it) {
+        var li = document.createElement("li");
+        li.className = "attach-item";
+        var thumb = document.createElement("span");
+        if (it.previewUrl) {
+          thumb.className = "attach-thumb";
+          var img = document.createElement("img");
+          img.src = it.previewUrl;
+          img.alt = "";
+          thumb.appendChild(img);
+        } else {
+          thumb.className = "attach-fileicon";
+          var ext = attachExt(it.file.name) || "file";
+          thumb.textContent = ext.slice(0, 4).toUpperCase();
+        }
+        li.appendChild(thumb);
+        var info = document.createElement("span");
+        info.className = "attach-info";
+        var nm = document.createElement("span");
+        nm.className = "attach-name";
+        nm.textContent = it.file.name;
+        nm.title = it.file.name;
+        var sz = document.createElement("span");
+        sz.className = "attach-size";
+        sz.textContent = formatFileSize(it.file.size);
+        info.appendChild(nm);
+        info.appendChild(sz);
+        li.appendChild(info);
+        var rm = document.createElement("button");
+        rm.type = "button";
+        rm.className = "attach-remove";
+        rm.setAttribute("aria-label", it.file.name + " 첨부 삭제");
+        rm.textContent = "×";
+        rm.addEventListener("click", function () {
+          revoke(it);
+          var idx = items.indexOf(it);
+          if (idx !== -1) items.splice(idx, 1);
+          setStatus("");
+          setError("");
+          render();
+        });
+        li.appendChild(rm);
+        listEl.appendChild(li);
+      });
+    }
+
+    if (input) {
+      input.setAttribute("accept", ATTACH_ACCEPT);
+      input.addEventListener("change", function () {
+        setError("");
+        var picked = Array.prototype.slice.call(input.files || []);
+        try { input.value = ""; } catch (e) {}
+        if (!picked.length) return;
+        var errs = [];
+        picked.forEach(function (f) {
+          if (items.length >= ATTACH_MAX_FILES) {
+            errs.push("파일은 최대 " + ATTACH_MAX_FILES + "개까지 첨부할 수 있습니다.");
+            return;
+          }
+          if (f.size > ATTACH_MAX_BYTES) {
+            errs.push("‘" + f.name + "’ 파일은 " + formatFileSize(f.size) + "로 10MB를 넘어 첨부할 수 없습니다.");
+            return;
+          }
+          var previewUrl = /^image\//i.test(f.type || "") ? URL.createObjectURL(f) : null;
+          items.push({ file: f, previewUrl: previewUrl, key: ++seq });
+        });
+        render();
+        if (errs.length) {
+          var uniq = errs.filter(function (m, i) { return errs.indexOf(m) === i; });
+          setError(uniq.join(" "));
+        }
+      });
+    }
+    render();
+
+    return {
+      folder: folder,
+      getFiles: function () { return items.map(function (it) { return it.file; }); },
+      count: function () { return items.length; },
+      clear: function () {
+        items.forEach(revoke);
+        items = [];
+        setStatus("");
+        setError("");
+        render();
+      },
+      setStatus: setStatus,
+      setError: setError
+    };
+  }
+
+  /* Supabase Storage 업로드: 파일을 순서대로 올리고 attachments 배열을 돌려줍니다 */
+  function uploadAttachmentFiles(files, folder, onProgress) {
+    files = Array.isArray(files) ? files : [];
+    if (!files.length) return Promise.resolve([]);
+    var cfg = window.KPSC_BACKEND || {};
+    var base = String(cfg.supabaseUrl || "").replace(/\/$/, "");
+    var key = String(cfg.supabaseAnonKey || "");
+    if (!base || !key) return Promise.reject(new Error("업로드 설정을 찾을 수 없습니다."));
+    var stamp = Date.now();
+    var safeFolder = String(folder || "files").replace(/[^a-z0-9_-]/gi, "") || "files";
+    var results = [];
+    var chain = Promise.resolve();
+    files.forEach(function (file, idx) {
+      chain = chain.then(function () {
+        if (typeof onProgress === "function") onProgress(idx + 1, files.length);
+        var rand = Math.random().toString(36).slice(2, 8);
+        var path = safeFolder + "/" + stamp + "_" + rand + "_" + attachSafeName(file.name);
+        var type = file.type || "application/octet-stream";
+        return fetch(base + "/storage/v1/object/uploads/" + path, {
+          method: "POST",
+          headers: {
+            apikey: key,
+            Authorization: "Bearer " + key,
+            "Content-Type": type,
+            "x-upsert": "false"
+          },
+          body: file
+        }).then(function (r) {
+          if (!r.ok) {
+            return r.text().catch(function () { return ""; }).then(function (t) {
+              var msg = "";
+              try { var j = JSON.parse(t); msg = j.message || j.error || j.hint || ""; } catch (e) {}
+              throw new Error(msg || ("HTTP " + r.status));
+            });
+          }
+          return base + "/storage/v1/object/public/uploads/" + path;
+        }).then(function (publicUrl) {
+          results.push({ name: file.name, url: publicUrl, path: path, size: file.size, type: type });
+        });
+      });
+    });
+    return chain.then(function () { return results; });
+  }
+
+  var cfAttach = createAttachBox(document.getElementById("cfAttachField"), "inquiries");
+  var inqAttach = createAttachBox(document.getElementById("inqAttachField"), "inquiries");
+  var vocAttach = createAttachBox(document.getElementById("vocAttachField"), "voc");
 
   /* ---------- Header scroll state + progress bar + GNB scrollspy ---------- */
   var header = document.getElementById("siteHeader");
@@ -3548,7 +4004,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     vocLoading.hidden = false;
     vocEmpty.hidden = true;
     /* Supabase REST: 공개(published=true)된 의견을 최신순으로 조회 (누구나 읽기 가능) */
-    var url = cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/voc?select=id,cat,title,author,body,status,reply,replied_at,published,created_at&published=eq.true&order=created_at.desc,id.desc";
+    var url = cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/voc?select=id,cat,title,author,body,status,reply,replied_at,published,created_at,attachments&published=eq.true&order=created_at.desc,id.desc";
     return fetch(url, {
       headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, Accept: "application/json" }
     }).then(function (r) {
@@ -3678,6 +4134,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     vocModalAuthor.textContent = (v.author || "익명") + " 님";
     vocModalTitle.textContent = v.title;
     vocModalBody.textContent = v.body;
+    renderAttachmentsInto(document.getElementById("vocAttachments"), v.attachments, { head: "첨부 사진 · 파일" });
 
     if (v.reply && v.reply.trim()) {
       vocModalReply.hidden = false;
@@ -3875,6 +4332,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   }
   function openVocWrite() {
     vocForm.reset();
+    if (vocAttach) vocAttach.clear();
     vocCat.value = "제안";
     vocFormError.hidden = true;
     vocFormError.textContent = "";
@@ -3914,31 +4372,46 @@ ul { margin: 0; padding: 0; list-style: none; }
 
     vocSubmitting = true;
     vocWriteSubmit.disabled = true;
-    vocWriteSubmit.textContent = "등록 중…";
+    var attachFiles = vocAttach ? vocAttach.getFiles() : [];
+    vocWriteSubmit.textContent = attachFiles.length ? ("파일 업로드 중... (1/" + attachFiles.length + ")") : "등록 중…";
 
-    /* Supabase REST: 누구나(anon) 의견 INSERT — 실패 시 가짜 성공을 표시하지 않고 오류를 그대로 안내 */
-    fetch(cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/voc", {
-      method: "POST",
-      headers: {
-        apikey: cfg.supabaseAnonKey,
-        Authorization: "Bearer " + cfg.supabaseAnonKey,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal"
-      },
-      body: JSON.stringify({ cat: cat, title: title, author: author, body: body, status: "접수", published: true })
-    }).then(function (r) {
-      if (!r.ok) {
-        return r.text().catch(function () { return ""; }).then(function (t) {
-          var msg = "";
-          try { var j = JSON.parse(t); msg = j.message || j.hint || ""; } catch (e) {}
-          throw new Error(msg || ("HTTP " + r.status));
-        });
-      }
-      return true;
+    /* 1) 사진·파일을 Supabase Storage uploads 버킷에 먼저 업로드 2) 성공 시 attachments 포함해 voc INSERT */
+    uploadAttachmentFiles(attachFiles, "voc", function (cur, total) {
+      vocWriteSubmit.textContent = "파일 업로드 중... (" + cur + "/" + total + ")";
+    }).then(function (atts) {
+      vocWriteSubmit.textContent = "등록 중…";
+      var row = { cat: cat, title: title, author: author, body: body, status: "접수", published: true };
+      if (atts && atts.length) row.attachments = atts;
+      /* Supabase REST: 누구나(anon) 의견 INSERT — 실패 시 가짜 성공을 표시하지 않고 오류를 그대로 안내 */
+      return fetch(cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/voc", {
+        method: "POST",
+        headers: {
+          apikey: cfg.supabaseAnonKey,
+          Authorization: "Bearer " + cfg.supabaseAnonKey,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify(row)
+      }).then(function (r) {
+        if (!r.ok) {
+          return r.text().catch(function () { return ""; }).then(function (t) {
+            var msg = "";
+            try { var j = JSON.parse(t); msg = j.message || j.hint || ""; } catch (e) {}
+            throw new Error(msg || ("HTTP " + r.status));
+          });
+        }
+        return true;
+      });
+    }, function (err) {
+      var um = (err && err.message) ? err.message : "알 수 없는 오류";
+      var upErr = new Error("사진·파일 업로드에 실패해 등록하지 않았습니다: " + um + " — 잠시 후 다시 시도해 주세요.");
+      upErr.isUpload = true;
+      throw upErr;
     }).then(function () {
       vocSubmitting = false;
       vocWriteSubmit.disabled = false;
       vocWriteSubmit.textContent = "등록하기";
+      if (vocAttach) vocAttach.clear();
       closeVocWrite();
       hideVocBanner();
       showVocBanner("고객의 소리가 접수되었습니다. 대표가 직접 확인한 뒤 답변드립니다.", false);
@@ -3947,7 +4420,7 @@ ul { margin: 0; padding: 0; list-style: none; }
       vocSubmitting = false;
       vocWriteSubmit.disabled = false;
       vocWriteSubmit.textContent = "등록하기";
-      vocFormError.textContent = "등록에 실패했습니다: " + (err && err.message ? err.message : "알 수 없는 오류") + " — 잠시 후 다시 시도해 주세요.";
+      vocFormError.textContent = (err && err.isUpload) ? err.message : ("등록에 실패했습니다: " + (err && err.message ? err.message : "알 수 없는 오류") + " — 잠시 후 다시 시도해 주세요.");
       vocFormError.hidden = false;
     });
   }
@@ -4275,6 +4748,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   }
   function startNewInlineInquiry() {
     try { form.reset(); } catch (e) {}
+    if (cfAttach) cfAttach.clear();
     resetInlineInvalid();
     resetInlineHints();
     formFallback.hidden = true;
@@ -4336,16 +4810,35 @@ ul { margin: 0; padding: 0; list-style: none; }
 
     submitting = true;
     formSubmit.disabled = true;
-    formSubmit.textContent = "접수 중…";
-    submitInquiry(payload).then(function (res) {
+    if (cfAttach) cfAttach.setError("");
+    var attachFiles = cfAttach ? cfAttach.getFiles() : [];
+    if (attachFiles.length) {
+      formSubmit.textContent = "파일 업로드 중... (1/" + attachFiles.length + ")";
+    } else {
+      formSubmit.textContent = "접수 중…";
+    }
+    uploadAttachmentFiles(attachFiles, "inquiries", function (cur, total) {
+      formSubmit.textContent = "파일 업로드 중... (" + cur + "/" + total + ")";
+    }).then(function (atts) {
+      if (atts && atts.length) payload.attachments = atts;
+      formSubmit.textContent = "접수 중…";
+      return submitInquiry(payload);
+    }, function (err) {
+      return { ok: false, uploadError: true, error: err };
+    }).then(function (res) {
       submitting = false;
       formSubmit.disabled = false;
       formSubmit.textContent = "1:1 문의 접수하기";
       if (res && res.ok) {
         try { form.reset(); } catch (e2) {}
+        if (cfAttach) cfAttach.clear();
         resetInlineInvalid();
         resetInlineHints();
         showInlineReceipt(type, name, contact);
+      } else if (res && res.uploadError) {
+        var um = (res.error && res.error.message) ? res.error.message : "알 수 없는 오류";
+        if (cfAttach) cfAttach.setError("사진·파일 업로드에 실패해 문의를 접수하지 않았습니다: " + um + " — 잠시 후 다시 시도해 주세요.");
+        try { document.getElementById("cfAttachField").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); } catch (e3) {}
       } else {
         formFallback.hidden = false;
         try { formFallback.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" }); } catch (e2) {}
@@ -4514,6 +5007,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     if (inqScroll) inqScroll.scrollTop = 0;
     inqLastDone = true;
     inqForm.reset();
+    if (inqAttach) inqAttach.clear();
     inqTypeAuto = "";
     inqClearInvalid();
     inqSetTopicBadge("");
@@ -4542,6 +5036,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     inqClearInvalid();
     if (inqLastDone) {
       inqForm.reset();
+      if (inqAttach) inqAttach.clear();
       inqTypeAuto = "";
       inqLastDone = false;
     }
@@ -4626,6 +5121,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     document.getElementById("inqReceiptClose").addEventListener("click", function () { closeInquiry(); });
     document.getElementById("inqReceiptNew").addEventListener("click", function () {
       inqShowForm();
+      if (inqAttach) inqAttach.clear();
       inqClearInvalid();
       inqUpdateMailto();
       try { inqType.focus(); } catch (e) {}
@@ -4703,13 +5199,29 @@ ul { margin: 0; padding: 0; list-style: none; }
       };
       inqSubmitting = true;
       inqSubmit.disabled = true;
-      inqSubmit.textContent = "접수 중…";
-      submitInquiry(payload).then(function (res) {
+      var attachFiles = inqAttach ? inqAttach.getFiles() : [];
+      inqSubmit.textContent = attachFiles.length ? ("파일 업로드 중... (1/" + attachFiles.length + ")") : "접수 중…";
+      uploadAttachmentFiles(attachFiles, "inquiries", function (cur, total) {
+        inqSubmit.textContent = "파일 업로드 중... (" + cur + "/" + total + ")";
+      }).then(function (atts) {
+        if (atts && atts.length) payload.attachments = atts;
+        inqSubmit.textContent = "접수 중…";
+        return submitInquiry(payload);
+      }, function (err) {
+        return { ok: false, uploadError: true, error: err };
+      }).then(function (res) {
         inqSubmitting = false;
         inqSubmit.disabled = false;
         inqSubmit.textContent = "1:1 문의 접수하기";
         if (res && res.ok) {
           inqShowReceipt(type, name, contact);
+          return;
+        }
+        if (res && res.uploadError) {
+          var um = (res.error && res.error.message) ? res.error.message : "알 수 없는 오류";
+          inqFormError.textContent = "사진·파일 업로드에 실패해 문의를 접수하지 않았습니다: " + um + " — 잠시 후 다시 시도해 주세요.";
+          inqFormError.hidden = false;
+          try { inqFormError.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" }); } catch (e3) {}
           return;
         }
         inqFormError.textContent = "접수 중 문제가 생겼어요. 잠시 후 다시 시도해 주시거나 아래 ‘메일 앱으로 보내기’로 문의 내용을 그대로 보내 주세요. (카카오톡 채널 상담도 가능합니다)";
@@ -4750,6 +5262,181 @@ ul { margin: 0; padding: 0; list-style: none; }
     }
   }
 
+  /* =====================================================================
+     PWA: 홈 화면에 앱으로 설치 (manifest + 서비스 워커 + 설치 버튼/배너)
+     · Android/Chrome: beforeinstallprompt → ‘앱 설치하기’ 즉시 실행
+     · iOS Safari: 공유(□↑) → 홈 화면에 추가 안내 모달
+     · 이미 standalone(앱)으로 실행 중이면 설치 안내 숨김
+     ===================================================================== */
+  (function initPwa() {
+    var PWA_DISMISS_KEY = "kpsc_pwa_banner_dismissed_until";
+    var banner = document.getElementById("pwaBanner");
+    var bannerDesc = document.getElementById("pwaBannerDesc");
+    var bannerInstall = document.getElementById("pwaBannerInstall");
+    var bannerClose = document.getElementById("pwaBannerClose");
+    var footerBtn = document.getElementById("pwaFooterBtn");
+    var mobileBtn = document.getElementById("pwaMobileBtn");
+    var guideModal = document.getElementById("pwaGuideModal");
+    var guideBody = document.getElementById("pwaGuideBody");
+    var guideClose = document.getElementById("pwaGuideClose");
+    var guideOk = document.getElementById("pwaGuideOk");
+    if (!banner) return;
+
+    var deferredPrompt = null;
+    var installed = false;
+    var ua = navigator.userAgent || "";
+    var isStandalone = false;
+    try {
+      isStandalone = !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true;
+    } catch (e) {}
+    var isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/i.test(ua);
+    var isInApp = /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|Snapchat|TikTok/i.test(ua);
+
+    function bannerDismissed() {
+      try {
+        var until = Number(window.localStorage.getItem(PWA_DISMISS_KEY) || 0);
+        return until > Date.now();
+      } catch (e) { return false; }
+    }
+    function dismissBanner() {
+      banner.hidden = true;
+      try { window.localStorage.setItem(PWA_DISMISS_KEY, String(Date.now() + 7 * 24 * 60 * 60 * 1000)); } catch (e) {}
+    }
+    function guideContent() {
+      if (isIOS) {
+        if (isInApp) {
+          return { title: "Safari에서 앱으로 설치해 주세요", steps: [
+            "지금 보고 있는 인앱 브라우저에서는 홈 화면 추가가 제한될 수 있습니다.",
+            "오른쪽 위(또는 아래) 메뉴에서 ‘Safari로 열기’를 누릅니다.",
+            "Safari 하단의 공유 버튼(□↑) → ‘홈 화면에 추가’를 선택합니다.",
+            "오른쪽 위 ‘추가’를 누르면 홈 화면에 KPSC 앱 아이콘이 생깁니다."
+          ]};
+        }
+        return { title: "아이폰 · 홈 화면에 앱으로 설치", steps: [
+          "Safari 하단의 공유 버튼(□↑)을 누릅니다.",
+          "목록에서 ‘홈 화면에 추가’를 선택합니다.",
+          "오른쪽 위 ‘추가’를 누르면 홈 화면에 KPSC 앱 아이콘이 생깁니다."
+        ]};
+      }
+      if (isAndroid) {
+        return { title: "안드로이드 · 앱으로 설치", steps: [
+          "크롬 오른쪽 위 메뉴(⋮)를 누릅니다.",
+          "‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택합니다.",
+          "‘설치’를 누르면 홈 화면에 KPSC 앱이 추가됩니다."
+        ]};
+      }
+      return { title: "PC 브라우저 · 앱으로 설치", steps: [
+        "주소장 오른쪽의 설치 아이콘을 누르거나, 브라우저 메뉴에서 ‘앱 설치’를 선택합니다.",
+        "‘설치’를 누르면 주소장 없이 KPSC 홈페이지가 앱처럼 열립니다."
+      ]};
+    }
+    function openGuide() {
+      if (!guideModal || !guideBody) return;
+      var g = guideContent();
+      var titleEl = document.getElementById("pwaGuideTitle");
+      if (titleEl) titleEl.textContent = g.title;
+      guideBody.textContent = "";
+      var ol = document.createElement("ol");
+      ol.className = "pwa-guide-steps";
+      g.steps.forEach(function (s) {
+        var li = document.createElement("li");
+        li.textContent = s;
+        ol.appendChild(li);
+      });
+      guideBody.appendChild(ol);
+      guideModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+      try { guideClose.focus(); } catch (e) {}
+    }
+    function closeGuide() {
+      if (!guideModal) return;
+      guideModal.classList.remove("open");
+      var another = (typeof inqIsOpen === "function" && inqIsOpen()) || vocModal.classList.contains("open") ||
+        vocWriteModal.classList.contains("open") || modal.classList.contains("open");
+      if (!another) document.body.style.overflow = "";
+    }
+    function refreshButtons() {
+      var show = !isStandalone && !installed;
+      if (footerBtn) footerBtn.hidden = !show;
+      if (mobileBtn) mobileBtn.hidden = !show;
+    }
+    function showBanner(desc, btnLabel) {
+      if (isStandalone || installed || bannerDismissed()) return;
+      if (bannerDesc && desc) bannerDesc.textContent = desc;
+      if (bannerInstall && btnLabel) bannerInstall.textContent = btnLabel;
+      banner.hidden = false;
+    }
+    function hideBanner() { banner.hidden = true; }
+
+    function runInstallPrompt() {
+      if (!deferredPrompt) return false;
+      var dp = deferredPrompt;
+      deferredPrompt = null;
+      try { dp.prompt(); } catch (e) { return false; }
+      dp.userChoice.then(function (choice) {
+        if (choice && choice.outcome === "accepted") {
+          installed = true;
+          hideBanner();
+          refreshButtons();
+        } else if (bannerInstall) {
+          bannerInstall.textContent = "설치 안내";
+        }
+      }).catch(function () {});
+      return true;
+    }
+    function handleInstallClick() {
+      if (runInstallPrompt()) return;
+      openGuide();
+    }
+
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (isStandalone || installed) return;
+      showBanner(isAndroid ? "홈 화면에 추가하면 앱처럼 빠르게 열려요." : "PC에도 앱처럼 설치해 빠르게 열 수 있어요.", "앱 설치하기");
+    });
+    window.addEventListener("appinstalled", function () {
+      installed = true;
+      deferredPrompt = null;
+      hideBanner();
+      refreshButtons();
+    });
+
+    if (bannerClose) bannerClose.addEventListener("click", dismissBanner);
+    if (bannerInstall) bannerInstall.addEventListener("click", handleInstallClick);
+    if (footerBtn) footerBtn.addEventListener("click", handleInstallClick);
+    if (mobileBtn) mobileBtn.addEventListener("click", handleInstallClick);
+    if (guideClose) guideClose.addEventListener("click", closeGuide);
+    if (guideOk) guideOk.addEventListener("click", closeGuide);
+    if (guideModal) guideModal.addEventListener("click", function (e) { if (e.target === guideModal) closeGuide(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && guideModal && guideModal.classList.contains("open")) closeGuide();
+    });
+
+    refreshButtons();
+
+    /* iOS Safari 등 beforeinstallprompt 가 없는 브라우저: 간단 설치 안내 배너 */
+    if (!isStandalone && !installed && isIOS) {
+      window.setTimeout(function () {
+        if (deferredPrompt) return;
+        showBanner(isInApp ? "Safari에서 열고 공유(□↑) → 홈 화면에 추가로 설치하세요." : "공유(□↑) → 홈 화면에 추가로 앱처럼 설치하세요.", "설치 방법");
+      }, 900);
+    }
+
+    window.KPSC_PWA_REFRESH = refreshButtons;
+  })();
+
+  /* 서비스 워커 등록 (네트워크 우선 캐시 · 오프라인 fallback) */
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    var registerSw = function () {
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+    };
+    if (document.readyState === "complete") registerSw();
+    else window.addEventListener("load", registerSw);
+  }
+
   /* SPA(kpsc-spa.js) 홈 복귀 훅 — 새로고침 없이 캐시해 둔 홈 DOM 이 다시 붙을 때
      마지막으로 받아 둔 site_settings · 공지 · VOC · 로그인 표시 · 스크롤 UI 를 다시 반영합니다. */
   window.KPSC_HOME_REINIT = function () {
@@ -4759,6 +5446,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     renderAuthUI();
     refreshScrollSpy();
     onScrollAll();
+    if (window.KPSC_PWA_REFRESH) window.KPSC_PWA_REFRESH();
   };
 
   /* 실시간 동기화 시작 (30초 폴링 + 포커스/탭 복귀/브로드캐스트 즉시 반영) */

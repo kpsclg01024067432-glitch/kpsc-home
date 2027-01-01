@@ -1,0 +1,58 @@
+{
+  "name": "KPSC · helplus.kr",
+  "short_name": "KPSC",
+  "description": "KPSC 종합서비스운영브랜드 공식 모바일 앱",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0D2036",
+  "theme_color": "#0D2036",
+  "categories": ["business", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "1:1 문의",
+      "short_name": "1:1 문의",
+      "description": "KPSC 1:1 문의 남기기",
+      "url": "/#inquiry",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "고객의 소리",
+      "short_name": "고객의 소리",
+      "description": "KPSC 고객의 소리 보기·남기기",
+      "url": "/#voc",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "로그인",
+      "short_name": "로그인",
+      "description": "KPSC 회원 로그인",
+      "url": "/login.html",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
