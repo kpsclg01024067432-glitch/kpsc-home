@@ -729,8 +729,17 @@ create trigger trg_enforce_email_change_request_limit
 --     points_refill_month 에 마지막으로 충전한 달(YYYY-MM, KST)을 저장합니다.
 --   · member_points 는 변동 원장(적립·차감·자동 차감)이며, 대표 관리자는 전체 조회·관리,
 --     회원은 RLS 로 자신의 이메일 기록만 조회할 수 있습니다.
---   · admin_adjust_member_points(): 대표 관리자 전용 수동 적립(+)/차감(-) RPC.
+--   · admin_adjust_member_points(): 대표 관리자 전용 수동 적립(+)/차감(-) RPC. (4-인자 · jsonb 반환)
+--     시그니처: (p_email text, p_delta integer, p_reason text default '', p_disciplinary_reason text default '')
 --     admin.html '포인트 관리' 탭과 '회원 승인 관리' 행의 '포인트' 버튼이 호출합니다.
+--     · p_delta < 0 (대표 관리자 수동 차감): member_points.reason 에 '[수동 차감] ' 접두어를 붙여 기록하고,
+--       p_disciplinary_reason 이 비어있지 않으면 징계위원회(disciplinary_cases)에 자동 등록합니다.
+--       (source_table 'member_points', item_id = member_points.id, reason = p_disciplinary_reason,
+--        flags = ['manual_point_deduction'], status '징계중', suspended_until null — 정지 기간 없음)
+--     · p_delta > 0 (수동 적립): p_disciplinary_reason 은 무시하며 징계위원회에 등록하지 않습니다.
+--       (admin.html 모달에서도 '징계위원회 등록 사유' 입력란은 '차감' 선택 시에만 보입니다.)
+--     · 반환: { ok, email, balance_after, disciplinary_case_id, disciplinary_created_at }
+--     · 기존 3-인자 시그니처는 제거(drop)했고 authenticated 에만 grant 합니다 (대표 관리자 외 42501).
 --   · refill_all_member_points_monthly(): 지난달까지 충전된 회원 중 이번 달(KST) 미충전 회원의
 --     남은 포인트를 말일 이월 없이 자동 소멸(원장 -잔액 기록)한 뒤 400,000P 로 새로 충전(원장 +400,000 기록)합니다.
 --     회원당 소멸·충전 2줄이 'system' 으로 기록되며 여러 번 호출해도 안전합니다.
@@ -758,8 +767,11 @@ create table if not exists public.member_points (
   balance_after integer not null,
   reason        text not null default '',
   admin_email   text not null default 'system',
+  actor_email   text not null default '',
   created_at    timestamptz not null default now()
 );
+-- 행위자 이메일 컬럼(수동 적립·차감/1:1 문의 수정 요청 등) — 기존 테이블에도 추가 (재실행 안전)
+alter table public.member_points add column if not exists actor_email text not null default '';
 
 create index if not exists member_points_member_created_idx
   on public.member_points (lower(member_email), created_at desc);
@@ -824,53 +836,72 @@ end;
 $$;
 grant execute on function public.refill_all_member_points_monthly() to authenticated;
 
--- 대표 관리자 전용 수동 적립·차감 RPC — 음수 잔액 방지 · 원장 자동 기록 · 새 잔액 반환
+-- 대표 관리자 전용 수동 적립·차감 RPC — 음수 잔액 방지 · 원장 자동 기록 · [수동 차감] 접두어 · 징계위원회 자동 등록 · jsonb 반환
+--   · 2027-01-01 갱신: 3-인자 시그니처를 drop 하고 4-인자(p_disciplinary_reason 추가)로 교체.
+--   · p_delta < 0 이면 member_points.reason 에 '[수동 차감] ' 접두어를 붙이고,
+--     p_disciplinary_reason 이 있으면 disciplinary_cases(source_table 'member_points', flags ['manual_point_deduction'])에 자동 등록.
+--   · p_delta > 0 이면 p_disciplinary_reason 은 무시.
+drop function if exists public.admin_adjust_member_points(text, integer, text);
 create or replace function public.admin_adjust_member_points(
   p_email text,
   p_delta integer,
-  p_reason text default ''
+  p_reason text default '',
+  p_disciplinary_reason text default ''
 )
-returns integer
+returns jsonb
 language plpgsql
 security definer
 set search_path = public
 as $$
 declare
-  v_email text := lower(btrim(coalesce(p_email, '')));
-  v_id bigint;
-  v_points integer;
-  v_new integer;
+  v_em text := lower(coalesce(auth.jwt() ->> 'email', ''));
+  v_target text := lower(btrim(coalesce(p_email, '')));
+  v_name text := '';
+  v_cur integer;
+  v_next integer;
+  v_log_reason text;
+  v_disc_reason text := btrim(coalesce(p_disciplinary_reason, ''));
+  v_case_id bigint := null;
+  v_case_at timestamptz := null;
+  v_pt_id bigint;
 begin
-  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'kpsclg01024067432@gmail.com' then
-    raise exception '대표 관리자만 포인트를 적립·차감할 수 있습니다.'
+  if v_em <> 'kpsclg01024067432@gmail.com' then
+    raise exception '대표 관리자만 포인트를 적립/차감할 수 있습니다.'
       using errcode = '42501';
   end if;
-  if p_delta is null or p_delta = 0 then
-    raise exception '변동 포인트 금액을 확인해 주세요.'
+  if v_target = '' or p_delta = 0 then
+    raise exception '대상 이메일과 0이 아닌 포인트를 입력해 주세요.';
+  end if;
+  select coalesce(name, ''), coalesce(points, 0)
+    into v_name, v_cur
+    from public.member_requests
+   where lower(email) = v_target
+   for update;
+  if not found then
+    raise exception '회원을 찾을 수 없습니다.';
+  end if;
+  v_next := v_cur + p_delta;
+  if v_next < 0 then
+    raise exception '잔액이 부족합니다. (현재: %P)', v_cur
       using errcode = 'P0001';
   end if;
-  select mr.id, mr.points into v_id, v_points
-  from public.member_requests mr
-  where lower(mr.email) = v_email
-  order by mr.id desc
-  limit 1
-  for update;
-  if v_id is null then
-    raise exception '해당 회원을 찾을 수 없습니다.'
-      using errcode = 'P0001';
+  v_log_reason := case when p_delta < 0
+    then '[수동 차감] ' || coalesce(nullif(btrim(p_reason), ''), nullif(v_disc_reason, ''), '관리자 수동 차감')
+    else coalesce(nullif(btrim(p_reason), ''), '관리자 수동 적립')
+  end;
+  update public.member_requests set points = v_next where lower(email) = v_target;
+  insert into public.member_points (member_email, delta, balance_after, reason, actor_email)
+  values (v_target, p_delta, v_next, v_log_reason, v_em)
+  returning id into v_pt_id;
+  if p_delta < 0 and v_disc_reason <> '' then
+    insert into public.disciplinary_cases (member_email, member_name, source_table, item_id, reason, flags, status, suspended_until)
+    values (v_target, v_name, 'member_points', v_pt_id, v_disc_reason, jsonb_build_array('manual_point_deduction'), '징계중', null)
+    returning id, created_at into v_case_id, v_case_at;
   end if;
-  v_new := v_points + p_delta;
-  if v_new < 0 then
-    raise exception '보유 포인트가 부족합니다. (현재 % P · 요청 % P)', v_points, p_delta
-      using errcode = 'P0001';
-  end if;
-  update public.member_requests mr set points = v_new where mr.id = v_id;
-  insert into public.member_points (member_email, delta, balance_after, reason, admin_email)
-  values (v_email, p_delta, v_new, coalesce(btrim(p_reason), ''), lower(auth.jwt() ->> 'email'));
-  return v_new;
+  return jsonb_build_object('ok', true, 'email', v_target, 'balance_after', v_next, 'disciplinary_case_id', v_case_id, 'disciplinary_created_at', v_case_at);
 end;
 $$;
-grant execute on function public.admin_adjust_member_points(text, integer, text) to authenticated;
+grant execute on function public.admin_adjust_member_points(text, integer, text, text) to authenticated;
 
 -- 기본정보 변경 차감 RPC — 실제로 바뀐 항목 수 × 20P · 원장 + 관리자 알림(변경 전 → 변경 후) 기록 · 새 잔액 반환
 --   · mypage.html 이 Auth PUT /auth/v1/user 전에 { p_fields, p_changes } 로 호출합니다.
@@ -1183,6 +1214,9 @@ grant select on public.flagged_content_logs to authenticated;
 --       · 징계번호(case_number)는 화면·메일에서 KPSC-D-YYYYMMDD-XXXX 형식으로 표시합니다.
 --         (YYYYMMDD = 등록 시각 created_at 의 KST 날짜, XXXX = 4자리 0 패딩 id)
 --         컬럼 case_number 가 있으면 그 값을 우선 사용하고, 없으면 created_at + id 로 생성합니다.
+--       · source_table 'member_points' + flags ['manual_point_deduction'] 행은
+--         대표 관리자가 포인트를 수동 차감하면서 '징계위원회 등록 사유'를 적었을 때 admin_adjust_member_points 가 자동 등록한
+--         건입니다. (item_id = member_points.id, suspended_until null — 계정 정지 없음, 화면에는 '수동 차감'/'수동 포인트 차감' 배지로 표시)
 create table if not exists public.disciplinary_cases (
   id bigint generated always as identity primary key,
   member_email text not null, member_name text not null default '',

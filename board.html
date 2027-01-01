@@ -478,6 +478,7 @@ h1, h2, h3, p { margin: 0; }
 .disc-chip.released { background: #E5F4F1; color: #0A6B5C; }
 .disc-chip.src { background: var(--navy-050, #EAF0F6); color: #1C3B5E; }
 .disc-chip.case { background: #EEF2FF; color: #3730A3; border: 1px solid #D7DDFB; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.disc-chip.manual { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
 .disc-meta { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; word-break: break-word; }
 .disc-flags { margin: 0; padding-left: 18px; font-size: 12.5px; color: #7F1D1D; line-height: 1.55; }
 .disc-body { font-size: 13px; color: var(--ink-2); background: var(--mist); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; max-height: 180px; overflow: auto; }
@@ -822,8 +823,10 @@ h1, h2, h3, p { margin: 0; }
       status: "답변완료", replied_at: "2026-12-30T16:20:00+09:00", created_at: "2026-12-30T15:02:00+09:00",
       author_name: "미리보기 회원", contact: "preview@example.com", is_mine: true }
   ];
-  var TABLE_LABELS = { grade_boards: "게시판 글", voc: "고객의 소리", voc_comments: "댓글" }; 
+  var TABLE_LABELS = { grade_boards: "게시판 글", voc: "고객의 소리", voc_comments: "댓글", member_points: "수동 포인트 차감" };
   var PREVIEW_DISC_CASES = [
+    { id: "demo-case-m1", case_number: "KPSC-D-20270101-0003", member_email: "member-c@example.com", member_name: "예시 회원 C", source_table: "member_points", item_id: 904,
+      reason: "허위·장난 정보 반복 작성으로 인한 문제 회원 수동 차감", flags: ["manual_point_deduction"], status: "징계중", suspended_until: null, created_at: "2027-01-01T15:10:00+09:00" },
     { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_email: "member-b@example.com", member_name: "예시 회원 B", source_table: "grade_boards", item_id: "demo-2",
       reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", created_at: "2027-01-01T12:00:00+09:00" }
   ];
@@ -1652,6 +1655,15 @@ h1, h2, h3, p { margin: 0; }
     if (g && typeof g.formatDisciplinaryNumber === "function") return g.formatDisciplinaryNumber(item || {});
     return "";
   }
+  function isManualDiscCase(c) {
+    if (!c) return false;
+    if (String(c.source_table || "") === "member_points") return true;
+    if (Array.isArray(c.flags) && c.flags.indexOf("manual_point_deduction") !== -1) return true;
+    return /^\s*\[수동 차감\]/.test(String(c.reason || ""));
+  }
+  function discFlagLabel(f) {
+    return String(f) === "manual_point_deduction" ? "수동 포인트 차감 (대표 관리자 직접 차감)" : String(f);
+  }
 
   function loadDisciplinary() {
     state.discLoaded = true;
@@ -1724,6 +1736,7 @@ h1, h2, h3, p { margin: 0; }
         top.appendChild(cnEl);
       }
       top.appendChild(el("span", "disc-chip " + (c.status === "징계중" ? "active" : "released"), c.status));
+      if (isManualDiscCase(c)) top.appendChild(el("span", "disc-chip manual", "수동 차감"));
       if (c.source_table) top.appendChild(el("span", "disc-chip src", TABLE_LABELS[c.source_table] || c.source_table));
       li.appendChild(top);
 
@@ -1739,7 +1752,7 @@ h1, h2, h3, p { margin: 0; }
 
       if (c.flags && c.flags.length) {
         var ul = el("ul", "disc-flags");
-        c.flags.forEach(function (f) { ul.appendChild(el("li", "", String(f))); });
+        c.flags.forEach(function (f) { ul.appendChild(el("li", "", discFlagLabel(f))); });
         li.appendChild(ul);
       }
       if (state.admin && c.status === "징계중") {

@@ -487,6 +487,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
 .my-item-status.deleted { background: #FFF4E5; color: #A9560B; }
 .my-item-status.flagged { background: #FDECEA; color: #B33626; }
 .my-item-case { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: #EEF2FF; color: #3730A3; border: 1px solid #D7DDFB; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.my-item-manual { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
 .my-item-title { font-size: 14px; font-weight: 800; color: #0D2036; word-break: break-word; }
 .my-item-meta { font-size: 12px; color: #6C7E93; line-height: 1.55; word-break: break-word; }
 .my-item-body { font-size: 13px; color: #43556B; background: #F4F7FA; border-radius: 10px; padding: 9px 11px; white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow: auto; }
@@ -1027,13 +1028,14 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     inqEditTarget: null,
     inqEditMode: "edit"
   };
-  var TABLE_LABELS = { grade_boards: "게시판 글", voc: "고객의 소리", voc_comments: "댓글" };
+  var TABLE_LABELS = { grade_boards: "게시판 글", voc: "고객의 소리", voc_comments: "댓글", member_points: "수동 포인트 차감" };
   var PREVIEW_MY_ITEMS = [
     { table: "grade_boards", id: "demo-gb1", title: "푸꾸옥 여행 준비물 체크리스트 공유", body: "여권 사본, 유심, 상비약을 챙겼습니다.", category: "정보", min_grade: "전체", created_at: "2026-12-31T17:40:00+09:00", deleted_at: null, deleted_by: "", delete_count: 1, restore_count: 0, is_flagged_hidden: false, flagged_reason: "" },
     { table: "voc_comments", id: "demo-c1", title: "댓글: 정말 도움이 되었습니다", body: "정말 도움이 되었습니다. 감사합니다!", created_at: "2026-12-30T11:00:00+09:00", deleted_at: "2026-12-30T12:00:00+09:00", deleted_by: "preview@example.com", delete_count: 1, restore_count: 0, is_flagged_hidden: false, flagged_reason: "" },
     { table: "voc", id: "demo-v1", title: "여행 상담 친절했습니다", body: "상담이 친절했습니다.", category: "칭찬", created_at: "2026-12-29T09:30:00+09:00", deleted_at: null, deleted_by: "", delete_count: 0, restore_count: 0, is_flagged_hidden: true, flagged_reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현" }
   ];
   var PREVIEW_MY_DISC = [
+    { id: "demo-case-m1", case_number: "KPSC-D-20270101-0003", member_name: "미리보기 회원", source_table: "member_points", item_id: 904, reason: "허위·장난 정보 반복 작성으로 인한 문제 회원 수동 차감", flags: ["manual_point_deduction"], status: "징계중", suspended_until: null, resolved_at: null, resolve_note: "", created_at: "2027-01-01T15:10:00+09:00" },
     { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_name: "미리보기 회원", source_table: "voc", item_id: "demo-v1", reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", resolved_at: null, resolve_note: "", created_at: "2027-01-01T12:00:00+09:00" }
   ];
   var PREVIEW_MY_INQUIRIES = [
@@ -1873,6 +1875,15 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     if (g && typeof g.formatDisciplinaryNumber === "function") return g.formatDisciplinaryNumber(item || {});
     return "";
   }
+  function isManualDiscCase(c) {
+    if (!c) return false;
+    if (String(c.source_table || "") === "member_points") return true;
+    if (Array.isArray(c.flags) && c.flags.indexOf("manual_point_deduction") !== -1) return true;
+    return /^\s*\[수동 차감\]/.test(String(c.reason || ""));
+  }
+  function myDiscFlagLabel(f) {
+    return String(f) === "manual_point_deduction" ? "수동 포인트 차감 (대표 관리자 직접 차감)" : String(f);
+  }
 
   function renderMyDisc() {
     clearChildren(els.myDiscList);
@@ -1886,6 +1897,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       top.appendChild(st);
       var caseNo = myDiscCaseNumber(c);
       if (caseNo) { var cn = document.createElement("span"); cn.className = "my-item-case"; cn.setAttribute("data-case-number", caseNo); cn.textContent = "징계번호 " + caseNo; top.appendChild(cn); }
+      if (isManualDiscCase(c)) { var mn = document.createElement("span"); mn.className = "my-item-manual"; mn.textContent = "수동 차감"; top.appendChild(mn); }
       if (c.source_table) { var ty = document.createElement("span"); ty.className = "my-item-type"; ty.textContent = TABLE_LABELS[c.source_table] || c.source_table; top.appendChild(ty); }
       li.appendChild(top);
       var meta = document.createElement("div"); meta.className = "my-item-meta";
@@ -1899,7 +1911,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       meta.textContent = parts.join(" · ");
       li.appendChild(meta);
       if (Array.isArray(c.flags) && c.flags.length) {
-        var fl = document.createElement("div"); fl.className = "my-item-body"; fl.textContent = c.flags.join(" / "); li.appendChild(fl);
+        var fl = document.createElement("div"); fl.className = "my-item-body"; fl.textContent = c.flags.map(myDiscFlagLabel).join(" / "); li.appendChild(fl);
       }
       els.myDiscList.appendChild(li);
     });

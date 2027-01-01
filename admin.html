@@ -597,7 +597,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .pt-delta.plus { color: var(--teal-dark); }
 .pt-delta.minus { color: #B33626; }
 .pt-actor-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--ink-3); }
-.pt-reason-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.pt-reason-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); min-width: 0; }
+.pt-reason-cell { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pt-manual-chip { display: inline-flex; align-items: center; flex: none; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.01em; background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; white-space: nowrap; }
+.pt-disc-hint strong { color: #92400E; }
 
 /* 포인트 적립·차감 modal */
 .pt-target {
@@ -625,6 +628,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .pt-after-hint { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
 .pt-after-hint.is-error { color: #B33626; }
 .pm-opt { font-size: 11.5px; font-weight: 700; color: var(--ink-3); margin-left: 4px; }
+.pt-disc-field textarea { min-height: 84px; }
 
 .table-empty { padding: 46px 20px; text-align: center; color: var(--ink-3); font-size: 14.5px; line-height: 1.7; }
 
@@ -956,6 +960,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .adm-disc-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
 .adm-disc-note-input { width: 100%; min-height: 66px; border: 1px solid var(--line-strong); border-radius: 10px; padding: 9px 11px; font: inherit; font-size: 13px; }
 .chip-case { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; background: #EEF2FF; color: #3730A3; border: 1px solid #D7DDFB; font-weight: 800; }
+.chip-manual { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; font-weight: 800; }
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -2184,6 +2189,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         <label for="pmReason">사유 <span class="pm-opt">선택</span></label>
         <textarea id="pmReason" rows="2" maxlength="200" placeholder="예: 이벤트 적립 · 이메일(ID) 변경 요청 추가 차감 등"></textarea>
       </div>
+      <div class="field pt-disc-field" id="ptDiscReasonField" hidden>
+        <label for="ptDiscReason">징계위원회 등록 사유 <span class="pm-opt">선택 · 차감 시에만</span></label>
+        <textarea id="ptDiscReason" rows="2" maxlength="300" placeholder="예: 허위·장난 정보 반복 작성으로 인한 문제 회원 수동 차감"></textarea>
+        <p class="field-hint">대표 관리자 수동 차감 시에만 입력할 수 있으며, 사유를 적으면 징계위원회 게시판에 자동 등록됩니다. (문제 회원 수동 차감 표시: <strong>[수동 차감]</strong>)</p>
+      </div>
       <p class="field-error" id="pointsFormError" role="alert" hidden></p>
     </div>
     <div class="modal-foot">
@@ -2358,6 +2368,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   /* 징계위원회 미리보기 데이터 (예시) */
   var PREVIEW_DISC_CASES = [
+    { id: "demo-case-m1", case_number: "KPSC-D-20270101-0003", member_email: "member-c@example.com", member_name: "예시 회원 C", source_table: "member_points", item_id: 904,
+      reason: "허위·장난 정보 반복 작성으로 인한 문제 회원 수동 차감", flags: ["manual_point_deduction"], status: "징계중", suspended_until: null, created_at: "2027-01-01T15:10:00+09:00" },
     { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_email: "member-b@example.com", member_name: "예시 회원 B", source_table: "voc", item_id: 101,
       reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", created_at: "2027-01-01T12:00:00+09:00" },
     { id: "demo-case-2", case_number: "KPSC-D-20261227-0002", member_email: "member-a@example.com", member_name: "예시 회원 A", source_table: "grade_boards", item_id: 55,
@@ -2394,6 +2406,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   /* 포인트 원장 미리보기 데이터 — 실제 회원의 거래를 지어내지 않기 위해 예시(placeholder)만 둡니다. */
   var PREVIEW_POINTS_LEDGER = [
+    { id: "demo-p5", member_email: "member-c@example.com", delta: -30000, balance_after: 370000, reason: "[수동 차감] 허위·장난 정보 반복 작성 (징계위원회 등록)", admin_email: "kpsclg01024067432@gmail.com", created_at: "2027-01-01T15:10:00+09:00" },
     { id: "demo-p4", member_email: "member-a@example.com", delta: 50000, balance_after: 450000, reason: "우수 회원 승격 감사 적립 (예시)", admin_email: "kpsclg01024067432@gmail.com", created_at: "2027-01-01T00:10:00+09:00" },
     { id: "demo-p3b", member_email: "member-c@example.com", delta: -125000, balance_after: 0, reason: "매월 말일 포인트 자동 소멸 — 이월 없음 (예시)", admin_email: "system", created_at: "2026-12-31T23:59:00+09:00" },
     { id: "demo-p3", member_email: "member-b@example.com", delta: -40000, balance_after: 360000, reason: "이메일(ID) 변경 요청 6회차 40,000P 자동 차감 (예시)", admin_email: "system", created_at: "2026-12-31T14:20:00+09:00" },
@@ -2464,6 +2477,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var pointsModal = $("pointsModal"), pointsModalClose = $("pointsModalClose"), pointsModalNote = $("pointsModalNote");
   var pointsTargetName = $("pointsTargetName"), pointsTargetEmail = $("pointsTargetEmail"), pointsTargetBalance = $("pointsTargetBalance");
   var pointsModeGroup = $("pointsModeGroup"), pmAmount = $("pmAmount"), pmReason = $("pmReason"), pmAfterHint = $("pmAfterHint");
+  var ptDiscReasonField = $("ptDiscReasonField"), ptDiscReason = $("ptDiscReason");
   var pointsFormError = $("pointsFormError"), pointsCancelBtn = $("pointsCancelBtn"), pointsSubmitBtn = $("pointsSubmitBtn");
 
   var siteForm = $("siteForm"), siteNote = $("siteNote"), siteFormError = $("siteFormError");
@@ -2769,6 +2783,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       balance_after: b,
       reason: r.reason || "",
       admin_email: r.admin_email || "",
+      actor_email: r.actor_email || "",
       created_at: r.created_at || null
     };
   }
@@ -2926,7 +2941,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   }
   function reloadMembers() { return loadMembers().then(function () { renderAll(); }); }
   function loadPointsLedger() {
-    return rest("GET", "member_points", "select=id,member_email,delta,balance_after,reason,admin_email,created_at&order=created_at.desc,id.desc&limit=200").then(function (rows) {
+    var withActor = "select=id,member_email,delta,balance_after,reason,admin_email,actor_email,created_at&order=created_at.desc,id.desc&limit=200";
+    var legacy = "select=id,member_email,delta,balance_after,reason,admin_email,created_at&order=created_at.desc,id.desc&limit=200";
+    return rest("GET", "member_points", withActor).catch(function () {
+      return rest("GET", "member_points", legacy);
+    }).then(function (rows) {
       state.pointsLedger = (rows || []).map(normalizeLedger);
     });
   }
@@ -3337,8 +3356,20 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   }
 
   /* ---------- 징계위원회 · 삭제/숨김 콘텐츠 복구 ---------- */
+  function isManualPointDeduct(reason) {
+    return /^\s*\[수동 차감\]/.test(String(reason || ""));
+  }
+  function isManualDiscCase(c) {
+    if (!c) return false;
+    if (String(c.source_table || "") === "member_points") return true;
+    if (Array.isArray(c.flags) && c.flags.indexOf("manual_point_deduction") !== -1) return true;
+    return isManualPointDeduct(c.reason);
+  }
+  function discFlagLabel(f) {
+    return String(f) === "manual_point_deduction" ? "수동 포인트 차감 (대표 관리자 직접 차감)" : String(f);
+  }
   function discTableLabel(t) {
-    return t === "grade_boards" ? "게시판 글" : t === "voc" ? "고객의 소리" : t === "voc_comments" ? "댓글" : (t || "기타");
+    return t === "grade_boards" ? "게시판 글" : t === "voc" ? "고객의 소리" : t === "voc_comments" ? "댓글" : t === "member_points" ? "수동 포인트 차감" : (t || "기타");
   }
   function discCaseNumber(item) {
     var g = window.KPSCGuard;
@@ -3380,6 +3411,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       }
       var st = el("span", "chip " + (c.status === "징계중" ? "chip-rejected" : "chip-done"), c.status || "징계중");
       top.appendChild(st);
+      if (isManualDiscCase(c)) top.appendChild(el("span", "chip chip-manual", "수동 차감"));
       if (c.source_table) top.appendChild(el("span", "chip chip-draft", discTableLabel(c.source_table) + (c.item_id ? " #" + c.item_id : "")));
       card.appendChild(top);
 
@@ -3390,7 +3422,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
       if (c.flags && c.flags.length) {
         var ul = el("ul", "adm-disc-flags");
-        c.flags.forEach(function (f) { ul.appendChild(el("li", "", String(f))); });
+        c.flags.forEach(function (f) { ul.appendChild(el("li", "", discFlagLabel(f))); });
         card.appendChild(ul);
       }
       if (c.status === "징계중") {
@@ -3799,15 +3831,19 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       tr.appendChild(tdB);
 
       var tdReason = el("td");
+      var reasonCell = el("div", "pt-reason-cell");
+      if (isManualPointDeduct(r.reason)) reasonCell.appendChild(el("span", "pt-manual-chip", "수동 차감"));
       var rs = el("span", "pt-reason-text", r.reason || "—");
       rs.title = r.reason || "";
-      tdReason.appendChild(rs);
+      reasonCell.appendChild(rs);
+      tdReason.appendChild(reasonCell);
       tr.appendChild(tdReason);
 
       var tdActor = el("td");
-      var isSystem = String(r.admin_email || "").toLowerCase() === "system" || !r.admin_email;
-      var ac = el("span", "pt-actor-text", isSystem ? "시스템" : r.admin_email);
-      ac.title = isSystem ? "시스템 자동 처리" : r.admin_email;
+      var actorEmail = r.actor_email || r.admin_email;
+      var isSystem = String(actorEmail || "").toLowerCase() === "system" || !actorEmail;
+      var ac = el("span", "pt-actor-text", isSystem ? "시스템" : actorEmail);
+      ac.title = isSystem ? "시스템 자동 처리" : actorEmail;
       tdActor.appendChild(ac);
       tr.appendChild(tdActor);
 
@@ -3835,11 +3871,15 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     var isSub = state.pmMode === "sub";
     Array.prototype.forEach.call(pointsModeGroup.querySelectorAll("[data-pmode]"), function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-pmode") === state.pmMode ? "true" : "false");
-      b.disabled = !live;
+      b.disabled = false;
     });
     Array.prototype.forEach.call(pointsModal.querySelectorAll("[data-pquick]"), function (b) { b.disabled = !live; });
     pmAmount.disabled = !live;
     pmReason.disabled = !live;
+    /* 징계위원회 등록 사유는 '차감' 선택 시에만 보이고, '적립'으로 바꾸면 숨기고 비웁니다. */
+    if (!isSub) ptDiscReason.value = "";
+    ptDiscReasonField.hidden = !isSub;
+    ptDiscReason.disabled = !live || !isSub;
     pointsSubmitBtn.disabled = !live;
     pointsSubmitBtn.textContent = live ? (isSub ? "차감 실행" : "적립 실행") : (isSub ? "차감 실행 (연결 전)" : "적립 실행 (연결 전)");
     pointsSubmitBtn.title = live ? "" : "미리보기에서는 포인트를 적립·차감할 수 없습니다.";
@@ -3870,6 +3910,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     state.pmMode = "add";
     pmAmount.value = "";
     pmReason.value = "";
+    ptDiscReason.value = "";
+    ptDiscReasonField.hidden = true;
     pointsModalNote.hidden = live;
     showPointsError("");
     updatePointsModalUI();
@@ -3900,10 +3942,19 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     }
     var delta = isSub ? -amount : amount;
     var reason = pmReason.value.trim();
+    var discReason = isSub ? ptDiscReason.value.trim() : "";
     state.busy = true;
     setBtnBusy(pointsSubmitBtn, true, isSub ? "차감 중…" : "적립 중…");
-    rest("POST", "rpc/admin_adjust_member_points", "", { p_email: m.email, p_delta: delta, p_reason: reason }).then(function (result) {
-      return Promise.all([loadMembers(), loadPointsLedger()]).then(function () { return result; });
+    rest("POST", "rpc/admin_adjust_member_points", "", {
+      p_email: m.email,
+      p_delta: delta,
+      p_reason: reason,
+      p_disciplinary_reason: isSub ? discReason : ""
+    }).then(function (result) {
+      var tasks = [loadMembers(), loadPointsLedger()];
+      var hasCase = isSub && result && typeof result === "object" && result.disciplinary_case_id !== undefined && result.disciplinary_case_id !== null;
+      if (hasCase) tasks.push(loadDisciplinary().catch(function () {}));
+      return Promise.all(tasks).then(function () { return result; });
     }).then(function (result) {
       state.busy = false;
       setBtnBusy(pointsSubmitBtn, false);
@@ -3911,11 +3962,27 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       var fresh = findMember(m.id);
       var newBal = NaN;
       if (typeof result === "number" && isFinite(result)) newBal = result;
-      else if (result && typeof result === "object" && result.admin_adjust_member_points !== undefined) newBal = Number(result.admin_adjust_member_points);
+      else if (result && typeof result === "object") {
+        if (result.balance_after !== undefined && result.balance_after !== null) newBal = Number(result.balance_after);
+        else if (result.admin_adjust_member_points !== undefined) newBal = Number(result.admin_adjust_member_points);
+      }
       if (!isFinite(newBal) && fresh) newBal = fresh.points;
+      var balText = formatPointsP(isFinite(newBal) ? newBal : (fresh ? fresh.points : 0));
+      var caseId = (result && typeof result === "object" && result.disciplinary_case_id !== undefined && result.disciplinary_case_id !== null) ? result.disciplinary_case_id : null;
       closeModal(pointsModal);
       renderAll();
-      toast((m.name || m.email) + " 님 포인트 " + (isSub ? "-" : "+") + formatPointNumber(amount) + " P " + (isSub ? "차감" : "적립") + " 완료 · 잔액 " + formatPointsP(isFinite(newBal) ? newBal : (fresh ? fresh.points : 0)));
+      if (isSub && caseId !== null) {
+        var caseNo = "";
+        try {
+          var g = window.KPSCGuard;
+          if (g && typeof g.formatDisciplinaryNumber === "function") {
+            caseNo = g.formatDisciplinaryNumber({ id: caseId, created_at: result.disciplinary_created_at || new Date().toISOString() });
+          }
+        } catch (e) { caseNo = ""; }
+        toast((m.name || m.email) + " 님 " + formatPointNumber(amount) + " P 수동 차감 및 징계위원회 등록 완료" + (caseNo ? " (징계번호 " + caseNo + ")" : "") + " · 잔액 " + balText);
+      } else {
+        toast((m.name || m.email) + " 님 포인트 " + (isSub ? "-" : "+") + formatPointNumber(amount) + " P " + (isSub ? "차감" : "적립") + " 완료 · 잔액 " + balText);
+      }
     }).catch(function (err) {
       state.busy = false;
       setBtnBusy(pointsSubmitBtn, false);
@@ -6095,7 +6162,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     pointsSubmitBtn.addEventListener("click", function () { submitPointsAdjust(); });
     pointsModeGroup.addEventListener("click", function (e) {
       var btn = e.target.closest("button[data-pmode]");
-      if (!btn || state.mode !== "live") return;
+      if (!btn) return;
       state.pmMode = btn.getAttribute("data-pmode") === "sub" ? "sub" : "add";
       showPointsError("");
       updatePointsModalUI();
