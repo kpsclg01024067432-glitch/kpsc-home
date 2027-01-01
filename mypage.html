@@ -215,6 +215,33 @@ h1, h2, h3, p { margin: 0; }
 .acct-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
 .acct-badge.is-admin { background: var(--navy); border-color: var(--navy); color: #fff; }
 .acct-badge.is-admin::before { background: var(--teal-bright); }
+.email-admin-badge {
+  flex: none; display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 11px; border-radius: 999px;
+  background: var(--navy); border: 1px solid var(--navy); color: #fff;
+  font-size: 11.5px; font-weight: 800; white-space: nowrap;
+}
+.email-admin-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--teal-bright); flex: none; }
+.email-quota-note {
+  margin-top: 8px; font-size: 12.5px; font-weight: 700; line-height: 1.65;
+  color: var(--teal-dark); white-space: pre-line;
+}
+.email-quota-note.is-exhausted { color: #A33322; }
+.email-quota-note .quota-exhausted { display: block; color: #A33322; }
+.quota-note {
+  margin-top: 12px; padding: 10px 12px; border-radius: 11px;
+  background: var(--teal-050); border: 1px solid #B9E3DB;
+  font-size: 13px; font-weight: 800; line-height: 1.55; color: var(--teal-dark);
+  white-space: pre-line;
+}
+.quota-note.is-exhausted { background: #FDF1EF; border-color: #F2C4BC; color: #A33322; }
+.confirm-check {
+  display: flex; align-items: flex-start; gap: 9px; margin-top: 14px; padding: 12px 13px;
+  border-radius: 12px; background: #FFF8E8; border: 1px solid #F0D9A4;
+  font-size: 13px; font-weight: 700; line-height: 1.55; color: #5B3F0B; cursor: pointer;
+}
+.confirm-check input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--teal); }
+.confirm-check.invalid { border-color: #C8402F; box-shadow: 0 0 0 3px rgba(200, 64, 47, 0.10); }
 
 /* Forms */
 .mp-card form { margin-top: 18px; }
@@ -278,6 +305,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .notice-success { background: #E7F6EE; border: 1px solid #B7E0C6; color: #166534; }
 .notice-error { background: #FDF1EF; border: 1px solid #F2C4BC; color: #A33322; }
+.notice-warning { background: #FFF8E8; border: 1px solid #F0D9A4; color: #6E4D10; }
 
 /* ============ Footer ============ */
 .mp-footer {
@@ -434,7 +462,7 @@ h1, h2, h3, p { margin: 0; }
     <div class="card-head">
       <div>
         <h2 id="acctTitle">내 계정 정보</h2>
-        <p class="card-sub">로그인한 계정의 기본 정보입니다. 이메일(ID)은 직접 수정할 수 없습니다.</p>
+        <p class="card-sub" id="accountCardSub">로그인한 계정의 기본 정보입니다. 이메일(ID)은 직접 수정할 수 없습니다.</p>
       </div>
       <div class="grade-head">
         <span class="grade-badge" id="gradeBadge" data-grade="일반" hidden>일반 회원</span>
@@ -449,11 +477,13 @@ h1, h2, h3, p { margin: 0; }
             <div class="email-box">
               <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.2" r="1.1" fill="currentColor" stroke="none"/></svg>
               <input id="accountEmail" type="text" readonly aria-readonly="true" aria-label="이메일(ID) — 수정 불가" autocomplete="off" spellcheck="false" tabindex="-1">
-              <span class="lock-pill">수정 불가</span>
+              <span class="lock-pill" id="emailLockPill">수정 불가</span>
             </div>
+            <span class="email-admin-badge" id="emailAdminBadge" hidden>관리자 전용 · 무제한</span>
             <button type="button" class="btn-request" id="openEmailRequestBtn">관리자에게 변경 요청</button>
           </div>
-          <p class="readonly-note">이메일(ID)은 직접 수정할 수 없으며, 관리자 요청을 통해서만 변경됩니다.</p>
+          <p class="readonly-note" id="emailReadonlyNote">이메일(ID)은 직접 수정할 수 없으며, 관리자 요청을 통해서만 변경됩니다.</p>
+          <p class="email-quota-note" id="emailQuotaNote" hidden></p>
         </dd>
       </div>
       <div class="info-row">
@@ -564,11 +594,17 @@ h1, h2, h3, p { margin: 0; }
         <input id="reqNewEmail" type="email" inputmode="email" autocomplete="off" spellcheck="false" maxlength="120" placeholder="새 이메일 주소를 입력해 주세요">
         <span class="field-error" id="reqEmailError">올바른 이메일 형식으로 입력해 주세요.</span>
       </div>
+      <div class="notice notice-warning" id="adminEmailWarning" role="alert" hidden>주의: 대표 관리자 로그인 이메일을 변경하면 현재 대표 계정 기준 관리자 권한(RLS) 및 로그인이 영향받을 수 있습니다. 정말 변경하시겠습니까?</div>
+      <label class="confirm-check" id="adminEmailConfirmWrap" for="adminEmailConfirmChk" hidden>
+        <input type="checkbox" id="adminEmailConfirmChk">
+        <span>위 경고 내용을 확인했으며, 대표 관리자 이메일(ID)을 변경합니다.</span>
+      </label>
       <div class="field" id="fieldReqReason">
         <label for="reqReason">변경 사유 <span class="req">*</span></label>
         <textarea id="reqReason" rows="3" maxlength="500" placeholder="이메일(ID) 변경이 필요한 사유를 적어 주세요"></textarea>
         <span class="field-error" id="reqReasonError">변경 사유를 입력해 주세요.</span>
       </div>
+      <div class="quota-note" id="emailQuotaModalNote" hidden></div>
       <div class="notice" id="emailRequestNotice" role="alert" hidden></div>
       <div class="modal-actions">
         <button type="button" class="btn btn-outline" id="emailRequestCancel">취소</button>
@@ -589,6 +625,9 @@ h1, h2, h3, p { margin: 0; }
   var AUTH_TIMEOUT_MS = 15000;
   var LOGIN_NEXT = "login.html?next=mypage.html";
   var EMAIL_REQUEST_TYPE = "이메일(ID) 변경 요청";
+  var ADMIN_EMAIL = "kpsclg01024067432@gmail.com";
+  var EMAIL_CHANGE_MONTHLY_LIMIT = 5;
+  var EMAIL_QUOTA_EXHAUSTED_MSG = "이번 달 요청 한도(5회)를 모두 사용했습니다. 다음 달 1일에 초기화됩니다.";
 
   var UA = (typeof navigator !== "undefined" && navigator.userAgent) ? String(navigator.userAgent) : "";
   var IN_APP_UA_RE = /Instagram|KAKAOTALK|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp/i;
@@ -607,6 +646,9 @@ h1, h2, h3, p { margin: 0; }
   function isAdminEmail(email) {
     return ADMIN_EMAILS.indexOf(String(email || "").trim().toLowerCase()) !== -1;
   }
+  function isSuperAdminEmail(email) {
+    return String(email || "").trim().toLowerCase() === ADMIN_EMAIL;
+  }
 
   function $(id) { return document.getElementById(id); }
   var els = {
@@ -618,6 +660,9 @@ h1, h2, h3, p { margin: 0; }
     accountEmail: $("accountEmail"), accountBadge: $("accountBadge"),
     gradeBadge: $("gradeBadge"), gradeNote: $("gradeNote"),
     accountNotice: $("accountNotice"), openEmailRequestBtn: $("openEmailRequestBtn"),
+    emailLockPill: $("emailLockPill"), emailAdminBadge: $("emailAdminBadge"),
+    emailReadonlyNote: $("emailReadonlyNote"), emailQuotaNote: $("emailQuotaNote"),
+    accountCardSub: $("accountCardSub"),
     profileForm: $("profileForm"), profileName: $("profileName"), profilePhone: $("profilePhone"), profileBio: $("profileBio"),
     fieldName: $("fieldName"), fieldPhone: $("fieldPhone"), nameError: $("nameError"), phoneError: $("phoneError"),
     profileNotice: $("profileNotice"), profileSaveBtn: $("profileSaveBtn"),
@@ -629,6 +674,9 @@ h1, h2, h3, p { margin: 0; }
     emailRequestModal: $("emailRequestModal"), emailRequestForm: $("emailRequestForm"),
     emailRequestClose: $("emailRequestClose"), emailRequestCancel: $("emailRequestCancel"),
     emailRequestSubmit: $("emailRequestSubmit"), emailRequestNotice: $("emailRequestNotice"),
+    emailRequestTitle: $("emailRequestTitle"), emailRequestSub: $("emailRequestSub"),
+    adminEmailWarning: $("adminEmailWarning"), adminEmailConfirmWrap: $("adminEmailConfirmWrap"),
+    adminEmailConfirmChk: $("adminEmailConfirmChk"), emailQuotaModalNote: $("emailQuotaModalNote"),
     reqNewEmail: $("reqNewEmail"), reqReason: $("reqReason"),
     fieldReqEmail: $("fieldReqEmail"), fieldReqReason: $("fieldReqReason"),
     reqEmailError: $("reqEmailError"), reqReasonError: $("reqReasonError"),
@@ -638,7 +686,9 @@ h1, h2, h3, p { margin: 0; }
   var state = {
     token: "",
     email: "",
+    userId: "",
     admin: false,
+    superAdmin: false,
     statusLabel: "",
     grade: "",
     meta: { name: "", phone: "", bio: "" },
@@ -646,7 +696,10 @@ h1, h2, h3, p { margin: 0; }
     preview: false,
     busyProfile: false,
     busyPassword: false,
-    busyEmailRequest: false
+    busyEmailRequest: false,
+    emailQuotaUsed: null,
+    emailQuotaError: false,
+    emailChanged: false
   };
   var IS_PREVIEW = false;
   try { IS_PREVIEW = new URLSearchParams(window.location.search).get("preview") === "1"; } catch (e) {}
@@ -886,6 +939,119 @@ h1, h2, h3, p { margin: 0; }
     els.accountBadge.classList.toggle("is-admin", !!state.admin);
     els.adminConsoleLink.hidden = !state.admin;
     renderGradeBadge();
+    renderEmailAccess();
+  }
+
+  /* ---------- 이메일(ID) 변경 권한(대표 관리자 무제한 · 그 외 월 5회) UI ---------- */
+  function emailQuotaLabel() {
+    var used = Number(state.emailQuotaUsed);
+    if (isNaN(used)) used = 0;
+    var remaining = Math.max(0, EMAIL_CHANGE_MONTHLY_LIMIT - Math.min(EMAIL_CHANGE_MONTHLY_LIMIT, Math.max(0, used)));
+    return "이번 달 남은 변경 요청: " + remaining + " / " + EMAIL_CHANGE_MONTHLY_LIMIT + "회 (매월 1일 초기화)";
+  }
+  function emailQuotaText() {
+    var text = emailQuotaLabel();
+    if (typeof state.emailQuotaUsed === "number" && state.emailQuotaUsed >= EMAIL_CHANGE_MONTHLY_LIMIT) {
+      text += "\n" + EMAIL_QUOTA_EXHAUSTED_MSG;
+    }
+    return text;
+  }
+  function updateEmailQuotaNote(el) {
+    if (!el) return;
+    var used = state.emailQuotaUsed;
+    var known = (typeof used === "number" && !isNaN(used));
+    var exhausted = known && used >= EMAIL_CHANGE_MONTHLY_LIMIT;
+    el.hidden = false;
+    el.classList.toggle("is-exhausted", exhausted);
+    if (known) el.textContent = emailQuotaText();
+    else if (state.emailQuotaError) el.textContent = "이번 달 남은 변경 요청: 확인하지 못했습니다. (요청 시 서버에서 한도가 자동 확인됩니다.)";
+    else el.textContent = "이번 달 남은 변경 요청: 확인 중…";
+  }
+  function renderEmailAccess() {
+    var adminMode = !!state.superAdmin;
+    var used = state.emailQuotaUsed;
+    var known = (typeof used === "number" && !isNaN(used));
+    var exhausted = !adminMode && known && used >= EMAIL_CHANGE_MONTHLY_LIMIT;
+
+    els.emailLockPill.hidden = adminMode;
+    els.emailAdminBadge.hidden = !adminMode;
+    els.openEmailRequestBtn.textContent = adminMode ? "이메일(ID) 바로 변경" : "관리자에게 변경 요청";
+    els.emailReadonlyNote.textContent = adminMode
+      ? "대표 관리자 계정은 관리자 요청 없이 이메일(ID)을 바로 변경할 수 있습니다. (무제한)"
+      : "이메일(ID)은 직접 수정할 수 없으며, 관리자 요청을 통해서만 변경됩니다.";
+    if (els.accountCardSub) {
+      els.accountCardSub.textContent = adminMode
+        ? "로그인한 계정의 기본 정보입니다. 대표 관리자 계정은 이메일(ID)을 바로 변경할 수 있습니다."
+        : "로그인한 계정의 기본 정보입니다. 이메일(ID)은 직접 수정할 수 없습니다.";
+    }
+
+    els.openEmailRequestBtn.disabled = !!state.preview || exhausted;
+    els.openEmailRequestBtn.title = state.preview
+      ? "미리보기에서는 저장·요청할 수 없습니다."
+      : (exhausted ? EMAIL_QUOTA_EXHAUSTED_MSG : "");
+
+    if (adminMode) {
+      els.emailQuotaNote.hidden = true;
+      els.emailQuotaNote.textContent = "";
+      els.emailQuotaNote.classList.remove("is-exhausted");
+      els.emailQuotaModalNote.hidden = true;
+      els.emailQuotaModalNote.textContent = "";
+      els.emailQuotaModalNote.classList.remove("is-exhausted");
+    } else {
+      updateEmailQuotaNote(els.emailQuotaNote);
+      updateEmailQuotaNote(els.emailQuotaModalNote);
+      els.emailQuotaModalNote.hidden = false;
+    }
+
+    if (!state.busyEmailRequest) {
+      els.emailRequestSubmit.disabled = !!state.preview || exhausted;
+      els.emailRequestSubmit.title = exhausted ? EMAIL_QUOTA_EXHAUSTED_MSG : "";
+    }
+  }
+
+  function loadEmailQuota() {
+    if (state.superAdmin || state.preview) return Promise.resolve(state.emailQuotaUsed);
+    if (!backendReady || !state.token) {
+      state.emailQuotaError = true;
+      renderEmailAccess();
+      return Promise.resolve(null);
+    }
+    state.emailQuotaError = false;
+    var g = startGuard(AUTH_TIMEOUT_MS);
+    return guardedFetch(g, base + "/rest/v1/rpc/count_my_email_change_requests_this_month", {
+      method: "POST",
+      headers: {
+        apikey: anonKey,
+        Authorization: "Bearer " + state.token,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: "{}"
+    }).then(function (res) {
+      return res.text().catch(function () { return ""; }).then(function (t) {
+        stopGuard(g);
+        if (!res.ok) return { ok: false, status: res.status };
+        var n = parseInt(String(t).trim(), 10);
+        if (isNaN(n)) {
+          try { var j = JSON.parse(t); if (typeof j === "number") n = j; } catch (e) {}
+        }
+        return { ok: true, used: isNaN(n) ? null : n };
+      });
+    }).then(function (out) {
+      if (out && out.ok && typeof out.used === "number") {
+        state.emailQuotaUsed = Math.max(0, out.used);
+        state.emailQuotaError = false;
+      } else {
+        state.emailQuotaError = true;
+      }
+      renderEmailAccess();
+      return state.emailQuotaUsed;
+    }, function () {
+      stopGuard(g);
+      state.emailQuotaError = true;
+      renderEmailAccess();
+      return null;
+    });
   }
   function fillProfileForm() {
     els.profileName.value = state.meta.name;
@@ -942,7 +1108,11 @@ h1, h2, h3, p { margin: 0; }
     /* ?preview=1 — 예시 데이터로만 보여 주는 읽기 전용 UI 미리보기(저장·요청 불가, 실제 API 호출 없음) */
     state.preview = true;
     state.email = "preview@example.com";
+    state.userId = "";
     state.admin = false;
+    state.superAdmin = false;
+    state.emailQuotaUsed = 0;
+    state.emailQuotaError = false;
     state.statusLabel = "승인 회원 (미리보기)";
     state.grade = "일반";
     state.meta = { name: "미리보기 회원", phone: "010-1234-5678", bio: "마이페이지 화면 미리보기입니다." };
@@ -991,7 +1161,9 @@ h1, h2, h3, p { margin: 0; }
       var email = normStr(u.email || s.email);
       if (!email) { clearSession(); redirectLogin(""); return; }
       state.email = email;
+      state.userId = normStr(u.id);
       state.admin = isAdminEmail(email);
+      state.superAdmin = isSuperAdminEmail(email);
       var um = u.user_metadata || {};
       state.meta.name = normStr(um.name);
       state.meta.phone = normStr(um.phone);
@@ -1016,6 +1188,7 @@ h1, h2, h3, p { margin: 0; }
           showApp();
           renderAccount();
           fillProfileForm();
+          loadEmailQuota();
           return;
         }
         rejectMemberAndGoLogin();
@@ -1222,11 +1395,35 @@ h1, h2, h3, p { margin: 0; }
     });
   });
 
-  /* ---------- 이메일(ID) 변경 요청 → POST /rest/v1/inquiries ---------- */
+  /* ---------- 이메일(ID) 변경: 대표 관리자 즉시 변경(무제한) · 그 외 관리자 요청(월 5회) ---------- */
+  function emailSubmitLabel() {
+    return state.superAdmin ? "이메일(ID) 변경하기" : "변경 요청 보내기";
+  }
+  function syncEmailModalMode() {
+    var adminMode = !!state.superAdmin;
+    els.emailRequestTitle.textContent = adminMode ? "이메일(ID) 바로 변경" : "이메일(ID) 변경 요청";
+    els.emailRequestSub.textContent = adminMode
+      ? "대표 관리자 계정은 관리자 요청 없이 이메일(ID)을 바로 변경할 수 있습니다. (무제한)"
+      : "이메일(ID)은 직접 수정할 수 없으며, 관리자 요청을 통해서만 변경됩니다. 변경을 원하시면 아래 내용을 작성해 접수해 주세요.";
+    els.fieldReqReason.hidden = adminMode;
+    els.adminEmailWarning.hidden = !adminMode;
+    els.adminEmailConfirmWrap.hidden = !adminMode;
+    els.adminEmailConfirmWrap.classList.remove("invalid");
+    els.adminEmailConfirmChk.checked = false;
+    els.emailQuotaModalNote.hidden = adminMode;
+    els.emailRequestSubmit.textContent = emailSubmitLabel();
+  }
   function openEmailRequestModal() {
+    if (state.emailChanged) return;
+    if (!state.superAdmin && typeof state.emailQuotaUsed === "number" && state.emailQuotaUsed >= EMAIL_CHANGE_MONTHLY_LIMIT) {
+      showNotice(els.accountNotice, EMAIL_QUOTA_EXHAUSTED_MSG, "error");
+      return;
+    }
     hideNotice(els.emailRequestNotice);
     clearErr(els.fieldReqEmail);
     clearErr(els.fieldReqReason);
+    syncEmailModalMode();
+    renderEmailAccess();
     els.emailRequestModal.hidden = false;
     document.body.style.overflow = "hidden";
     try { els.reqNewEmail.focus(); } catch (e) {}
@@ -1252,10 +1449,12 @@ h1, h2, h3, p { margin: 0; }
   els.reqReason.addEventListener("input", function () {
     if (els.reqReason.value.trim()) clearErr(els.fieldReqReason);
   });
+  els.adminEmailConfirmChk.addEventListener("change", function () {
+    if (els.adminEmailConfirmChk.checked) els.adminEmailConfirmWrap.classList.remove("invalid");
+  });
 
   function validateEmailRequest() {
     var newEmail = els.reqNewEmail.value.trim();
-    var reason = els.reqReason.value.trim();
     var ok = true;
     if (!isValidEmail(newEmail)) {
       setErr(els.fieldReqEmail, els.reqEmailError, "올바른 이메일 형식으로 입력해 주세요.");
@@ -1266,47 +1465,86 @@ h1, h2, h3, p { margin: 0; }
     } else {
       clearErr(els.fieldReqEmail);
     }
-    if (!reason) {
-      setErr(els.fieldReqReason, els.reqReasonError, "변경 사유를 입력해 주세요.");
+    if (!state.superAdmin) {
+      var reason = els.reqReason.value.trim();
+      if (!reason) {
+        setErr(els.fieldReqReason, els.reqReasonError, "변경 사유를 입력해 주세요.");
+        ok = false;
+      } else {
+        clearErr(els.fieldReqReason);
+      }
+      if (!ok) {
+        if (els.fieldReqEmail.classList.contains("invalid")) els.reqNewEmail.focus();
+        else els.reqReason.focus();
+        return null;
+      }
+      return { newEmail: newEmail, reason: reason };
+    }
+    if (!els.adminEmailConfirmChk.checked) {
+      els.adminEmailConfirmWrap.classList.add("invalid");
       ok = false;
     } else {
-      clearErr(els.fieldReqReason);
+      els.adminEmailConfirmWrap.classList.remove("invalid");
     }
     if (!ok) {
       if (els.fieldReqEmail.classList.contains("invalid")) els.reqNewEmail.focus();
-      else els.reqReason.focus();
+      else if (!els.adminEmailConfirmChk.checked) els.adminEmailConfirmChk.focus();
       return null;
     }
-    return { newEmail: newEmail, reason: reason };
+    return { newEmail: newEmail, reason: "" };
+  }
+
+  function finishAdminEmailChange(newEmail) {
+    state.emailChanged = true;
+    state.email = String(newEmail || "").trim().toLowerCase();
+    if (els.accountEmail) els.accountEmail.value = state.email;
+    els.emailRequestForm.reset();
+    clearErr(els.fieldReqEmail);
+    clearErr(els.fieldReqReason);
+    closeEmailRequestModal();
+    showNotice(els.accountNotice, "이메일(ID)이 " + state.email + "(으)로 변경되었습니다. 새 이메일로 다시 로그인해 주세요. 잠시 후 로그인 페이지로 이동합니다.", "success");
+    toast("이메일(ID)이 " + state.email + "(으)로 변경되었습니다. 새 이메일로 다시 로그인해 주세요.");
+    var tok = state.token;
+    clearSession();
+    try { logoutToken(tok).then(function () {}, function () {}); } catch (e) {}
+    setTimeout(function () { window.location.replace("login.html"); }, 3200);
   }
 
   els.emailRequestForm.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (state.busyEmailRequest || !state.loaded) return;
+    if (state.busyEmailRequest || !state.loaded || state.emailChanged) return;
     hideNotice(els.emailRequestNotice);
     var v = validateEmailRequest();
     if (!v) return;
 
+    var adminMode = !!state.superAdmin;
+    var idleLabel = emailSubmitLabel();
     state.busyEmailRequest = true;
-    setBtnBusy(els.emailRequestSubmit, true, "변경 요청 보내기", "접수 중…");
+    setBtnBusy(els.emailRequestSubmit, true, idleLabel, adminMode ? "변경 중…" : "접수 중…");
     var g = startGuard(AUTH_TIMEOUT_MS);
-    var payload = {
-      name: state.meta.name,
-      contact: state.email,
-      type: EMAIL_REQUEST_TYPE,
-      message: "현재 이메일(ID): " + state.email + "\n변경 희망 이메일: " + v.newEmail + "\n변경 사유: " + v.reason,
-      source: "helplus.kr/mypage"
+    var requestUrl = adminMode
+      ? base + "/functions/v1/admin-update-email"
+      : base + "/rest/v1/inquiries";
+    var payload = adminMode
+      ? { userId: state.userId, newEmail: v.newEmail }
+      : {
+          name: state.meta.name,
+          contact: state.email,
+          type: EMAIL_REQUEST_TYPE,
+          message: "현재 이메일(ID): " + state.email + "\n변경 희망 이메일: " + v.newEmail + "\n변경 사유: " + v.reason,
+          source: "helplus.kr/mypage"
+        };
+    var headers = {
+      apikey: anonKey,
+      Authorization: "Bearer " + state.token,
+      "Content-Type": "application/json",
+      Accept: "application/json"
     };
+    if (!adminMode) headers.Prefer = "return=minimal";
 
-    guardedFetch(g, base + "/rest/v1/inquiries", {
+    guardedFetch(g, requestUrl, {
       method: "POST",
-      headers: {
-        apikey: anonKey,
-        Authorization: "Bearer " + state.token,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        Prefer: "return=minimal"
-      },
+      headers: headers,
       body: JSON.stringify(payload)
     }).then(function (res) {
       return res.text().catch(function () { return ""; }).then(function (t) {
@@ -1316,17 +1554,45 @@ h1, h2, h3, p { margin: 0; }
     }).then(function (out) {
       try {
         if (out.ok) {
+          if (adminMode) {
+            finishAdminEmailChange(v.newEmail);
+            return;
+          }
           els.emailRequestForm.reset();
           clearErr(els.fieldReqEmail);
           clearErr(els.fieldReqReason);
           closeEmailRequestModal();
           showNotice(els.accountNotice, "이메일 변경 요청이 관리자에게 접수되었습니다. 확인 후 처리해 드립니다.", "success");
           toast("이메일 변경 요청이 관리자에게 접수되었습니다. 확인 후 처리해 드립니다.");
+          loadEmailQuota();
+          return;
+        }
+        var adminErr = (out.data && typeof out.data.error === "string") ? out.data.error.trim() : "";
+        var serverMsg = (out.data && typeof out.data.message === "string") ? out.data.message.trim() : "";
+        if (adminMode) {
+          if (out.status === 401 || /Unauthorized|Invalid session/i.test(adminErr)) {
+            clearSession();
+            redirectLogin("expired");
+            return;
+          }
+          var adminMsg;
+          if (out.status === 429) adminMsg = "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.";
+          else if (out.status === 403 || /Forbidden/i.test(adminErr)) adminMsg = "대표 관리자 권한을 확인할 수 없습니다. 다시 로그인 후 시도해 주세요.";
+          else if (adminErr && /[가-힣]/.test(adminErr)) adminMsg = adminErr;
+          else if (serverMsg && /[가-힣]/.test(serverMsg)) adminMsg = serverMsg;
+          else adminMsg = "이메일(ID)을 변경하지 못했습니다. 잠시 후 다시 시도해 주세요." + (adminErr ? " (오류 코드: " + adminErr + ")" : "");
+          showNotice(els.emailRequestNotice, adminMsg, "error");
           return;
         }
         if (out.status === 401 || out.status === 403) {
           clearSession();
           redirectLogin("expired");
+          return;
+        }
+        var triggerBlocked = out.data && String(out.data.code || "") === "P0001";
+        if (triggerBlocked || (serverMsg && /[가-힣]/.test(serverMsg))) {
+          showNotice(els.emailRequestNotice, serverMsg || EMAIL_QUOTA_EXHAUSTED_MSG, "error");
+          loadEmailQuota();
           return;
         }
         var msg;
@@ -1335,15 +1601,17 @@ h1, h2, h3, p { margin: 0; }
         else msg = withCode("이메일 변경 요청을 접수하지 못했습니다. 잠시 후 다시 시도하거나 helplus_kr@naver.com으로 문의해 주세요.", out);
         showNotice(els.emailRequestNotice, msg, "error");
       } catch (ex) {
-        showNotice(els.emailRequestNotice, "이메일 변경 요청 접수 중 예기치 않은 오류가 발생했습니다. (오류 코드: " + errorLabel(ex) + ")", "error");
+        showNotice(els.emailRequestNotice, "이메일 변경 처리 중 예기치 않은 오류가 발생했습니다. (오류 코드: " + errorLabel(ex) + ")", "error");
       } finally {
         state.busyEmailRequest = false;
-        setBtnBusy(els.emailRequestSubmit, false, "변경 요청 보내기");
+        setBtnBusy(els.emailRequestSubmit, false, emailSubmitLabel());
+        renderEmailAccess();
       }
     }, function (err) {
       stopGuard(g);
       state.busyEmailRequest = false;
-      setBtnBusy(els.emailRequestSubmit, false, "변경 요청 보내기");
+      setBtnBusy(els.emailRequestSubmit, false, emailSubmitLabel());
+      renderEmailAccess();
       showNotice(els.emailRequestNotice, timeoutOrNetworkMessage(err, g, "인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요."), "error");
     });
   });

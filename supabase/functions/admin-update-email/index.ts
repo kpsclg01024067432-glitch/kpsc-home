@@ -52,40 +52,63 @@ Deno.serve(async (req: Request) => {
   }
 
   // 2) Validate input
-  let body: { oldEmail?: string; newEmail?: string; inquiryId?: number | null };
+  //    · { userId, newEmail }             → 마이페이지 '이메일(ID) 바로 변경'(대표 관리자 본인 계정)
+  //    · { oldEmail, newEmail, inquiryId? } → 관리자 콘솔(회원 관리·1:1 문의)
+  let body: { userId?: string; oldEmail?: string; newEmail?: string; inquiryId?: number | null };
   try {
     body = await req.json();
   } catch {
     return json({ error: "Invalid JSON" }, 400);
   }
+  const userId = String(body.userId ?? "").trim();
   const oldEmail = String(body.oldEmail ?? "").trim().toLowerCase();
   const newEmail = String(body.newEmail ?? "").trim().toLowerCase();
-  if (!isValidEmail(oldEmail) || !isValidEmail(newEmail)) {
+  if (!isValidEmail(newEmail)) {
+    return json({ error: "새 이메일 형식을 확인해 주세요." }, 400);
+  }
+  if (!userId && !isValidEmail(oldEmail)) {
     return json({ error: "이메일 형식을 확인해 주세요." }, 400);
   }
-  if (oldEmail === newEmail) {
-    return json({ error: "현재 이메일과 새 이메일이 같습니다." }, 400);
-  }
-  if (ADMIN_EMAILS.includes(oldEmail)) {
-    return json({ error: "대표 관리자 계정의 이메일은 이 화면에서 변경할 수 없습니다." }, 400);
-  }
 
-  // 3) Find target user by oldEmail
+  // 3) Find target user
+  const callerId = callerData.user.id;
   let targetUser = null;
-  let page = 1;
-  while (page <= 20 && !targetUser) {
-    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 100 });
-    if (error) return json({ error: error.message }, 500);
-    const users = data?.users ?? [];
-    targetUser = users.find((u) => (u.email ?? "").trim().toLowerCase() === oldEmail) ?? null;
-    if (users.length < 100) break;
-    page++;
+  if (userId) {
+    if (userId === callerId) {
+      // 대표 관리자 본인 계정 — 요청 없이 즉시·무제한 변경 허용
+      targetUser = callerData.user;
+    } else {
+      const { data, error } = await admin.auth.admin.getUserById(userId);
+      if (error || !data?.user) {
+        return json({ error: "해당 회원을 찾을 수 없습니다." }, 404);
+      }
+      targetUser = data.user;
+    }
+  } else {
+    let page = 1;
+    while (page <= 20 && !targetUser) {
+      const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 100 });
+      if (error) return json({ error: error.message }, 500);
+      const users = data?.users ?? [];
+      targetUser = users.find((u) => (u.email ?? "").trim().toLowerCase() === oldEmail) ?? null;
+      if (users.length < 100) break;
+      page++;
+    }
   }
   if (!targetUser) {
     return json({ error: "해당 이메일의 회원을 찾을 수 없습니다." }, 404);
   }
 
+  const currentEmail = (targetUser.email ?? "").trim().toLowerCase();
+  if (!currentEmail) {
+    return json({ error: "현재 이메일을 확인할 수 없습니다." }, 400);
+  }
+  if (currentEmail === newEmail) {
+    return json({ error: "현재 이메일과 새 이메일이 같습니다." }, 400);
+  }
+
   // 4) Update Auth email immediately (email_confirm: true so user can log in right away)
+  //    ※ 대표 관리자 본인 이메일 변경도 허용하되, 경고·확인은 마이페이지 화면에서 받습니다.
   const { error: updErr } = await admin.auth.admin.updateUserById(targetUser.id, {
     email: newEmail,
     email_confirm: true,
@@ -98,7 +121,7 @@ Deno.serve(async (req: Request) => {
   await admin
     .from("member_requests")
     .update({ email: newEmail })
-    .ilike("email", oldEmail);
+    .ilike("email", currentEmail);
 
   // 6) Optionally mark linked inquiry resolved
   if (typeof body.inquiryId === "number" && body.inquiryId > 0) {
@@ -108,5 +131,5 @@ Deno.serve(async (req: Request) => {
       .eq("id", body.inquiryId);
   }
 
-  return json({ ok: true, oldEmail, newEmail, userId: targetUser.id });
+  return json({ ok: true, oldEmail: currentEmail, newEmail, userId: targetUser.id, selfChange: targetUser.id === callerId });
 });

@@ -563,6 +563,75 @@ grant insert, update, delete on public.site_settings to authenticated;
 --   using (bucket_id = 'uploads' and lower(auth.jwt() ->> 'email') = 'kpsclg01024067432@gmail.com');
 
 -- ----------------------------------------------------------------------------
+-- 12) 이메일(ID) 변경 요청 월 5회 제한 (대표 관리자 무제한) — 운영 DB에 이미 적용됨 (문서화용)
+-- ----------------------------------------------------------------------------
+--   · mypage.html 의 '이메일(ID) 변경 요청' 접수는 public.inquiries 에
+--       type = '이메일(ID) 변경 요청', contact = 로그인 회원 이메일(lower) 로 INSERT 됩니다.
+--   · 아래 RPC 는 로그인 사용자가 이번 달(KST) 접수한 '이메일(ID) 변경 요청' 건수를 반환합니다.
+--     (mypage.html 이 POST /rest/v1/rpc/count_my_email_change_requests_this_month 로 호출)
+--   · 아래 트리거는 대표 관리자(kpsclg01024067432@gmail.com)는 무제한 허용하고,
+--     그 외 회원은 이번 달(KST) 5회 이상이면 P0001 예외로 차단합니다.
+--   · 대표 관리자의 즉시 변경은 Edge Function admin-update-email 이 처리합니다.
+-- ----------------------------------------------------------------------------
+create or replace function public.count_my_email_change_requests_this_month()
+returns integer
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select case
+    when coalesce(auth.jwt() ->> 'email', '') = '' then 0
+    else (
+      select count(*)::integer
+      from public.inquiries
+      where type = '이메일(ID) 변경 요청'
+        and lower(coalesce(contact, '')) = lower(auth.jwt() ->> 'email')
+        and created_at >= (date_trunc('month', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul')
+    )
+  end
+$$;
+grant execute on function public.count_my_email_change_requests_this_month() to authenticated;
+
+create or replace function public.enforce_email_change_request_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_email text;
+  v_cnt integer;
+begin
+  if new.type <> '이메일(ID) 변경 요청' then
+    return new;
+  end if;
+  if lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com' then
+    return new;
+  end if;
+  v_email := lower(coalesce(nullif(new.contact, ''), auth.jwt() ->> 'email', ''));
+  if v_email = '' then
+    return new;
+  end if;
+  select count(*)::integer into v_cnt
+  from public.inquiries
+  where type = '이메일(ID) 변경 요청'
+    and lower(coalesce(contact, '')) = v_email
+    and created_at >= (date_trunc('month', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul');
+  if v_cnt >= 5 then
+    raise exception '이번 달 이메일(ID) 변경 요청 한도(월 5회)를 모두 사용했습니다. 다음 달 1일에 초기화됩니다.'
+      using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_enforce_email_change_request_limit on public.inquiries;
+create trigger trg_enforce_email_change_request_limit
+  before insert on public.inquiries
+  for each row execute function public.enforce_email_change_request_limit();
+
+-- ----------------------------------------------------------------------------
 -- 연결 확인용 (참고)
 --   select * from public.notices order by date desc;
 --   select * from public.inquiries order by created_at desc;
@@ -571,4 +640,5 @@ grant insert, update, delete on public.site_settings to authenticated;
 --   select * from public.member_requests order by created_at desc;
 --   select * from public.grade_boards order by created_at desc;
 --   select * from public.site_settings;
+--   select public.count_my_email_change_requests_this_month();  -- 로그인 사용자 토큰으로 호출
 -- ----------------------------------------------------------------------------
