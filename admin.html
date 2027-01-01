@@ -108,6 +108,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .chip-new { background: #FFF1E3; color: #A9560B; }
 .chip-checking { background: #E8F0FE; color: #2456A6; }
 .chip-done { background: var(--teal-050); color: var(--teal-dark); }
+.chip-reply-done { background: var(--navy); color: #fff; }
+.chip-reply-done::before { background: #6FE3C8; }
+.chip-reply-wait { background: #F1F4F8; color: #6C7E93; border: 1px dashed #C3D0DE; }
 .chip-rejected { background: #FDECEA; color: #B33626; }
 .chip-suspended { margin-left: 6px; background: #FDECEA; color: #B33626; border: 1px solid #F2C4BC; }
 .chip[data-grade="일반"] { background: var(--teal-050); color: var(--teal-dark); }
@@ -506,7 +509,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .col-i-name { width: 104px; }
 .col-i-type { width: 124px; }
 .col-i-contact { width: 150px; }
-.col-i-status { width: 102px; }
+.col-i-status { width: 96px; }
+.col-i-reply { width: 118px; }
 
 /* Column widths — voc (고객의 소리) */
 .col-v-id { width: 60px; }
@@ -717,6 +721,16 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .message-label { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.05em; color: var(--ink-3); }
 .message-text { margin-top: 7px; font-size: 15px; line-height: 1.75; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
 
+/* 1:1 문의 — 고객 공개 답변(고객 노출) vs 내부 메모(고객 비공개) */
+.field > label .reply-tag { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0; vertical-align: 1px; background: var(--navy); color: #fff; }
+.field > label .memo-tag { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0; vertical-align: 1px; background: #EEF2F6; color: #5C6F84; border: 1px solid #D7E1EB; }
+.field .field-hint { font-size: 12.5px; font-weight: 600; color: var(--ink-3); line-height: 1.55; }
+.field .field-hint[hidden] { display: none !important; }
+#iqReply { border-color: #9FD9CD; background: #FBFFFE; }
+#iqReply:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(14, 138, 118, 0.14); }
+#iqReply:disabled { background-color: #F3F6F9; }
+#iqMemo { background: #FAFBFD; }
+
 /* 이메일(ID) 즉시 변경 안내 (문의 상세) */
 .email-quick-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -838,8 +852,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   #view-inquiries .data th:nth-child(1), #view-inquiries .data td:nth-child(1),
   #view-inquiries .data th:nth-child(3), #view-inquiries .data td:nth-child(3),
   #view-inquiries .data th:nth-child(4), #view-inquiries .data td:nth-child(4) { display: none; }
-  .col-i-name { width: 72px; }
-  .col-i-status { width: 72px; }
+  .col-i-name { width: 64px; }
+  .col-i-status { width: 66px; }
+  .col-i-reply { width: 86px; }
+  #view-inquiries .chip { white-space: normal; line-height: 1.35; }
 
   /* voc: hide 번호·작성자·접수일·공개 columns (col + cells) */
   .col-v-id, .col-v-author, .col-v-date, .col-v-pub { display: none; }
@@ -1211,7 +1227,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <div>
             <p class="eyebrow">INQUIRIES</p>
             <h1 id="inquiriesTitle">1:1 문의 관리</h1>
-            <p class="page-sub">홈페이지로 접수된 1:1 문의를 확인하고 처리 상태와 관리 메모를 기록합니다.</p>
+            <p class="page-sub">홈페이지로 접수된 1:1 문의를 확인하고 처리 상태를 기록합니다. <strong>고객에게 보이는 답변</strong>을 저장하면 고객의 마이페이지 ‘내 1:1 문의 내역’에 바로 노출되며, <strong>내부 메모</strong>는 관리자만 볼 수 있습니다.</p>
           </div>
         </div>
 
@@ -1232,7 +1248,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         <div class="table-card">
           <table class="data" aria-label="1:1 문의 목록">
             <colgroup>
-              <col class="col-i-date"><col class="col-i-name"><col class="col-i-type"><col class="col-i-contact"><col><col class="col-i-status">
+              <col class="col-i-date"><col class="col-i-name"><col class="col-i-type"><col class="col-i-contact"><col><col class="col-i-status"><col class="col-i-reply">
             </colgroup>
             <thead>
               <tr>
@@ -1242,6 +1258,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
                 <th scope="col">연락처</th>
                 <th scope="col">문의 내용</th>
                 <th scope="col">상태</th>
+                <th scope="col">답변</th>
               </tr>
             </thead>
             <tbody id="inquiriesBody"></tbody>
@@ -1920,7 +1937,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     <div class="modal-body">
       <div class="modal-note" id="inquiryModalNote" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor"/></svg>
-        <span>읽기 전용 미리보기입니다. Supabase 연결·로그인 후 문의 상태·메모를 저장하거나 삭제할 수 있습니다.</span>
+        <span>읽기 전용 미리보기입니다. Supabase 연결·로그인 후 문의 상태·고객 답변·내부 메모를 저장하거나 삭제할 수 있습니다.</span>
       </div>
       <dl class="detail-grid" id="inquiryDetail"></dl>
       <div class="email-quick-bar" id="inquiryEmailAction" hidden>
@@ -1944,8 +1961,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         </select>
       </div>
       <div class="field">
-        <label for="iqMemo">관리 메모</label>
-        <textarea id="iqMemo" rows="3" placeholder="답변 내용·처리 메모를 기록하세요 (관리자만 볼 수 있습니다)"></textarea>
+        <label for="iqReply">고객에게 보이는 답변 <span class="reply-tag">고객 노출</span></label>
+        <textarea id="iqReply" rows="5" placeholder="고객의 마이페이지 ‘내 1:1 문의 내역’에 그대로 표시됩니다. 입력 후 저장하면 상태가 자동으로 ‘답변완료’로 바뀝니다. 비워 두면 고객 화면에는 ‘답변 준비 중입니다.’로 안내됩니다."></textarea>
+        <p class="field-hint" id="iqReplyMeta" hidden></p>
+      </div>
+      <div class="field">
+        <label for="iqMemo">내부 메모 (고객 비공개) <span class="memo-tag">관리자만 보임</span></label>
+        <textarea id="iqMemo" rows="3" placeholder="관리자만 볼 수 있는 처리 메모입니다. 고객에게는 표시되지 않습니다."></textarea>
       </div>
       <p class="field-error" id="inquiryFormError" role="alert" hidden></p>
     </div>
@@ -2275,16 +2297,21 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       source: "helplus.kr", status: "신규", memo: "", created_at: "2026-12-31T10:42:00+09:00" },
     { id: "demo-2", name: "박서연", contact: "seoyeon.park@example.com", type: "종합서비스 운영",
       message: "법인 설립 관련 서류 대행도 가능하신가요? 가능하다면 필요 서류와 예상 비용 안내 부탁드립니다.",
-      source: "helplus.kr", status: "신규", memo: "", created_at: "2026-12-31T09:18:00+09:00" },
+      author_email: "seoyeon.park@example.com",
+      source: "helplus.kr", status: "신규", memo: "", reply: "", replied_at: null, replied_by: "", created_at: "2026-12-31T09:18:00+09:00" },
     { id: "demo-3", name: "이재훈", contact: "010-5512-9087", type: "제휴·협력",
       message: "용인 지역 소상공인 대상 제휴 프로그램을 제안드리고 싶습니다. 담당자님과 통화 가능한 시간대를 알려주세요.",
-      source: "helplus.kr", status: "확인중", memo: "1/2 오전 통화 예정으로 회신 대기 중.", created_at: "2026-12-30T16:05:00+09:00" },
+      source: "helplus.kr", status: "확인중", memo: "1/2 오전 통화 예정으로 회신 대기 중.", reply: "", replied_at: null, replied_by: "", created_at: "2026-12-30T16:05:00+09:00" },
     { id: "demo-4", name: "최유진", contact: "010-7734-2210", type: "KPSC여행사",
       message: "12월 말 제주도 2박 3일 일정 문의드립니다. 아이 둘 동반 가능한 숙소로 부탁드려요.",
-      source: "helplus.kr", status: "답변완료", memo: "12/29 전화 상담 완료. 1/2 출발 견적 카카오톡 전달.", created_at: "2026-12-29T14:22:00+09:00" },
+      author_email: "yujin.choi@example.com",
+      source: "helplus.kr", status: "답변완료", memo: "12/29 전화 상담 완료. 1/2 출발 견적 카카오톡 전달.",
+      reply: "안녕하세요, KPSC입니다.\n문의해 주신 제주도 2박 3일 일정은 아이 둘을 동반할 수 있는 가족형 숙소로 2곳을 추천드립니다.\n· A 리조트 (키즈 풀 운영)\n· B 호텔 (패밀리룸 · 조식 포함)\n1월 2일 출발 기준 견적은 KPSC브랜드톡으로 정리해 전달드리겠습니다. 감사합니다.",
+      replied_at: "2026-12-30T10:15:00+09:00", replied_by: "kpsclg01024067432@gmail.com", created_at: "2026-12-29T14:22:00+09:00" },
     { id: "demo-5", name: "정다은", contact: "daeun.jung@example.com", type: "기타",
       message: "홈페이지 공지사항에 안내된 운영시간이 공휴일에만 휴무인지, 금요일도 휴무인지 다시 한번 확인 부탁드립니다.",
-      source: "helplus.kr", status: "답변완료", memo: "금요일·공휴일 휴무 안내 회신 완료.", created_at: "2026-12-28T11:40:00+09:00" }
+      author_email: "daeun.jung@example.com",
+      source: "helplus.kr", status: "확인중", memo: "", reply: "", replied_at: null, replied_by: "", created_at: "2026-12-28T11:40:00+09:00" }
   ];
 
   /* 고객의 소리 미리보기 데이터 — 실제 고객 의견을 지어내지 않기 위해 비워 둡니다. */
@@ -2389,7 +2416,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var inquiryModal = $("inquiryModal"), inquiryModalTitle = $("inquiryModalTitle"), inquiryModalSub = $("inquiryModalSub"), inquiryModalNote = $("inquiryModalNote");
   var inquiryModalClose = $("inquiryModalClose"), inquiryCancelBtn = $("inquiryCancelBtn");
   var inquiryDetail = $("inquiryDetail"), inquiryMessage = $("inquiryMessage"), inquiryAttachments = $("inquiryAttachments");
-  var iqStatus = $("iqStatus"), iqMemo = $("iqMemo");
+  var iqStatus = $("iqStatus"), iqMemo = $("iqMemo"), iqReply = $("iqReply"), iqReplyMeta = $("iqReplyMeta");
   var inquirySaveBtn = $("inquirySaveBtn"), inquiryDeleteBtn = $("inquiryDeleteBtn"), inquiryFormError = $("inquiryFormError");
 
   var vocAdminSearch = $("vocAdminSearch"), vocCatFilter = $("vocCatFilter"), vocSummary = $("vocSummary");
@@ -2498,6 +2525,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   function statusChip(status) {
     var cls = status === "답변완료" ? "chip-done" : status === "확인중" ? "chip-checking" : "chip-new";
     return el("span", "chip " + cls, status);
+  }
+  function replyBadge(replyText) {
+    var has = !!String(replyText || "").trim();
+    return el("span", "chip " + (has ? "chip-reply-done" : "chip-reply-wait"), has ? "답변 작성됨" : "답변 대기");
   }
   function catBadge(cat) {
     return el("span", "cat-badge " + (cat === "공지" ? "is-notice" : "is-guide"), cat || "공지");
@@ -2663,6 +2694,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       source: r.source || "",
       status: r.status || "신규",
       memo: r.memo || "",
+      author_email: r.author_email || "",
+      reply: r.reply || "",
+      replied_at: r.replied_at || null,
+      replied_by: r.replied_by || "",
       attachments: Array.isArray(r.attachments) ? r.attachments : [],
       created_at: r.created_at || null
     };
@@ -2779,7 +2814,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     });
   }
   function loadInquiries() {
-    return rest("GET", "inquiries", "select=id,name,contact,type,message,source,status,memo,attachments,created_at&order=created_at.desc").then(function (rows) {
+    return rest("GET", "inquiries", "select=id,name,contact,type,message,source,status,memo,attachments,created_at,author_email,reply,replied_at,replied_by&order=created_at.desc").then(function (rows) {
       state.inquiries = (rows || []).map(normalizeInquiry);
       sortInquiries();
     });
@@ -3125,7 +3160,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     return state.inquiries.filter(function (i) {
       if (state.inquiryStatus !== "all" && i.status !== state.inquiryStatus) return false;
       if (q) {
-        var hay = (i.name + " " + i.contact + " " + i.type + " " + i.message + " " + i.memo).toLowerCase();
+        var hay = (i.name + " " + i.contact + " " + i.type + " " + i.message + " " + i.memo + " " + i.reply).toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -3181,6 +3216,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       var tdStatus = el("td");
       tdStatus.appendChild(statusChip(q.status));
       tr.appendChild(tdStatus);
+
+      var tdReply = el("td");
+      tdReply.appendChild(replyBadge(q.reply));
+      tr.appendChild(tdReply);
 
       inquiriesBody.appendChild(tr);
     });
@@ -5317,10 +5356,12 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     clear(inquiryDetail);
     inquiryDetail.appendChild(detailItem("성함 / 업체명", q.name));
     inquiryDetail.appendChild(detailItem("연락처", q.contact));
+    if (q.author_email) inquiryDetail.appendChild(detailItem("회원 계정", q.author_email));
     inquiryDetail.appendChild(detailItem("문의 유형", q.type));
     inquiryDetail.appendChild(detailItem("접수일", formatDateTime(q.created_at)));
     inquiryDetail.appendChild(detailItem("유입 경로", q.source || "helplus.kr", { plain: true }));
     inquiryDetail.appendChild(detailItem("처리 상태", q.status));
+    inquiryDetail.appendChild(detailItem("고객 답변", String(q.reply || "").trim() ? "답변 작성됨" : "답변 대기"));
 
     inquiryMessage.textContent = q.message || "문의 내용이 없습니다.";
     renderAdminAttachments(inquiryAttachments, q.attachments);
@@ -5336,9 +5377,19 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
     iqStatus.value = ["신규", "확인중", "답변완료"].indexOf(q.status) !== -1 ? q.status : "신규";
     iqMemo.value = q.memo || "";
+    iqReply.value = q.reply || "";
+    var hasSavedReply = !!String(q.reply || "").trim();
+    if (hasSavedReply && q.replied_at) {
+      iqReplyMeta.textContent = "답변 등록 " + formatDateTime(q.replied_at) + (q.replied_by ? " · " + q.replied_by : "") + " · 고객 마이페이지에 노출 중";
+      iqReplyMeta.hidden = false;
+    } else {
+      iqReplyMeta.textContent = "";
+      iqReplyMeta.hidden = true;
+    }
 
     iqStatus.disabled = !live;
     iqMemo.disabled = !live;
+    iqReply.disabled = !live;
     inquiryModalNote.hidden = live;
 
     inquirySaveBtn.disabled = !live;
@@ -5362,7 +5413,23 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     if (!q) return;
     inquiryFormError.hidden = true;
 
+    var reply = iqReply.value.trim();
+    var prevReply = String(q.reply || "").trim();
     var payload = { status: iqStatus.value, memo: iqMemo.value.trim() };
+    if (reply) {
+      /* 고객에게 보이는 답변 — 저장 시 고객 마이페이지 ‘내 1:1 문의 내역’에 바로 노출되고 상태는 ‘답변완료’가 됩니다. */
+      payload.reply = reply;
+      payload.status = "답변완료";
+      if (reply !== prevReply) {
+        payload.replied_at = new Date().toISOString();
+        payload.replied_by = state.email || "";
+      }
+    } else {
+      /* 답변을 모두 지우고 저장하면 고객 화면의 답변도 내려갑니다. (상태는 선택한 값 유지) */
+      payload.reply = "";
+      payload.replied_at = null;
+      payload.replied_by = null;
+    }
     state.busy = true;
     setBtnBusy(inquirySaveBtn, true, "저장 중…");
 
@@ -5375,7 +5442,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       delete inquirySaveBtn.dataset.idleLabel;
       closeModal(inquiryModal);
       renderAll();
-      toast("문의 정보가 저장되었습니다.");
+      toast(reply ? "고객 답변·상태가 저장되었습니다. 고객 마이페이지에 노출됩니다." : "문의 정보가 저장되었습니다.");
     }).catch(function (err) {
       state.busy = false;
       inquirySaveBtn.disabled = false;

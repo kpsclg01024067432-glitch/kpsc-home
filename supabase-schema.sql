@@ -67,6 +67,10 @@ create table if not exists public.inquiries (
   source      text not null default 'helplus.kr',
   status      text not null default '신규',
   memo        text not null default '',
+  author_email text not null default '',
+  reply       text not null default '',
+  replied_at  timestamptz,
+  replied_by  text,
   attachments jsonb not null default '[]'::jsonb,
   created_at  timestamptz not null default now(),
   constraint inquiries_status_check check (status in ('신규', '확인중', '답변완료'))
@@ -75,6 +79,20 @@ create table if not exists public.inquiries (
 -- 이미 만들어진 테이블에도 첨부 메타데이터 컬럼을 추가 (재실행 안전)
 -- 형식: [{ "name": 원본파일명, "url": 공개URL, "path": 스토리지경로, "size": bytes, "type": mime }]
 alter table public.inquiries add column if not exists attachments jsonb not null default '[]'::jsonb;
+
+-- 1:1 문의 — 고객 공개 답변(관리자 → 고객 노출) 컬럼 (재실행 안전)
+--   · author_email : 로그인한 회원이 문의를 접수할 때 세션 이메일을 자동 저장 (비로그인 접수는 '')
+--                    → mypage.html '내 1:1 문의 내역'이 이 값으로 본인 문의를 조회합니다.
+--   · reply        : 관리자가 admin.html 문의 상세에서 쓴 ‘고객에게 보이는 답변’ (빈 문자열이면 답변 없음)
+--                    → mypage.html ‘관리자 답변’ 박스에 그대로 노출됩니다. (내부 메모 memo 와 분리 — memo 는 고객 비공개)
+--   · replied_at   : 답변을 처음 저장하거나 내용을 바꿔 저장한 시각 (관리자 내부 메모만 고칠 때는 유지)
+--   · replied_by   : 답변을 저장한 관리자 이메일
+--   · 관리자가 reply 를 비우고 저장하면 고객 화면의 답변도 내려가고 replied_at·replied_by 는 null 이 됩니다.
+--   · reply 가 비어 있는 문의는 고객 화면에 ‘답변 준비 중입니다.’로 안내됩니다.
+alter table public.inquiries add column if not exists author_email text not null default '';
+alter table public.inquiries add column if not exists reply text not null default '';
+alter table public.inquiries add column if not exists replied_at timestamptz;
+alter table public.inquiries add column if not exists replied_by text;
 
 create index if not exists inquiries_created_at_idx
   on public.inquiries (created_at desc);
@@ -130,6 +148,24 @@ create policy "inquiries_admin_all"
   to authenticated
   using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
   with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+
+-- 회원 본인 문의 읽기(SELECT): 로그인한 회원(authenticated)은 자신의 이메일이
+--   author_email 또는 contact 와 (대소문자 구분 없이) 일치하는 행만 조회할 수 있습니다.
+--   · mypage.html '내 1:1 문의 내역'이 이 정책으로 본인 문의·관리자 답변(reply)만 표시합니다.
+--   · 다른 회원의 문의 행은 어떤 경우에도 보이지 않으며, 매칭 이메일이 비어 있으면 아무 행도 일치하지 않습니다.
+--   · 공개(anon) SELECT 는 그대로 불가(아래 정책은 authenticated 전용) — 문의 INSERT 는 inquiries_public_insert 유지.
+drop policy if exists "inquiries_own_read" on public.inquiries;
+create policy "inquiries_own_read"
+  on public.inquiries
+  for select
+  to authenticated
+  using (
+    lower(coalesce(auth.jwt() ->> 'email', '')) <> ''
+    and (
+      lower(coalesce(author_email, '')) = lower(auth.jwt() ->> 'email')
+      or lower(coalesce(contact, '')) = lower(auth.jwt() ->> 'email')
+    )
+  );
 
 -- ----------------------------------------------------------------------------
 -- 4) 권한 (Supabase 기본 권한에 더해 명시적으로 보강)
@@ -1359,6 +1395,30 @@ grant execute on function public.flag_content_item(text,bigint,text,jsonb) to an
 --        · action='release': 징계위원회 해제 확인 메일 (회원 + 관리자)
 --        · NAVER_SMTP_PASS 시크릿이 없으면 503 { ok:false, error:"SMTP secret not configured" } 반환 (실패해도 화면 동작은 계속)
 --        · 비로그인 폼 호출을 위해 verify_jwt=false 배포 · 입력 길이 제한 + IP/이메일 rate limit 보호
+
+-- ----------------------------------------------------------------------------
+-- 15) 1:1 문의 관리자 답변 → 고객 노출 (reply) + 회원 본인 문의 읽기 RLS
+-- ----------------------------------------------------------------------------
+--   · admin.html ‘1:1 문의 관리’ 목록: 각 문의에 ‘답변 작성됨’ / ‘답변 대기’ 배지 표시
+--   · admin.html 문의 상세 모달
+--       - ‘고객에게 보이는 답변’(reply) : 저장하면 PATCH { reply, replied_at: now, replied_by: 관리자 이메일, status: '답변완료' }
+--         · 기존 답변은 언제든 다시 수정할 수 있고, 답변 내용을 바꿔 저장할 때만 replied_at 이 갱신됩니다.
+--         · 답변을 비우고 저장하면 reply="" · replied_at=null · replied_by=null 로 고객 화면의 답변이 내려갑니다.
+--       - ‘내부 메모 (고객 비공개)’(memo) : 기존과 동일하게 관리자만 보는 메모 (고객 화면에 노출되지 않음)
+--   · index.html 1:1 문의 접수(모달·인라인 폼): 로그인 상태면 세션 이메일을 author_email 로 자동 첨부
+--     (비로그인 접수는 author_email='' 유지 — 기존처럼 접수됨)
+--   · mypage.html ‘내 1:1 문의 내역’: RLS inquiries_own_read 로 본인 문의만 표시
+--       - 유형 · 문의 내용 · 접수일 · 상태 칩(신규/확인중/답변완료) · 첨부 링크
+--       - reply 가 있으면 ‘관리자 답변’ 박스(줄바꿈 유지, replied_at KST 표시), 없으면 ‘답변 준비 중입니다.’ 안내
+--   · 적용할 SQL(이미 라이브 DB에 반영됨 — 새 프로젝트에 처음 적용할 때는 파일 전체를 실행):
+--       alter table public.inquiries add column if not exists author_email text not null default '';
+--       alter table public.inquiries add column if not exists reply text not null default '';
+--       alter table public.inquiries add column if not exists replied_at timestamptz;
+--       alter table public.inquiries add column if not exists replied_by text;
+--       create policy "inquiries_own_read" on public.inquiries for select to authenticated
+--         using (lower(coalesce(auth.jwt() ->> 'email','')) <> '' and
+--               (lower(coalesce(author_email,'')) = lower(auth.jwt() ->> 'email')
+--                or lower(coalesce(contact,'')) = lower(auth.jwt() ->> 'email')));
 
 -- ----------------------------------------------------------------------------
 -- 연결 확인용 (참고)

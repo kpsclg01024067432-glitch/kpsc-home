@@ -1171,6 +1171,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .inq-scroll { padding: 24px 32px 30px; }
 .inq-lead { font-size: 14px; color: var(--ink-2); line-height: 1.65; padding: 12px 14px; background: var(--mist); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 18px; }
 .inq-lead strong { color: var(--navy); font-weight: 800; }
+.inq-login-note { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; font-weight: 700; color: #0A6B5C; background: #E9F7F3; border: 1px solid #B9E2D7; border-radius: 10px; padding: 10px 13px; line-height: 1.6; margin-bottom: 16px; }
+.inq-login-note[hidden] { display: none !important; }
+.form-card .inq-login-note { margin: -12px 0 20px; }
 .inq-form[hidden], .inq-receipt[hidden] { display: none !important; }
 .inq-form .field { margin-bottom: 16px; }
 .inq-form .field textarea { min-height: 120px; }
@@ -2024,6 +2027,7 @@ ul { margin: 0; padding: 0; list-style: none; }
         <div class="form-card reveal">
           <h3>1:1 문의 작성</h3>
           <p class="form-note">작성하신 1:1 문의는 KPSC 시스템에 실시간으로 접수되며, 담당자가 확인 후 입력하신 연락처로 답변드립니다.</p>
+          <p class="inq-login-note" id="cfLoginNote" hidden></p>
 
           <form id="inquiryForm" novalidate>
             <div class="form-row">
@@ -2402,6 +2406,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     <div class="inq-scroll" id="inqScroll">
       <form id="inqForm" class="inq-form" novalidate>
         <p class="inq-lead">남겨주신 내용은 <strong>대표가 직접 확인</strong>하고 운영 시간 내 순차적으로 답변드립니다. 온라인 접수는 즉시 저장됩니다.</p>
+        <p class="inq-login-note" id="inqLoginNote" hidden></p>
         <div class="form-row">
           <div class="field" id="inqFieldName">
             <label for="inqName">성함 / 업체명 <span class="req">*</span></label>
@@ -3509,7 +3514,14 @@ ul { margin: 0; padding: 0; list-style: none; }
       return Promise.resolve({ ok: false, mode: "draft", reason: "backend-disabled" });
     }
     if (cfg.provider === "supabase" && cfg.supabaseUrl && cfg.supabaseAnonKey) {
-      /* Phase 2 (Supabase REST): inquiries 테이블에 insert */
+      /* Phase 2 (Supabase REST): inquiries 테이블에 insert
+         · 로그인 상태면 세션 이메일을 author_email 로 자동 첨부 → 마이페이지 '내 1:1 문의 내역'에서
+           본인 문의와 관리자 답변을 확인할 수 있습니다. (비로그인 접수는 author_email 미전송 = DB 기본값 '') */
+      try {
+        var inqSess = readAuthSession();
+        var inqAuthorEmail = inqSess && inqSess.email ? String(inqSess.email).trim() : "";
+        if (inqAuthorEmail) payload.author_email = inqAuthorEmail;
+      } catch (e) {}
       return fetch(cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/inquiries", {
         method: "POST",
         headers: {
@@ -4001,9 +4013,20 @@ ul { margin: 0; padding: 0; list-style: none; }
       } catch (e) {}
     }
   }
+  function updateInquiryLoginNotes(s) {
+    var loginEmail = s && s.email ? String(s.email).trim() : "";
+    ["inqLoginNote", "cfLoginNote"].forEach(function (id) {
+      var noteEl = document.getElementById(id);
+      if (!noteEl) return;
+      if (!loginEmail) { noteEl.hidden = true; noteEl.textContent = ""; return; }
+      noteEl.textContent = "로그인한 이메일(" + loginEmail + ")로 접수됩니다. 답변은 마이페이지 > 내 1:1 문의 내역에서 확인할 수 있습니다.";
+      noteEl.hidden = false;
+    });
+  }
   function renderAuthUI() {
     var s = readAuthSession();
     var loggedIn = !!s;
+    updateInquiryLoginNotes(s);
     if (authGuest) authGuest.hidden = loggedIn;
     if (authMember) authMember.hidden = !loggedIn;
     if (mobileAuthGuest) mobileAuthGuest.hidden = loggedIn;

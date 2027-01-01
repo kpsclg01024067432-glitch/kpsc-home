@@ -498,6 +498,22 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
 .my-item-btn.primary { background: #0D2036; color: #fff; border-color: #0D2036; }
 .my-items-status { font-size: 13px; font-weight: 700; color: #43556B; margin-top: 10px; }
 .my-items-status.is-error { color: #B33626; }
+
+/* 내 1:1 문의 내역 */
+.my-inq-status { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+.my-inq-status::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.my-inq-status.new { background: #FFF1E3; color: #A9560B; }
+.my-inq-status.checking { background: #E8F0FE; color: #2456A6; }
+.my-inq-status.done { background: #E5F4F1; color: #0A6B5C; }
+.my-inq-msg { font-size: 13px; color: #43556B; background: #F4F7FA; border-radius: 10px; padding: 9px 11px; white-space: pre-wrap; word-break: break-word; line-height: 1.65; }
+.my-inq-attach { display: flex; flex-wrap: wrap; gap: 6px; }
+.my-inq-attach a { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 4px 10px; border-radius: 999px; border: 1px solid #C9D5E2; background: #fff; color: #1C3B5E; font-size: 12px; font-weight: 700; text-decoration: none; word-break: break-all; }
+.my-inq-attach a:hover { border-color: #0D2036; background: #F4F7FA; }
+.my-inq-reply { border: 1px solid #B7E0D6; border-left: 4px solid #0E8A76; background: #F1FAF7; border-radius: 12px; padding: 11px 13px; display: grid; gap: 6px; }
+.my-inq-reply-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.02em; color: #0A6B5C; }
+.my-inq-reply-head .my-inq-reply-date { font-weight: 700; color: #5C7A74; }
+.my-inq-reply-body { font-size: 13.5px; line-height: 1.75; color: #123B34; white-space: pre-wrap; word-break: break-word; }
+.my-inq-wait { font-size: 12.5px; font-weight: 700; color: #6C7E93; background: #F7F9FB; border: 1px dashed #C7D3E0; border-radius: 10px; padding: 9px 11px; }
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -664,6 +680,19 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     <div class="my-items-status" id="myContentStatus" hidden></div>
     <ul class="my-items" id="myContentList"></ul>
     <div class="pt-empty" id="myContentEmpty">작성한 글이나 댓글이 없습니다.</div>
+  </section>
+
+  <!-- 내 1:1 문의 내역 -->
+  <section class="mp-card" aria-labelledby="myInquiryTitle" id="myInquiryCard">
+    <div class="card-head">
+      <div>
+        <h2 id="myInquiryTitle">내 1:1 문의 내역</h2>
+        <p class="card-sub">로그인한 계정으로 접수한 1:1 문의와 관리자 답변을 확인할 수 있습니다. 본인 문의만 표시되며 다른 회원의 문의는 보이지 않습니다.</p>
+      </div>
+      <button type="button" class="btn-request" id="myInquiryReload">새로고침</button>
+    </div>
+    <ul class="my-items" id="myInquiryList" aria-live="polite"></ul>
+    <div class="pt-empty" id="myInquiryEmpty">접수한 1:1 문의가 없습니다.</div>
   </section>
 
   <!-- 징계위원회 내역 -->
@@ -909,6 +938,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     fieldReqEmail: $("fieldReqEmail"), fieldReqReason: $("fieldReqReason"),
     reqEmailError: $("reqEmailError"), reqReasonError: $("reqReasonError"),
     myContentReload: $("myContentReload"), myContentStatus: $("myContentStatus"), myContentList: $("myContentList"), myContentEmpty: $("myContentEmpty"),
+    myInquiryReload: $("myInquiryReload"), myInquiryList: $("myInquiryList"), myInquiryEmpty: $("myInquiryEmpty"),
     myDiscList: $("myDiscList"), myDiscEmpty: $("myDiscEmpty"),
     myEditModal: $("myEditModal"), myEditForm: $("myEditForm"), myEditTitle: $("myEditTitle"), myEditSub: $("myEditSub"),
     myEditClose: $("myEditClose"), myEditCancel: $("myEditCancel"), myEditSave: $("myEditSave"), myEditError: $("myEditError"),
@@ -939,6 +969,8 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     expiryBannerClosed: false,
     myItems: [],
     discCases: [],
+    myInquiries: [],
+    myInquiriesError: false,
     busyItem: false,
     editTarget: null
   };
@@ -950,6 +982,15 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   ];
   var PREVIEW_MY_DISC = [
     { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_name: "미리보기 회원", source_table: "voc", item_id: "demo-v1", reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", resolved_at: null, resolve_note: "", created_at: "2027-01-01T12:00:00+09:00" }
+  ];
+  var PREVIEW_MY_INQUIRIES = [
+    { id: "demo-iq1", type: "기타", message: "홈페이지에 안내된 운영시간이 금요일도 휴무인지 다시 한번 확인 부탁드립니다.", status: "신규", reply: "", replied_at: null, attachments: [], created_at: "2027-01-01T11:05:00+09:00" },
+    { id: "demo-iq2", type: "KPSC여행사", message: "2월에 부모님 모시고 다낭 4박 5일 견적 문의드립니다.\n어머니가 거동이 불편하셔서 휠체어 지원도 가능한지 궁금합니다.", status: "답변완료",
+      reply: "안녕하세요, KPSC입니다.\n문의해 주신 다낭 4박 5일 일정은 어머니께서 편하게 이동하실 수 있도록 공항 휠체어 지원과 이동 동선을 포함한 견적서로 준비해 드립니다.\n자세한 일정과 비용은 KPSC브랜드톡으로 안내드리겠습니다. 감사합니다.",
+      replied_at: "2026-12-31T19:30:00+09:00",
+      attachments: [{ name: "다낭 여행지 사진 (예시).png", url: "https://helplus.kr/travel.png", size: 1714558, type: "image/png" }],
+      created_at: "2026-12-31T18:12:00+09:00" },
+    { id: "demo-iq3", type: "종합서비스 운영", message: "법인 설립 관련 서류 대행도 가능한가요? 가능하다면 필요 서류와 예상 비용을 안내 부탁드립니다.", status: "확인중", reply: "", replied_at: null, attachments: [], created_at: "2026-12-30T09:40:00+09:00" }
   ];
   var PREVIEW_POINTS_HISTORY = [
     { delta: 400000, balance_after: 400000, reason: "매월 1일 기본 포인트 400,000P 자동 충전 (예시)", admin_email: "system", created_at: "2027-01-01T00:05:00+09:00" },
@@ -1624,13 +1665,17 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     state.pointsError = false;
     state.myItems = PREVIEW_MY_ITEMS.slice();
     state.discCases = PREVIEW_MY_DISC.slice();
+    state.myInquiries = PREVIEW_MY_INQUIRIES.slice();
+    state.myInquiriesError = false;
     showApp();
     els.previewBar.hidden = false;
     renderAccount();
     fillProfileForm();
     renderMyContent();
     renderMyDisc();
+    renderMyInquiries();
     if (els.myContentReload) { els.myContentReload.disabled = true; els.myContentReload.title = "미리보기에서는 새로고침할 수 없습니다."; }
+    if (els.myInquiryReload) { els.myInquiryReload.disabled = true; els.myInquiryReload.title = "미리보기에서는 새로고침할 수 없습니다."; }
     var offIds = [els.profileSaveBtn, els.passwordSaveBtn, els.openEmailRequestBtn];
     offIds.forEach(function (b) {
       if (!b) return;
@@ -1932,6 +1977,126 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     });
   }
 
+  /* ---------- 내 1:1 문의 내역 (RLS inquiries_own_read — 본인 문의만 조회) ---------- */
+  var MY_INQ_STATUS_CLASS = { "신규": "new", "확인중": "checking", "답변완료": "done" };
+
+  function normalizeMyInquiry(r) {
+    r = r || {};
+    var st = ["신규", "확인중", "답변완료"].indexOf(r.status) !== -1 ? r.status : "신규";
+    return {
+      id: r.id,
+      type: String(r.type || "문의"),
+      message: String(r.message || ""),
+      status: st,
+      reply: String(r.reply || ""),
+      replied_at: r.replied_at || null,
+      attachments: Array.isArray(r.attachments) ? r.attachments : [],
+      created_at: r.created_at || null,
+      author_email: String(r.author_email || ""),
+      contact: String(r.contact || "")
+    };
+  }
+  function myInquirySnippet(msg) {
+    var t = String(msg || "").replace(/\s+/g, " ").trim();
+    return t.length > 76 ? t.slice(0, 76) + "…" : t;
+  }
+  function safeAttachUrl(u) {
+    var v = String(u || "").trim();
+    return /^https?:\/\//i.test(v) ? v : "";
+  }
+
+  function renderMyInquiries() {
+    if (!els.myInquiryList) return;
+    clearChildren(els.myInquiryList);
+    var list = state.myInquiries || [];
+    els.myInquiryEmpty.hidden = list.length !== 0;
+    if (!list.length) {
+      els.myInquiryEmpty.textContent = state.myInquiriesError
+        ? "1:1 문의 내역을 불러오지 못했습니다. 잠시 후 새로고침해 주세요."
+        : "접수한 1:1 문의가 없습니다.";
+      return;
+    }
+    list.forEach(function (item) {
+      var replyText = String(item.reply || "").trim();
+      var li = document.createElement("li");
+      li.className = "my-item";
+
+      var top = document.createElement("div"); top.className = "my-item-top";
+      var type = document.createElement("span"); type.className = "my-item-type"; type.textContent = item.type || "문의";
+      top.appendChild(type);
+      var st = document.createElement("span"); st.className = "my-inq-status " + (MY_INQ_STATUS_CLASS[item.status] || "new"); st.textContent = item.status; top.appendChild(st);
+      li.appendChild(top);
+
+      var title = document.createElement("div"); title.className = "my-item-title"; title.textContent = myInquirySnippet(item.message) || "(내용 없음)";
+      li.appendChild(title);
+
+      var meta = document.createElement("div"); meta.className = "my-item-meta";
+      var parts = ["접수 " + formatDateTime(item.created_at)];
+      if (item.attachments.length) parts.push("첨부 " + item.attachments.length + "건");
+      if (replyText && item.replied_at) parts.push("답변 " + formatDateTime(item.replied_at));
+      meta.textContent = parts.join(" · ");
+      li.appendChild(meta);
+
+      var body = document.createElement("div"); body.className = "my-inq-msg"; body.textContent = item.message || "";
+      li.appendChild(body);
+
+      if (item.attachments.length) {
+        var attWrap = document.createElement("div"); attWrap.className = "my-inq-attach";
+        item.attachments.forEach(function (a) {
+          var name = String((a && a.name) || "첨부파일");
+          var url = safeAttachUrl(a && a.url);
+          if (!url) {
+            var sp = document.createElement("span"); sp.className = "my-item-meta"; sp.textContent = "첨부: " + name; attWrap.appendChild(sp);
+            return;
+          }
+          var link = document.createElement("a"); link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer";
+          link.textContent = "📎 " + name; link.title = "첨부파일 새 탭에서 열기";
+          attWrap.appendChild(link);
+        });
+        li.appendChild(attWrap);
+      }
+
+      if (replyText) {
+        var box = document.createElement("div"); box.className = "my-inq-reply";
+        var head = document.createElement("div"); head.className = "my-inq-reply-head";
+        var lab = document.createElement("span"); lab.textContent = "관리자 답변"; head.appendChild(lab);
+        if (item.replied_at) {
+          var dt = document.createElement("span"); dt.className = "my-inq-reply-date"; dt.textContent = formatDateTime(item.replied_at) + " (KST)"; head.appendChild(dt);
+        }
+        box.appendChild(head);
+        var rb = document.createElement("div"); rb.className = "my-inq-reply-body"; rb.textContent = item.reply; box.appendChild(rb);
+        li.appendChild(box);
+      } else {
+        var wait = document.createElement("div"); wait.className = "my-inq-wait"; wait.textContent = "답변 준비 중입니다."; li.appendChild(wait);
+      }
+      els.myInquiryList.appendChild(li);
+    });
+  }
+
+  function loadMyInquiries() {
+    if (state.preview || !state.token || !state.email) return Promise.resolve();
+    var em = String(state.email || "").trim().toLowerCase();
+    if (!(state.myInquiries || []).length) {
+      els.myInquiryEmpty.hidden = false;
+      els.myInquiryEmpty.textContent = "1:1 문의 내역을 불러오고 있습니다…";
+    }
+    /* RLS(inquiries_own_read)가 회원 본인 행만 돌려주며, 관리자 계정으로 로그인했을 때도
+       내 이메일이 author_email 또는 contact 와 일치하는 문의만 걸러서 표시합니다. */
+    var url = base + "/rest/v1/inquiries?select=id,type,message,status,reply,replied_at,attachments,created_at,author_email,contact&order=created_at.desc&limit=200";
+    return myFetch(url).then(function (rows) {
+      var mine = (Array.isArray(rows) ? rows : []).filter(function (r) {
+        return String(r.author_email || "").trim().toLowerCase() === em || String(r.contact || "").trim().toLowerCase() === em;
+      }).map(normalizeMyInquiry);
+      state.myInquiries = mine;
+      state.myInquiriesError = false;
+      renderMyInquiries();
+    }).catch(function () {
+      state.myInquiries = [];
+      state.myInquiriesError = true;
+      renderMyInquiries();
+    });
+  }
+
   function boot() {
     state.loaded = false;
     els.fatalBox.hidden = true;
@@ -1983,6 +2148,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
         fillProfileForm();
         loadPointsData();
         loadMyContent();
+        loadMyInquiries();
         return;
       }
 
@@ -1998,6 +2164,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
           loadEmailQuota();
           loadPointsData();
           loadMyContent();
+          loadMyInquiries();
           return;
         }
         rejectMemberAndGoLogin();
@@ -2569,6 +2736,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
 
   /* ---------- 로그아웃 ---------- */
   if (els.myContentReload) els.myContentReload.addEventListener("click", function () { loadMyContent(); });
+  if (els.myInquiryReload) els.myInquiryReload.addEventListener("click", function () { loadMyInquiries(); });
   if (els.myEditForm) els.myEditForm.addEventListener("submit", submitMyEdit);
   if (els.myEditClose) els.myEditClose.addEventListener("click", closeMyEdit);
   if (els.myEditCancel) els.myEditCancel.addEventListener("click", closeMyEdit);
