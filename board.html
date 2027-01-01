@@ -1069,8 +1069,8 @@ h1, h2, h3, p { margin: 0; }
         : "1:1 문의로 관리자에게 등업을 문의합니다.";
       els.lockActions.appendChild(ask);
       if (state.preview) {
-        ask.href = "#";
-        ask.addEventListener("click", function (e) { e.preventDefault(); toast("미리보기에서는 문의 페이지로 이동하지 않습니다."); });
+        /* 미리보기에서는 실제로 이동하지 않고 prefilled URL 만 안내 */
+        ask.addEventListener("click", function (e) { e.preventDefault(); toast("미리보기에서는 문의 페이지로 이동하지 않습니다: " + ask.getAttribute("href")); });
       }
       var mypage = el("a", "btn btn-primary", "마이페이지");
       mypage.href = "mypage.html";
