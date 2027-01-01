@@ -442,6 +442,15 @@ h1, h2, h3, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* 허위 작성 자동 감지 · 2주(14일) 정지 경고 */
+.guard-warning {
+  margin: 2px 0; padding: 10px 12px;
+  border: 1px solid #F3C7A6; border-radius: 10px;
+  background: #FFF7ED; color: #9A3412;
+  font-size: 12.5px; font-weight: 700; line-height: 1.55; word-break: keep-all;
+}
+.form-error.guard-strong { border-color: #F5B8B0; background: #FDECEA; color: #B33626; font-weight: 800; }
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -639,6 +648,7 @@ h1, h2, h3, p { margin: 0; }
         <p class="attach-status" data-attach-status role="status" hidden></p>
         <p class="attach-error" data-attach-error role="alert" hidden></p>
       </div>
+      <p class="guard-warning" id="writeGuardWarning" role="note">⚠️ 허위 정보 작성 시 관리자에게 자동 통보되며, 해당 계정은 2주(14일)간 로그인 및 신규 회원가입이 일시 정지됩니다.</p>
       <p class="form-error" id="writeFormError" role="alert" hidden></p>
       <div class="modal-actions">
         <button type="button" class="btn btn-outline" id="writeCancelBtn">취소</button>
@@ -663,6 +673,7 @@ h1, h2, h3, p { margin: 0; }
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="kpsc-config.js"></script>
+<script src="kpsc-guard.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1497,6 +1508,7 @@ h1, h2, h3, p { margin: 0; }
     els.fieldBody.classList.remove("invalid");
     els.writeFormError.hidden = true;
     els.writeFormError.textContent = "";
+    els.writeFormError.classList.remove("guard-strong");
     if (writeAttach) writeAttach.clear();
     openModal(els.writeModal);
     try { els.wfTitle.focus(); } catch (e) {}
@@ -1527,6 +1539,34 @@ h1, h2, h3, p { margin: 0; }
       return;
     }
     if (!state.token) { toast("로그인 후 이용해 주세요."); return; }
+
+    /* 허위 작성 자동 감지 — 게시글 등록 전 검사 (대표 관리자 계정은 항상 통과) */
+    var writeGuard = window.KPSCGuard;
+    if (writeGuard) {
+      var writeGuardChk = writeGuard.checkFalseSubmission({
+        name: state.name || "",
+        email: state.email || "",
+        title: title,
+        text: body
+      });
+      if (writeGuardChk.suspicious) {
+        els.writeFormError.textContent = writeGuard.WARNING_TEXT + " 허위 정보 작성이 감지되어 게시글 등록이 중단되었습니다.";
+        els.writeFormError.classList.add("guard-strong");
+        els.writeFormError.hidden = false;
+        toast("허위 정보 작성 감지 — 등록이 중단되었습니다.");
+        writeGuard.handleFalseSubmission({
+          email: state.email || "",
+          source: "board.html · 글쓰기",
+          flags: writeGuardChk.flags,
+          summary: writeGuardChk.summary
+        }).then(function (info) {
+          els.writeFormError.textContent = writeGuard.suspensionMessage(info, "게시글 등록");
+          els.writeFormError.classList.add("guard-strong");
+          els.writeFormError.hidden = false;
+        }, function () {});
+        return;
+      }
+    }
 
     state.busy = true;
     var files = writeAttach ? writeAttach.getFiles() : [];

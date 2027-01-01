@@ -1,0 +1,652 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+/*
+ * notify-false-report — 허위 작성 자동 감지 알림 메일 (KPSC helplus.kr)
+ * ------------------------------------------------------------------------------
+ * kpsc-guard.js 의 handleFalseSubmission() 이 RPC report_false_submission 호출 후
+ * 비차단으로 호출합니다. (회원가입 · 1:1 문의 · 고객의 소리 · 게시판 · 마이페이지)
+ *
+ *   POST /functions/v1/notify-false-report
+ *   { email, source, flags: string[], summary, until }
+ *
+ * · 비로그인 폼(회원가입/문의/게시판)에서도 호출할 수 있도록 JWT 로그인 검증 없이
+ *   동작합니다. 대신 입력값 길이를 엄격히 제한하고, 같은 IP/이메일의 남용을
+ *   메모리 기반 rate limit 으로 막습니다. (Edge Function 은 verify_jwt=false 로 배포)
+ * · 대표 관리자 계정(kpsclg01024067432@gmail.com)은 발송하지 않습니다.
+ * · 메일 1 → 관리자(ADMIN_NOTIFY_EMAIL || helplus_kr@naver.com)
+ *     제목: [KPSC] 허위 작성 자동 감지 · 14일 정지 알림
+ *     내용: 감지 위치 · 이메일 · 사유 · 입력 요약 · 정지 해제 일시(KST) · admin.html 링크
+ * · 메일 2 → 회원 본인 (유효한 이메일 형식일 때만)
+ *     제목: [KPSC] 허위 정보 작성 감지에 따른 2주(14일) 이용 정지 안내
+ *     내용: 감지 사유 · 정지 해제 일시(KST) · 소명/문의처(helplus_kr@naver.com)
+ * · 순수 Deno TLS SMTP(smtp.naver.com:465, AUTH LOGIN) 로 발송합니다.
+ * · 필요한 시크릿(Edge Function Secrets):
+ *     NAVER_SMTP_PASS  (필수) 네이버 메일 애플리케이션 비밀번호
+ *     NAVER_SMTP_USER  (선택) 기본값 helplus_kr@naver.com
+ *     ADMIN_NOTIFY_EMAIL (선택) 기본값 helplus_kr@naver.com
+ *   NAVER_SMTP_PASS 가 없으면 503 { ok: false, error: "SMTP secret not configured" } 를 반환합니다.
+ */
+
+const ADMIN_EMAILS = ["kpsclg01024067432@gmail.com"];
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "https://helplus.kr",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+};
+
+const SUSPENSION_DAYS = 14;
+const MAX_EMAIL_LEN = 120;
+const MAX_SOURCE_LEN = 80;
+const MAX_FLAG_LEN = 160;
+const MAX_FLAGS = 12;
+const MAX_SUMMARY_LEN = 600;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const SMTP_HOST = "smtp.naver.com";
+const SMTP_PORT = 465;
+const SMTP_TIMEOUT_MS = 15000;
+const DEFAULT_SMTP_USER = "helplus_kr@naver.com";
+const DEFAULT_ADMIN_NOTIFY_EMAIL = "helplus_kr@naver.com";
+const CONTACT_EMAIL = "helplus_kr@naver.com";
+const ADMIN_PAGE_URL = "https://helplus.kr/admin.html";
+
+/* 남용 방지: 같은 IP / 이메일의 짧은 시간 내 반복 호출 제한 (best-effort, isolate 메모리) */
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX_PER_EMAIL = 3;
+const RATE_MAX_PER_IP = 10;
+const rateBuckets = new Map<string, number[]>();
+
+function isRateLimited(key: string, limit: number): boolean {
+  const now = Date.now();
+  const recent = (rateBuckets.get(key) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (recent.length >= limit) {
+    rateBuckets.set(key, recent);
+    return true;
+  }
+  recent.push(now);
+  rateBuckets.set(key, recent);
+  if (rateBuckets.size > 1000) {
+    for (const [k, arr] of rateBuckets) {
+      if (!arr.some((t) => now - t < RATE_WINDOW_MS)) rateBuckets.delete(k);
+    }
+  }
+  return false;
+}
+
+function json(body: Record<string, unknown>, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: CORS_HEADERS });
+}
+
+function cleanText(value: unknown, maxLen: number): string {
+  if (value === null || value === undefined) return "";
+  return String(value).replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").trim().slice(0, maxLen);
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function b64(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function b64Lines(text: string): string {
+  const encoded = b64(text);
+  const lines: string[] = [];
+  for (let i = 0; i < encoded.length; i += 76) lines.push(encoded.slice(i, i + 76));
+  return lines.join("\r\n");
+}
+
+/* RFC 2047 인코딩 단어 — UTF-8 바이트 30개 이하씩 나눠 75자 제한을 지킨다 */
+function encodeHeaderWords(text: string): string {
+  const words: string[] = [];
+  let chunk = "";
+  let chunkBytes = 0;
+  for (const ch of text) {
+    const size = new TextEncoder().encode(ch).length;
+    if (chunk && chunkBytes + size > 30) {
+      words.push(`=?UTF-8?B?${b64(chunk)}?=`);
+      chunk = "";
+      chunkBytes = 0;
+    }
+    chunk += ch;
+    chunkBytes += size;
+  }
+  if (chunk) words.push(`=?UTF-8?B?${b64(chunk)}?=`);
+  return words.join("\r\n ");
+}
+
+function kstParts(date: Date): Record<string, string> {
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  });
+  const parts: Record<string, string> = {};
+  for (const p of fmt.formatToParts(date)) parts[p.type] = p.value;
+  return parts;
+}
+
+function kstDisplay(date: Date): string {
+  const p = kstParts(date);
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second} (KST)`;
+}
+
+function rfc2822Kst(date: Date): string {
+  const p = kstParts(date);
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const kst = new Date(date.getTime() + 9 * 3600 * 1000);
+  const dow = days[kst.getUTCDay()];
+  const mon = months[Number(p.month) - 1] ?? "Jan";
+  return `${dow}, ${p.day} ${mon} ${p.year} ${p.hour}:${p.minute}:${p.second} +0900`;
+}
+
+/* ============================================================================
+ * 순수 Deno TLS SMTP 클라이언트 (smtp.naver.com:465, AUTH LOGIN)
+ * ========================================================================== */
+function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: number | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(message)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => {
+    if (timer !== undefined) clearTimeout(timer);
+  }) as Promise<T>;
+}
+
+class SmtpClient {
+  private conn: Deno.TlsConn;
+  private buffer = new Uint8Array(0);
+  private decoder = new TextDecoder();
+  private encoder = new TextEncoder();
+  private reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
+  private writer: WritableStreamDefaultWriter<Uint8Array> | null = null;
+
+  private constructor(conn: Deno.TlsConn) {
+    this.conn = conn;
+    const c = conn as unknown as {
+      read?: (p: Uint8Array) => Promise<number | null>;
+      write?: (p: Uint8Array) => Promise<number>;
+      readable?: ReadableStream<Uint8Array>;
+      writable?: WritableStream<Uint8Array>;
+    };
+    /* Deno 1.x Conn.read / Deno 2.x Conn.readable — 둘 다 지원 */
+    if (typeof c.read !== "function" && c.readable) this.reader = c.readable.getReader();
+    if (typeof c.write !== "function" && c.writable) this.writer = c.writable.getWriter();
+  }
+
+  static async connect(hostname: string, port: number): Promise<SmtpClient> {
+    const conn = await withTimeout(
+      Deno.connectTls({ hostname, port }),
+      SMTP_TIMEOUT_MS,
+      "SMTP 서버 연결 시간이 초과되었습니다.",
+    );
+    return new SmtpClient(conn);
+  }
+
+  private async readChunk(timeoutMs: number): Promise<number | null> {
+    if (this.reader) {
+      const out = await withTimeout(this.reader.read(), timeoutMs, "SMTP 응답 시간이 초과되었습니다.");
+      if (out.done || !out.value || out.value.length === 0) return out.done ? null : 0;
+      const merged = new Uint8Array(this.buffer.length + out.value.length);
+      merged.set(this.buffer, 0);
+      merged.set(out.value, this.buffer.length);
+      this.buffer = merged;
+      return out.value.length;
+    }
+    const chunk = new Uint8Array(4096);
+    const n = await withTimeout(
+      (this.conn as unknown as { read: (p: Uint8Array) => Promise<number | null> }).read(chunk),
+      timeoutMs,
+      "SMTP 응답 시간이 초과되었습니다.",
+    );
+    if (n === null) return null;
+    if (n > 0) {
+      const merged = new Uint8Array(this.buffer.length + n);
+      merged.set(this.buffer, 0);
+      merged.set(chunk.subarray(0, n), this.buffer.length);
+      this.buffer = merged;
+    }
+    return n;
+  }
+
+  private async readLine(timeoutMs: number): Promise<string> {
+    const deadline = Date.now() + timeoutMs;
+    while (true) {
+      const idx = this.buffer.indexOf(10);
+      if (idx !== -1) {
+        const lineBytes = this.buffer.subarray(0, idx);
+        this.buffer = this.buffer.slice(idx + 1);
+        return this.decoder.decode(lineBytes).replace(/\r$/, "");
+      }
+      const remaining = Math.max(1000, deadline - Date.now());
+      const n = await this.readChunk(remaining);
+      if (n === null) throw new Error("SMTP 서버가 연결을 종료했습니다.");
+    }
+  }
+
+  private async readReply(timeoutMs = SMTP_TIMEOUT_MS): Promise<{ code: number; text: string }> {
+    const lines: string[] = [];
+    while (lines.length < 100) {
+      const line = await this.readLine(timeoutMs);
+      lines.push(line);
+      if (/^\d{3}(?: |$)/.test(line)) break;
+    }
+    const last = lines[lines.length - 1] ?? "";
+    const code = Number(last.slice(0, 3));
+    if (!isFinite(code)) throw new Error("SMTP 응답을 해석할 수 없습니다.");
+    return { code, text: lines.join("\n") };
+  }
+
+  private async writeRaw(text: string): Promise<void> {
+    const data = this.encoder.encode(text);
+    if (this.writer) {
+      await withTimeout(this.writer.write(data), SMTP_TIMEOUT_MS, "SMTP 전송 시간이 초과되었습니다.");
+      return;
+    }
+    const conn = this.conn as unknown as { write: (p: Uint8Array) => Promise<number> };
+    let offset = 0;
+    while (offset < data.length) {
+      const n = await withTimeout(conn.write(data.subarray(offset)), SMTP_TIMEOUT_MS, "SMTP 전송 시간이 초과되었습니다.");
+      offset += n;
+    }
+  }
+
+  private async expect(step: string, expected: number[]): Promise<{ code: number; text: string }> {
+    const res = await this.readReply();
+    if (!expected.includes(res.code)) {
+      throw new Error(`SMTP ${step} 실패 (${res.code}): ${res.text.replace(/\s+/g, " ").slice(0, 300)}`);
+    }
+    return res;
+  }
+
+  private async command(line: string, step: string, expected: number[]): Promise<{ code: number; text: string }> {
+    await this.writeRaw(line + "\r\n");
+    return await this.expect(step, expected);
+  }
+
+  async send(opts: {
+    user: string;
+    pass: string;
+    envelopeFrom: string;
+    envelopeTo: string;
+    message: string;
+  }): Promise<void> {
+    await this.expect("greeting", [220]);
+    await this.command("EHLO helplus.kr", "EHLO", [250]);
+    await this.command("AUTH LOGIN", "AUTH LOGIN", [334]);
+    await this.command(b64(opts.user), "AUTH 사용자", [334]);
+    await this.command(b64(opts.pass), "AUTH 비밀번호", [235]);
+    await this.command(`MAIL FROM:<${opts.envelopeFrom}>`, "MAIL FROM", [250]);
+    await this.command(`RCPT TO:<${opts.envelopeTo}>`, "RCPT TO", [250, 251]);
+    await this.command("DATA", "DATA", [354]);
+    await this.writeRaw(dotStuff(opts.message) + "\r\n.\r\n");
+    await this.expect("메일 본문", [250]);
+    try {
+      await this.command("QUIT", "QUIT", [221]);
+    } catch (_) {
+      /* QUIT 응답은 실패해도 발송 자체는 완료된 상태 */
+    }
+  }
+
+  close() {
+    try {
+      this.reader?.cancel();
+    } catch (_) { /* 무시 */ }
+    try {
+      this.writer?.releaseLock();
+    } catch (_) { /* 무시 */ }
+    try {
+      this.conn.close();
+    } catch (_) {
+      /* 이미 닫힌 연결 무시 */
+    }
+  }
+}
+
+function dotStuff(message: string): string {
+  return message
+    .split("\r\n")
+    .map((line) => (line.startsWith(".") ? "." + line : line))
+    .join("\r\n");
+}
+
+/* ============================================================================
+ * 메일 본문 (텍스트 + HTML)
+ * ========================================================================== */
+type MailContent = { subject: string; text: string; html: string };
+type ReportData = {
+  email: string;
+  emailValid: boolean;
+  source: string;
+  flags: string[];
+  summary: string;
+  until: Date;
+  detectedAt: Date;
+};
+
+function buildAdminMail(data: ReportData): MailContent {
+  const { email, source, flags, summary, until, detectedAt } = data;
+  const detectedKst = kstDisplay(detectedAt);
+  const untilKst = kstDisplay(until);
+  const reasonText = flags.length ? flags.join(" / ") : "허위 정보 작성 패턴 감지";
+  const sourceText = source || "(감지 위치 미입력)";
+  const emailText = email || "(이메일 미입력 · 비로그인 작성)";
+  const subject = `[KPSC] 허위 작성 자동 감지 · 14일 정지 알림`;
+
+  const textLines: string[] = [
+    "[KPSC] 허위 작성 자동 감지 · 14일 정지 알림",
+    "",
+    "허위 정보 작성 패턴이 자동 감지되어 해당 계정을 2주(14일)간 일시 정지 처리했습니다.",
+    "",
+    `· 감지 위치: ${sourceText}`,
+    `· 이메일: ${emailText}`,
+    `· 감지 사유: ${reasonText}`,
+    `· 입력 요약: ${summary || "(요약 없음)"}`,
+    `· 감지 일시: ${detectedKst}`,
+    `· 정지 해제 일시: ${untilKst} (2주/14일)`,
+    "",
+    `관리자 페이지에서 확인: ${ADMIN_PAGE_URL}`,
+    `문의/소명 접수 이메일: ${CONTACT_EMAIL}`,
+    "",
+    "※ 이 메일은 helplus.kr 허위 작성 자동 감지 시스템이 발송했습니다.",
+  ];
+
+  const esc = escapeHtml;
+  const flagListHtml = flags.length
+    ? flags.map((f) => `<li style="margin:0 0 4px;">${esc(f)}</li>`).join("")
+    : `<li style="margin:0 0 4px;">${esc(reasonText)}</li>`;
+
+  const html = `<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:24px 12px;background:#f4f6fa;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',Arial,sans-serif;color:#1f2937;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
+  <tr><td style="padding:22px 26px;background:#7f1d1d;color:#ffffff;">
+    <div style="font-size:12px;letter-spacing:1.6px;opacity:.85;">KPSC · helplus.kr</div>
+    <div style="font-size:21px;font-weight:700;margin-top:6px;">허위 작성 자동 감지 · 14일 정지 알림</div>
+  </td></tr>
+  <tr><td style="padding:22px 26px;">
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">허위 정보 작성 패턴이 자동 감지되어 해당 계정을 <strong>2주(14일)간 로그인·신규 회원가입 일시 정지</strong> 처리했습니다.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">감지 위치</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(sourceText)}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">이메일</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(emailText)}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">감지 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(detectedKst)}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">정지 해제 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;color:#b91c1c;">${esc(untilKst)} (2주/14일)</td></tr>
+    </table>
+    <h3 style="margin:0 0 8px;font-size:15px;color:#7f1d1d;">감지 사유</h3>
+    <ul style="margin:0 0 18px;padding-left:18px;font-size:13px;line-height:1.65;color:#374151;">${flagListHtml}</ul>
+    <h3 style="margin:0 0 8px;font-size:15px;color:#7f1d1d;">입력 요약</h3>
+    <div style="padding:12px 14px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;font-size:13px;line-height:1.65;color:#374151;word-break:break-word;">${esc(summary || "(요약 없음)")}</div>
+    <div style="margin-top:22px;text-align:center;">
+      <a href="${ADMIN_PAGE_URL}" style="display:inline-block;padding:12px 22px;background:#0f2b5b;color:#ffffff;text-decoration:none;border-radius:10px;font-size:14px;font-weight:700;">관리자 페이지에서 확인하기</a>
+      <div style="margin-top:8px;font-size:12px;color:#6b7280;">${esc(ADMIN_PAGE_URL)}</div>
+    </div>
+  </td></tr>
+  <tr><td style="padding:14px 26px;background:#f9fafb;font-size:12px;color:#6b7280;line-height:1.6;">이 메일은 helplus.kr 허위 작성 자동 감지 시스템이 자동 발송했습니다. 회신하지 않아도 됩니다.</td></tr>
+</table>
+</body></html>`;
+
+  return { subject, text: textLines.join("\r\n"), html };
+}
+
+function buildMemberMail(data: ReportData): MailContent {
+  const { flags, summary, until, detectedAt } = data;
+  const detectedKst = kstDisplay(detectedAt);
+  const untilKst = kstDisplay(until);
+  const reasonText = flags.length ? flags.join(" / ") : "허위 정보 작성 패턴 감지";
+  const subject = `[KPSC] 허위 정보 작성 감지에 따른 2주(14일) 이용 정지 안내`;
+
+  const textLines: string[] = [
+    "[KPSC] 허위 정보 작성 감지에 따른 2주(14일) 이용 정지 안내",
+    "",
+    "안녕하세요, KPSC입니다.",
+    "회원님 계정에서 허위 정보 작성 패턴이 자동 감지되어 아래와 같이 이용이 일시 정지되었습니다.",
+    "",
+    `· 감지 일시: ${detectedKst}`,
+    `· 감지 사유: ${reasonText}`,
+    `· 정지 기간: 2주(14일) — 로그인 및 신규 회원가입 일시 정지`,
+    `· 정지 해제 일시: ${untilKst}`,
+    "",
+    "본인이 작성하지 않았거나 오해가 있다고 판단되는 경우, 아래 이메일로 사유를 남겨 주시면 확인 후 안내드리겠습니다.",
+    `· 소명/문의처: ${CONTACT_EMAIL}`,
+    "",
+    "※ 이 메일은 helplus.kr 허위 작성 자동 감지 시스템이 발송했습니다.",
+  ];
+
+  const esc = escapeHtml;
+  const html = `<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:24px 12px;background:#f4f6fa;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',Arial,sans-serif;color:#1f2937;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
+  <tr><td style="padding:22px 26px;background:#0f2b5b;color:#ffffff;">
+    <div style="font-size:12px;letter-spacing:1.6px;opacity:.85;">KPSC · helplus.kr</div>
+    <div style="font-size:21px;font-weight:700;margin-top:6px;">2주(14일) 이용 정지 안내</div>
+  </td></tr>
+  <tr><td style="padding:22px 26px;">
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.75;">안녕하세요, KPSC입니다.<br>회원님 계정에서 <strong>허위 정보 작성 패턴이 자동 감지</strong>되어 아래와 같이 이용이 일시 정지되었습니다.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-bottom:18px;">
+      <tr><td style="padding:12px 14px;font-size:13px;color:#475569;width:130px;">감지 일시</td><td style="padding:12px 14px;font-size:13px;font-weight:700;">${esc(detectedKst)}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">감지 사유</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;word-break:break-word;">${esc(reasonText)}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">정지 기간</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;">2주(14일) · 로그인 및 신규 회원가입 일시 정지</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">정지 해제 일시</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:14px;font-weight:700;color:#b91c1c;">${esc(untilKst)}</td></tr>
+    </table>
+    <p style="margin:0 0 8px;font-size:13px;line-height:1.7;color:#374151;">본인이 작성하지 않았거나 오해가 있다고 판단되는 경우, 아래 이메일로 사유를 남겨 주시면 확인 후 안내드리겠습니다.</p>
+    <p style="margin:0;font-size:14px;font-weight:700;color:#0f2b5b;">소명/문의처: <a href="mailto:${CONTACT_EMAIL}" style="color:#0f766e;">${CONTACT_EMAIL}</a></p>
+  </td></tr>
+  <tr><td style="padding:14px 26px;background:#f9fafb;font-size:12px;color:#6b7280;line-height:1.6;">이 메일은 helplus.kr 허위 작성 자동 감지 시스템이 자동 발송했습니다. 회신하지 않아도 됩니다.</td></tr>
+</table>
+</body></html>`;
+
+  return { subject, text: textLines.join("\r\n"), html };
+}
+
+function buildMimeMessage(opts: {
+  fromName: string;
+  fromEmail: string;
+  toEmail: string;
+  subject: string;
+  text: string;
+  html: string;
+  date: Date;
+}): string {
+  const nonce = crypto.randomUUID().replace(/-/g, "");
+  const boundary = `----=_KPSC_${nonce}`;
+  const messageId = `<${nonce}@helplus.kr>`;
+  const headers = [
+    `From: ${encodeHeaderWords(opts.fromName)} <${opts.fromEmail}>`,
+    `To: <${opts.toEmail}>`,
+    `Subject: ${encodeHeaderWords(opts.subject)}`,
+    `Date: ${rfc2822Kst(opts.date)}`,
+    `Message-ID: ${messageId}`,
+    "MIME-Version: 1.0",
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    "X-Mailer: KPSC helplus.kr notify-false-report",
+  ];
+  const body = [
+    "This is a multi-part message in MIME format.",
+    "",
+    `--${boundary}`,
+    'Content-Type: text/plain; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    b64Lines(opts.text),
+    "",
+    `--${boundary}`,
+    'Content-Type: text/html; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    b64Lines(opts.html),
+    "",
+    `--${boundary}--`,
+    "",
+  ];
+  return headers.join("\r\n") + "\r\n\r\n" + body.join("\r\n");
+}
+
+async function sendMail(opts: {
+  smtpUser: string;
+  smtpPass: string;
+  toEmail: string;
+  content: MailContent;
+  date: Date;
+}): Promise<void> {
+  const message = buildMimeMessage({
+    fromName: "KPSC",
+    fromEmail: opts.smtpUser,
+    toEmail: opts.toEmail,
+    subject: opts.content.subject,
+    text: opts.content.text,
+    html: opts.content.html,
+    date: opts.date,
+  });
+  let client: SmtpClient | null = null;
+  try {
+    client = await SmtpClient.connect(SMTP_HOST, SMTP_PORT);
+    await client.send({
+      user: opts.smtpUser,
+      pass: opts.smtpPass,
+      envelopeFrom: opts.smtpUser,
+      envelopeTo: opts.toEmail,
+      message,
+    });
+  } finally {
+    client?.close();
+  }
+}
+
+/* ============================================================================
+ * Handler
+ * ========================================================================== */
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: CORS_HEADERS });
+  }
+  if (req.method !== "POST") {
+    return json({ ok: false, error: "Method not allowed" }, 405);
+  }
+
+  /* 1) 요청 본문 검증 */
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch (_) {
+    return json({ ok: false, error: "Invalid JSON" }, 400);
+  }
+  if (!body || typeof body !== "object") {
+    return json({ ok: false, error: "Invalid body" }, 400);
+  }
+
+  const rawEmail = cleanText(body.email, MAX_EMAIL_LEN).toLowerCase();
+  const emailValid = rawEmail !== "" && EMAIL_RE.test(rawEmail);
+  const email = emailValid ? rawEmail : "";
+
+  /* 대표 관리자 계정은 발송 대상에서 제외 */
+  if (email && ADMIN_EMAILS.includes(email)) {
+    return json({ ok: true, sent: false, skipped: true, reason: "admin_account" });
+  }
+
+  const source = cleanText(body.source, MAX_SOURCE_LEN);
+  const flagsRaw = Array.isArray(body.flags) ? body.flags : [];
+  const flags: string[] = [];
+  for (const f of flagsRaw.slice(0, MAX_FLAGS)) {
+    const t = cleanText(f, MAX_FLAG_LEN);
+    if (t) flags.push(t);
+  }
+  const summary = cleanText(body.summary, MAX_SUMMARY_LEN) || flags.join(" / ").slice(0, MAX_SUMMARY_LEN);
+
+  const now = new Date();
+  let until = new Date(now.getTime() + SUSPENSION_DAYS * 24 * 3600 * 1000);
+  if (body.until) {
+    const parsed = new Date(String(body.until));
+    const t = parsed.getTime();
+    if (isFinite(t) && t > now.getTime() - 24 * 3600 * 1000 && t < now.getTime() + 31 * 24 * 3600 * 1000) {
+      until = parsed;
+    }
+  }
+
+  /* 2) 남용 방지 — 같은 IP/이메일의 반복 호출 제한 */
+  const ipHeader = req.headers.get("x-forwarded-for") ?? req.headers.get("cf-connecting-ip") ?? "";
+  const ip = ipHeader.split(",")[0].trim() || "unknown";
+  if (isRateLimited("ip:" + ip, RATE_MAX_PER_IP)) {
+    return json({ ok: false, error: "Too many requests" }, 429);
+  }
+  if (email && isRateLimited("email:" + email, RATE_MAX_PER_EMAIL)) {
+    return json({ ok: false, error: "Too many requests for this email" }, 429);
+  }
+
+  /* 3) SMTP 설정 확인 */
+  const smtpUser = (Deno.env.get("NAVER_SMTP_USER") ?? "").trim() || DEFAULT_SMTP_USER;
+  const smtpPass = Deno.env.get("NAVER_SMTP_PASS") ?? "";
+  if (!smtpPass) {
+    return json({ ok: false, error: "SMTP secret not configured" }, 503);
+  }
+  const adminNotifyEmail = (Deno.env.get("ADMIN_NOTIFY_EMAIL") ?? "").trim() || DEFAULT_ADMIN_NOTIFY_EMAIL;
+
+  const data: ReportData = {
+    email,
+    emailValid,
+    source,
+    flags,
+    summary,
+    until,
+    detectedAt: now,
+  };
+
+  /* 4) 메일 1 → 관리자 */
+  const adminMail = buildAdminMail(data);
+  let adminSent = false;
+  let adminError = "";
+  try {
+    await sendMail({ smtpUser, smtpPass, toEmail: adminNotifyEmail, content: adminMail, date: now });
+    adminSent = true;
+  } catch (err) {
+    adminError = err instanceof Error ? err.message : String(err);
+    console.error("[notify-false-report] 관리자 메일 발송 실패:", adminError);
+  }
+
+  /* 5) 메일 2 → 회원 본인 (유효한 이메일 형식일 때만) */
+  let memberSent = false;
+  let memberError = "";
+  if (emailValid && email) {
+    const memberMail = buildMemberMail(data);
+    try {
+      await sendMail({ smtpUser, smtpPass, toEmail: email, content: memberMail, date: now });
+      memberSent = true;
+    } catch (err) {
+      memberError = err instanceof Error ? err.message : String(err);
+      console.error("[notify-false-report] 회원 메일 발송 실패:", memberError);
+    }
+  }
+
+  if (!adminSent) {
+    return json({
+      ok: false,
+      error: "SMTP send failed",
+      detail: adminError.slice(0, 300),
+      member: emailValid ? memberSent : "skipped",
+    }, 502);
+  }
+
+  return json({
+    ok: true,
+    sent: true,
+    admin: { to: adminNotifyEmail, subject: adminMail.subject },
+    member: emailValid ? { to: email, sent: memberSent, error: memberError ? memberError.slice(0, 200) : undefined } : { skipped: "no_valid_email" },
+    untilKst: kstDisplay(until),
+  });
+});

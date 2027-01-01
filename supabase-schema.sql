@@ -932,6 +932,147 @@ $$;
 grant execute on function public.charge_profile_change_points(text[], jsonb) to authenticated;
 
 -- ----------------------------------------------------------------------------
+-- 10) 허위 작성 자동 감지 · 2주(14일) 일시 정지 · 자동 메일 알림
+--     · 적용 완료(2027-01-01) — 운영 DB와 동일한 정의를 재현용으로 기록합니다.
+--     · kpsc-guard.js 가 회원가입(login.html) · 마이페이지(mypage.html) ·
+--       1:1 문의/고객의 소리(index.html) · 게시판(board.html) 제출 전에
+--       checkFalseSubmission 으로 허위·장난 패턴을 감지하고,
+--       handleFalseSubmission 으로 report_false_submission RPC + Edge Function
+--       notify-false-report(관리자·회원 자동 메일)를 호출합니다.
+--     · 로그인 전 checkEmailSuspended(email) → is_email_suspended RPC 로
+--       정지 중이면 로그인·회원가입을 차단하고 해제 일시(KST)를 안내합니다.
+--     · admin.html 회원 승인 관리/상세에 `정지 중 (MM/DD 해제)` 배지를 표시합니다.
+-- ----------------------------------------------------------------------------
+
+-- 10-1) 회원 정지 컬럼 — member_requests.suspended_until / suspension_reason
+alter table public.member_requests add column if not exists suspended_until timestamptz;
+alter table public.member_requests add column if not exists suspension_reason text not null default '';
+
+-- 10-2) 허위 작성 자동 감지 로그 — 관리자(대표 이메일)만 읽기 가능
+create table if not exists public.false_report_logs (
+  id              bigserial primary key,
+  email           text not null default '',
+  source_page     text not null default '',
+  flags           jsonb not null default '[]'::jsonb,
+  summary         text not null default '',
+  suspended_until timestamptz,
+  created_at      timestamptz not null default now()
+);
+
+alter table public.false_report_logs enable row level security;
+
+drop policy if exists "false_report_admin_read" on public.false_report_logs;
+create policy "false_report_admin_read"
+  on public.false_report_logs
+  for select
+  to authenticated
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+
+grant select on public.false_report_logs to authenticated;
+grant usage, select on sequence public.false_report_logs_id_seq to authenticated;
+
+-- 10-3) 정지 상태 조회 RPC — anon(비로그인) 에서도 호출 가능
+--       대표 관리자 계정은 항상 정지 아님(false)을 반환합니다.
+create or replace function public.is_email_suspended(p_email text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_email text;
+  v_until timestamptz;
+  v_reason text;
+begin
+  v_email := lower(trim(coalesce(p_email, '')));
+  if v_email = '' or v_email = 'kpsclg01024067432@gmail.com' then
+    return jsonb_build_object('suspended', false);
+  end if;
+  select max(suspended_until) into v_until
+    from public.false_report_logs
+   where lower(email) = v_email and suspended_until > now();
+  select mr.suspended_until, mr.suspension_reason into v_until, v_reason
+    from public.member_requests mr
+   where lower(mr.email) = v_email and mr.suspended_until > now()
+   order by mr.suspended_until desc
+   limit 1;
+  if v_until is null then
+    return jsonb_build_object('suspended', false);
+  end if;
+  return jsonb_build_object(
+    'suspended', true,
+    'until', v_until,
+    'reason', coalesce(v_reason, '허위 정보 작성 감지')
+  );
+end;
+$$;
+grant execute on function public.is_email_suspended(text) to anon, authenticated;
+
+-- 10-4) 허위 작성 신고 RPC — 14일(2주) 정지 기록 + false_report_logs + inquiries 접수
+--       anon(비로그인) 에서도 호출 가능 · 대표 관리자 계정은 제외됩니다.
+create or replace function public.report_false_submission(
+  p_email text,
+  p_source text,
+  p_flags jsonb default '[]'::jsonb,
+  p_summary text default ''
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_email text;
+  v_until timestamptz;
+  v_flag_text text := '';
+begin
+  v_email := lower(trim(coalesce(p_email, '')));
+  if v_email = 'kpsclg01024067432@gmail.com' then
+    return jsonb_build_object('suspended', false);
+  end if;
+  v_until := now() + interval '14 days';
+  if jsonb_typeof(p_flags) = 'array' and jsonb_array_length(p_flags) > 0 then
+    select string_agg(elem, ' / ') into v_flag_text
+      from jsonb_array_elements_text(p_flags) elem;
+  end if;
+  insert into public.false_report_logs (email, source_page, flags, summary, suspended_until)
+  values (v_email, coalesce(p_source, ''), coalesce(p_flags, '[]'::jsonb), coalesce(p_summary, ''), v_until);
+  if v_email <> '' then
+    update public.member_requests
+       set suspended_until = v_until,
+           suspension_reason = '허위 작성 감지: ' || coalesce(v_flag_text, '비정상 입력'),
+           updated_at = now()
+     where lower(email) = v_email;
+  end if;
+  insert into public.inquiries (name, contact, type, message, status)
+  values (
+    coalesce(nullif(v_email, ''), '비로그인'),
+    coalesce(nullif(v_email, ''), '미상'),
+    '허위 작성 자동 감지',
+    '[' || coalesce(p_source, '') || '] 허위 작성 패턴이 자동 감지되어 14일(2주) 로그인·신규가입 일시 정지 처리되었습니다.' || E'\n'
+      || '이메일: ' || coalesce(nullif(v_email, ''), '미입력') || E'\n'
+      || '감지 사유: ' || coalesce(v_flag_text, '비정상 입력') || E'\n'
+      || '요약: ' || coalesce(p_summary, '') || E'\n'
+      || '정지 해제(UTC): ' || to_char(v_until, 'YYYY-MM-DD HH24:MI'),
+    '접수'
+  );
+  return jsonb_build_object(
+    'suspended', true,
+    'until', v_until,
+    'reason', coalesce(v_flag_text, '비정상 입력')
+  );
+end;
+$$;
+grant execute on function public.report_false_submission(text, text, jsonb, text) to anon, authenticated;
+
+-- 10-5) 자동 메일 Edge Function: supabase/functions/notify-false-report/index.ts
+--       · kpsc-guard.js 가 report_false_submission 성공 후 비차단 호출
+--       · 관리자(ADMIN_NOTIFY_EMAIL || helplus_kr@naver.com) + 회원 본인 양쪽에
+--         네이버 SMTP(smtp.naver.com:465 TLS) 로 자동 메일 발송
+--       · 필요한 시크릿: NAVER_SMTP_PASS(필수), NAVER_SMTP_USER(선택), ADMIN_NOTIFY_EMAIL(선택)
+--       · 비로그인 폼에서도 호출하므로 verify_jwt=false 로 배포(입력 길이 제한 + IP/이메일 rate limit 보호)
+
+-- ----------------------------------------------------------------------------
 -- 연결 확인용 (참고)
 --   select * from public.notices order by date desc;
 --   select * from public.inquiries order by created_at desc;
@@ -942,4 +1083,6 @@ grant execute on function public.charge_profile_change_points(text[], jsonb) to 
 --   select * from public.site_settings;
 --   select * from public.member_points order by created_at desc limit 20;
 --   select public.count_my_email_change_requests_this_month();  -- 로그인 사용자 토큰으로 호출
+--   select * from public.false_report_logs order by created_at desc limit 20;
+--   select public.is_email_suspended('test@example.org');  -- 익명 토큰으로 호출 가능
 -- ----------------------------------------------------------------------------

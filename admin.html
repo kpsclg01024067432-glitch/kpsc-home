@@ -109,6 +109,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .chip-checking { background: #E8F0FE; color: #2456A6; }
 .chip-done { background: var(--teal-050); color: var(--teal-dark); }
 .chip-rejected { background: #FDECEA; color: #B33626; }
+.chip-suspended { margin-left: 6px; background: #FDECEA; color: #B33626; border: 1px solid #F2C4BC; }
 .chip[data-grade="일반"] { background: var(--teal-050); color: var(--teal-dark); }
 .chip[data-grade="우수"] { background: #E3EEFB; color: #1B5E9E; }
 .chip[data-grade="VIP"] { background: #1B2B44; color: #F3D58A; }
@@ -2404,6 +2405,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       grade: g,
       points: pts,
       points_refill_month: r.points_refill_month ? String(r.points_refill_month) : "",
+      suspended_until: r.suspended_until || null,
+      suspension_reason: r.suspension_reason ? String(r.suspension_reason) : "",
       reviewed_at: r.reviewed_at || null,
       created_at: r.created_at || null,
       updated_at: r.updated_at || null
@@ -2499,7 +2502,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   function reloadInquiries() { return loadInquiries().then(function () { renderAll(); }); }
   function reloadVoc() { return loadVoc().then(function () { renderAll(); }); }
   function loadMembers() {
-    return rest("GET", "member_requests", "select=id,created_at,email,name,memo,status,grade,points,points_refill_month,reviewed_at,updated_at&order=created_at.desc,id.desc").then(function (rows) {
+    return rest("GET", "member_requests", "select=id,created_at,email,name,memo,status,grade,points,points_refill_month,suspended_until,suspension_reason,reviewed_at,updated_at&order=created_at.desc,id.desc").then(function (rows) {
       state.members = (rows || []).map(normalizeMember);
       sortMembers();
     });
@@ -2911,6 +2914,29 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     return el("span", "chip " + cls, status || "대기");
   }
 
+  /* 허위 작성 자동 감지로 2주(14일) 정지 중인지 (suspended_until 이 미래 시각) */
+  function isMemberSuspended(m) {
+    if (!m || !m.suspended_until) return false;
+    var t = new Date(m.suspended_until).getTime();
+    return isFinite(t) && t > Date.now();
+  }
+  function kstMonthDay(iso) {
+    var d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return "";
+    try {
+      var p = {};
+      new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit" }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+      return p.month + "/" + p.day;
+    } catch (e) {
+      return d.toISOString().slice(5, 10).replace("-", "/");
+    }
+  }
+  function memberSuspendedChip(m) {
+    var chip = el("span", "chip chip-suspended", "정지 중 (" + kstMonthDay(m.suspended_until) + " 해제)");
+    chip.title = "허위 작성 자동 감지로 2주(14일) 일시 정지 — 해제: " + formatDateTime(m.suspended_until) + (m.suspension_reason ? " · 사유: " + m.suspension_reason : "");
+    return chip;
+  }
+
   function filteredMembers() {
     var q = state.memberSearch.trim().toLowerCase();
     return state.members.filter(function (m) {
@@ -2966,6 +2992,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
       var tdStatus = el("td");
       tdStatus.appendChild(memberChip(m.status));
+      if (isMemberSuspended(m)) tdStatus.appendChild(memberSuspendedChip(m));
       tr.appendChild(tdStatus);
 
       /* 등급 컬럼: 대표 관리자 계정은 '관리자' 고정 배지,
@@ -3382,6 +3409,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     memberDetail.appendChild(detailItem("이메일", m.email));
     memberDetail.appendChild(detailItem("가입 상태", m.status || "대기"));
     memberDetail.appendChild(detailItem("회원 등급", isAdminEmail(m.email) ? "관리자 (고정)" : (m.grade || "일반")));
+    memberDetail.appendChild(detailItem("이용 정지", isMemberSuspended(m)
+      ? "정지 중 · " + formatDateTime(m.suspended_until) + " 해제" + (m.suspension_reason ? " (" + m.suspension_reason + ")" : "")
+      : "—", { plain: true, wide: isMemberSuspended(m) }));
     memberDetail.appendChild(detailItem("포인트 잔액", formatPointsP(m.points) + (m.points_refill_month ? " · " + m.points_refill_month + " 충전" : ""), { plain: true }));
     memberDetail.appendChild(detailItem("신청일", formatDateTime(m.created_at)));
     memberDetail.appendChild(detailItem("처리일", m.reviewed_at ? formatDateTime(m.reviewed_at) : "—", { plain: true }));

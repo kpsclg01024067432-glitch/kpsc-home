@@ -11,7 +11,7 @@
    ------------------------------------------------------------------ */
 "use strict";
 
-var CACHE_NAME = "kpsc-helplus-v2";
+var CACHE_NAME = "kpsc-helplus-v3";
 var CACHE_PREFIX = "kpsc-helplus-";
 
 /* 오프라인에서도 열 수 있도록 미리 캐시해 두는 공개 정적 파일 (인증 화면 제외) */
@@ -25,6 +25,7 @@ var PRECACHE_URLS = [
   "/terms.html",
   "/privacy.html",
   "/kpsc-config.js",
+  "/kpsc-guard.js",
   "/kpsc-spa.js"
 ];
 
@@ -36,6 +37,7 @@ var CACHEABLE_PATHS = [
   "/privacy.html",
   "/manifest.webmanifest",
   "/kpsc-config.js",
+  "/kpsc-guard.js",
   "/kpsc-spa.js",
   "/icons/icon-192.png",
   "/icons/icon-512.png",

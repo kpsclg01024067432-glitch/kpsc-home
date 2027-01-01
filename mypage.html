@@ -466,6 +466,15 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* 허위 작성 자동 감지 · 2주(14일) 정지 경고 */
+.guard-warning {
+  margin-top: 10px; padding: 10px 12px;
+  border: 1px solid #F3C7A6; border-radius: 11px;
+  background: #FFF7ED; color: #9A3412;
+  font-size: 12.5px; font-weight: 700; line-height: 1.55; word-break: keep-all;
+}
+.notice-error.guard-strong { border-color: #F5B8B0; background: #FDECEA; color: #B33626; font-weight: 800; }
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -648,6 +657,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
         </div>
         <div class="notice" id="profileNotice" role="status" hidden></div>
         <p class="profile-point-note" id="profilePointNote">기본정보 변경 시 바뀐 항목당 20P가 자동 차감되며(400,000P 기본 · 말일 이월 없이 자동 소멸 · 매월 1일 자동 충전), 변경 전·후 내역이 관리자에게 알림·메일로 접수됩니다.</p>
+        <p class="guard-warning" id="profileGuardWarning" role="note">⚠️ 허위 정보 작성 시 관리자에게 자동 통보되며, 해당 계정은 2주(14일)간 로그인 및 신규 회원가입이 일시 정지됩니다.</p>
         <div class="form-actions">
           <button type="submit" class="btn btn-primary" id="profileSaveBtn">회원정보 저장</button>
         </div>
@@ -740,6 +750,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="kpsc-config.js"></script>
+<script src="kpsc-guard.js"></script>
 <script>
 (function () {
   "use strict";
@@ -790,7 +801,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     accountEmail: $("accountEmail"), accountBadge: $("accountBadge"),
     gradeBadge: $("gradeBadge"), gradeNote: $("gradeNote"),
     accountNotice: $("accountNotice"), openEmailRequestBtn: $("openEmailRequestBtn"),
-    profilePointNote: $("profilePointNote"),
+    profilePointNote: $("profilePointNote"), profileGuardWarning: $("profileGuardWarning"),
     pointsBalance: $("pointsBalance"), pointsStatus: $("pointsStatus"),
     pointsExpiryBanner: $("pointsExpiryBanner"), pointsExpiryTitle: $("pointsExpiryTitle"), pointsExpiryText: $("pointsExpiryText"), pointsExpiryClose: $("pointsExpiryClose"),
     pointsHistoryBody: $("pointsHistoryBody"), pointsHistoryEmpty: $("pointsHistoryEmpty"),
@@ -1112,6 +1123,8 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       els.profilePointNote.textContent = "기본정보 변경 시 바뀐 항목당 20P가 자동 차감되며(400,000P 기본 · 말일 이월 없이 자동 소멸 · 매월 1일 자동 충전), 변경 전·후 내역이 관리자에게 알림·메일로 접수됩니다.";
       els.profilePointNote.classList.remove("is-admin");
     }
+    /* 2주 정지 경고 문구는 대표 관리자에게는 표시하지 않습니다. */
+    if (els.profileGuardWarning) els.profileGuardWarning.hidden = !!state.admin;
   }
   function renderPoints() {
     if (els.pointsBalance) els.pointsBalance.textContent = pointsKnown() ? fmtPoints(state.points) : "—";
@@ -1640,6 +1653,35 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       showNotice(els.profileNotice, "변경된 내용이 없습니다.", "success");
       toast("변경된 내용이 없습니다.");
       return;
+    }
+
+    /* 허위 작성 자동 감지 — 포인트 차감 RPC 호출 전에 먼저 검사 (대표 관리자 계정은 항상 통과) */
+    var profileGuard = window.KPSCGuard;
+    if (profileGuard && !state.preview) {
+      var guardChk = profileGuard.checkFalseSubmission({
+        name: v.name,
+        phone: v.phone,
+        text: v.bio,
+        email: state.email
+      });
+      if (guardChk.suspicious) {
+        showNotice(els.profileNotice, profileGuard.WARNING_TEXT + " 허위 정보 작성이 감지되어 기본정보 저장과 포인트 차감이 중단되었습니다.", "error");
+        els.profileNotice.classList.add("guard-strong");
+        toast("허위 정보 작성 감지 — 저장이 중단되었습니다.");
+        profileGuard.handleFalseSubmission({
+          email: state.email,
+          source: "mypage.html · 기본정보 변경",
+          flags: guardChk.flags,
+          summary: guardChk.summary
+        }).then(function (info) {
+          showNotice(els.profileNotice, profileGuard.suspensionMessage(info, "기본정보 저장"), "error");
+          els.profileNotice.classList.add("guard-strong");
+        }, function () {
+          showNotice(els.profileNotice, profileGuard.WARNING_TEXT + " 기본정보 저장이 중단되었습니다.", "error");
+          els.profileNotice.classList.add("guard-strong");
+        });
+        return;
+      }
     }
 
     /* 대표 관리자는 무료 — 그 외 회원은 Auth PUT 전에 포인트 차감 RPC를 먼저 호출한다. */

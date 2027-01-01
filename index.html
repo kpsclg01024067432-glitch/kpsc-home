@@ -1245,6 +1245,17 @@ ul { margin: 0; padding: 0; list-style: none; }
 @media (max-width: 640px) {
   .pwa-banner { left: 12px; right: 12px; width: auto; transform: none; bottom: 76px; }
 }
+
+/* 허위 작성 자동 감지 · 2주(14일) 정지 경고 */
+.guard-warning {
+  margin: 10px 0 4px; padding: 9px 12px;
+  border: 1px solid #F3C7A6; border-radius: 10px;
+  background: #FFF7ED; color: #9A3412;
+  font-size: 12.5px; font-weight: 700; line-height: 1.55; word-break: keep-all;
+}
+.guard-warning[hidden] { display: none !important; }
+.voc-comment-form .guard-warning { margin: 4px 0 8px; padding: 8px 10px; font-size: 12px; }
+.guard-strong { border: 1px solid #F5B8B0 !important; border-radius: 10px; padding: 10px 12px; background: #FDECEA !important; color: #B33626 !important; font-weight: 800; }
 </style>
 <noscript>
 <style>
@@ -2012,6 +2023,9 @@ ul { margin: 0; padding: 0; list-style: none; }
               <span class="field-error">개인정보 수집·이용에 동의해 주세요.</span>
             </div>
 
+            <p class="inq-error" id="cfGuardError" role="alert" hidden></p>
+            <p class="guard-warning" id="cfGuardWarning" role="note">⚠️ 허위 정보 작성 시 관리자에게 자동 통보되며, 해당 계정은 2주(14일)간 로그인 및 신규 회원가입이 일시 정지됩니다.</p>
+
             <button type="submit" class="btn btn-primary form-submit" id="formSubmit">1:1 문의 접수하기</button>
           </form>
 
@@ -2210,6 +2224,7 @@ ul { margin: 0; padding: 0; list-style: none; }
         </div>
         <p class="voc-comment-error" id="vocCommentError" role="alert" hidden></p>
         <p class="voc-comment-feedback" id="vocCommentFeedback" role="status" aria-live="polite" hidden></p>
+        <p class="guard-warning" id="vocCommentGuardWarning" role="note">⚠️ 허위 정보 작성 시 관리자에게 자동 통보되며, 해당 계정은 2주(14일)간 로그인 및 신규 회원가입이 일시 정지됩니다.</p>
         <div class="voc-comment-form-foot">
           <span class="voc-form-count" id="vocCommentCountLabel">0 / 600</span>
           <button type="submit" class="btn btn-primary btn-sm" id="vocCommentSubmit">댓글 등록</button>
@@ -2278,6 +2293,7 @@ ul { margin: 0; padding: 0; list-style: none; }
           <p class="attach-error" data-attach-error role="alert" hidden></p>
         </div>
         <p class="voc-form-note">개인 연락처는 적지 마세요. 답변이 필요한 비공개 문의는 1:1 문의를 이용해 주세요.</p>
+        <p class="guard-warning" id="vocGuardWarning" role="note">⚠️ 허위 정보 작성 시 관리자에게 자동 통보되며, 해당 계정은 2주(14일)간 로그인 및 신규 회원가입이 일시 정지됩니다.</p>
         <p class="voc-form-error" id="vocFormError" role="alert" hidden></p>
       </div>
       <div class="modal-foot voc-form-foot">
@@ -2361,6 +2377,7 @@ ul { margin: 0; padding: 0; list-style: none; }
           <span class="field-error">개인정보 수집·이용에 동의해 주세요.</span>
         </div>
         <p class="inq-error" id="inqFormError" role="alert" hidden></p>
+        <p class="guard-warning" id="inqGuardWarning" role="note">⚠️ 허위 정보 작성 시 관리자에게 자동 통보되며, 해당 계정은 2주(14일)간 로그인 및 신규 회원가입이 일시 정지됩니다.</p>
         <div class="inq-form-foot">
           <a class="inq-mailto" id="inqMailto" href="mailto:helplus_kr@naver.com" data-site-href="email" hidden>메일 앱으로 보내기</a>
           <div class="inq-btns">
@@ -2464,11 +2481,40 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 <!-- 공용 백엔드 설정 (window.KPSC_BACKEND — index · login · admin 공용 단일 소스) -->
 <script src="kpsc-config.js"></script>
+<script src="kpsc-guard.js"></script>
 <script>
 (function () {
   "use strict";
 
   var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* ---------- 허위 작성 자동 감지 공통 헬퍼 (kpsc-guard.js) ---------- */
+  function guardSuspicious(input) {
+    var g = window.KPSCGuard;
+    if (!g) return null;
+    try {
+      var chk = g.checkFalseSubmission(input);
+      return (chk && chk.suspicious) ? chk : null;
+    } catch (e) { return null; }
+  }
+  function guardReportAlert(el, chk, source, email, actionText, fallbackText) {
+    var g = window.KPSCGuard;
+    if (!g || !el) return;
+    el.textContent = g.WARNING_TEXT + " " + (fallbackText || "허위 정보 작성이 감지되어 제출이 중단되었습니다.");
+    el.classList.add("guard-strong");
+    el.hidden = false;
+    try { el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" }); } catch (e) {}
+    g.handleFalseSubmission({
+      email: email || "",
+      source: source,
+      flags: chk.flags,
+      summary: chk.summary
+    }).then(function (info) {
+      el.textContent = g.suspensionMessage(info, actionText || "작성");
+      el.classList.add("guard-strong");
+      el.hidden = false;
+    }, function () {});
+  }
 
   /* =====================================================================
      KPSC_BACKEND — Phase 2 백엔드 연결 훅
@@ -4513,11 +4559,19 @@ ul { margin: 0; padding: 0; list-style: none; }
   function submitVocComment() {
     if (vocCommentSubmitting || currentVocId == null) return;
     vocCommentError.hidden = true;
+    vocCommentError.classList.remove("guard-strong");
     vocCommentFeedback.hidden = true;
     var body = vocCommentBody.value.trim();
     var author = vocCommentAuthor.value.trim().slice(0, 30) || "익명";
     document.getElementById("vocCommentFieldBody").classList.toggle("invalid", !body);
     if (!body) { try { vocCommentBody.focus(); } catch (e) {} return; }
+
+    /* 허위 작성 자동 감지 — 댓글 등록 전 검사 */
+    var commentGuardChk = guardSuspicious({ name: author !== "익명" ? author : "", text: body });
+    if (commentGuardChk) {
+      guardReportAlert(vocCommentError, commentGuardChk, "index.html #voc · 고객의 소리 댓글", "", "댓글 등록", "허위 정보 작성이 감지되어 댓글 등록이 중단되었습니다.");
+      return;
+    }
 
     var cfg = window.KPSC_BACKEND;
     if (!cfg || !cfg.enabled || cfg.provider !== "supabase" || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
@@ -4590,6 +4644,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   function submitVoc() {
     if (vocSubmitting) return;
     vocFormError.hidden = true;
+    vocFormError.classList.remove("guard-strong");
     var cat = VOC_CATS.indexOf(vocCat.value) !== -1 ? vocCat.value : "제안";
     var author = vocAuthorInput.value.trim().slice(0, 30) || "익명";
     var title = vocTitleInput.value.trim();
@@ -4598,6 +4653,13 @@ ul { margin: 0; padding: 0; list-style: none; }
     document.getElementById("vocFieldBody").classList.toggle("invalid", !body);
     if (!title) { try { vocTitleInput.focus(); } catch (e) {} return; }
     if (!body) { try { vocBodyInput.focus(); } catch (e) {} return; }
+
+    /* 허위 작성 자동 감지 — 고객의 소리 등록 전 검사 */
+    var vocGuardChk = guardSuspicious({ name: author !== "익명" ? author : "", title: title, text: body });
+    if (vocGuardChk) {
+      guardReportAlert(vocFormError, vocGuardChk, "index.html #voc · 고객의 소리", "", "고객의 소리 등록", "허위 정보 작성이 감지되어 고객의 소리 등록이 중단되었습니다.");
+      return;
+    }
 
     var cfg = window.KPSC_BACKEND;
     if (!cfg || !cfg.enabled || cfg.provider !== "supabase" || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
@@ -5006,6 +5068,8 @@ ul { margin: 0; padding: 0; list-style: none; }
     if (submitting) return;
     formFallback.hidden = true;
     copyFeedback.textContent = "";
+    var cfGuardErrorEl = document.getElementById("cfGuardError");
+    if (cfGuardErrorEl) { cfGuardErrorEl.hidden = true; cfGuardErrorEl.textContent = ""; cfGuardErrorEl.classList.remove("guard-strong"); }
     var name = cfName.value.trim();
     var contact = cfContact.value.trim();
     var type = cfType.value;
@@ -5029,6 +5093,19 @@ ul { margin: 0; padding: 0; list-style: none; }
     if (!ok) {
       var first = !name ? cfName : ((contactEmpty || contactBad) ? cfContact : (!type ? cfType : (!message ? cfMessage : cfConsent)));
       try { first.focus(); } catch (err) {}
+      return;
+    }
+
+    /* 허위 작성 자동 감지 — 접수 전 검사 */
+    var cfIsEmail = contact.indexOf("@") !== -1;
+    var cfGuardChk = guardSuspicious({
+      name: name,
+      phone: cfIsEmail ? "" : contact,
+      email: cfIsEmail ? contact : "",
+      text: message
+    });
+    if (cfGuardChk) {
+      guardReportAlert(cfGuardErrorEl, cfGuardChk, "index.html #contact · 1:1 문의", cfIsEmail ? contact : "", "1:1 문의 접수", "허위 정보 작성이 감지되어 1:1 문의 접수가 중단되었습니다.");
       return;
     }
 
@@ -5416,6 +5493,7 @@ ul { margin: 0; padding: 0; list-style: none; }
       if (inqSubmitting) return;
       inqFormError.hidden = true;
       inqFormError.textContent = "";
+      inqFormError.classList.remove("guard-strong");
       if (inqMailto) inqMailto.hidden = true;
       var name = inqName.value.trim();
       var contact = inqContact.value.trim();
@@ -5439,6 +5517,18 @@ ul { margin: 0; padding: 0; list-style: none; }
       if (!ok) {
         var first = !name ? inqName : ((contactEmpty || contactBad) ? inqContact : (!type ? inqType : (!message ? inqMessage : inqConsent)));
         try { first.focus(); } catch (err) {}
+        return;
+      }
+      /* 허위 작성 자동 감지 — 접수 전 검사 */
+      var inqIsEmail = contact.indexOf("@") !== -1;
+      var inqGuardChk = guardSuspicious({
+        name: name,
+        phone: inqIsEmail ? "" : contact,
+        email: inqIsEmail ? contact : "",
+        text: message
+      });
+      if (inqGuardChk) {
+        guardReportAlert(inqFormError, inqGuardChk, "index.html #inquiryModal · 1:1 문의", inqIsEmail ? contact : "", "1:1 문의 접수", "허위 정보 작성이 감지되어 1:1 문의 접수가 중단되었습니다.");
         return;
       }
       var payload = {

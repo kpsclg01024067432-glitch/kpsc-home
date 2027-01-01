@@ -395,6 +395,15 @@ ul { margin: 0; padding: 0; list-style: none; }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* 허위 작성 자동 감지 · 2주(14일) 정지 경고 */
+.guard-warning {
+  margin: 12px 0 10px; padding: 10px 12px;
+  border: 1px solid #F3C7A6; border-radius: 10px;
+  background: #FFF7ED; color: #9A3412;
+  font-size: 12.5px; font-weight: 700; line-height: 1.55; word-break: keep-all;
+}
+.form-alert.is-guard { background: #FDECEA; border-color: #F5B8B0; color: #B33626; font-weight: 800; }
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -523,6 +532,8 @@ ul { margin: 0; padding: 0; list-style: none; }
             <span id="formAlertText"></span>
           </div>
 
+          <p class="guard-warning" id="loginGuardWarning" role="note">⚠️ 허위 정보 작성 시 관리자에게 자동 통보되며, 해당 계정은 2주(14일)간 로그인 및 신규 회원가입이 일시 정지됩니다.</p>
+
           <button type="submit" class="btn btn-primary login-submit" id="loginSubmit">로그인</button>
         </form>
 
@@ -605,6 +616,8 @@ ul { margin: 0; padding: 0; list-style: none; }
             <p>관리자 승인 후 로그인하실 수 있습니다. (이메일 인증 메일이 왔다면 먼저 메일 인증도 진행해 주세요.)</p>
           </div>
 
+          <p class="guard-warning" id="signupGuardWarning" role="note">⚠️ 허위 정보 작성 시 관리자에게 자동 통보되며, 해당 계정은 2주(14일)간 로그인 및 신규 회원가입이 일시 정지됩니다.</p>
+
           <button type="submit" class="btn btn-primary login-submit" id="signupSubmit">가입 신청하기</button>
         </form>
 
@@ -659,6 +672,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 </main>
 
 <script src="kpsc-config.js"></script>
+<script src="kpsc-guard.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1000,11 +1014,12 @@ ul { margin: 0; padding: 0; list-style: none; }
     }).then(function () { stopGuard(g); }, function () { stopGuard(g); });
   }
 
-  function showAlert(msg) {
+  function showAlert(msg, opts) {
     formAlertText.textContent = msg;
     formAlert.hidden = false;
+    formAlert.classList.toggle("is-guard", !!(opts && opts.guard));
   }
-  function hideAlert() { formAlert.hidden = true; }
+  function hideAlert() { formAlert.hidden = true; formAlert.classList.remove("is-guard"); }
 
   /* ---------- Backend state ---------- */
   if (backendReady) {
@@ -1259,19 +1274,35 @@ ul { margin: 0; padding: 0; list-style: none; }
             return;
           }
           /* 일반 회원: 승인 상태를 재확인하고 승인된 경우에만 이동 */
-          return fetchMemberRecord(exEmail, existing.access_token).then(function (rec) {
-            if (rec && rec.status === "승인") {
-              /* 이름은 Auth user_metadata 가 최신 기준 — 세션에 이름이 없을 때만 보완합니다. */
-              if (!existing.name && rec.name) updateStoredSessionName(existing.access_token, rec.name);
-              window.location.replace(destinationFor(exEmail));
-              return;
-            }
-            logoutToken(existing.access_token);
-            clearSession();
-            if (rec && rec.status === "거절") showAlert("가입 승인이 거절되었습니다. 문의: helplus_kr@naver.com");
-            else if (rec === null) showAlert("가입 승인 상태를 확인하지 못했습니다. 잠시 후 다시 로그인해 주세요.");
-            else showAlert("관리자 승인 대기 중입니다. 승인 완료 후 로그인할 수 있어요.");
-          });
+          function continueExistingSession() {
+            return fetchMemberRecord(exEmail, existing.access_token).then(function (rec) {
+              if (rec && rec.status === "승인") {
+                /* 이름은 Auth user_metadata 가 최신 기준 — 세션에 이름이 없을 때만 보완합니다. */
+                if (!existing.name && rec.name) updateStoredSessionName(existing.access_token, rec.name);
+                window.location.replace(destinationFor(exEmail));
+                return;
+              }
+              logoutToken(existing.access_token);
+              clearSession();
+              if (rec && rec.status === "거절") showAlert("가입 승인이 거절되었습니다. 문의: helplus_kr@naver.com");
+              else if (rec === null) showAlert("가입 승인 상태를 확인하지 못했습니다. 잠시 후 다시 로그인해 주세요.");
+              else showAlert("관리자 승인 대기 중입니다. 승인 완료 후 로그인할 수 있어요.");
+            });
+          }
+          /* 허위 작성으로 2주 정지된 계정은 기존 세션이 남아 있어도 로그인(자동 이동) 차단 */
+          var loginGuard = window.KPSCGuard;
+          if (loginGuard) {
+            return loginGuard.checkEmailSuspended(exEmail).then(function (sus) {
+              if (sus && sus.suspended) {
+                logoutToken(existing.access_token);
+                clearSession();
+                showAlert(loginGuard.loginSuspendedMessage(sus));
+                return;
+              }
+              return continueExistingSession();
+            });
+          }
+          return continueExistingSession();
         });
       }).catch(function () {});
     }
@@ -1460,10 +1491,11 @@ ul { margin: 0; padding: 0; list-style: none; }
   } catch (e) { setAuthMode("login"); }
 
   /* ---------- Sign up ---------- */
-  function setSignupAlert(msg) {
+  function setSignupAlert(msg, opts) {
     signupSuccess.hidden = true;
     signupAlertText.textContent = msg;
     signupAlert.hidden = false;
+    signupAlert.classList.toggle("is-guard", !!(opts && opts.guard));
   }
   function setSignupLoading(on) {
     if (on) {
@@ -1676,41 +1708,75 @@ ul { margin: 0; padding: 0; list-style: none; }
     }
 
     setSignupLoading(true);
-    var guard = startGuard(AUTH_TIMEOUT_MS);
 
-    guardedFetch(guard, base + "/auth/v1/signup", {
-      method: "POST",
-      headers: {
-        apikey: anonKey,
-        "Content-Type": "application/json",
-        Accept: "application/json"
-      },
-      body: JSON.stringify({ email: email, password: pw, data: { name: name } })
-    }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) {
-        return { ok: res.ok, status: res.status, data: data || {} };
-      });
-    }).then(function (out) {
-      stopGuard(guard);
-      try {
-        handleSignupResponse(out, email, name);
-      } catch (ex) {
+    var signupGuard = window.KPSCGuard;
+
+    function proceedSignup() {
+      var guard = startGuard(AUTH_TIMEOUT_MS);
+
+      guardedFetch(guard, base + "/auth/v1/signup", {
+        method: "POST",
+        headers: {
+          apikey: anonKey,
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({ email: email, password: pw, data: { name: name } })
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          return { ok: res.ok, status: res.status, data: data || {} };
+        });
+      }).then(function (out) {
+        stopGuard(guard);
+        try {
+          handleSignupResponse(out, email, name);
+        } catch (ex) {
+          setSignupLoading(false);
+          signupCaptcha.generate();
+          setSignupAlert(unexpectedErrorMessage(ex, "회원가입"));
+        }
+      }, function (err) {
+        stopGuard(guard);
         setSignupLoading(false);
         signupCaptcha.generate();
-        setSignupAlert(unexpectedErrorMessage(ex, "회원가입"));
+        if (isTimeoutError(err, guard)) {
+          setSignupAlert("인증 서버 응답이 없습니다. 잠시 후 다시 시도해 주세요." + (inAppBrowser ? IN_APP_HINT : ""));
+        } else if (isNetworkFailure(err)) {
+          setSignupAlert("인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요. (오류 코드: " + errorLabel(err) + ")" + (inAppBrowser ? IN_APP_HINT : ""));
+        } else {
+          setSignupAlert(unexpectedErrorMessage(err, "회원가입"));
+        }
+      });
+    }
+
+    if (!signupGuard) { proceedSignup(); return; }
+
+    /* 1) 2주 정지 계정은 회원가입 신청 차단 */
+    signupGuard.checkEmailSuspended(email).then(function (sus) {
+      if (sus && sus.suspended) {
+        setSignupLoading(false);
+        signupCaptcha.generate();
+        setSignupAlert(signupGuard.loginSuspendedMessage(sus), { guard: true });
+        return;
       }
-    }, function (err) {
-      stopGuard(guard);
-      setSignupLoading(false);
-      signupCaptcha.generate();
-      if (isTimeoutError(err, guard)) {
-        setSignupAlert("인증 서버 응답이 없습니다. 잠시 후 다시 시도해 주세요." + (inAppBrowser ? IN_APP_HINT : ""));
-      } else if (isNetworkFailure(err)) {
-        setSignupAlert("인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요. (오류 코드: " + errorLabel(err) + ")" + (inAppBrowser ? IN_APP_HINT : ""));
-      } else {
-        setSignupAlert(unexpectedErrorMessage(err, "회원가입"));
-      }
-    });
+      /* 2) 허위 작성 패턴 자동 감지 → 가입 중단 + 14일 정지 기록 + 관리자·회원 자동 메일 */
+      var chk = signupGuard.checkFalseSubmission({ name: name, email: email });
+      if (!chk.suspicious) { proceedSignup(); return; }
+      signupGuard.handleFalseSubmission({
+        email: email,
+        source: "login.html · 회원가입 신청",
+        flags: chk.flags,
+        summary: chk.summary
+      }).then(function (info) {
+        setSignupLoading(false);
+        signupCaptcha.generate();
+        setSignupAlert(signupGuard.suspensionMessage(info, "회원가입 신청"), { guard: true });
+      }, function () {
+        setSignupLoading(false);
+        signupCaptcha.generate();
+        setSignupAlert(signupGuard.WARNING_TEXT + " 회원가입 신청이 중단되었습니다.", { guard: true });
+      });
+    }, function () { proceedSignup(); });
   });
 
   /* ---------- Sign in ---------- */
@@ -1722,15 +1788,17 @@ ul { margin: 0; padding: 0; list-style: none; }
 
     var email = emailInput.value.trim();
     var password = passwordInput.value;
+    var loginSuspGuard = window.KPSCGuard;
 
-    if (rememberEmail.checked) { try { localStorage.setItem(REMEMBER_KEY, email); } catch (err) {} }
-    else { try { localStorage.removeItem(REMEMBER_KEY); } catch (err) {} }
+    function proceedLogin() {
+      if (rememberEmail.checked) { try { localStorage.setItem(REMEMBER_KEY, email); } catch (err) {} }
+      else { try { localStorage.removeItem(REMEMBER_KEY); } catch (err) {} }
 
-    setLoading(true);
+      setLoading(true);
 
-    var guard = startGuard(AUTH_TIMEOUT_MS);
+      var guard = startGuard(AUTH_TIMEOUT_MS);
 
-    guardedFetch(guard, base + "/auth/v1/token?grant_type=password", {
+      guardedFetch(guard, base + "/auth/v1/token?grant_type=password", {
       method: "POST",
       headers: {
         apikey: anonKey,
@@ -1828,11 +1896,24 @@ ul { margin: 0; padding: 0; list-style: none; }
         setLoading(false);
         showAlert(unexpectedErrorMessage(ex, "로그인"));
       }
-    }, function (err) {
-      stopGuard(guard);
-      setLoading(false);
-      showAlert(fetchFailureMessage(err, guard, "인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요."));
-    });
+      }, function (err) {
+        stopGuard(guard);
+        setLoading(false);
+        showAlert(fetchFailureMessage(err, guard, "인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요."));
+      });
+    }
+
+    if (!loginSuspGuard) { proceedLogin(); return; }
+
+    /* 로그인 제출 전 2주 정지 여부 확인 — 정지 중이면 로그인 차단 + 해제 일시 안내 */
+    loginSuspGuard.checkEmailSuspended(email).then(function (sus) {
+      if (sus && sus.suspended) {
+        loginCaptcha.generate();
+        showAlert(loginSuspGuard.loginSuspendedMessage(sus), { guard: true });
+        return;
+      }
+      proceedLogin();
+    }, function () { proceedLogin(); });
   });
 })();
 </script>
