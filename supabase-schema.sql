@@ -563,7 +563,7 @@ grant insert, update, delete on public.site_settings to authenticated;
 --   using (bucket_id = 'uploads' and lower(auth.jwt() ->> 'email') = 'kpsclg01024067432@gmail.com');
 
 -- ----------------------------------------------------------------------------
--- 12) 이메일(ID) 변경 요청 월 5회 무료 + 초과 시 20,000P 자동 차감 (대표 관리자 무제한)
+-- 12) 이메일(ID) 변경 요청 월 5회 무료 + 초과 시 40,000P 자동 차감 (대표 관리자 무제한)
 --     — 운영 DB에 이미 적용됨 (2027-01-01 포인트 연동 업그레이드 문서화용)
 -- ----------------------------------------------------------------------------
 --   · mypage.html 의 '이메일(ID) 변경 요청' 접수는 public.inquiries 에
@@ -572,9 +572,9 @@ grant insert, update, delete on public.site_settings to authenticated;
 --     (mypage.html 이 POST /rest/v1/rpc/count_my_email_change_requests_this_month 로 호출)
 --   · 아래 트리거는 먼저 refill_all_member_points_monthly() 를 호출해 매월 1일 충전을 보장하고,
 --     대표 관리자(kpsclg01024067432@gmail.com)는 무제한·무료로 허용합니다.
---     그 외 회원은 이번 달(KST) 5회까지 무료이며, 6회째부터 1회당 20,000P 를 자동 차감합니다.
---     보유 포인트가 20,000P 미만이면 P0001 예외(한국어 안내)로 차단합니다.
---     무료 5회 초과 접수는 mypage.html 에서 먼저 '추가 변경 요청 (20,000P 차감)' 으로 안내합니다.
+--     그 외 회원은 이번 달(KST) 5회까지 무료이며, 6회째부터 1회당 40,000P 를 자동 차감합니다.
+--     보유 포인트가 40,000P 미만이면 P0001 예외(한국어 안내)로 차단합니다.
+--     무료 5회 초과 접수는 mypage.html 에서 먼저 '추가 변경 요청 (40,000P 차감)' 으로 안내합니다.
 --   · 대표 관리자의 즉시 변경은 Edge Function admin-update-email 이 처리합니다.
 -- ----------------------------------------------------------------------------
 create or replace function public.count_my_email_change_requests_this_month()
@@ -630,7 +630,7 @@ begin
     return new;
   end if;
 
-  /* 6회째부터 1회당 20,000P 자동 차감 (음수 잔액 방지) */
+  /* 6회째부터 1회당 40,000P 자동 차감 (음수 잔액 방지) */
   select mr.points into v_points
   from public.member_requests mr
   where lower(mr.email) = v_email
@@ -641,16 +641,16 @@ begin
     raise exception '회원 포인트 정보를 찾을 수 없습니다. 관리자에게 문의해 주세요.'
       using errcode = 'P0001';
   end if;
-  if v_points < 20000 then
-    raise exception '보유 포인트가 부족하여 추가 이메일(ID) 변경 요청을 접수할 수 없습니다. (필요 20,000P · 보유 % P)', v_points
+  if v_points < 40000 then
+    raise exception '보유 포인트가 부족하여 추가 이메일(ID) 변경 요청을 접수할 수 없습니다. (필요 40,000P · 보유 % P)', v_points
       using errcode = 'P0001';
   end if;
-  v_new := v_points - 20000;
+  v_new := v_points - 40000;
   update public.member_requests mr
      set points = v_new
    where lower(mr.email) = v_email;
   insert into public.member_points (member_email, delta, balance_after, reason, admin_email)
-  values (v_email, -20000, v_new, '이메일(ID) 변경 요청 6회차부터 1회당 20,000P 자동 차감', 'system');
+  values (v_email, -40000, v_new, '이메일(ID) 변경 요청 6회차부터 1회당 40,000P 자동 차감', 'system');
   return new;
 end;
 $$;
@@ -664,14 +664,16 @@ create trigger trg_enforce_email_change_request_limit
 -- 13) 회원별 포인트 (기본 400,000P · 매월 1일 자동 충전 · 적립/차감 원장 · 기본정보 변경 차감)
 --     — 운영 DB에 이미 적용됨 (2027-01-01 문서화용)
 -- ----------------------------------------------------------------------------
+--   · 남은 포인트는 매월 말일 이월 없이 자동 소멸되며, 매월 1일 기본 400,000P가 새로 충전됩니다.
 --   · 모든 회원에게 기본 400,000P 지급. member_requests.points 에 현재 잔액,
 --     points_refill_month 에 마지막으로 충전한 달(YYYY-MM, KST)을 저장합니다.
 --   · member_points 는 변동 원장(적립·차감·자동 차감)이며, 대표 관리자는 전체 조회·관리,
 --     회원은 RLS 로 자신의 이메일 기록만 조회할 수 있습니다.
 --   · admin_adjust_member_points(): 대표 관리자 전용 수동 적립(+)/차감(-) RPC.
 --     admin.html '포인트 관리' 탭과 '회원 승인 관리' 행의 '포인트' 버튼이 호출합니다.
---   · refill_all_member_points_monthly(): 지난달까지 충전된 회원 중 이번 달(KST) 미충전 회원만
---     400,000P 로 리셋하고 원장에 'system' 기록을 남깁니다(여러 번 호출해도 안전).
+--   · refill_all_member_points_monthly(): 지난달까지 충전된 회원 중 이번 달(KST) 미충전 회원의
+--     남은 포인트를 말일 이월 없이 자동 소멸(원장 -잔액 기록)한 뒤 400,000P 로 새로 충전(원장 +400,000 기록)합니다.
+--     회원당 소멸·충전 2줄이 'system' 으로 기록되며 여러 번 호출해도 안전합니다.
 --     admin.html 포인트 관리의 '새로고침' 버튼이 POST /rest/v1/rpc/refill_all_member_points_monthly 로 호출합니다.
 --   · charge_profile_change_points(): mypage.html 기본정보(이름·연락처·한 줄 소개) 저장 시
 --     실제로 바뀐 항목 수 × 10P 를 차감하고 원장과 관리자 알림(inquiries, type '기본정보 변경 알림')을 기록합니다.
@@ -727,21 +729,29 @@ as $$
 declare
   v_month text := to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM');
   v_cnt integer := 0;
+  r record;
 begin
-  with target as (
+  for r in
+    select mr.id, mr.email, mr.points
+    from public.member_requests mr
+    where mr.points_refill_month is distinct from v_month
+    order by mr.id
+    for update
+  loop
+    /* 말일 자동 소멸 (이월 없음) — 남은 포인트가 있으면 소멸 기록 */
+    if coalesce(r.points, 0) > 0 then
+      insert into public.member_points (member_email, delta, balance_after, reason, admin_email)
+      values (lower(r.email), -r.points, 0, '매월 말일 포인트 자동 소멸 (이월 없음)', 'system');
+    end if;
+    /* 매월 1일 기본 400,000P 새로 충전 */
     update public.member_requests mr
        set points = 400000,
            points_refill_month = v_month
-     where mr.points_refill_month is distinct from v_month
-    returning mr.email
-  ),
-  logged as (
+     where mr.id = r.id;
     insert into public.member_points (member_email, delta, balance_after, reason, admin_email)
-    select lower(t.email), 400000, 400000, '매월 1일 기본 포인트 400,000P 자동 충전', 'system'
-    from target t
-    returning 1
-  )
-  select count(*)::integer into v_cnt from logged;
+    values (lower(r.email), 400000, 400000, '매월 1일 기본 포인트 400,000P 자동 충전', 'system');
+    v_cnt := v_cnt + 1;
+  end loop;
   return v_cnt;
 end;
 $$;

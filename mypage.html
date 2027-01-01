@@ -560,13 +560,13 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     <div class="card-head">
       <div>
         <h2 id="pointsCardTitle">내 포인트</h2>
-        <p class="card-sub">매월 1일 기본 포인트 400,000P가 자동 충전됩니다.</p>
+        <p class="card-sub">남은 포인트는 매월 말일 이월 없이 자동 소멸되며, 매월 1일 기본 400,000P가 새로 충전됩니다.</p>
       </div>
       <span class="points-refill-chip">매월 1일 400,000P 자동 충전</span>
     </div>
     <div class="points-balance-row">
       <p class="points-balance" aria-live="polite"><span id="pointsBalance">—</span><span class="points-unit">P</span></p>
-      <p class="points-rules">기본 400,000P · 매월 1일 자동 충전 · 이메일(ID) 변경 요청 월 5회 초과 시 1회당 20,000P 자동 차감 · 기본정보 변경 시 바뀐 항목당 10P 자동 차감</p>
+      <p class="points-rules">기본 400,000P · 남은 포인트는 매월 말일 이월 없이 자동 소멸되며, 매월 1일 기본 400,000P가 새로 충전됩니다 · 이메일(ID) 변경 요청 월 5회 초과 시 1회당 40,000P 자동 차감 · 기본정보 변경 시 바뀐 항목당 10P 자동 차감</p>
     </div>
     <p class="points-status" id="pointsStatus" hidden></p>
     <div class="points-history-head">
@@ -616,7 +616,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
           <span class="field-hint">최대 300자</span>
         </div>
         <div class="notice" id="profileNotice" role="status" hidden></div>
-        <p class="profile-point-note" id="profilePointNote">기본정보 변경 시 바뀐 항목당 10P가 자동 차감되며(400,000P 기본 · 매월 1일 자동 충전), 관리자에게 변경 알림이 접수됩니다.</p>
+        <p class="profile-point-note" id="profilePointNote">기본정보 변경 시 바뀐 항목당 10P가 자동 차감되며(400,000P 기본 · 매월 1일 자동 충전 · 남은 포인트는 매월 말일 소멸), 관리자에게 변경 알림이 접수됩니다.</p>
         <div class="form-actions">
           <button type="submit" class="btn btn-primary" id="profileSaveBtn">회원정보 저장</button>
         </div>
@@ -719,11 +719,11 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   var EMAIL_REQUEST_TYPE = "이메일(ID) 변경 요청";
   var ADMIN_EMAIL = "kpsclg01024067432@gmail.com";
   var EMAIL_CHANGE_MONTHLY_LIMIT = 5;
-  var EMAIL_OVERAGE_FEE = 20000;
+  var EMAIL_OVERAGE_FEE = 40000;
   var POINTS_MONTHLY_REFILL = 400000;
   var PROFILE_CHANGE_FEE = 10;
-  var EMAIL_QUOTA_EXHAUSTED_MSG = "이번 달 무료 변경 요청 5회를 모두 사용했습니다. 추가 요청은 1회당 20,000P가 차감됩니다.";
-  var POINTS_LOW_BALANCE_MSG = "보유 포인트가 부족합니다. 추가 이메일(ID) 변경 요청 1회당 20,000P가 필요합니다.";
+  var EMAIL_QUOTA_EXHAUSTED_MSG = "이번 달 무료 변경 요청 5회를 모두 사용했습니다. 추가 요청은 1회당 40,000P가 차감됩니다.";
+  var POINTS_LOW_BALANCE_MSG = "보유 포인트가 부족합니다. 추가 이메일(ID) 변경 요청 1회당 40,000P가 필요합니다.";
 
   var UA = (typeof navigator !== "undefined" && navigator.userAgent) ? String(navigator.userAgent) : "";
   var IN_APP_UA_RE = /Instagram|KAKAOTALK|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp/i;
@@ -805,7 +805,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   };
   var PREVIEW_POINTS_HISTORY = [
     { delta: 400000, balance_after: 400000, reason: "매월 1일 기본 포인트 400,000P 자동 충전 (예시)", admin_email: "system", created_at: "2027-01-01T00:05:00+09:00" },
-    { delta: -20000, balance_after: 379990, reason: "이메일(ID) 변경 요청 6회차 자동 차감 (예시)", admin_email: "system", created_at: "2026-12-30T15:10:00+09:00" },
+    { delta: -40000, balance_after: 359990, reason: "이메일(ID) 변경 요청 6회차 40,000P 자동 차감 (예시)", admin_email: "system", created_at: "2026-12-30T15:10:00+09:00" },
     { delta: -10, balance_after: 399990, reason: "기본정보 변경(이름) 차감 (예시)", admin_email: "system", created_at: "2026-12-28T10:00:00+09:00" }
   ];
   var IS_PREVIEW = false;
@@ -1070,7 +1070,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       els.profilePointNote.textContent = "대표 관리자 계정은 기본정보 변경이 무료입니다.";
       els.profilePointNote.classList.add("is-admin");
     } else {
-      els.profilePointNote.textContent = "기본정보 변경 시 바뀐 항목당 10P가 자동 차감되며(400,000P 기본 · 매월 1일 자동 충전), 관리자에게 변경 알림이 접수됩니다.";
+      els.profilePointNote.textContent = "기본정보 변경 시 바뀐 항목당 10P가 자동 차감되며(400,000P 기본 · 매월 1일 자동 충전 · 남은 포인트는 매월 말일 소멸), 관리자에게 변경 알림이 접수됩니다.";
       els.profilePointNote.classList.remove("is-admin");
     }
   }
@@ -1143,7 +1143,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     renderEmailAccess();
   }
 
-  /* ---------- 이메일(ID) 변경 권한(대표 관리자 무제한 · 그 외 월 5회 무료 + 초과 시 20,000P 차감) UI ---------- */
+  /* ---------- 이메일(ID) 변경 권한(대표 관리자 무제한 · 그 외 월 5회 무료 + 초과 시 40,000P 차감) UI ---------- */
   function emailQuotaKnown() {
     return typeof state.emailQuotaUsed === "number" && !isNaN(state.emailQuotaUsed);
   }
@@ -1156,9 +1156,9 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   function emailQuotaLabel() {
     var used = emailQuotaKnown() ? Math.max(0, Number(state.emailQuotaUsed)) : 0;
     if (used >= EMAIL_CHANGE_MONTHLY_LIMIT) {
-      return "이번 달 무료 변경 요청 5회를 모두 사용했습니다. 추가 요청은 1회당 20,000P가 자동 차감됩니다. (매월 1일 초기화)";
+      return "이번 달 무료 변경 요청 5회를 모두 사용했습니다. 추가 요청은 1회당 40,000P가 자동 차감됩니다. (매월 1일 초기화)";
     }
-    return "이번 달 무료 변경 요청: " + used + " / " + EMAIL_CHANGE_MONTHLY_LIMIT + "회 (초과 시 1회당 20,000P 자동 차감 · 매월 1일 초기화)";
+    return "이번 달 무료 변경 요청: " + used + " / " + EMAIL_CHANGE_MONTHLY_LIMIT + "회 (초과 시 1회당 40,000P 자동 차감 · 매월 1일 초기화)";
   }
   function emailQuotaText() {
     var text = emailQuotaLabel();
@@ -1190,10 +1190,10 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     els.emailAdminBadge.hidden = !adminMode;
     els.openEmailRequestBtn.textContent = adminMode
       ? "이메일(ID) 바로 변경"
-      : (exhausted ? "추가 변경 요청 (20,000P 차감)" : "관리자에게 변경 요청");
+      : (exhausted ? "추가 변경 요청 (40,000P 차감)" : "관리자에게 변경 요청");
     els.emailReadonlyNote.textContent = adminMode
       ? "대표 관리자 계정은 관리자 요청 없이 이메일(ID)을 바로 변경할 수 있습니다. (무제한)"
-      : "이메일(ID)은 직접 수정할 수 없으며, 관리자 요청을 통해서만 변경됩니다. 월 5회 무료 요청 후 추가 요청은 1회당 20,000P가 자동 차감됩니다.";
+      : "이메일(ID)은 직접 수정할 수 없으며, 관리자 요청을 통해서만 변경됩니다. 월 5회 무료 요청 후 추가 요청은 1회당 40,000P가 자동 차감됩니다.";
     if (els.accountCardSub) {
       els.accountCardSub.textContent = adminMode
         ? "로그인한 계정의 기본 정보입니다. 대표 관리자 계정은 이메일(ID)을 바로 변경할 수 있습니다."
@@ -1767,14 +1767,14 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   /* ---------- 이메일(ID) 변경: 대표 관리자 즉시 변경(무제한) · 그 외 관리자 요청(월 5회) ---------- */
   function emailSubmitLabel() {
     if (state.superAdmin) return "이메일(ID) 변경하기";
-    return emailQuotaExhausted() ? "추가 변경 요청 (20,000P 차감)" : "변경 요청 보내기";
+    return emailQuotaExhausted() ? "추가 변경 요청 (40,000P 차감)" : "변경 요청 보내기";
   }
   function syncEmailModalMode() {
     var adminMode = !!state.superAdmin;
     els.emailRequestTitle.textContent = adminMode ? "이메일(ID) 바로 변경" : "이메일(ID) 변경 요청";
     els.emailRequestSub.textContent = adminMode
       ? "대표 관리자 계정은 관리자 요청 없이 이메일(ID)을 바로 변경할 수 있습니다. (무제한)"
-      : "이메일(ID)은 직접 수정할 수 없으며, 관리자 요청을 통해서만 변경됩니다. 변경을 원하시면 아래 내용을 작성해 접수해 주세요. 월 5회 무료 요청 후 추가 요청은 1회당 20,000P가 자동 차감됩니다.";
+      : "이메일(ID)은 직접 수정할 수 없으며, 관리자 요청을 통해서만 변경됩니다. 변경을 원하시면 아래 내용을 작성해 접수해 주세요. 월 5회 무료 요청 후 추가 요청은 1회당 40,000P가 자동 차감됩니다.";
     els.fieldReqReason.hidden = adminMode;
     els.adminEmailWarning.hidden = !adminMode;
     els.adminEmailConfirmWrap.hidden = !adminMode;
@@ -1934,8 +1934,8 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
           clearErr(els.fieldReqReason);
           closeEmailRequestModal();
           if (overageCharge) {
-            showNotice(els.accountNotice, "이메일 변경 요청이 접수되었습니다. 이번 달 무료 5회를 초과하여 20,000P가 자동 차감되었습니다.", "success");
-            toast("이메일 변경 요청 접수 · 20,000P 차감");
+            showNotice(els.accountNotice, "이메일 변경 요청이 접수되었습니다. 이번 달 무료 5회를 초과하여 40,000P가 자동 차감되었습니다.", "success");
+            toast("이메일 변경 요청 접수 · 40,000P 차감");
           } else {
             showNotice(els.accountNotice, "이메일 변경 요청이 관리자에게 접수되었습니다. 확인 후 처리해 드립니다.", "success");
             toast("이메일 변경 요청이 관리자에게 접수되었습니다. 확인 후 처리해 드립니다.");
