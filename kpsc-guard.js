@@ -352,6 +352,7 @@
               Accept: "application/json"
             },
             body: JSON.stringify({
+              action: "register",
               email: email,
               source: source,
               flags: flags,
@@ -370,6 +371,201 @@
         reason: reason
       };
     });
+  }
+
+  /* ====================================================================
+   * AI·허위성 정보(스팸·과장·유인) 패턴 감지 — 게시글·댓글·고객의 소리용
+   *   · 정상적인 한국어 문장을 최대한 오탐하지 않도록 '명백한' 패턴만 감지합니다.
+   *   · 문구·패턴 기반 휴리스틱이며 100% AI 판별기는 아닙니다.
+   *   input: { email, title, text|body }
+   *   → { flagged: boolean, flags: string[], summary: string, reason: string }
+   * ================================================================== */
+  var AI_MARKERS = [
+    [/as an ai\b/i, "AI 자기소개 문구"],
+    [/language model/i, "AI 언어모델 문구"],
+    [/\b(?:chatgpt|gpt-?[0-9o]+|gemini|claude)\b/i, "AI 생성 도구 언급"],
+    [/(챗지피티|챗gpt|제미나이|클로드|인공지능|\bAI\b)\s*(가|이|로|를|에\s*의해)?\s*(작성|생성|초안|요약|대필|작성됨|생성됨)/i, "AI 자동 생성 문구"],
+    [/(프롬프트|prompt)\s*(입력|작성|요청|기반)/i, "프롬프트 언급"],
+    [/(이\s*글|본\s*문|답변)은\s*(AI|인공지능|자동\s*생성|GPT)/i, "AI 자동 작성 명시"]
+  ];
+  var FALSE_MARKERS = [
+    [/(100\s*%|백퍼|무조건|절대|반드시)\s*(보장|안전|성공|수익|효과|치료|완치)/, "단정적 보장·허위 표현"],
+    [/(수익|고수익|원금|수익률|수익금).{0,8}(보장|100\s*%|확정|무조건)/, "수익 보장 표현"],
+    [/(리딩방|텔레그램|오픈채팅|오픈톡|단톡방|비밀방).{0,24}(수익|추천|종목|알려|무료|입장|초대|가입|공유)/, "광고·유인 스팸 패턴"],
+    [/(코인|비트코인|주식|도박|카지노|바카라|토토|로또).{0,24}(추천|종목|무료로|수익|수익률|알려드|알려주|대박|적중)/, "투자·도박 유도 스팸"],
+    [/(대출|정부지원금|지원금|환급).{0,14}(무조건|승인|가능합니다|받아가|신청하세요)/, "허위 금융·지원 광고"],
+    [/(먹지|바르지|복용하지)\s*마세요|부작용\s*(없음|0\s*%)/, "허위 건강 정보"],
+    [/(의학적|임상적으로|과학적으로)\s*(증명|입증|검증)되었/, "근거 없는 의학·과학 단정"],
+    [/(무료로|공짜로|전원).{0,12}(드립니다|제공|증정|지급).{0,12}(링크|클릭|접속|입력)/, "무료 제공 유인 스팸"],
+    [/(당첨|경품|축하합니다).{0,18}(링크|클릭|입력|접속|지급|수령)/, "당첨·경품 사칭 스팸"]
+  ];
+  var SHORT_LINK_RE = /(bit\.ly|tinyurl|goo\.gl|t\.me\/|me2\.do|vo\.la|buly\.kr|han\.gl)/i;
+  var URL_RE = /(https?:\/\/|www\.|t\.me\/)/gi;
+
+  function checkFlaggedContent(input) {
+    var data = input || {};
+    var email = str(data.email).trim().toLowerCase();
+    var flags = [];
+    var out = { flagged: false, flags: flags, summary: "", reason: "" };
+    if (isAdminEmail(email)) return out;
+
+    var title = str(data.title).trim();
+    var body = str(data.text !== undefined ? data.text : data.body).trim();
+    var combined = (title + "\n" + body).trim();
+    if (!combined) return out;
+
+    var i, m;
+    for (i = 0; i < AI_MARKERS.length; i++) {
+      if (AI_MARKERS[i][0].test(combined)) {
+        flags.push(AI_MARKERS[i][1] + " — \"" + snippet(combined.replace(/\s+/g, " "), 30) + "\"");
+        break;
+      }
+    }
+    for (i = 0; i < FALSE_MARKERS.length; i++) {
+      m = FALSE_MARKERS[i][0].exec(combined);
+      if (m) {
+        flags.push(FALSE_MARKERS[i][1] + " — \"" + snippet(m[0], 30) + "\"");
+        if (flags.length >= 4) break;
+      }
+    }
+
+    var urls = combined.match(URL_RE) || [];
+    if (urls.length >= 3) {
+      flags.push("외부 링크 " + urls.length + "개 반복 스팸");
+    } else if (urls.length >= 1 && (SHORT_LINK_RE.test(combined) || /(클릭|접속|당첨|경품|대출|수익|텔레그램|오픈채팅|리딩방)/.test(combined))) {
+      flags.push("홍보·유인 링크 포함");
+    }
+
+    if (/(.)\1{11,}/.test(combined.replace(/\s+/g, ""))) {
+      flags.push("동일 문자 12회 이상 반복");
+    }
+
+    var sentences = combined.split(/[.!?\n]+/).map(function (s) { return s.replace(/\s+/g, " ").trim(); }).filter(function (s) { return s.length >= 12; });
+    if (sentences.length >= 3) {
+      var seen = {};
+      for (i = 0; i < sentences.length; i++) {
+        seen[sentences[i]] = (seen[sentences[i]] || 0) + 1;
+        if (seen[sentences[i]] >= 3) { flags.push("동일 문장 3회 이상 반복"); break; }
+      }
+    }
+
+    var comp = combined.replace(/\s+/g, "");
+    if (comp.length >= 24) {
+      var sym = (comp.match(/[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ]/g) || []).length;
+      if (sym / comp.length > 0.6) flags.push("기호 위주 비정상 문장");
+    }
+
+    out.flagged = flags.length > 0;
+    out.summary = flags.join(" / ").slice(0, 500);
+    out.reason = out.flagged ? ("AI·허위성 정보 의심: " + flags[0]).slice(0, 300) : "";
+    return out;
+  }
+
+  /* 감지된 게시글·댓글을 숨김 처리 + 징계위원회 자동 등록 (RPC flag_content_item) 후
+     등록 안내 메일(notify-false-report action:'register')을 비차단 발송합니다. */
+  function flagContentItem(input) {
+    var d = input || {};
+    var base = supabaseUrl();
+    var key = anonKey();
+    if (!base || !key || typeof fetch !== "function") return Promise.resolve({ ok: false, error: "backend_unavailable" });
+    var table = str(d.table).trim();
+    var id = d.id;
+    if (!table || id === null || id === undefined || id === "") return Promise.resolve({ ok: false, error: "invalid_item" });
+    var flags = Array.isArray(d.flags) ? d.flags.slice(0, 12).map(function (f) { return str(f).slice(0, 160); }) : [];
+    var reason = str(d.reason || flags[0] || "AI·허위성 정보 의심").slice(0, 300);
+    var token = str(d.accessToken) || key;
+    return fetch(base + "/rest/v1/rpc/flag_content_item", {
+      method: "POST",
+      headers: {
+        apikey: key,
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify({
+        p_table: table,
+        p_item_id: id,
+        p_reason: reason,
+        p_flags: flags
+      })
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.text().catch(function () { return ""; }).then(function (t) {
+          var msg = "";
+          try { var j = JSON.parse(t); msg = j.message || j.hint || ""; } catch (e) {}
+          throw new Error(msg || ("HTTP " + res.status));
+        });
+      }
+      return res.json().catch(function () { return {}; });
+    }).then(function (rpcData) {
+      var data = rpcData || {};
+      var until = data.suspended_until || "";
+      try {
+        fetch(base + "/functions/v1/notify-false-report", {
+          method: "POST",
+          headers: {
+            apikey: key,
+            Authorization: "Bearer " + key,
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify({
+            action: "register",
+            email: str(d.email || d.authorEmail).trim().toLowerCase(),
+            name: str(d.name || d.authorName).trim().slice(0, 60),
+            source: str(d.source || table).slice(0, 80),
+            table: table,
+            itemId: id,
+            title: str(d.title).slice(0, 160),
+            body: str(d.body).slice(0, 600),
+            reason: reason,
+            flags: flags,
+            summary: str(d.summary || flags.join(" / ")).slice(0, 600),
+            caseId: data.case_id || null,
+            until: until
+          }),
+          keepalive: true
+        }).catch(function () {});
+      } catch (e) { /* 메일 실패는 등록에 영향 없음 */ }
+      return {
+        ok: true,
+        flagged: true,
+        caseId: data.case_id || null,
+        logId: data.log_id || null,
+        suspendedUntil: until,
+        suspendedUntilKst: until ? formatKst(until) : "",
+        reason: reason
+      };
+    }).catch(function (err) {
+      return { ok: false, error: err && err.message ? err.message : "flag_failed" };
+    });
+  }
+
+  /* 관리자 해제 메일 — release_disciplinary_case 성공 후 비차단 호출 */
+  function notifyDisciplinaryRelease(input) {
+    var d = input || {};
+    var base = supabaseUrl();
+    var key = anonKey();
+    if (!base || !key || typeof fetch !== "function") return Promise.resolve(false);
+    return fetch(base + "/functions/v1/notify-false-report", {
+      method: "POST",
+      headers: {
+        apikey: key,
+        Authorization: "Bearer " + key,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify({
+        action: "release",
+        email: str(d.email).trim().toLowerCase(),
+        name: str(d.name).trim().slice(0, 60),
+        reason: str(d.reason).slice(0, 300),
+        note: str(d.note).slice(0, 500),
+        caseId: d.caseId || null,
+        source: str(d.source || "징계위원회").slice(0, 80)
+      }),
+      keepalive: true
+    }).then(function (r) { return r.ok; }).catch(function () { return false; });
   }
 
   function suspensionMessage(info, actionText) {
@@ -394,6 +590,9 @@
     CONTACT_EMAIL: CONTACT_EMAIL,
     isAdminEmail: isAdminEmail,
     checkFalseSubmission: checkFalseSubmission,
+    checkFlaggedContent: checkFlaggedContent,
+    flagContentItem: flagContentItem,
+    notifyDisciplinaryRelease: notifyDisciplinaryRelease,
     checkEmailSuspended: checkEmailSuspended,
     handleFalseSubmission: handleFalseSubmission,
     formatKst: formatKst,

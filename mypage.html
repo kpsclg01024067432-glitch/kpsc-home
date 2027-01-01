@@ -475,6 +475,28 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   font-size: 12.5px; font-weight: 700; line-height: 1.55; word-break: keep-all;
 }
 .notice-error.guard-strong { border-color: #F5B8B0; background: #FDECEA; color: #B33626; font-weight: 800; }
+
+/* 내 글 · 댓글 관리 · 징계위원회 내역 */
+.my-items { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.my-item { border: 1px solid #E1E8F0; border-radius: 14px; padding: 12px 14px; background: #fff; display: grid; gap: 8px; }
+.my-item.is-hidden { background: #F7F8FA; }
+.my-item-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.my-item-type { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: #EAF0F6; color: #1C3B5E; }
+.my-item-status { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+.my-item-status.active { background: #E5F4F1; color: #0A6B5C; }
+.my-item-status.deleted { background: #FFF4E5; color: #A9560B; }
+.my-item-status.flagged { background: #FDECEA; color: #B33626; }
+.my-item-title { font-size: 14px; font-weight: 800; color: #0D2036; word-break: break-word; }
+.my-item-meta { font-size: 12px; color: #6C7E93; line-height: 1.55; word-break: break-word; }
+.my-item-body { font-size: 13px; color: #43556B; background: #F4F7FA; border-radius: 10px; padding: 9px 11px; white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow: auto; }
+.my-item-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+.my-item-btn { height: 34px; padding: 0 13px; border-radius: 9px; border: 1px solid #C9D5E2; background: #fff; color: #0D2036; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.my-item-btn:hover:not(:disabled) { background: #F4F7FA; border-color: #0D2036; }
+.my-item-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.my-item-btn.danger { color: #B33626; border-color: #F2C4BC; }
+.my-item-btn.primary { background: #0D2036; color: #fff; border-color: #0D2036; }
+.my-items-status { font-size: 13px; font-weight: 700; color: #43556B; margin-top: 10px; }
+.my-items-status.is-error { color: #B33626; }
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -629,6 +651,32 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     </div>
   </section>
 
+  <!-- 내 글 · 댓글 관리 -->
+  <section class="mp-card" aria-labelledby="myContentTitle" id="myContentCard">
+    <div class="card-head">
+      <div>
+        <h2 id="myContentTitle">내 글 · 댓글 관리</h2>
+        <p class="card-sub">게시판 글·고객의 소리·댓글은 횟수 제한 없이 수정할 수 있습니다. 삭제하면 글마다 무료 복구 1회가 가능하며, 이후에는 관리자만 복구할 수 있습니다. AI·허위성 정보로 감지된 글은 수정·삭제할 수 없고 숨김·징계위원회 자동 등록됩니다. (AI 감지는 문구·패턴 기반으로 100% 판별은 아닙니다.)</p>
+      </div>
+      <button type="button" class="btn-request" id="myContentReload">새로고침</button>
+    </div>
+    <div class="my-items-status" id="myContentStatus" hidden></div>
+    <ul class="my-items" id="myContentList"></ul>
+    <div class="pt-empty" id="myContentEmpty">작성한 글이나 댓글이 없습니다.</div>
+  </section>
+
+  <!-- 징계위원회 내역 -->
+  <section class="mp-card" aria-labelledby="myDiscTitle" id="myDiscCard">
+    <div class="card-head">
+      <div>
+        <h2 id="myDiscTitle">징계위원회 내역</h2>
+        <p class="card-sub">AI·허위성 정보 의심 패턴(문구·패턴 기반 자동 감지 · 100% 판별은 아님)으로 등록된 내 징계 내역입니다. 해제는 대표 관리자만 할 수 있으며, 해제 시 자동 메일이 발송됩니다.</p>
+      </div>
+    </div>
+    <ul class="my-items" id="myDiscList"></ul>
+    <div class="pt-empty" id="myDiscEmpty">등록된 징계 내역이 없습니다.</div>
+  </section>
+
   <div class="mp-grid">
     <!-- 회원정보 수정 -->
     <section class="mp-card" aria-labelledby="profileTitle">
@@ -747,6 +795,40 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   </div>
 </div>
 
+<!-- ================= 내 글 수정 모달 ================= -->
+<div class="modal-backdrop" id="myEditModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="myEditTitle" aria-describedby="myEditSub">
+    <div class="modal-head">
+      <div>
+        <h2 id="myEditTitle">글 수정</h2>
+        <p class="modal-sub" id="myEditSub">작성한 글은 횟수 제한 없이 수정할 수 있습니다.</p>
+      </div>
+      <button type="button" class="modal-close" id="myEditClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form class="modal-form" id="myEditForm" novalidate>
+      <div class="field" id="myEditCatField">
+        <label for="myEditCat">분류</label>
+        <select id="myEditCat"></select>
+      </div>
+      <div class="field" id="myEditTitleField">
+        <label for="myEditTitleInput">제목 <span class="req">*</span></label>
+        <input id="myEditTitleInput" type="text" maxlength="120" autocomplete="off" placeholder="제목을 입력해 주세요">
+      </div>
+      <div class="field" id="myEditBodyField">
+        <label for="myEditBody">내용 <span class="req">*</span></label>
+        <textarea id="myEditBody" rows="6" maxlength="5000" placeholder="내용을 입력해 주세요"></textarea>
+      </div>
+      <p class="notice notice-error" id="myEditError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="myEditCancel">취소</button>
+        <button type="submit" class="btn btn-primary" id="myEditSave">수정 저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="kpsc-config.js"></script>
@@ -825,6 +907,11 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     reqNewEmail: $("reqNewEmail"), reqReason: $("reqReason"),
     fieldReqEmail: $("fieldReqEmail"), fieldReqReason: $("fieldReqReason"),
     reqEmailError: $("reqEmailError"), reqReasonError: $("reqReasonError"),
+    myContentReload: $("myContentReload"), myContentStatus: $("myContentStatus"), myContentList: $("myContentList"), myContentEmpty: $("myContentEmpty"),
+    myDiscList: $("myDiscList"), myDiscEmpty: $("myDiscEmpty"),
+    myEditModal: $("myEditModal"), myEditForm: $("myEditForm"), myEditTitle: $("myEditTitle"), myEditSub: $("myEditSub"),
+    myEditClose: $("myEditClose"), myEditCancel: $("myEditCancel"), myEditSave: $("myEditSave"), myEditError: $("myEditError"),
+    myEditCatField: $("myEditCatField"), myEditCat: $("myEditCat"), myEditTitleField: $("myEditTitleField"), myEditTitleInput: $("myEditTitleInput"), myEditBody: $("myEditBody"),
     toast: $("toast")
   };
 
@@ -848,8 +935,21 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     points: null,
     pointsHistory: [],
     pointsError: false,
-    expiryBannerClosed: false
+    expiryBannerClosed: false,
+    myItems: [],
+    discCases: [],
+    busyItem: false,
+    editTarget: null
   };
+  var TABLE_LABELS = { grade_boards: "게시판 글", voc: "고객의 소리", voc_comments: "댓글" };
+  var PREVIEW_MY_ITEMS = [
+    { table: "grade_boards", id: "demo-gb1", title: "푸꾸옥 여행 준비물 체크리스트 공유", body: "여권 사본, 유심, 상비약을 챙겼습니다.", category: "정보", min_grade: "전체", created_at: "2026-12-31T17:40:00+09:00", deleted_at: null, deleted_by: "", delete_count: 1, restore_count: 0, is_flagged_hidden: false, flagged_reason: "" },
+    { table: "voc_comments", id: "demo-c1", title: "댓글: 정말 도움이 되었습니다", body: "정말 도움이 되었습니다. 감사합니다!", created_at: "2026-12-30T11:00:00+09:00", deleted_at: "2026-12-30T12:00:00+09:00", deleted_by: "preview@example.com", delete_count: 1, restore_count: 0, is_flagged_hidden: false, flagged_reason: "" },
+    { table: "voc", id: "demo-v1", title: "여행 상담 친절했습니다", body: "상담이 친절했습니다.", category: "칭찬", created_at: "2026-12-29T09:30:00+09:00", deleted_at: null, deleted_by: "", delete_count: 0, restore_count: 0, is_flagged_hidden: true, flagged_reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현" }
+  ];
+  var PREVIEW_MY_DISC = [
+    { id: "demo-case-1", member_name: "미리보기 회원", source_table: "voc", item_id: "demo-v1", reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", resolved_at: null, resolve_note: "", created_at: "2027-01-01T12:00:00+09:00" }
+  ];
   var PREVIEW_POINTS_HISTORY = [
     { delta: 400000, balance_after: 400000, reason: "매월 1일 기본 포인트 400,000P 자동 충전 (예시)", admin_email: "system", created_at: "2027-01-01T00:05:00+09:00" },
     { delta: -359990, balance_after: 0, reason: "매월 말일 포인트 자동 소멸 — 이월 없음 (예시)", admin_email: "system", created_at: "2026-12-31T23:59:00+09:00" },
@@ -1521,15 +1621,305 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     state.points = POINTS_MONTHLY_REFILL;
     state.pointsHistory = PREVIEW_POINTS_HISTORY.slice();
     state.pointsError = false;
+    state.myItems = PREVIEW_MY_ITEMS.slice();
+    state.discCases = PREVIEW_MY_DISC.slice();
     showApp();
     els.previewBar.hidden = false;
     renderAccount();
     fillProfileForm();
+    renderMyContent();
+    renderMyDisc();
+    if (els.myContentReload) { els.myContentReload.disabled = true; els.myContentReload.title = "미리보기에서는 새로고침할 수 없습니다."; }
     var offIds = [els.profileSaveBtn, els.passwordSaveBtn, els.openEmailRequestBtn];
     offIds.forEach(function (b) {
       if (!b) return;
       b.disabled = true;
       b.title = "미리보기에서는 저장·요청할 수 없습니다.";
+    });
+  }
+
+  /* ---------- 내 글 · 댓글 관리 + 징계위원회 내역 ---------- */
+  function myFetch(url, options) {
+    options = options || {};
+    var headers = options.headers || {};
+    headers.apikey = anonKey;
+    headers.Authorization = "Bearer " + state.token;
+    headers.Accept = "application/json";
+    if (options.body) headers["Content-Type"] = "application/json";
+    options.headers = headers;
+    return fetch(url, options).then(function (res) {
+      return res.text().catch(function () { return ""; }).then(function (t) {
+        var data = parseJsonAny(t);
+        if (!res.ok) {
+          var msg = (data && (data.message || data.hint || data.details)) || t || ("HTTP " + res.status);
+          var err = new Error(String(msg));
+          err.status = res.status;
+          err.code = data && data.code;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+  function normalizeMyItem(table, r) {
+    r = r || {};
+    var body = String(r.body || "");
+    return {
+      table: table,
+      id: r.id,
+      title: table === "voc_comments" ? ("댓글: " + (body.length > 40 ? body.slice(0, 40) + "…" : body)) : String(r.title || ""),
+      body: body,
+      category: String(r.category || r.cat || ""),
+      min_grade: String(r.min_grade || ""),
+      author: String(r.author_name || r.author || ""),
+      created_at: r.created_at || null,
+      updated_at: r.updated_at || null,
+      deleted_at: r.deleted_at || null,
+      deleted_by: String(r.deleted_by || ""),
+      delete_count: Number(r.delete_count) || 0,
+      restore_count: Number(r.restore_count) || 0,
+      is_flagged_hidden: r.is_flagged_hidden === true,
+      flagged_reason: String(r.flagged_reason || "")
+    };
+  }
+
+  function loadMyContent() {
+    if (state.preview || !state.token || !state.email) return Promise.resolve();
+    els.myContentStatus.hidden = false;
+    els.myContentStatus.classList.remove("is-error");
+    els.myContentStatus.textContent = "내 글과 댓글을 불러오고 있습니다…";
+    var em = encodeURIComponent(String(state.email).trim().toLowerCase());
+    var gbUrl = base + "/rest/v1/grade_boards?select=id,min_grade,category,title,body,author_name,created_at,updated_at,deleted_at,deleted_by,delete_count,restore_count,is_flagged_hidden,flagged_reason&author_email=eq." + em + "&order=created_at.desc&limit=100";
+    var vocUrl = base + "/rest/v1/voc?select=id,cat,title,body,author,created_at,updated_at,deleted_at,deleted_by,delete_count,restore_count,is_flagged_hidden,flagged_reason&author_email=eq." + em + "&order=created_at.desc&limit=100";
+    var cmtUrl = base + "/rest/v1/voc_comments?select=id,voc_id,author,body,created_at,deleted_at,deleted_by,delete_count,restore_count,is_flagged_hidden,flagged_reason&author_email=eq." + em + "&order=created_at.desc&limit=100";
+    var discUrl = base + "/rest/v1/disciplinary_cases?select=id,member_email,member_name,source_table,item_id,reason,flags,status,suspended_until,resolved_at,resolved_by,resolve_note,created_at&order=created_at.desc&limit=50";
+    var safe = function (url) { return myFetch(url).catch(function () { return []; }); };
+    return Promise.all([safe(gbUrl), safe(vocUrl), safe(cmtUrl), safe(discUrl)]).then(function (res) {
+      var items = [];
+      (Array.isArray(res[0]) ? res[0] : []).forEach(function (r) { items.push(normalizeMyItem("grade_boards", r)); });
+      (Array.isArray(res[1]) ? res[1] : []).forEach(function (r) { items.push(normalizeMyItem("voc", r)); });
+      (Array.isArray(res[2]) ? res[2] : []).forEach(function (r) { items.push(normalizeMyItem("voc_comments", r)); });
+      items.sort(function (a, b) { return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime(); });
+      state.myItems = items;
+      state.discCases = Array.isArray(res[3]) ? res[3] : [];
+      els.myContentStatus.hidden = true;
+      renderMyContent();
+      renderMyDisc();
+    }).catch(function (err) {
+      els.myContentStatus.hidden = false;
+      els.myContentStatus.classList.add("is-error");
+      els.myContentStatus.textContent = "내 글을 불러오지 못했습니다: " + errorLabel(err);
+      renderMyContent();
+      renderMyDisc();
+    });
+  }
+
+  function renderMyContent() {
+    clearChildren(els.myContentList);
+    var items = state.myItems || [];
+    els.myContentEmpty.hidden = items.length !== 0;
+    items.forEach(function (item) {
+      var li = document.createElement("li");
+      li.className = "my-item" + ((item.deleted_at || item.is_flagged_hidden) ? " is-hidden" : "");
+      var top = document.createElement("div"); top.className = "my-item-top";
+      var type = document.createElement("span"); type.className = "my-item-type"; type.textContent = TABLE_LABELS[item.table] || item.table;
+      top.appendChild(type);
+      var status = document.createElement("span"); status.className = "my-item-status";
+      if (item.is_flagged_hidden) { status.classList.add("flagged"); status.textContent = "숨김 · 징계 등록"; }
+      else if (item.deleted_at) { status.classList.add("deleted"); status.textContent = "삭제됨"; }
+      else { status.classList.add("active"); status.textContent = "공개"; }
+      top.appendChild(status);
+      if (item.min_grade) { var gb = document.createElement("span"); gb.className = "my-item-meta"; gb.textContent = item.min_grade + " 게시판"; top.appendChild(gb); }
+      if (item.category) { var cb = document.createElement("span"); cb.className = "my-item-meta"; cb.textContent = item.category; top.appendChild(cb); }
+      li.appendChild(top);
+      var t = document.createElement("div"); t.className = "my-item-title"; t.textContent = item.title || "(제목 없음)"; li.appendChild(t);
+      var meta = document.createElement("div"); meta.className = "my-item-meta";
+      var parts = ["작성 " + formatDateTime(item.created_at)];
+      if (item.deleted_at) parts.push("삭제 " + formatDateTime(item.deleted_at) + " · 삭제 " + item.delete_count + "회 · 복구 " + item.restore_count + "회");
+      if (item.is_flagged_hidden) parts.push("사유: " + (item.flagged_reason || "AI·허위성 정보 의심"));
+      meta.textContent = parts.join(" · ");
+      li.appendChild(meta);
+      var b = document.createElement("div"); b.className = "my-item-body"; b.textContent = item.body || ""; li.appendChild(b);
+      var acts = document.createElement("div"); acts.className = "my-item-actions";
+      if (!item.is_flagged_hidden) {
+        if (!item.deleted_at) {
+          var editBtn = document.createElement("button"); editBtn.type = "button"; editBtn.className = "my-item-btn"; editBtn.textContent = "수정"; editBtn.disabled = state.preview || state.busyItem;
+          editBtn.addEventListener("click", function () { openMyEdit(item); });
+          acts.appendChild(editBtn);
+          var delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "my-item-btn danger"; delBtn.textContent = "삭제"; delBtn.disabled = state.preview || state.busyItem;
+          delBtn.addEventListener("click", function () { deleteMyItem(item); });
+          acts.appendChild(delBtn);
+        } else {
+          var sameOwner = String(item.deleted_by || "").trim().toLowerCase() === String(state.email || "").trim().toLowerCase();
+          var canRestore = sameOwner && item.delete_count <= 1 && item.restore_count === 0;
+          var resBtn = document.createElement("button"); resBtn.type = "button"; resBtn.className = "my-item-btn" + (canRestore ? " primary" : "");
+          resBtn.textContent = canRestore ? "무료 복구 (1회)" : "관리자만 복구 가능";
+          resBtn.disabled = !canRestore || state.preview || state.busyItem;
+          if (!canRestore) resBtn.title = "무료 복구(1회)를 초과하여 관리자만 복구할 수 있습니다.";
+          resBtn.addEventListener("click", function () { restoreMyItem(item); });
+          acts.appendChild(resBtn);
+        }
+      } else {
+        var note = document.createElement("span"); note.className = "my-item-meta"; note.textContent = "AI·허위성 정보로 감지된 내용은 수정·삭제할 수 없습니다.";
+        acts.appendChild(note);
+      }
+      li.appendChild(acts);
+      els.myContentList.appendChild(li);
+    });
+  }
+
+  function renderMyDisc() {
+    clearChildren(els.myDiscList);
+    var list = state.discCases || [];
+    els.myDiscEmpty.hidden = list.length !== 0;
+    list.forEach(function (c) {
+      var li = document.createElement("li");
+      li.className = "my-item" + (c.status === "징계중" ? "" : " is-hidden");
+      var top = document.createElement("div"); top.className = "my-item-top";
+      var st = document.createElement("span"); st.className = "my-item-status " + (c.status === "징계중" ? "flagged" : "active"); st.textContent = c.status || "징계중";
+      top.appendChild(st);
+      if (c.source_table) { var ty = document.createElement("span"); ty.className = "my-item-type"; ty.textContent = TABLE_LABELS[c.source_table] || c.source_table; top.appendChild(ty); }
+      li.appendChild(top);
+      var meta = document.createElement("div"); meta.className = "my-item-meta";
+      var parts = ["등록 " + formatDateTime(c.created_at), "사유: " + (c.reason || "—")];
+      if (c.item_id) parts.push("대상 #" + c.item_id);
+      if (c.suspended_until) {
+        var g = window.KPSCGuard;
+        parts.push("정지 해제 예정 " + ((g && g.formatKst) ? g.formatKst(c.suspended_until) : formatDateTime(c.suspended_until)));
+      }
+      if (c.resolved_at) parts.push("해제 " + formatDateTime(c.resolved_at) + (c.resolve_note ? " (" + c.resolve_note + ")" : ""));
+      meta.textContent = parts.join(" · ");
+      li.appendChild(meta);
+      if (Array.isArray(c.flags) && c.flags.length) {
+        var fl = document.createElement("div"); fl.className = "my-item-body"; fl.textContent = c.flags.join(" / "); li.appendChild(fl);
+      }
+      els.myDiscList.appendChild(li);
+    });
+  }
+
+  function openMyEdit(item) {
+    if (state.preview) return;
+    state.editTarget = item;
+    els.myEditTitle.textContent = "글 수정";
+    els.myEditSub.textContent = (TABLE_LABELS[item.table] || "글") + " · 작성한 글은 횟수 제한 없이 수정할 수 있습니다.";
+    if (item.table === "voc_comments") {
+      els.myEditCatField.hidden = true;
+      els.myEditTitleField.hidden = true;
+      els.myEditBody.value = item.body || "";
+    } else {
+      els.myEditCatField.hidden = false;
+      els.myEditTitleField.hidden = false;
+      clearChildren(els.myEditCat);
+      var cats = item.table === "voc" ? ["칭찬", "제안", "불편", "기타"] : ["자유", "정보", "질문", "공지"];
+      cats.forEach(function (c) {
+        var o = document.createElement("option"); o.value = c; o.textContent = c;
+        if (c === item.category) o.selected = true;
+        els.myEditCat.appendChild(o);
+      });
+      els.myEditTitleInput.value = item.title || "";
+      els.myEditBody.value = item.body || "";
+    }
+    els.myEditError.hidden = true; els.myEditError.textContent = "";
+    els.myEditModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    try { (item.table === "voc_comments" ? els.myEditBody : els.myEditTitleInput).focus(); } catch (e) {}
+  }
+  function closeMyEdit() {
+    els.myEditModal.hidden = true;
+    document.body.style.overflow = "";
+    state.editTarget = null;
+  }
+
+  function submitMyEdit(e) {
+    if (e) e.preventDefault();
+    var item = state.editTarget;
+    if (!item || state.busyItem || state.preview) return;
+    var body = els.myEditBody.value.trim();
+    var title = item.table === "voc_comments" ? "" : els.myEditTitleInput.value.trim();
+    var cat = item.table === "voc_comments" ? "" : els.myEditCat.value;
+    els.myEditError.hidden = true;
+    if (item.table !== "voc_comments" && !title) { els.myEditError.textContent = "제목을 입력해 주세요."; els.myEditError.hidden = false; return; }
+    if (!body) { els.myEditError.textContent = "내용을 입력해 주세요."; els.myEditError.hidden = false; return; }
+    var g = window.KPSCGuard;
+    if (g) {
+      var chk = g.checkFalseSubmission({ name: state.meta.name || "", email: state.email || "", title: title, text: body });
+      if (chk && chk.suspicious) {
+        els.myEditError.textContent = g.WARNING_TEXT + " 허위 정보 작성이 감지되어 수정이 중단되었습니다.";
+        els.myEditError.hidden = false;
+        g.handleFalseSubmission({ email: state.email || "", source: "mypage.html · 글 수정", flags: chk.flags, summary: chk.summary });
+        return;
+      }
+    }
+    var flagChk = (g && typeof g.checkFlaggedContent === "function") ? g.checkFlaggedContent({ email: state.email || "", title: title, text: body }) : null;
+    var payload;
+    if (item.table === "voc_comments") payload = { body: body };
+    else if (item.table === "voc") payload = { cat: cat, title: title, body: body };
+    else payload = { category: cat, title: title, body: body };
+    state.busyItem = true;
+    els.myEditSave.disabled = true; els.myEditSave.textContent = "저장 중…";
+    myFetch(base + "/rest/v1/" + item.table + "?id=eq." + encodeURIComponent(item.id), {
+      method: "PATCH",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify(payload)
+    }).then(function () {
+      state.busyItem = false; els.myEditSave.disabled = false; els.myEditSave.textContent = "수정 저장";
+      closeMyEdit();
+      if (flagChk && flagChk.flagged && g && typeof g.flagContentItem === "function") {
+        g.flagContentItem({
+          table: item.table, id: item.id, accessToken: state.token,
+          email: state.email || "", name: state.meta.name || "",
+          title: title || "댓글", body: body, source: "mypage.html · 글 수정",
+          flags: flagChk.flags, summary: flagChk.summary, reason: flagChk.reason
+        }).then(function (res) {
+          toast(res && res.ok ? "AI·허위성 정보 의심으로 숨김·징계위원회에 자동 등록되었습니다." : "자동 숨김 처리에 실패했습니다.");
+          loadMyContent();
+        });
+      } else {
+        toast("수정되었습니다.");
+        loadMyContent();
+      }
+    }).catch(function (err) {
+      state.busyItem = false; els.myEditSave.disabled = false; els.myEditSave.textContent = "수정 저장";
+      els.myEditError.textContent = "수정에 실패했습니다: " + (err && err.message ? err.message : "알 수 없는 오류");
+      els.myEditError.hidden = false;
+    });
+  }
+
+  function deleteMyItem(item) {
+    if (state.preview || state.busyItem) return;
+    var label = TABLE_LABELS[item.table] || "글";
+    if (!window.confirm("‘" + (item.title || label) + "’ " + label + "을 삭제하시겠습니까?\n삭제 후 회원 무료 복구 1회가 가능하며, 이후에는 관리자만 복구할 수 있습니다.")) return;
+    state.busyItem = true;
+    renderMyContent();
+    myFetch(base + "/rest/v1/rpc/soft_delete_item", {
+      method: "POST",
+      body: JSON.stringify({ p_table: item.table, p_id: item.id })
+    }).then(function (res) {
+      state.busyItem = false;
+      toast((res && res.message) ? res.message : "삭제되었습니다.");
+      loadMyContent();
+    }).catch(function (err) {
+      state.busyItem = false;
+      renderMyContent();
+      toast("삭제에 실패했습니다: " + (err && err.message ? err.message : "알 수 없는 오류"));
+    });
+  }
+
+  function restoreMyItem(item) {
+    if (state.preview || state.busyItem) return;
+    state.busyItem = true;
+    renderMyContent();
+    myFetch(base + "/rest/v1/rpc/restore_deleted_item", {
+      method: "POST",
+      body: JSON.stringify({ p_table: item.table, p_id: item.id })
+    }).then(function (res) {
+      state.busyItem = false;
+      toast((res && res.message) ? res.message : "복구되었습니다.");
+      loadMyContent();
+    }).catch(function (err) {
+      state.busyItem = false;
+      renderMyContent();
+      toast("복구에 실패했습니다: " + (err && err.message ? err.message : "알 수 없는 오류"));
     });
   }
 
@@ -1583,6 +1973,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
         renderAccount();
         fillProfileForm();
         loadPointsData();
+        loadMyContent();
         return;
       }
 
@@ -1597,6 +1988,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
           fillProfileForm();
           loadEmailQuota();
           loadPointsData();
+          loadMyContent();
           return;
         }
         rejectMemberAndGoLogin();
@@ -2167,6 +2559,14 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   });
 
   /* ---------- 로그아웃 ---------- */
+  if (els.myContentReload) els.myContentReload.addEventListener("click", function () { loadMyContent(); });
+  if (els.myEditForm) els.myEditForm.addEventListener("submit", submitMyEdit);
+  if (els.myEditClose) els.myEditClose.addEventListener("click", closeMyEdit);
+  if (els.myEditCancel) els.myEditCancel.addEventListener("click", closeMyEdit);
+  if (els.myEditModal) els.myEditModal.addEventListener("click", function (e) { if (e.target === els.myEditModal) closeMyEdit(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Escape" || e.key === "Esc") && els.myEditModal && !els.myEditModal.hidden) closeMyEdit();
+  });
   els.logoutBtn.addEventListener("click", function () {
     var token = state.token;
     var done = function () {

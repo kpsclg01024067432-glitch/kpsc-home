@@ -1073,6 +1073,277 @@ grant execute on function public.report_false_submission(text, text, jsonb, text
 --       · 비로그인 폼에서도 호출하므로 verify_jwt=false 로 배포(입력 길이 제한 + IP/이메일 rate limit 보호)
 
 -- ----------------------------------------------------------------------------
+-- 14) 게시글·댓글 수정 무제한 · 소프트 삭제/1회 무료 복구 · AI·허위성 정보 숨김·징계위원회
+--     · 적용 완료(2027-01-01) — 운영 DB와 동일한 정의를 재현용으로 기록합니다.
+--     · 대상: public.grade_boards(게시판 글) · public.voc(고객의 소리) · public.voc_comments(댓글)
+--     · 회원은 작성한 글·댓글을 횟수 제한 없이 수정(PATCH)할 수 있고, 삭제는 소프트 삭제 RPC
+--       (soft_delete_item)로 delete_count 를 올리며, 글마다 무료 복구 1회(restore_deleted_item)가 가능합니다.
+--       두 번째 삭제부터(delete_count > 1) 또는 이미 무료 복구를 쓴 경우(restore_count >= 1)에는
+--       관리자만 복구할 수 있고, 해당 글은 admin.html 징계위원회 화면에만 보입니다.
+--     · AI·허위성 정보 의심 패턴(kpsc-guard.js checkFlaggedContent)으로 감지된 글·댓글은 회원이 삭제·수정할 수 없고,
+--       is_flagged_hidden = true 로 숨김 처리 + flagged_content_logs(관리자 전용) 기록 +
+--       disciplinary_cases(징계위원회, status '징계중', 14일 정지) 자동 등록 + 자동 메일(notify-false-report action 'register').
+--       대표 관리자가 징계위원회에서 해제(release_disciplinary_case)하면 해제 메일(action 'release')이 발송됩니다.
+--     · AI 감지는 문구·패턴 기반 휴리스틱이며 100% AI 판별기는 아닙니다.
+-- ----------------------------------------------------------------------------
+
+-- 14-1) 추가 컬럼 (운영 DB 적용 완료 · 재실행 안전)
+alter table public.voc add column if not exists author_email text not null default '',
+  add column if not exists deleted_at timestamptz, add column if not exists deleted_by text,
+  add column if not exists delete_count integer not null default 0,
+  add column if not exists restore_count integer not null default 0,
+  add column if not exists is_flagged_hidden boolean not null default false,
+  add column if not exists flagged_reason text, add column if not exists flagged_at timestamptz;
+alter table public.voc_comments add column if not exists author_email text not null default '',
+  add column if not exists deleted_at timestamptz, add column if not exists deleted_by text,
+  add column if not exists delete_count integer not null default 0,
+  add column if not exists restore_count integer not null default 0,
+  add column if not exists is_flagged_hidden boolean not null default false,
+  add column if not exists flagged_reason text, add column if not exists flagged_at timestamptz;
+alter table public.grade_boards add column if not exists deleted_at timestamptz,
+  add column if not exists deleted_by text,
+  add column if not exists delete_count integer not null default 0,
+  add column if not exists restore_count integer not null default 0,
+  add column if not exists is_flagged_hidden boolean not null default false,
+  add column if not exists flagged_reason text, add column if not exists flagged_at timestamptz;
+
+-- 14-2) 허위·AI 의심 콘텐츠 기록 (관리자 전용 SELECT RLS)
+create table if not exists public.flagged_content_logs (
+  id bigint generated always as identity primary key,
+  source_table text not null, item_id bigint,
+  author_name text not null default '', author_email text not null default '',
+  title text not null default '', body text not null default '',
+  reason text not null default '', flags jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now()
+);
+alter table public.flagged_content_logs enable row level security;
+drop policy if exists "flagged_content_admin_read" on public.flagged_content_logs;
+create policy "flagged_content_admin_read" on public.flagged_content_logs
+  for select to authenticated
+  using (lower(coalesce(auth.jwt()->>'email','')) = 'kpsclg01024067432@gmail.com');
+grant select on public.flagged_content_logs to authenticated;
+
+-- 14-3) 징계위원회 (disciplinary_cases) — 관리자 전체 / 회원은 본인 내역만 SELECT
+create table if not exists public.disciplinary_cases (
+  id bigint generated always as identity primary key,
+  member_email text not null, member_name text not null default '',
+  source_table text not null default '', item_id bigint,
+  reason text not null default '', flags jsonb not null default '[]'::jsonb,
+  status text not null default '징계중' check (status in ('징계중','해제됨')),
+  suspended_until timestamptz, resolved_at timestamptz, resolved_by text,
+  resolve_note text not null default '', created_at timestamptz not null default now()
+);
+alter table public.disciplinary_cases enable row level security;
+drop policy if exists "disciplinary_admin_all" on public.disciplinary_cases;
+create policy "disciplinary_admin_all" on public.disciplinary_cases
+  for all to authenticated
+  using (lower(coalesce(auth.jwt()->>'email','')) = 'kpsclg01024067432@gmail.com')
+  with check (lower(coalesce(auth.jwt()->>'email','')) = 'kpsclg01024067432@gmail.com');
+drop policy if exists "disciplinary_own_read" on public.disciplinary_cases;
+create policy "disciplinary_own_read" on public.disciplinary_cases
+  for select to authenticated
+  using (lower(member_email) = lower(coalesce(auth.jwt()->>'email','')));
+grant select, insert, update on public.disciplinary_cases to authenticated;
+
+-- 14-4) 자동 등록 RPC — 징계위원회 + 허위 기록 + 14일 정지 (대표 관리자 제외)
+create or replace function public.record_flagged_content(
+  p_source_table text, p_item_id bigint default null, p_author_name text default '', p_author_email text default '',
+  p_title text default '', p_body text default '', p_reason text default '', p_flags jsonb default '[]'::jsonb
+) returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_em text := lower(trim(coalesce(p_author_email,'')));
+  v_u timestamptz := now() + interval '14 days';
+  v_lid bigint; v_cid bigint;
+begin
+  if v_em = 'kpsclg01024067432@gmail.com' then return jsonb_build_object('ok',true,'skipped',true); end if;
+  insert into public.flagged_content_logs(source_table,item_id,author_name,author_email,title,body,reason,flags)
+  values (coalesce(p_source_table,''), p_item_id, coalesce(p_author_name,''), v_em, coalesce(p_title,''), coalesce(p_body,''), coalesce(p_reason,''), coalesce(p_flags,'[]'::jsonb))
+  returning id into v_lid;
+  insert into public.disciplinary_cases(member_email,member_name,source_table,item_id,reason,flags,status,suspended_until)
+  values (v_em, coalesce(p_author_name,''), coalesce(p_source_table,''), p_item_id, coalesce(p_reason,''), coalesce(p_flags,'[]'::jsonb), '징계중', v_u)
+  returning id into v_cid;
+  if v_em <> '' then
+    update public.member_requests set suspended_until = v_u, suspension_reason = coalesce(nullif(p_reason,''),'AI·허위성 정보 감지') where lower(email) = v_em;
+  end if;
+  return jsonb_build_object('ok',true,'log_id',v_lid,'case_id',v_cid,'suspended_until',v_u);
+end; $$;
+-- 회원이 임의의 이메일로 직접 호출해 타인을 정지시킬 수 없도록 직접 실행 권한을 막고,
+-- 아래 flag_content_item(본인·최근 30분 이내 글 검증)만 내부에서 호출합니다.
+revoke execute on function public.record_flagged_content(text,bigint,text,text,text,text,text,jsonb) from public, anon, authenticated;
+
+-- 14-5) 해제 RPC — 대표 관리자 전용 (42501) · 다른 징계중 내역이 없으면 정지 해제
+create or replace function public.release_disciplinary_case(p_case_id bigint, p_note text default '')
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_adm text := lower(coalesce(auth.jwt()->>'email',''));
+  v_row public.disciplinary_cases%rowtype;
+  v_rem int;
+begin
+  if v_adm <> 'kpsclg01024067432@gmail.com' then raise exception '대표 관리자만 해제할 수 있습니다.' using errcode = '42501'; end if;
+  select * into v_row from public.disciplinary_cases where id = p_case_id;
+  if not found then raise exception '징계 내역을 찾을 수 없습니다.'; end if;
+  update public.disciplinary_cases set status = '해제됨', resolved_at = now(), resolved_by = v_adm, resolve_note = coalesce(p_note,'') where id = p_case_id;
+  select count(*) into v_rem from public.disciplinary_cases where lower(member_email) = lower(v_row.member_email) and status = '징계중';
+  if v_rem = 0 and v_row.member_email <> '' then
+    update public.member_requests set suspended_until = null, suspension_reason = null where lower(email) = lower(v_row.member_email);
+  end if;
+  return jsonb_build_object('ok',true,'case_id',p_case_id,'email',v_row.member_email,'name',v_row.member_name,'reason',v_row.reason,'note',coalesce(p_note,''));
+end; $$;
+grant execute on function public.release_disciplinary_case(bigint,text) to authenticated;
+
+-- 14-6) 회원 직접 UPDATE 보호 트리거 — 삭제·복구·숨김·공개 상태 등은 RPC/관리자만 변경 가능
+create or replace function public.guard_member_item_update() returns trigger language plpgsql as $$
+declare
+  v_email text := lower(coalesce(auth.jwt()->>'email',''));
+  v_old jsonb := to_jsonb(OLD); v_new jsonb := to_jsonb(NEW);
+  v_keys text[] := array['deleted_at','deleted_by','delete_count','restore_count','is_flagged_hidden','flagged_reason','flagged_at','author_email','published'];
+  v_k text;
+begin
+  if v_email = 'kpsclg01024067432@gmail.com' then return NEW; end if;
+  if current_user <> 'authenticated' then return NEW; end if; /* security definer RPC 내부는 통과 */
+  if coalesce(OLD.is_flagged_hidden,false) then
+    raise exception 'AI·허위성 정보로 감지된 내용은 회원이 수정하거나 삭제할 수 없습니다.' using errcode = 'P0001';
+  end if;
+  if tg_table_name = 'voc' then v_keys := v_keys || array['status','reply','replied_at'];
+  elsif tg_table_name = 'grade_boards' then v_keys := v_keys || array['min_grade','author_grade'];
+  elsif tg_table_name = 'voc_comments' then v_keys := v_keys || array['voc_id']; end if;
+  foreach v_k in array v_keys loop
+    if v_new->>v_k is distinct from v_old->>v_k then
+      raise exception '이 항목은 화면의 전용 기능으로만 변경할 수 있습니다. (%)', v_k using errcode = 'P0001';
+    end if;
+  end loop;
+  return NEW;
+end; $$;
+drop trigger if exists voc_guard_member_update on public.voc;
+create trigger voc_guard_member_update before update on public.voc for each row execute function public.guard_member_item_update();
+drop trigger if exists voc_comments_guard_member_update on public.voc_comments;
+create trigger voc_comments_guard_member_update before update on public.voc_comments for each row execute function public.guard_member_item_update();
+drop trigger if exists grade_boards_guard_member_update on public.grade_boards;
+create trigger grade_boards_guard_member_update before update on public.grade_boards for each row execute function public.guard_member_item_update();
+
+-- 14-7) 공개 읽기·본인 읽기·본인 수정 RLS — 삭제·숨김 글은 공개 목록에서 제외, 본인은 삭제 글만 복구용으로 조회
+drop policy if exists "voc_public_read" on public.voc; drop policy if exists "voc_public_read_published" on public.voc;
+create policy "voc_public_read" on public.voc for select to anon, authenticated
+  using (published = true and deleted_at is null and coalesce(is_flagged_hidden,false) = false);
+drop policy if exists "voc_own_read" on public.voc;
+create policy "voc_own_read" on public.voc for select to authenticated
+  using (lower(coalesce(author_email,'')) = lower(coalesce(auth.jwt()->>'email','')) and coalesce(is_flagged_hidden,false) = false);
+drop policy if exists "voc_own_update" on public.voc;
+create policy "voc_own_update" on public.voc for update to authenticated
+  using (lower(coalesce(author_email,'')) = lower(coalesce(auth.jwt()->>'email','')) and coalesce(is_flagged_hidden,false) = false and deleted_at is null)
+  with check (lower(coalesce(author_email,'')) = lower(coalesce(auth.jwt()->>'email','')) and published = true);
+drop policy if exists "voc_comments_public_read" on public.voc_comments; drop policy if exists "voc_comments_public_read_published" on public.voc_comments;
+create policy "voc_comments_public_read" on public.voc_comments for select to anon, authenticated
+  using (published = true and deleted_at is null and coalesce(is_flagged_hidden,false) = false);
+drop policy if exists "voc_comments_own_read" on public.voc_comments;
+create policy "voc_comments_own_read" on public.voc_comments for select to authenticated
+  using (lower(coalesce(author_email,'')) = lower(coalesce(auth.jwt()->>'email','')) and coalesce(is_flagged_hidden,false) = false);
+drop policy if exists "voc_comments_own_update" on public.voc_comments;
+create policy "voc_comments_own_update" on public.voc_comments for update to authenticated
+  using (lower(coalesce(author_email,'')) = lower(coalesce(auth.jwt()->>'email','')) and coalesce(is_flagged_hidden,false) = false and deleted_at is null)
+  with check (lower(coalesce(author_email,'')) = lower(coalesce(auth.jwt()->>'email','')) and published = true);
+drop policy if exists "grade_boards_read" on public.grade_boards;
+create policy "grade_boards_read" on public.grade_boards for select to public
+  using (published = true and deleted_at is null and coalesce(is_flagged_hidden,false) = false and public.grade_rank(min_grade) <= public.grade_rank(public.current_member_grade()));
+drop policy if exists "grade_boards_own_read" on public.grade_boards;
+create policy "grade_boards_own_read" on public.grade_boards for select to authenticated
+  using (lower(coalesce(author_email,'')) = lower(coalesce(auth.jwt()->>'email','')) and coalesce(is_flagged_hidden,false) = false);
+drop policy if exists "grade_boards_own_update" on public.grade_boards;
+create policy "grade_boards_own_update" on public.grade_boards for update to authenticated
+  using (lower(coalesce(author_email,'')) = lower(coalesce(auth.jwt()->>'email','')) and coalesce(is_flagged_hidden,false) = false and deleted_at is null)
+  with check (lower(coalesce(author_email,'')) = lower(coalesce(auth.jwt()->>'email','')) and published = true and public.grade_rank(min_grade) <= public.grade_rank(public.current_member_grade()));
+
+-- 14-8) 소프트 삭제 RPC — deleted_at/deleted_by/delete_count+1, 무료 복구 가능 여부 반환
+create or replace function public.soft_delete_item(p_table text, p_id bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_email text := lower(coalesce(auth.jwt()->>'email',''));
+  v_row record; v_cnt int; v_rest int; v_can boolean;
+begin
+  if v_email = '' then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if p_table not in ('voc','voc_comments','grade_boards') then raise exception '지원하지 않는 게시판입니다.' using errcode = 'P0001'; end if;
+  execute format('select id, author_email, is_flagged_hidden, deleted_at, delete_count, restore_count from public.%I where id = $1 for update', p_table) into v_row using p_id;
+  if not found then raise exception '항목을 찾을 수 없습니다.' using errcode = 'P0001'; end if;
+  if lower(coalesce(v_row.author_email,'')) <> v_email then raise exception '본인이 작성한 내용만 삭제할 수 있습니다.' using errcode = '42501'; end if;
+  if coalesce(v_row.is_flagged_hidden,false) then raise exception 'AI·허위성 정보로 감지된 내용은 회원이 삭제할 수 없습니다. 관리자에게 문의해 주세요.' using errcode = 'P0001'; end if;
+  if v_row.deleted_at is not null then return jsonb_build_object('ok',true,'already_deleted',true,'delete_count',coalesce(v_row.delete_count,0),'restore_count',coalesce(v_row.restore_count,0),'can_self_restore',false); end if;
+  v_cnt := coalesce(v_row.delete_count,0) + 1; v_rest := coalesce(v_row.restore_count,0);
+  v_can := (v_cnt <= 1 and v_rest = 0);
+  execute format('update public.%I set deleted_at = now(), deleted_by = $1, delete_count = $2 where id = $3', p_table) using v_email, v_cnt, p_id;
+  return jsonb_build_object('ok',true,'delete_count',v_cnt,'restore_count',v_rest,'can_self_restore',v_can,'message', case when v_can then '삭제되었습니다. 회원 무료 복구 1회가 가능합니다.' else '삭제되었습니다. 복구는 관리자만 가능합니다.' end);
+end; $$;
+grant execute on function public.soft_delete_item(text,bigint) to authenticated;
+
+-- 14-9) 복구 RPC — 회원은 글마다 1회(delete_count<=1 · restore_count=0 · 본인 삭제), 관리자는 항상 가능
+create or replace function public.restore_deleted_item(p_table text, p_id bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_email text := lower(coalesce(auth.jwt()->>'email',''));
+  v_admin boolean := (v_email = 'kpsclg01024067432@gmail.com');
+  v_row record; v_rest int;
+begin
+  if v_email = '' then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if p_table not in ('voc','voc_comments','grade_boards') then raise exception '지원하지 않는 게시판입니다.' using errcode = 'P0001'; end if;
+  execute format('select id, author_email, deleted_at, deleted_by, delete_count, restore_count, is_flagged_hidden from public.%I where id = $1 for update', p_table) into v_row using p_id;
+  if not found then raise exception '항목을 찾을 수 없습니다.' using errcode = 'P0001'; end if;
+  if v_row.deleted_at is null then return jsonb_build_object('ok',true,'already_active',true,'restored_by','none'); end if;
+  if not v_admin then
+    if lower(coalesce(v_row.author_email,'')) <> v_email then raise exception '본인이 작성한 내용만 복구할 수 있습니다.' using errcode = '42501'; end if;
+    if coalesce(v_row.is_flagged_hidden,false) then raise exception 'AI·허위성 정보로 감지된 내용은 회원이 복구할 수 없습니다.' using errcode = 'P0001'; end if;
+    if coalesce(v_row.delete_count,0) > 1 or coalesce(v_row.restore_count,0) >= 1 or (coalesce(v_row.deleted_by,'') <> '' and lower(v_row.deleted_by) <> v_email) then
+      raise exception '무료 복구(1회)를 초과했습니다. 관리자만 복구할 수 있습니다.' using errcode = 'P0001';
+    end if;
+    v_rest := coalesce(v_row.restore_count,0) + 1;
+    execute format('update public.%I set deleted_at = null, deleted_by = null, restore_count = $1 where id = $2', p_table) using v_rest, p_id;
+    return jsonb_build_object('ok',true,'restored_by','self','restore_count',v_rest,'message','무료 복구 1회가 사용되었습니다.');
+  end if;
+  execute format('update public.%I set deleted_at = null, deleted_by = null where id = $1', p_table) using p_id;
+  return jsonb_build_object('ok',true,'restored_by','admin','restore_count',coalesce(v_row.restore_count,0),'message','관리자가 복구했습니다.');
+end; $$;
+grant execute on function public.restore_deleted_item(text,bigint) to authenticated;
+
+-- 14-10) AI·허위성 정보 자동 감지 RPC — 숨김(is_flagged_hidden=true) + record_flagged_content 호출
+--        (본인 글 · 익명 글은 작성 30분 이내만 허용 · 대표 관리자는 통과)
+create or replace function public.flag_content_item(p_table text, p_item_id bigint, p_reason text default '', p_flags jsonb default '[]'::jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_email text := lower(coalesce(auth.jwt()->>'email',''));
+  v_admin boolean := (v_email = 'kpsclg01024067432@gmail.com');
+  v_row record; v_reason text := coalesce(nullif(btrim(coalesce(p_reason,'')),''),'AI·허위성 정보 의심');
+  v_res jsonb; v_name text; v_author_email text; v_title text; v_body text;
+begin
+  if p_table not in ('voc','voc_comments','grade_boards') then raise exception '지원하지 않는 게시판입니다.' using errcode = 'P0001'; end if;
+  if p_table = 'voc' then
+    select id, title, body, author, author_email, is_flagged_hidden, created_at into v_row from public.voc where id = p_item_id for update;
+  elsif p_table = 'voc_comments' then
+    select id, '댓글'::text as title, body, author, author_email, is_flagged_hidden, created_at into v_row from public.voc_comments where id = p_item_id for update;
+  else
+    select id, title, body, author_name as author, author_email, is_flagged_hidden, created_at into v_row from public.grade_boards where id = p_item_id for update;
+  end if;
+  if not found then raise exception '항목을 찾을 수 없습니다.' using errcode = 'P0001'; end if;
+  v_name := coalesce(v_row.author,''); v_title := coalesce(v_row.title,''); v_body := coalesce(v_row.body,'');
+  v_author_email := lower(coalesce(v_row.author_email,''));
+  if not v_admin then
+    if v_author_email <> '' then
+      if v_author_email <> v_email then raise exception '본인이 작성한 내용만 자동 감지할 수 있습니다.' using errcode = '42501'; end if;
+    elsif v_row.created_at < now() - interval '30 minutes' then
+      raise exception '작성 직후 30분 이내의 내용만 자동 감지할 수 있습니다.' using errcode = 'P0001';
+    end if;
+  end if;
+  if coalesce(v_row.is_flagged_hidden,false) then return jsonb_build_object('ok',true,'already_flagged',true,'table',p_table,'item_id',p_item_id); end if;
+  execute format('update public.%I set is_flagged_hidden = true, flagged_reason = $1, flagged_at = now() where id = $2', p_table) using v_reason, p_item_id;
+  v_res := public.record_flagged_content(p_table, p_item_id, v_name, v_author_email, v_title, v_body, v_reason, coalesce(p_flags,'[]'::jsonb));
+  return coalesce(v_res,'{}'::jsonb) || jsonb_build_object('table',p_table,'item_id',p_item_id,'flagged',true,'reason',v_reason);
+end; $$;
+grant execute on function public.flag_content_item(text,bigint,text,jsonb) to anon, authenticated;
+
+-- 14-11) 자동 메일 Edge Function: supabase/functions/notify-false-report/index.ts
+--        · action='register' (기본): 허위·AI 의심 콘텐츠 숨김·징계위원회 자동 등록 안내 메일 (회원 + 관리자)
+--        · action='release': 징계위원회 해제 확인 메일 (회원 + 관리자)
+--        · NAVER_SMTP_PASS 시크릿이 없으면 503 { ok:false, error:"SMTP secret not configured" } 반환 (실패해도 화면 동작은 계속)
+--        · 비로그인 폼 호출을 위해 verify_jwt=false 배포 · 입력 길이 제한 + IP/이메일 rate limit 보호
+
+-- ----------------------------------------------------------------------------
 -- 연결 확인용 (참고)
 --   select * from public.notices order by date desc;
 --   select * from public.inquiries order by created_at desc;

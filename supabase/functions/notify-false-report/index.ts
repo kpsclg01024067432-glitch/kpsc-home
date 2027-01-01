@@ -7,18 +7,23 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
  * 비차단으로 호출합니다. (회원가입 · 1:1 문의 · 고객의 소리 · 게시판 · 마이페이지)
  *
  *   POST /functions/v1/notify-false-report
- *   { email, source, flags: string[], summary, until }
+ *   { action: "register" | "release", email, name, source, flags: string[], summary, reason, note, until, caseId }
+ *
+ * · action="register" (기본값): 허위·AI 의심 콘텐츠 자동 감지 → 숨김 + 징계위원회 자동 등록 안내 메일
+ *     (관리자 + 회원 본인).
+ * · action="release": 대표 관리자가 징계위원회에서 해제한 사실을 알리는 해제 확인 메일
+ *     (회원 본인 + 관리자).
  *
  * · 비로그인 폼(회원가입/문의/게시판)에서도 호출할 수 있도록 JWT 로그인 검증 없이
  *   동작합니다. 대신 입력값 길이를 엄격히 제한하고, 같은 IP/이메일의 남용을
  *   메모리 기반 rate limit 으로 막습니다. (Edge Function 은 verify_jwt=false 로 배포)
  * · 대표 관리자 계정(kpsclg01024067432@gmail.com)은 발송하지 않습니다.
  * · 메일 1 → 관리자(ADMIN_NOTIFY_EMAIL || helplus_kr@naver.com)
- *     제목: [KPSC] 허위 작성 자동 감지 · 14일 정지 알림
- *     내용: 감지 위치 · 이메일 · 사유 · 입력 요약 · 정지 해제 일시(KST) · admin.html 링크
+ *     제목(action=register): [KPSC] 허위·AI 의심 콘텐츠 감지 · 징계위원회 등록 알림
+ *     제목(action=release): [KPSC] 징계위원회 해제 처리 알림
  * · 메일 2 → 회원 본인 (유효한 이메일 형식일 때만)
- *     제목: [KPSC] 허위 정보 작성 감지에 따른 2주(14일) 이용 정지 안내
- *     내용: 감지 사유 · 정지 해제 일시(KST) · 소명/문의처(helplus_kr@naver.com)
+ *     제목(action=register): [KPSC] 허위·AI 의심 정보 감지에 따른 징계위원회 등록 안내
+ *     제목(action=release): [KPSC] 징계위원회 징계 해제 안내
  * · 순수 Deno TLS SMTP(smtp.naver.com:465, AUTH LOGIN) 로 발송합니다.
  * · 필요한 시크릿(Edge Function Secrets):
  *     NAVER_SMTP_PASS  (필수) 네이버 메일 애플리케이션 비밀번호
@@ -339,6 +344,14 @@ type ReportData = {
   until: Date;
   detectedAt: Date;
 };
+type ReleaseData = {
+  email: string;
+  name: string;
+  reason: string;
+  note: string;
+  caseId: number | string | null;
+  releasedAt: Date;
+};
 
 function buildAdminMail(data: ReportData): MailContent {
   const { email, source, flags, summary, until, detectedAt } = data;
@@ -347,12 +360,12 @@ function buildAdminMail(data: ReportData): MailContent {
   const reasonText = flags.length ? flags.join(" / ") : "허위 정보 작성 패턴 감지";
   const sourceText = source || "(감지 위치 미입력)";
   const emailText = email || "(이메일 미입력 · 비로그인 작성)";
-  const subject = `[KPSC] 허위 작성 자동 감지 · 14일 정지 알림`;
+  const subject = `[KPSC] 허위·AI 의심 콘텐츠 감지 · 징계위원회 등록 알림`;
 
   const textLines: string[] = [
-    "[KPSC] 허위 작성 자동 감지 · 14일 정지 알림",
+    "[KPSC] 허위·AI 의심 콘텐츠 감지 · 징계위원회 등록 알림",
     "",
-    "허위 정보 작성 패턴이 자동 감지되어 해당 계정을 2주(14일)간 일시 정지 처리했습니다.",
+    "허위·AI 의심 정보 패턴이 자동 감지되어 해당 콘텐츠를 숨김 처리하고 징계위원회에 자동 등록했습니다.",
     "",
     `· 감지 위치: ${sourceText}`,
     `· 이메일: ${emailText}`,
@@ -409,13 +422,13 @@ function buildMemberMail(data: ReportData): MailContent {
   const detectedKst = kstDisplay(detectedAt);
   const untilKst = kstDisplay(until);
   const reasonText = flags.length ? flags.join(" / ") : "허위 정보 작성 패턴 감지";
-  const subject = `[KPSC] 허위 정보 작성 감지에 따른 2주(14일) 이용 정지 안내`;
+  const subject = `[KPSC] 허위·AI 의심 정보 감지에 따른 징계위원회 등록 안내`;
 
   const textLines: string[] = [
-    "[KPSC] 허위 정보 작성 감지에 따른 2주(14일) 이용 정지 안내",
+    "[KPSC] 허위·AI 의심 정보 감지에 따른 징계위원회 등록 안내",
     "",
     "안녕하세요, KPSC입니다.",
-    "회원님 계정에서 허위 정보 작성 패턴이 자동 감지되어 아래와 같이 이용이 일시 정지되었습니다.",
+    "회원님 계정에서 허위·AI 의심 정보 작성 패턴이 자동 감지되어 아래와 같이 징계위원회에 등록되었습니다.",
     "",
     `· 감지 일시: ${detectedKst}`,
     `· 감지 사유: ${reasonText}`,
@@ -452,6 +465,97 @@ function buildMemberMail(data: ReportData): MailContent {
 </table>
 </body></html>`;
 
+  return { subject, text: textLines.join("\r\n"), html };
+}
+
+/**
+ * action="release": 징계 해제 확인 메일 (회원 + 관리자)
+ */
+function buildReleaseAdminMail(data: ReleaseData): MailContent {
+  const { email, name, reason, note, caseId, releasedAt } = data;
+  const releasedKst = kstDisplay(releasedAt);
+  const subject = `[KPSC] 징계위원회 해제 처리 알림`;
+  const textLines: string[] = [
+    "[KPSC] 징계위원회 해제 처리 알림",
+    "",
+    "대표 관리자가 징계위원회의 징계를 해제했습니다.",
+    "",
+    `· 회원: ${name || "(이름 없음)"} (${email || "이메일 없음"})`,
+    `· 징계 번호: ${caseId ?? "(없음)"}`,
+    `· 해제 사유(원 징계 사유): ${reason || "(사유 없음)"}`,
+    `· 해제 메모: ${note || "(메모 없음)"}`,
+    `· 해제 일시: ${releasedKst}`,
+    "",
+    `관리자 페이지에서 확인: ${ADMIN_PAGE_URL}`,
+    "",
+    "※ 이 메일은 helplus.kr 징계위원회 자동 알림 시스템이 발송했습니다.",
+  ];
+  const esc = escapeHtml;
+  const html = `<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:24px 12px;background:#f4f6fa;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',Arial,sans-serif;color:#1f2937;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
+  <tr><td style="padding:22px 26px;background:#0f2b5b;color:#ffffff;">
+    <div style="font-size:12px;letter-spacing:1.6px;opacity:.85;">KPSC · helplus.kr</div>
+    <div style="font-size:21px;font-weight:700;margin-top:6px;">징계위원회 해제 처리 알림</div>
+  </td></tr>
+  <tr><td style="padding:22px 26px;">
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">대표 관리자가 아래 징계를 <strong>해제</strong> 처리했습니다.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">회원</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(name || "(이름 없음)")} (${esc(email || "이메일 없음")})</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">징계 번호</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(String(caseId ?? "(없음)"))}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">원 징계 사유</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(reason || "(사유 없음)")}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">해제 메모</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(note || "(메모 없음)")}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">해제 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;color:#0a6b5c;">${esc(releasedKst)}</td></tr>
+    </table>
+    <div style="text-align:center;"><a href="${ADMIN_PAGE_URL}" style="display:inline-block;padding:12px 22px;background:#0f2b5b;color:#ffffff;text-decoration:none;border-radius:10px;font-size:14px;font-weight:700;">관리자 페이지에서 확인하기</a></div>
+  </td></tr>
+  <tr><td style="padding:14px 26px;background:#f9fafb;font-size:12px;color:#6b7280;line-height:1.6;">이 메일은 helplus.kr 징계위원회 자동 알림 시스템이 발송했습니다.</td></tr>
+</table>
+</body></html>`;
+  return { subject, text: textLines.join("\r\n"), html };
+}
+
+function buildReleaseMemberMail(data: ReleaseData): MailContent {
+  const { reason, note, releasedAt } = data;
+  const releasedKst = kstDisplay(releasedAt);
+  const subject = `[KPSC] 징계위원회 징계 해제 안내`;
+  const textLines: string[] = [
+    "[KPSC] 징계위원회 징계 해제 안내",
+    "",
+    "안녕하세요, KPSC입니다.",
+    "회원님의 징계위원회 징계가 아래와 같이 해제되었음을 안내드립니다.",
+    "",
+    `· 원 징계 사유: ${reason || "(사유 없음)"}`,
+    `· 해제 메모: ${note || "(메모 없음)"}`,
+    `· 해제 일시: ${releasedKst}`,
+    "",
+    "다른 진행 중인 징계가 없다면 계정 이용 정지도 함께 해제되었습니다.",
+    `· 문의처: ${CONTACT_EMAIL}`,
+    "",
+    "※ 이 메일은 helplus.kr 징계위원회 자동 알림 시스템이 발송했습니다.",
+  ];
+  const esc = escapeHtml;
+  const html = `<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:24px 12px;background:#f4f6fa;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',Arial,sans-serif;color:#1f2937;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
+  <tr><td style="padding:22px 26px;background:#0f2b5b;color:#ffffff;">
+    <div style="font-size:12px;letter-spacing:1.6px;opacity:.85;">KPSC · helplus.kr</div>
+    <div style="font-size:21px;font-weight:700;margin-top:6px;">징계 해제 안내</div>
+  </td></tr>
+  <tr><td style="padding:22px 26px;">
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.75;">안녕하세요, KPSC입니다.<br>회원님의 <strong>징계위원회 징계가 해제</strong>되었음을 안내드립니다.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-bottom:18px;">
+      <tr><td style="padding:12px 14px;font-size:13px;color:#475569;width:130px;">원 징계 사유</td><td style="padding:12px 14px;font-size:13px;font-weight:700;word-break:break-word;">${esc(reason || "(사유 없음)")}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">해제 메모</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;word-break:break-word;">${esc(note || "(메모 없음)")}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">해제 일시</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:14px;font-weight:700;color:#0a6b5c;">${esc(releasedKst)}</td></tr>
+    </table>
+    <p style="margin:0;font-size:13px;line-height:1.7;color:#374151;">다른 진행 중인 징계가 없다면 계정 이용 정지도 함께 해제되었습니다. 문의는 <a href="mailto:${CONTACT_EMAIL}" style="color:#0f766e;">${CONTACT_EMAIL}</a> 로 보내 주세요.</p>
+  </td></tr>
+  <tr><td style="padding:14px 26px;background:#f9fafb;font-size:12px;color:#6b7280;line-height:1.6;">이 메일은 helplus.kr 징계위원회 자동 알림 시스템이 자동 발송했습니다.</td></tr>
+</table>
+</body></html>`;
   return { subject, text: textLines.join("\r\n"), html };
 }
 
@@ -560,6 +664,14 @@ Deno.serve(async (req: Request) => {
     return json({ ok: true, sent: false, skipped: true, reason: "admin_account" });
   }
 
+  const rawAction = cleanText(body.action, 20).toLowerCase();
+  const action = rawAction === "release" ? "release" : "register";
+  const personName = cleanText(body.name, 60);
+  const noteText = cleanText(body.note, 500);
+  const reasonText = cleanText(body.reason, 300);
+  const rawCaseId = body.caseId;
+  const caseId = (typeof rawCaseId === "number" || typeof rawCaseId === "string") ? rawCaseId : null;
+
   const source = cleanText(body.source, MAX_SOURCE_LEN);
   const flagsRaw = Array.isArray(body.flags) ? body.flags : [];
   const flags: string[] = [];
@@ -596,6 +708,43 @@ Deno.serve(async (req: Request) => {
     return json({ ok: false, error: "SMTP secret not configured" }, 503);
   }
   const adminNotifyEmail = (Deno.env.get("ADMIN_NOTIFY_EMAIL") ?? "").trim() || DEFAULT_ADMIN_NOTIFY_EMAIL;
+
+  /* 3-1) 해제(release) 메일 — 회원 + 관리자 */
+  if (action === "release") {
+    const rdata: ReleaseData = { email, name: personName, reason: reasonText, note: noteText, caseId, releasedAt: now };
+    const adminMail = buildReleaseAdminMail(rdata);
+    let adminSent = false;
+    let adminError = "";
+    try {
+      await sendMail({ smtpUser, smtpPass, toEmail: adminNotifyEmail, content: adminMail, date: now });
+      adminSent = true;
+    } catch (err) {
+      adminError = err instanceof Error ? err.message : String(err);
+      console.error("[notify-false-report] 해제 관리자 메일 발송 실패:", adminError);
+    }
+    let memberSent = false;
+    let memberError = "";
+    if (emailValid && email) {
+      const memberMail = buildReleaseMemberMail(rdata);
+      try {
+        await sendMail({ smtpUser, smtpPass, toEmail: email, content: memberMail, date: now });
+        memberSent = true;
+      } catch (err) {
+        memberError = err instanceof Error ? err.message : String(err);
+        console.error("[notify-false-report] 해제 회원 메일 발송 실패:", memberError);
+      }
+    }
+    if (!adminSent) {
+      return json({ ok: false, action, error: "SMTP send failed", detail: adminError.slice(0, 300), member: emailValid ? memberSent : "skipped" }, 502);
+    }
+    return json({
+      ok: true,
+      action,
+      sent: true,
+      admin: { to: adminNotifyEmail, subject: adminMail.subject },
+      member: emailValid ? { to: email, sent: memberSent, error: memberError ? memberError.slice(0, 200) : undefined } : { skipped: "no_valid_email" },
+    });
+  }
 
   const data: ReportData = {
     email,
@@ -644,6 +793,7 @@ Deno.serve(async (req: Request) => {
 
   return json({
     ok: true,
+    action,
     sent: true,
     admin: { to: adminNotifyEmail, subject: adminMail.subject },
     member: emailValid ? { to: email, sent: memberSent, error: memberError ? memberError.slice(0, 200) : undefined } : { skipped: "no_valid_email" },

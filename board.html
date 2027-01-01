@@ -451,6 +451,37 @@ h1, h2, h3, p { margin: 0; }
   font-size: 12.5px; font-weight: 700; line-height: 1.55; word-break: keep-all;
 }
 .form-error.guard-strong { border-color: #F5B8B0; background: #FDECEA; color: #B33626; font-weight: 800; }
+
+/* 삭제한 내 글 복구 · 징계위원회 탭 */
+.bd-tab-disc { border-color: #E9C46A; }
+.bd-deleted { margin: 0 0 14px; padding: 12px 14px; border: 1px dashed #D9B44A; border-radius: 12px; background: #FFFCF2; display: grid; gap: 8px; }
+.bd-deleted-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.bd-deleted-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bd-deleted-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.bd-deleted-title { flex: 1 1 180px; min-width: 0; font-weight: 700; font-size: 13.5px; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-deleted-meta { font-size: 12px; color: var(--ink-3); }
+.row-btn { height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-strong); background: #fff; color: var(--navy); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.row-btn:hover:not(:disabled) { background: var(--mist); border-color: var(--navy); }
+.row-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.row-btn.danger { color: #B33626; border-color: #F2C4BC; }
+.row-btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.bd-disc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+.bd-disc-head h2 { font-size: 18px; font-weight: 800; color: var(--navy); margin: 0; }
+.bd-disc-note { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #F3D9A4; border-radius: 10px; background: #FFF9EC; color: #7A4A0B; font-size: 12.5px; font-weight: 700; line-height: 1.55; }
+.disc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.disc-item { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: #fff; display: grid; gap: 8px; }
+.disc-item.is-active { border-color: #F2C4BC; background: #FFF9F8; }
+.disc-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.disc-name { font-size: 14.5px; font-weight: 800; color: var(--navy); }
+.disc-chip { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+.disc-chip.active { background: #FDECEA; color: #B33626; }
+.disc-chip.released { background: #E5F4F1; color: #0A6B5C; }
+.disc-chip.src { background: var(--navy-050, #EAF0F6); color: #1C3B5E; }
+.disc-meta { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; word-break: break-word; }
+.disc-flags { margin: 0; padding-left: 18px; font-size: 12.5px; color: #7F1D1D; line-height: 1.55; }
+.disc-body { font-size: 13px; color: var(--ink-2); background: var(--mist); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; max-height: 180px; overflow: auto; }
+.disc-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.release-note { font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; }
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -524,6 +555,7 @@ h1, h2, h3, p { margin: 0; }
       <button type="button" class="bd-tab" role="tab" data-tab="VVIP" aria-selected="false">VVIP <span class="bd-lock" aria-hidden="true">🔒</span></button>
       <button type="button" class="bd-tab" role="tab" data-tab="VVVIP" aria-selected="false">VVVIP <span class="bd-lock" aria-hidden="true">🔒</span></button>
       <button type="button" class="bd-tab" role="tab" data-tab="관리자" aria-selected="false">관리자 <span class="bd-lock" aria-hidden="true">🔒</span></button>
+      <button type="button" class="bd-tab bd-tab-disc" role="tab" data-tab="징계위원회" aria-selected="false" hidden>⚖️ 징계위원회</button>
     </div>
     <p class="bd-tabs-note">🔒 표시된 게시판은 내 등급보다 높아 잠겨 있습니다.</p>
   </div>
@@ -538,6 +570,14 @@ h1, h2, h3, p { margin: 0; }
       <span class="bd-count" id="listSummary"></span>
       <button type="button" class="bd-write-btn" id="writeBtn">✏️ 글쓰기</button>
       <p class="bd-write-hint" id="writeHint" hidden></p>
+    </div>
+
+    <div class="bd-deleted" id="deletedPanel" hidden>
+      <div class="bd-deleted-head">
+        <strong>🗑️ 삭제한 내 글</strong>
+        <span class="bd-deleted-meta">회원은 글마다 무료 복구 1회가 가능하며, 초과 시 관리자만 복구할 수 있습니다.</span>
+      </div>
+      <ul class="bd-deleted-list" id="deletedList"></ul>
     </div>
 
     <div class="bd-error" id="listError" role="alert" hidden>
@@ -566,6 +606,23 @@ h1, h2, h3, p { margin: 0; }
     <h2 id="lockTitle">이 게시판은 회원 이상만 열람·작성할 수 있어요</h2>
     <p id="lockDesc"></p>
     <div class="lock-actions" id="lockActions"></div>
+  </section>
+
+  <!-- 징계위원회 -->
+  <section class="bd-panel" id="disciplinaryPanel" aria-labelledby="discTitle" hidden>
+    <div class="bd-disc-head">
+      <h2 id="discTitle">⚖️ 징계위원회</h2>
+      <span class="bd-count" id="discSummary"></span>
+      <button type="button" class="row-btn" id="discReloadBtn">새로고침</button>
+    </div>
+    <p class="bd-disc-note" id="discNote">AI·허위성 정보 의심 패턴(문구·패턴 기반 자동 감지 · 100% 판별은 아님)으로 등록된 징계 내역입니다. 회원에게는 본인의 내역만 표시되며, 해제는 대표 관리자만 할 수 있습니다.</p>
+    <div class="bd-error" id="discError" role="alert" hidden><span id="discErrorText"></span></div>
+    <div class="bd-loading" id="discLoading" role="status" hidden><span class="spinner" aria-hidden="true"></span>징계 내역을 불러오고 있습니다…</div>
+    <ul class="disc-list" id="discList" aria-live="polite"></ul>
+    <div class="bd-empty" id="discEmpty" hidden>
+      <strong>징계 내역이 없습니다</strong>
+      <p id="discEmptyText">현재 등록된 징계가 없습니다.</p>
+    </div>
   </section>
 </main>
 
@@ -597,6 +654,7 @@ h1, h2, h3, p { margin: 0; }
     <div class="detail-body" id="postModalBody"></div>
     <div class="detail-attachments" id="postModalAttachments" hidden></div>
     <div class="modal-actions">
+      <button type="button" class="btn btn-outline" id="postEditBtn" hidden>수정</button>
       <button type="button" class="btn btn-danger" id="postDeleteBtn" hidden>삭제</button>
       <button type="button" class="btn btn-outline" id="postCloseBtn">닫기</button>
     </div>
@@ -670,6 +728,20 @@ h1, h2, h3, p { margin: 0; }
   </div>
 </div>
 
+<!-- ================= 징계 해제 모달 (관리자 전용) ================= -->
+<div class="modal-backdrop" id="releaseModal" hidden>
+  <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="releaseTitle">
+    <h2 class="detail-title" id="releaseTitle" style="font-size:19px">징계를 해제하시겠습니까?</h2>
+    <p class="modal-sub" id="releaseText"></p>
+    <p class="release-note">해제 사유 메모(선택) — 회원과 관리자에게 발송되는 해제 메일 본문에 함께 안내됩니다.</p>
+    <textarea id="releaseNote" maxlength="500" rows="3" style="width:100%;border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;font:inherit" placeholder="예: 소명 확인 후 해제"></textarea>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" id="releaseCancel">취소</button>
+      <button type="button" class="btn btn-danger" id="releaseConfirm">해제 및 메일 발송</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="kpsc-config.js"></script>
@@ -681,6 +753,12 @@ h1, h2, h3, p { margin: 0; }
   var SESSION_KEY = "kpsc_admin_session";
   var MEMBER_GRADES = ["비회원", "일반", "우수", "VIP", "VVIP", "VVVIP", "관리자"];
   var TABS = ["전체", "비회원", "일반", "우수", "VIP", "VVIP", "VVVIP", "관리자"];
+  var DISC_TAB = "징계위원회";
+  var TABLE_LABELS = { grade_boards: "게시판 글", voc: "고객의 소리", voc_comments: "댓글" }; 
+  var PREVIEW_DISC_CASES = [
+    { id: "demo-case-1", member_email: "member-b@example.com", member_name: "예시 회원 B", source_table: "grade_boards", item_id: "demo-2",
+      reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", created_at: "2027-01-01T12:00:00+09:00" }
+  ];
   var GRADE_RANK = { "전체": 0, "비회원": 0, "일반": 1, "우수": 2, "VIP": 3, "VVIP": 4, "VVVIP": 5, "관리자": 6 };
   var CATEGORIES = ["자유", "정보", "질문", "공지"];
   var ATTACH_ACCEPT = "image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.txt,.zip";
@@ -726,8 +804,13 @@ h1, h2, h3, p { margin: 0; }
     loading: false,
     preview: false,
     busy: false,
+    editingPostId: null,
     activePostId: null,
-    confirmAction: null
+    confirmAction: null,
+    myDeleted: [],
+    discCases: [],
+    discLoaded: false,
+    releaseCaseId: null
   };
 
   /* ---------- 미리보기(예시) 데이터 ---------- */
@@ -799,7 +882,14 @@ h1, h2, h3, p { margin: 0; }
     postModal: $("postModal"), postModalClose: $("postModalClose"), postCloseBtn: $("postCloseBtn"),
     postModalCat: $("postModalCat"), postModalBoard: $("postModalBoard"), postModalTitle: $("postModalTitle"),
     postModalAuthor: $("postModalAuthor"), postModalGrade: $("postModalGrade"), postModalDate: $("postModalDate"),
-    postModalBody: $("postModalBody"), postModalAttachments: $("postModalAttachments"), postDeleteBtn: $("postDeleteBtn"),
+    postModalBody: $("postModalBody"), postModalAttachments: $("postModalAttachments"), postDeleteBtn: $("postDeleteBtn"), postEditBtn: $("postEditBtn"),
+    deletedPanel: $("deletedPanel"), deletedList: $("deletedList"),
+    disciplinaryPanel: $("disciplinaryPanel"), discSummary: $("discSummary"), discReloadBtn: $("discReloadBtn"),
+    discError: $("discError"), discErrorText: $("discErrorText"), discLoading: $("discLoading"), discList: $("discList"),
+    discEmpty: $("discEmpty"), discEmptyText: $("discEmptyText"), discNote: $("discNote"),
+    releaseModal: $("releaseModal"), releaseText: $("releaseText"), releaseNote: $("releaseNote"),
+    releaseCancel: $("releaseCancel"), releaseConfirm: $("releaseConfirm"),
+    discTab: document.querySelector(".bd-tab-disc"),
     writeModal: $("writeModal"), writeModalClose: $("writeModalClose"), writeForm: $("writeForm"),
     writeBoardLabel: $("writeBoardLabel"), writeBoardDesc: $("writeBoardDesc"),
     wfCategory: $("wfCategory"), wfTitle: $("wfTitle"), wfBody: $("wfBody"),
@@ -896,6 +986,12 @@ h1, h2, h3, p { margin: 0; }
       author_grade: normalizeGrade(r.author_grade) || "일반",
       attachments: normalizeAttachments(r.attachments),
       published: r.published !== false,
+      delete_count: Number(r.delete_count) || 0,
+      restore_count: Number(r.restore_count) || 0,
+      deleted_at: r.deleted_at || null,
+      deleted_by: String(r.deleted_by || ""),
+      is_flagged_hidden: r.is_flagged_hidden === true,
+      flagged_reason: String(r.flagged_reason || ""),
       created_at: r.created_at || null
     };
   }
@@ -1037,6 +1133,7 @@ h1, h2, h3, p { margin: 0; }
     if (els.bdLoginLink) els.bdLoginLink.hidden = loggedIn || state.preview;
     if (els.bdAdminLink) els.bdAdminLink.hidden = !(state.admin && !state.preview);
     if (els.bdLogoutBtn) els.bdLogoutBtn.hidden = !loggedIn;
+    if (els.discTab) els.discTab.hidden = !loggedIn;
 
     if (els.gradeGuide) {
       if (state.preview) {
@@ -1065,6 +1162,12 @@ h1, h2, h3, p { margin: 0; }
   function renderTabs() {
     Array.prototype.forEach.call(els.tabs.querySelectorAll(".bd-tab"), function (btn) {
       var tab = btn.getAttribute("data-tab");
+      if (tab === DISC_TAB) {
+        btn.classList.remove("is-locked");
+        btn.setAttribute("aria-selected", tab === state.tab ? "true" : "false");
+        btn.setAttribute("aria-label", "징계위원회");
+        return;
+      }
       var locked = isTabLocked(tab);
       btn.classList.toggle("is-locked", locked);
       btn.setAttribute("aria-selected", btn.getAttribute("data-tab") === state.tab ? "true" : "false");
@@ -1114,9 +1217,17 @@ h1, h2, h3, p { margin: 0; }
 
   function selectTab(tab, opts) {
     opts = opts || {};
-    if (TABS.indexOf(tab) === -1) tab = "전체";
+    if (tab !== DISC_TAB && TABS.indexOf(tab) === -1) tab = "전체";
     state.tab = tab;
     renderTabs();
+    if (tab === DISC_TAB) {
+      els.lockPanel.hidden = true;
+      els.boardPanel.hidden = true;
+      els.disciplinaryPanel.hidden = false;
+      if (opts.force || !state.discLoaded) loadDisciplinary();
+      return;
+    }
+    els.disciplinaryPanel.hidden = true;
     if (isTabLocked(tab)) {
       els.boardPanel.hidden = true;
       els.lockPanel.hidden = false;
@@ -1127,7 +1238,7 @@ h1, h2, h3, p { margin: 0; }
     els.boardPanel.hidden = false;
     renderWriteControl();
     if (opts.force || state.loadedTab !== tab) loadPosts();
-    else renderPosts();
+    else { renderPosts(); renderDeletedPanel(); }
   }
 
   /* =====================================================================
@@ -1178,10 +1289,13 @@ h1, h2, h3, p { margin: 0; }
         els.listError.hidden = false;
         state.posts = [];
         renderPosts();
+        renderDeletedPanel();
         return;
       }
       state.posts = posts;
       renderPosts();
+      if (!state.preview && state.token && state.email) loadMyDeleted();
+      else { state.myDeleted = []; renderDeletedPanel(); }
     };
 
     if (state.preview) {
@@ -1191,7 +1305,8 @@ h1, h2, h3, p { margin: 0; }
     }
     if (!backendReady) { done([], "게시판 서버 설정을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요."); return; }
 
-    var url = base + "/rest/v1/grade_boards?select=*&published=eq.true&min_grade=eq." +
+    /* 삭제된 글·숨김(징계) 글은 목록에서 제외 (서버 RLS 에서도 차단) */
+    var url = base + "/rest/v1/grade_boards?select=*&published=eq.true&deleted_at=is.null&is_flagged_hidden=eq.false&min_grade=eq." +
       encodeURIComponent(tab) + "&order=created_at.desc,id.desc";
     fetch(url, {
       method: "GET",
@@ -1211,6 +1326,72 @@ h1, h2, h3, p { margin: 0; }
     }).catch(function (err) {
       if (state.tab !== tab) return;
       done([], "게시글을 불러오지 못했습니다: " + errMessage(err) + " — 잠시 후 다시 시도해 주세요.");
+    });
+  }
+
+  /* =====================================================================
+     삭제한 내 글 — 회원 무료 복구 1회 / 초과 시 관리자만 복구
+     ===================================================================== */
+  function loadMyDeleted() {
+    if (state.preview || !backendReady || !state.token || !state.email) {
+      state.myDeleted = [];
+      renderDeletedPanel();
+      return;
+    }
+    var url = base + "/rest/v1/grade_boards?select=*&author_email=eq." +
+      encodeURIComponent(String(state.email).trim().toLowerCase()) +
+      "&deleted_at=not.is.null&is_flagged_hidden=eq.false&order=deleted_at.desc,id.desc";
+    fetch(url, {
+      headers: { apikey: anonKey, Authorization: authHeader(), Accept: "application/json" }
+    }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+      state.myDeleted = (Array.isArray(rows) ? rows : []).map(normalizePost);
+      renderDeletedPanel();
+    }).catch(function () { state.myDeleted = []; renderDeletedPanel(); });
+  }
+
+  function renderDeletedPanel() {
+    if (!els.deletedPanel) return;
+    var list = (state.myDeleted || []).filter(function (p) { return p.min_grade === state.tab; });
+    clear(els.deletedList);
+    if (!list.length || state.preview) { els.deletedPanel.hidden = true; return; }
+    els.deletedPanel.hidden = false;
+    list.forEach(function (p) {
+      var li = el("li", "bd-deleted-item");
+      var t = el("span", "bd-deleted-title", p.title);
+      t.title = p.title;
+      li.appendChild(t);
+      li.appendChild(el("span", "bd-deleted-meta", "삭제 " + formatDateTime(p.deleted_at) + " · 삭제 " + p.delete_count + "회 · 복구 " + p.restore_count + "회"));
+      var sameOwner = String(p.deleted_by || "").trim().toLowerCase() === String(state.email || "").trim().toLowerCase();
+      var canRestore = sameOwner && p.delete_count <= 1 && p.restore_count === 0;
+      var btn = el("button", "row-btn" + (canRestore ? " primary" : ""), canRestore ? "무료 복구 (1회)" : "관리자만 복구 가능");
+      btn.type = "button";
+      btn.disabled = !canRestore || state.busy;
+      if (!canRestore) btn.title = "무료 복구(1회)를 초과하여 관리자만 복구할 수 있습니다.";
+      btn.addEventListener("click", function () { restoreDeletedPost(p); });
+      li.appendChild(btn);
+      els.deletedList.appendChild(li);
+    });
+  }
+
+  function restoreDeletedPost(p) {
+    if (state.preview || state.busy) return;
+    state.busy = true;
+    renderDeletedPanel();
+    fetch(base + "/rest/v1/rpc/restore_deleted_item", {
+      method: "POST",
+      headers: { apikey: anonKey, Authorization: "Bearer " + state.token, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ p_table: "grade_boards", p_id: p.id })
+    }).then(function (r) {
+      if (!r.ok) return readErrorFromResponse(r);
+      return r.json().catch(function () { return {}; });
+    }).then(function (res) {
+      state.busy = false;
+      toast((res && res.message) ? res.message : "게시글이 복구되었습니다.");
+      loadPosts();
+    }).catch(function (err) {
+      state.busy = false;
+      renderDeletedPanel();
+      toast("복구에 실패했습니다: " + errMessage(err));
     });
   }
 
@@ -1282,7 +1463,14 @@ h1, h2, h3, p { margin: 0; }
   function canDeletePost(p) {
     if (state.admin && !state.preview) return true;
     if (state.preview) return state.admin;
+    if (p.is_flagged_hidden) return false; /* AI·허위성 정보 감지 글은 회원이 삭제 불가 */
     if (!state.email || !p.author_email) return false;
+    return state.email.trim().toLowerCase() === p.author_email.trim().toLowerCase();
+  }
+
+  function canEditPost(p) {
+    if (state.preview || !state.email || !p.author_email) return false;
+    if (p.is_flagged_hidden || p.deleted_at) return false;
     return state.email.trim().toLowerCase() === p.author_email.trim().toLowerCase();
   }
 
@@ -1297,10 +1485,16 @@ h1, h2, h3, p { margin: 0; }
     els.postModalDate.textContent = formatDateTime(p.created_at);
     els.postModalBody.textContent = p.body;
     renderAttachmentsInto(els.postModalAttachments, p.attachments, { head: "첨부 사진 · 파일" });
+    var ed = canEditPost(p);
+    if (els.postEditBtn) {
+      els.postEditBtn.hidden = !ed;
+      els.postEditBtn.disabled = state.preview;
+      els.postEditBtn.title = ed ? "작성한 글은 횟수 제한 없이 수정할 수 있습니다." : "";
+    }
     var del = canDeletePost(p);
     els.postDeleteBtn.hidden = !del;
     els.postDeleteBtn.disabled = state.preview;
-    els.postDeleteBtn.title = state.preview ? "미리보기에서는 삭제할 수 없습니다." : "";
+    els.postDeleteBtn.title = p.is_flagged_hidden ? "AI·허위성 정보로 감지된 글은 회원이 삭제할 수 없습니다." : (state.preview ? "미리보기에서는 삭제할 수 없습니다." : "");
     openModal(els.postModal);
     try { els.postModalClose.focus(); } catch (e) {}
   }
@@ -1319,9 +1513,78 @@ h1, h2, h3, p { margin: 0; }
     if (id === null || state.preview || state.busy) return;
     state.busy = true;
     els.confirmOk.disabled = true;
-    fetch(base + "/rest/v1/grade_boards?id=eq." + encodeURIComponent(id), {
-      method: "DELETE",
-      headers: { apikey: anonKey, Authorization: "Bearer " + state.token }
+    /* 소프트 삭제 RPC — 삭제 횟수 증가, 회원 무료 복구 1회 가능 여부 반환 */
+    fetch(base + "/rest/v1/rpc/soft_delete_item", {
+      method: "POST",
+      headers: { apikey: anonKey, Authorization: "Bearer " + state.token, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ p_table: "grade_boards", p_id: id })
+    }).then(function (r) {
+      if (!r.ok) return readErrorFromResponse(r);
+      return r.json().catch(function () { return {}; });
+    }).then(function (res) {
+      state.busy = false;
+      els.confirmOk.disabled = false;
+      closeModal(els.confirmModal);
+      closeModal(els.postModal);
+      toast((res && res.message) ? res.message : "게시글이 삭제되었습니다.");
+      loadPosts();
+    }).catch(function (err) {
+      state.busy = false;
+      els.confirmOk.disabled = false;
+      closeModal(els.confirmModal);
+      toast("게시글 삭제에 실패했습니다: " + errMessage(err) + " — 잠시 후 다시 시도해 주세요.");
+    });
+  }
+
+  /* =====================================================================
+     징계위원회 — 관리자: 전체 내역 + 해제 / 회원: 본인 내역만 (RLS)
+     ===================================================================== */
+  function normalizeDiscCase(r) {
+    r = r || {};
+    return {
+      id: r.id,
+      member_email: String(r.member_email || ""),
+      member_name: String(r.member_name || ""),
+      source_table: String(r.source_table || ""),
+      item_id: r.item_id,
+      reason: String(r.reason || ""),
+      flags: Array.isArray(r.flags) ? r.flags.map(function (f) { return String(f); }) : [],
+      status: String(r.status || "징계중"),
+      suspended_until: r.suspended_until || null,
+      resolved_at: r.resolved_at || null,
+      resolved_by: String(r.resolved_by || ""),
+      resolve_note: String(r.resolve_note || ""),
+      created_at: r.created_at || null
+    };
+  }
+  function formatDiscKst(iso) {
+    if (!iso) return "";
+    var g = window.KPSCGuard;
+    if (g && typeof g.formatKst === "function") return g.formatKst(iso);
+    return formatDateTime(iso);
+  }
+
+  function loadDisciplinary() {
+    state.discLoaded = true;
+    els.discError.hidden = true;
+    els.discEmpty.hidden = true;
+    if (state.preview) {
+      state.discCases = PREVIEW_DISC_CASES.map(normalizeDiscCase);
+      renderDisciplinary();
+      return;
+    }
+    if (!backendReady) {
+      els.discErrorText.textContent = "징계위원회 서버 설정을 확인할 수 없습니다.";
+      els.discError.hidden = false;
+      state.discCases = [];
+      renderDisciplinary();
+      return;
+    }
+    els.discLoading.hidden = false;
+    clear(els.discList);
+    var url = base + "/rest/v1/disciplinary_cases?select=id,member_email,member_name,source_table,item_id,reason,flags,status,suspended_until,resolved_at,resolved_by,resolve_note,created_at&order=created_at.desc,id.desc";
+    fetch(url, {
+      headers: { apikey: anonKey, Authorization: "Bearer " + (state.token || anonKey), Accept: "application/json" }
     }).then(function (r) {
       if (!r.ok) {
         return r.text().catch(function () { return ""; }).then(function (t) {
@@ -1330,19 +1593,114 @@ h1, h2, h3, p { margin: 0; }
           throw new Error(m || ("HTTP " + r.status));
         });
       }
-      return true;
+      return r.json();
+    }).then(function (rows) {
+      state.discCases = (Array.isArray(rows) ? rows : []).map(normalizeDiscCase);
+    }).catch(function (err) {
+      state.discCases = [];
+      els.discErrorText.textContent = "징계 내역을 불러오지 못했습니다: " + errMessage(err) + " — 잠시 후 다시 시도해 주세요.";
+      els.discError.hidden = false;
     }).then(function () {
+      els.discLoading.hidden = true;
+      renderDisciplinary();
+    });
+  }
+
+  function renderDisciplinary() {
+    var list = state.discCases || [];
+    var active = list.filter(function (c) { return c.status === "징계중"; }).length;
+    els.discSummary.textContent = "전체 " + list.length + "건 · 징계중 " + active + "건";
+    clear(els.discList);
+    if (state.admin) {
+      els.discNote.textContent = "대표 관리자 화면입니다. 모든 회원의 징계 내역이 표시되며 [해제] 버튼으로 징계를 해제하고 해제 메일을 자동 발송할 수 있습니다. (AI·허위성 정보 감지는 문구·패턴 기반 자동 감지로 100% 판별은 아닙니다.)";
+    } else {
+      els.discNote.textContent = "내 계정에 등록된 징계 내역만 표시됩니다. 해제는 대표 관리자만 할 수 있으며, 문의는 helplus_kr@naver.com 으로 보내 주세요. (AI·허위성 정보 감지는 문구·패턴 기반 자동 감지로 100% 판별은 아닙니다.)";
+    }
+    if (!list.length) {
+      els.discEmpty.hidden = false;
+      els.discEmptyText.textContent = state.admin ? "현재 등록된 징계가 없습니다." : "내 계정에 등록된 징계가 없습니다.";
+      return;
+    }
+    els.discEmpty.hidden = true;
+    list.forEach(function (c) {
+      var li = el("li", "disc-item" + (c.status === "징계중" ? " is-active" : ""));
+      var top = el("div", "disc-top");
+      var nameText = c.member_name || "회원";
+      if (state.admin) nameText += " · " + (c.member_email || "이메일 없음");
+      top.appendChild(el("span", "disc-name", nameText));
+      top.appendChild(el("span", "disc-chip " + (c.status === "징계중" ? "active" : "released"), c.status));
+      if (c.source_table) top.appendChild(el("span", "disc-chip src", TABLE_LABELS[c.source_table] || c.source_table));
+      li.appendChild(top);
+
+      var meta = el("div", "disc-meta");
+      var parts = [];
+      parts.push("등록 " + formatDateTime(c.created_at));
+      parts.push("사유: " + (c.reason || "—"));
+      if (c.item_id) parts.push("대상 #" + c.item_id);
+      if (c.suspended_until) parts.push("정지 해제 예정 " + formatDiscKst(c.suspended_until));
+      if (c.resolved_at) parts.push("해제 " + formatDateTime(c.resolved_at) + (c.resolve_note ? " (" + c.resolve_note + ")" : ""));
+      meta.textContent = parts.join(" · ");
+      li.appendChild(meta);
+
+      if (c.flags && c.flags.length) {
+        var ul = el("ul", "disc-flags");
+        c.flags.forEach(function (f) { ul.appendChild(el("li", "", String(f))); });
+        li.appendChild(ul);
+      }
+      if (state.admin && c.status === "징계중") {
+        var acts = el("div", "disc-actions");
+        var btn = el("button", "row-btn danger", "해제");
+        btn.type = "button";
+        btn.setAttribute("data-release-id", String(c.id));
+        btn.setAttribute("aria-label", (c.member_name || c.member_email || "회원") + " 징계 해제");
+        acts.appendChild(btn);
+        li.appendChild(acts);
+      }
+      els.discList.appendChild(li);
+    });
+  }
+
+  function openReleaseModal(c) {
+    if (!state.admin || !c) return;
+    state.releaseCaseId = c.id;
+    els.releaseText.textContent = "‘" + (c.member_name || c.member_email || "회원") + "’님의 징계(" + (c.reason || "사유 없음") + ")를 해제합니다. 다른 징계중인 내역이 없으면 정지도 함께 해제됩니다.";
+    els.releaseNote.value = "";
+    openModal(els.releaseModal);
+    try { els.releaseNote.focus(); } catch (e) {}
+  }
+
+  function submitRelease() {
+    var id = state.releaseCaseId;
+    if (!id || state.preview || state.busy) return;
+    state.busy = true;
+    els.releaseConfirm.disabled = true;
+    var note = els.releaseNote.value.trim().slice(0, 500);
+    fetch(base + "/rest/v1/rpc/release_disciplinary_case", {
+      method: "POST",
+      headers: { apikey: anonKey, Authorization: "Bearer " + state.token, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ p_case_id: id, p_note: note })
+    }).then(function (r) {
+      if (!r.ok) return readErrorFromResponse(r);
+      return r.json().catch(function () { return {}; });
+    }).then(function (res) {
       state.busy = false;
-      els.confirmOk.disabled = false;
-      closeModal(els.confirmModal);
-      closeModal(els.postModal);
-      toast("게시글이 삭제되었습니다.");
-      loadPosts();
+      els.releaseConfirm.disabled = false;
+      closeModal(els.releaseModal);
+      try {
+        var g = window.KPSCGuard;
+        if (g && typeof g.notifyDisciplinaryRelease === "function") {
+          g.notifyDisciplinaryRelease({ caseId: res.case_id || id, email: res.email || "", name: res.name || "", reason: res.reason || "", note: res.note || note, source: "징계위원회" });
+        }
+      } catch (e) {}
+      state.releaseCaseId = null;
+      toast("징계가 해제되었습니다. 해제 메일 발송을 요청했습니다.");
+      state.discLoaded = false;
+      loadDisciplinary();
     }).catch(function (err) {
       state.busy = false;
-      els.confirmOk.disabled = false;
-      closeModal(els.confirmModal);
-      toast("게시글 삭제에 실패했습니다: " + errMessage(err) + " — 잠시 후 다시 시도해 주세요.");
+      els.releaseConfirm.disabled = false;
+      closeModal(els.releaseModal);
+      toast("징계 해제에 실패했습니다: " + errMessage(err));
     });
   }
 
@@ -1497,10 +1855,12 @@ h1, h2, h3, p { margin: 0; }
       toast(state.grade ? "현재 등급으로는 이 게시판에 글을 쓸 수 없습니다." : "글쓰기는 승인된 회원부터 가능합니다. 로그인 후 이용해 주세요.");
       return;
     }
+    state.editingPostId = null;
+    els.writeModalTitle.textContent = "글쓰기";
     els.writeBoardLabel.textContent = state.tab + " 게시판";
     els.writeBoardDesc.textContent = state.tab === "전체"
-      ? "· 승인된 회원 이상 작성 가능"
-      : "· " + state.tab + " 회원 이상 작성 가능";
+      ? "· 승인된 회원 이상 작성 가능 · 수정 횟수 무제한"
+      : "· " + state.tab + " 회원 이상 작성 가능 · 수정 횟수 무제한";
     els.wfCategory.value = "자유";
     els.wfTitle.value = "";
     els.wfBody.value = "";
@@ -1509,7 +1869,33 @@ h1, h2, h3, p { margin: 0; }
     els.writeFormError.hidden = true;
     els.writeFormError.textContent = "";
     els.writeFormError.classList.remove("guard-strong");
+    els.writeAttachField.hidden = false;
+    els.writeSubmitBtn.textContent = "등록하기";
     if (writeAttach) writeAttach.clear();
+    openModal(els.writeModal);
+    try { els.wfTitle.focus(); } catch (e) {}
+  }
+
+  function openEditPost(p) {
+    if (!canEditPost(p)) {
+      toast("본인이 작성한 글만 수정할 수 있습니다.");
+      return;
+    }
+    state.editingPostId = p.id;
+    els.writeModalTitle.textContent = "게시글 수정";
+    els.writeBoardLabel.textContent = p.min_grade + " 게시판";
+    els.writeBoardDesc.textContent = "· 작성한 글은 횟수 제한 없이 몇 번이든 수정할 수 있습니다.";
+    els.wfCategory.value = p.category;
+    els.wfTitle.value = p.title;
+    els.wfBody.value = p.body;
+    els.fieldTitle.classList.remove("invalid");
+    els.fieldBody.classList.remove("invalid");
+    els.writeFormError.hidden = true;
+    els.writeFormError.textContent = "";
+    els.writeFormError.classList.remove("guard-strong");
+    els.writeAttachField.hidden = true;
+    els.writeSubmitBtn.textContent = "수정 저장";
+    closeModal(els.postModal);
     openModal(els.writeModal);
     try { els.wfTitle.focus(); } catch (e) {}
   }
@@ -1517,12 +1903,50 @@ h1, h2, h3, p { margin: 0; }
   function setWriteBusy(on, label) {
     els.writeSubmitBtn.disabled = on;
     els.writeCancelBtn.disabled = on;
-    els.writeSubmitBtn.textContent = on ? (label || "등록 중…") : "등록하기";
+    var idle = state.editingPostId ? "수정 저장" : "등록하기";
+    els.writeSubmitBtn.textContent = on ? (label || "저장 중…") : idle;
+  }
+
+  function readErrorFromResponse(r) {
+    return r.text().catch(function () { return ""; }).then(function (t) {
+      var m = "";
+      try { var j = JSON.parse(t); m = j.message || j.hint || j.details || ""; } catch (e) {}
+      var err = new Error(m || ("HTTP " + r.status));
+      err.status = r.status;
+      throw err;
+    });
+  }
+
+  /* AI·허위성 정보 의심 → 숨김 처리 + 징계위원회 자동 등록 + 등록 메일 (비차단) */
+  function applyFlagToItem(table, id, title, body, flagChk, sourcePage) {
+    var g = window.KPSCGuard;
+    if (!g || typeof g.flagContentItem !== "function" || id === null || id === undefined) return;
+    g.flagContentItem({
+      table: table,
+      id: id,
+      accessToken: state.token,
+      email: state.email || "",
+      name: state.name || "",
+      title: title,
+      body: body,
+      source: sourcePage,
+      flags: flagChk.flags,
+      summary: flagChk.summary,
+      reason: flagChk.reason
+    }).then(function (res) {
+      if (res && res.ok) {
+        var extra = res.suspendedUntilKst ? (" 정지 해제 예정: " + res.suspendedUntilKst + ".") : "";
+        toast("AI·허위성 정보 의심으로 숨김·징계위원회 자동 등록되었습니다." + extra);
+      } else {
+        toast("자동 숨김 처리에 실패했습니다: " + ((res && res.error) || "잠시 후 다시 시도해 주세요."));
+      }
+    });
   }
 
   function submitWrite(e) {
     if (e) e.preventDefault();
     if (state.busy) return;
+    var editingId = state.editingPostId;
     var title = els.wfTitle.value.trim();
     var body = els.wfBody.value.trim();
     var category = CATEGORIES.indexOf(els.wfCategory.value) !== -1 ? els.wfCategory.value : "자유";
@@ -1531,16 +1955,16 @@ h1, h2, h3, p { margin: 0; }
     els.writeFormError.hidden = true;
     if (!title) { try { els.wfTitle.focus(); } catch (e2) {} return; }
     if (!body) { try { els.wfBody.focus(); } catch (e2) {} return; }
-    if (!canWriteHere()) { toast("글쓰기 권한이 없습니다."); return; }
+    if (!editingId && !canWriteHere()) { toast("글쓰기 권한이 없습니다."); return; }
 
     if (state.preview) {
-      els.writeFormError.textContent = "미리보기에서는 글을 등록할 수 없습니다. 로그인 후 이용해 주세요.";
+      els.writeFormError.textContent = "미리보기에서는 글을 등록하거나 수정할 수 없습니다. 로그인 후 이용해 주세요.";
       els.writeFormError.hidden = false;
       return;
     }
     if (!state.token) { toast("로그인 후 이용해 주세요."); return; }
 
-    /* 허위 작성 자동 감지 — 게시글 등록 전 검사 (대표 관리자 계정은 항상 통과) */
+    /* 허위 작성 자동 감지 — 게시글 등록·수정 전 검사 (대표 관리자 계정은 항상 통과) */
     var writeGuard = window.KPSCGuard;
     if (writeGuard) {
       var writeGuardChk = writeGuard.checkFalseSubmission({
@@ -1556,7 +1980,7 @@ h1, h2, h3, p { margin: 0; }
         toast("허위 정보 작성 감지 — 등록이 중단되었습니다.");
         writeGuard.handleFalseSubmission({
           email: state.email || "",
-          source: "board.html · 글쓰기",
+          source: editingId ? "board.html · 글 수정" : "board.html · 글쓰기",
           flags: writeGuardChk.flags,
           summary: writeGuardChk.summary
         }).then(function (info) {
@@ -1567,7 +1991,50 @@ h1, h2, h3, p { margin: 0; }
         return;
       }
     }
+    /* AI·허위성 정보(스팸·과장·유인) 패턴 감지 — 저장 후 숨김·징계위원회 자동 등록 */
+    var flagChk = (writeGuard && typeof writeGuard.checkFlaggedContent === "function")
+      ? writeGuard.checkFlaggedContent({ email: state.email || "", title: title, text: body })
+      : null;
 
+    /* ---- 수정 모드: 횟수 제한 없이 PATCH ---- */
+    if (editingId) {
+      state.busy = true;
+      setWriteBusy(true, "수정 저장 중…");
+      fetch(base + "/rest/v1/grade_boards?id=eq." + encodeURIComponent(editingId), {
+        method: "PATCH",
+        headers: {
+          apikey: anonKey,
+          Authorization: "Bearer " + state.token,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify({ category: category, title: title, body: body })
+      }).then(function (r) {
+        if (!r.ok) return readErrorFromResponse(r);
+        return r.json().catch(function () { return null; });
+      }).then(function (rows) {
+        state.busy = false;
+        var saved = Array.isArray(rows) && rows[0] ? rows[0] : null;
+        state.editingPostId = null;
+        setWriteBusy(false);
+        closeModal(els.writeModal);
+        if (flagChk && flagChk.flagged) applyFlagToItem("grade_boards", (saved && saved.id) || editingId, title, body, flagChk, "board.html · 글 수정");
+        else toast("게시글이 수정되었습니다.");
+        loadPosts();
+      }).catch(function (err) {
+        state.busy = false;
+        setWriteBusy(false);
+        var msg = (err && (err.status === 401 || err.status === 403))
+          ? "게시글을 수정할 권한이 없습니다. 본인 글인지 확인해 주세요. (" + errMessage(err) + ")"
+          : "게시글 수정에 실패했습니다: " + errMessage(err) + " — 잠시 후 다시 시도해 주세요.";
+        els.writeFormError.textContent = msg;
+        els.writeFormError.hidden = false;
+      });
+      return;
+    }
+
+    /* ---- 새 글 등록 ---- */
     state.busy = true;
     var files = writeAttach ? writeAttach.getFiles() : [];
     setWriteBusy(true, files.length ? ("파일 업로드 중... (1/" + files.length + ")") : "등록 중…");
@@ -1597,23 +2064,20 @@ h1, h2, h3, p { margin: 0; }
         },
         body: JSON.stringify(payload)
       }).then(function (r) {
-        if (!r.ok) {
-          return r.text().catch(function () { return ""; }).then(function (t) {
-            var m = "";
-            try { var j = JSON.parse(t); m = j.message || j.hint || j.details || ""; } catch (e) {}
-            var err = new Error(m || ("HTTP " + r.status));
-            err.status = r.status;
-            throw err;
-          });
-        }
-        return true;
+        if (!r.ok) return readErrorFromResponse(r);
+        return r.json().catch(function () { return null; });
       });
-    }).then(function () {
+    }).then(function (rows) {
       state.busy = false;
       setWriteBusy(false);
       closeModal(els.writeModal);
       if (writeAttach) writeAttach.clear();
-      toast("게시글이 등록되었습니다.");
+      var created = Array.isArray(rows) && rows[0] ? rows[0] : null;
+      if (flagChk && flagChk.flagged && created && created.id !== undefined && created.id !== null) {
+        applyFlagToItem("grade_boards", created.id, title, body, flagChk, "board.html · 글쓰기");
+      } else {
+        toast("게시글이 등록되었습니다.");
+      }
       loadPosts();
     }).catch(function (err) {
       state.busy = false;
@@ -1669,8 +2133,31 @@ h1, h2, h3, p { margin: 0; }
       if (state.preview) return;
       var post = null;
       for (var i = 0; i < state.posts.length; i++) if (String(state.posts[i].id) === String(state.activePostId)) post = state.posts[i];
-      askConfirm("게시글을 삭제하시겠습니까?", "‘" + (post ? post.title : "선택한 게시글") + "’ 게시글이 완전히 삭제되며 복구할 수 없습니다.", "삭제", deleteActivePost);
+      askConfirm("게시글을 삭제하시겠습니까?", "‘" + (post ? post.title : "선택한 게시글") + "’ 게시글은 삭제 처리되며, 회원은 글마다 무료 복구 1회가 가능합니다. 무료 복구를 사용했거나 두 번째 삭제부터는 관리자만 복구할 수 있습니다.", "삭제", deleteActivePost);
     });
+    if (els.postEditBtn) {
+      els.postEditBtn.addEventListener("click", function () {
+        if (state.preview) return;
+        var post = null;
+        for (var i = 0; i < state.posts.length; i++) if (String(state.posts[i].id) === String(state.activePostId)) post = state.posts[i];
+        if (!post) return;
+        openEditPost(post);
+      });
+    }
+    if (els.discReloadBtn) els.discReloadBtn.addEventListener("click", function () { loadDisciplinary(); });
+    if (els.discList) {
+      els.discList.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest("button[data-release-id]") : null;
+        if (!btn || !state.admin) return;
+        var cid = btn.getAttribute("data-release-id");
+        var item = null;
+        for (var i = 0; i < state.discCases.length; i++) if (String(state.discCases[i].id) === String(cid)) item = state.discCases[i];
+        if (item) openReleaseModal(item);
+      });
+    }
+    if (els.releaseCancel) els.releaseCancel.addEventListener("click", function () { state.releaseCaseId = null; closeModal(els.releaseModal); });
+    if (els.releaseConfirm) els.releaseConfirm.addEventListener("click", submitRelease);
+    if (els.releaseModal) els.releaseModal.addEventListener("click", function (e) { if (e.target === els.releaseModal) { state.releaseCaseId = null; closeModal(els.releaseModal); } });
 
     els.writeModalClose.addEventListener("click", function () { if (!state.busy) closeModal(els.writeModal); });
     els.writeCancelBtn.addEventListener("click", function () { if (!state.busy) closeModal(els.writeModal); });
@@ -1691,6 +2178,7 @@ h1, h2, h3, p { margin: 0; }
 
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
+      if (els.releaseModal && !els.releaseModal.hidden) { state.releaseCaseId = null; closeModal(els.releaseModal); return; }
       if (!els.confirmModal.hidden) { state.confirmAction = null; closeModal(els.confirmModal); return; }
       if (!els.postModal.hidden) { closeModal(els.postModal); return; }
       if (!els.writeModal.hidden && !state.busy) { closeModal(els.writeModal); return; }
