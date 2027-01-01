@@ -144,6 +144,7 @@ h1, h2, h3, p { margin: 0; }
   font-size: 13px; font-weight: 800; white-space: nowrap;
 }
 .grade-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.grade-badge[data-grade="비회원"] { background: #F1F4F8; border-color: #C9D5E2; color: #55657A; }
 .grade-badge[data-grade="우수"] { background: #E3EEFB; border-color: #B9D4F2; color: #1B5E9E; }
 .grade-badge[data-grade="VIP"] { background: #1B2B44; border-color: #1B2B44; color: #F3D58A; }
 .grade-badge[data-grade="관리자"] { background: var(--navy); border-color: var(--navy); color: #fff; }
@@ -858,8 +859,9 @@ h1, h2, h3, p { margin: 0; }
 
   /* ---------- Rendering (모든 동적 텍스트는 textContent 로만 주입) ---------- */
   var GRADE_INFO = {
-    "일반": { label: "일반 회원", note: "전체·일반 게시판을 이용할 수 있습니다." },
-    "우수": { label: "우수 회원", note: "전체·일반·우수 게시판을 이용할 수 있습니다." },
+    "비회원": { label: "비회원", note: "전체·비회원 게시판을 열람할 수 있습니다. 글쓰기는 일반 회원 이상부터 가능합니다." },
+    "일반": { label: "일반 회원", note: "전체·비회원·일반 게시판을 이용할 수 있습니다." },
+    "우수": { label: "우수 회원", note: "전체·비회원·일반·우수 게시판을 이용할 수 있습니다." },
     "VIP": { label: "VIP 회원", note: "관리자 게시판을 제외한 모든 게시판을 이용할 수 있습니다." },
     "관리자": { label: "관리자", note: "모든 등급 게시판을 열람·관리할 수 있습니다." }
   };
@@ -1010,7 +1012,7 @@ h1, h2, h3, p { margin: 0; }
       fetchMemberRecord(email, state.token).then(function (rec) {
         if (rec && rec.status === "승인") {
           state.statusLabel = "승인 회원";
-          state.grade = (rec.grade === "우수" || rec.grade === "VIP" || rec.grade === "관리자") ? rec.grade : "일반";
+          state.grade = (rec.grade === "비회원" || rec.grade === "우수" || rec.grade === "VIP" || rec.grade === "관리자") ? rec.grade : "일반";
           showApp();
           renderAccount();
           fillProfileForm();

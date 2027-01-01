@@ -489,6 +489,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .grade-select:hover:not(:disabled) { border-color: #9FB3C8; }
 .grade-select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(14, 138, 118, 0.13); }
 .grade-select:disabled { opacity: 0.72; cursor: not-allowed; }
+.grade-select[data-grade="비회원"] { color: #55657A; border-color: #C9D5E2; background-color: #F1F4F8; }
 .grade-select[data-grade="우수"] { color: #1B5E9E; border-color: #B9D4F2; background-color: #F3F8FE; }
 .grade-select[data-grade="VIP"] { color: #8A6A12; border-color: #EBD9A6; background-color: #FDF8E9; }
 .grade-select[data-grade="관리자"] { color: #fff; border-color: var(--navy); background-color: var(--navy); }
@@ -1146,7 +1147,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <div>
             <p class="eyebrow">MEMBERS</p>
             <h1 id="membersTitle">회원 승인 관리</h1>
-            <p class="page-sub">가입 신청을 확인하고 승인·거절을 처리합니다. 승인된 회원은 등급(일반·우수·VIP·관리자)을 이 화면에서 바로 바꿀 수 있으며, 등급에 따라 회원등급별 게시판 열람 범위가 달라집니다.</p>
+            <p class="page-sub">가입 신청을 확인하고 승인·거절을 처리합니다. 승인된 회원은 등급(비회원·일반·우수·VIP·관리자)을 이 화면에서 바로 바꿀 수 있으며, 등급에 따라 회원등급별 게시판 열람 범위가 달라집니다.</p>
           </div>
         </div>
 
@@ -1163,6 +1164,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           </div>
           <select class="ctl" id="memberGradeFilter" aria-label="회원 등급 필터">
             <option value="all">전체 등급</option>
+            <option value="비회원">비회원</option>
             <option value="일반">일반</option>
             <option value="우수">우수</option>
             <option value="VIP">VIP</option>
@@ -1768,8 +1770,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var PREVIEW_VOC = [];
 
   /* 회원 가입 신청 미리보기 데이터 — 실제 회원 개인정보를 지어내지 않기 위해 예시(placeholder)만 둡니다.
-     등급 컬럼(일반·우수·VIP)과 대표 관리자 고정 배지를 확인하기 위한 화면용 예시입니다. */
+     등급 컬럼(비회원·일반·우수·VIP)과 대표 관리자 고정 배지를 확인하기 위한 화면용 예시입니다. */
   var PREVIEW_MEMBERS = [
+    { id: "demo-m6", name: "예시 회원 E", email: "member-e@example.com", status: "승인", grade: "비회원", memo: "",
+      created_at: "2026-12-31T17:10:00+09:00", reviewed_at: "2026-12-31T17:40:00+09:00", updated_at: "2026-12-31T17:40:00+09:00" },
     { id: "demo-m5", name: "대표 관리자", email: "kpsclg01024067432@gmail.com", status: "승인", grade: "관리자", memo: "대표 관리자 계정 (관리자 등급 고정)",
       created_at: "2026-12-31T09:00:00+09:00", reviewed_at: "2026-12-31T09:00:00+09:00", updated_at: "2026-12-31T09:00:00+09:00" },
     { id: "demo-m4", name: "예시 회원 A", email: "member-a@example.com", status: "승인", grade: "일반", memo: "",
@@ -2093,7 +2097,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   }
   function normalizeMember(r) {
     var g = String(r.grade || "").trim();
-    if (["일반", "우수", "VIP", "관리자"].indexOf(g) === -1) g = "일반";
+    if (["비회원", "일반", "우수", "VIP", "관리자"].indexOf(g) === -1) g = "일반";
     return {
       id: r.id,
       email: r.email || "",
@@ -2646,7 +2650,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         gradeSel.setAttribute("data-mgrade", String(m.id));
         gradeSel.setAttribute("data-grade", m.grade);
         gradeSel.setAttribute("aria-label", (m.name || m.email) + " 회원 등급 변경");
-        ["일반", "우수", "VIP", "관리자"].forEach(function (g) {
+        ["비회원", "일반", "우수", "VIP", "관리자"].forEach(function (g) {
           var opt = document.createElement("option");
           opt.value = g;
           opt.textContent = g;
