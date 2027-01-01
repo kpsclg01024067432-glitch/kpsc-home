@@ -4437,9 +4437,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     var hash = String(window.location.hash || "").replace("#", "");
     if (hash === "overview" || hash === "members" || hash === "notices" || hash === "inquiries" || hash === "voc" || hash === "site") state.view = hash;
 
+    /* ?preview=1 — 예시 데이터로만 보여 주는 읽기 전용 미리보기 (저장·삭제·등급 변경 불가, 실제 API 호출 없음) */
+    if (IS_PREVIEW_REQ) { startPreview(); return; }
+
     if (!READY) {
-      if (IS_PREVIEW_REQ) startPreview();
-      else showGate({ backendDisabled: true });
+      showGate({ backendDisabled: true });
       return;
     }
 
