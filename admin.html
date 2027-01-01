@@ -478,12 +478,25 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .col-v-actions { width: 118px; }
 
 /* Column widths — members (회원 승인 관리) */
-.col-m-name { width: 120px; }
-.col-m-status { width: 100px; }
-.col-m-grade { width: 128px; }
-.col-m-date { width: 138px; }
-.col-m-date2 { width: 138px; }
-.col-m-actions { width: 316px; }
+.col-m-name { width: 104px; }
+.col-m-status { width: 84px; }
+.col-m-grade { width: 116px; }
+.col-m-points { width: 108px; }
+.col-m-date { width: 126px; }
+.col-m-date2 { width: 126px; }
+.col-m-actions { width: 348px; }
+
+/* Column widths — points (회원별 보유 포인트 · 원장) */
+.col-pm-name { width: 110px; }
+.col-pm-status { width: 84px; }
+.col-pm-grade { width: 92px; }
+.col-pm-points { width: 132px; }
+.col-pm-actions { width: 116px; }
+.col-pl-date { width: 140px; }
+.col-pl-email { width: 210px; }
+.col-pl-delta { width: 108px; }
+.col-pl-balance { width: 118px; }
+.col-pl-actor { width: 190px; }
 
 /* 회원 등급 셀 (드롭다운 · 관리자 고정 배지) */
 .grade-select {
@@ -507,6 +520,64 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   background: var(--navy); border: 1px solid var(--navy); color: #fff;
   font-size: 11.5px; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap;
 }
+
+/* ============ 포인트 관리 (회원별 적립 · 차감) ============ */
+.row-btn.points { border-color: #EBD9A6; background: #FDF8E9; color: #8A6A12; }
+.row-btn.points:hover:not(:disabled) { border-color: #C9A63C; background: #FBF1D4; color: #6E530C; }
+.pt-balance-strong { font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.data td.pt-right, .data th.pt-right { text-align: right; }
+.pt-rule-bar {
+  display: flex; align-items: flex-start; gap: 13px;
+  margin-top: 20px; padding: 16px 18px;
+  background: linear-gradient(135deg, #EAF7F4 0%, #F6FBFA 100%);
+  border: 1px solid #B9E3DB; border-radius: var(--radius);
+}
+.pt-rule-icon {
+  width: 40px; height: 40px; flex: none; border-radius: 12px;
+  background: var(--navy); color: #F3D58A; display: grid; place-items: center;
+}
+.pt-rule-icon svg { width: 21px; height: 21px; }
+.pt-rule-text { min-width: 0; }
+.pt-rule-text strong { display: block; font-size: 15px; font-weight: 800; color: var(--navy); letter-spacing: -0.01em; }
+.pt-rule-text span { display: block; margin-top: 3px; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+.pt-panel { margin-top: 18px; }
+.pt-toolbar { margin: 14px 20px; }
+.pt-table-scroll { overflow-x: auto; }
+.pt-member-table { min-width: 640px; }
+.pt-ledger-table { min-width: 880px; }
+.pt-panel .panel-head { flex-wrap: wrap; }
+.pt-delta { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pt-delta.plus { color: var(--teal-dark); }
+.pt-delta.minus { color: #B33626; }
+.pt-actor-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--ink-3); }
+.pt-reason-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+
+/* 포인트 적립·차감 modal */
+.pt-target {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center;
+  padding: 13px 15px; background: var(--mist); border: 1px solid var(--line); border-radius: 12px;
+}
+.pt-target-label { grid-column: 1 / -1; font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; color: var(--ink-3); }
+.pt-target strong { font-size: 15px; font-weight: 800; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-target-email { grid-column: 1; font-size: 12.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-target-balance { grid-column: 2; grid-row: 2 / span 2; text-align: right; font-size: 12px; font-weight: 700; color: var(--ink-3); white-space: nowrap; }
+.pt-target-balance strong { display: block; margin-top: 2px; font-size: 17px; color: var(--teal-dark); font-variant-numeric: tabular-nums; }
+.pt-mode { width: 100%; }
+.pt-mode button { flex: 1; justify-content: center; }
+.pt-mode button[data-pmode="add"][aria-pressed="true"] { background: var(--teal-050); color: var(--teal-dark); }
+.pt-mode button[data-pmode="sub"][aria-pressed="true"] { background: #FDECEA; color: #B33626; }
+.pt-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.pt-quick-btn {
+  height: 32px; padding: 0 11px; border-radius: 9px;
+  border: 1px solid var(--line-strong); background: #fff; color: var(--ink-2);
+  font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+.pt-quick-btn:hover:not(:disabled) { border-color: var(--navy); background: var(--mist); color: var(--navy); }
+.pt-quick-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.pt-after-hint { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.pt-after-hint.is-error { color: #B33626; }
+.pm-opt { font-size: 11.5px; font-weight: 700; color: var(--ink-3); margin-left: 4px; }
 
 .table-empty { padding: 46px 20px; text-align: center; color: var(--ink-3); font-size: 14.5px; line-height: 1.7; }
 
@@ -738,15 +809,28 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   .col-v-status { width: 66px; }
   .col-v-actions { width: 96px; }
 
-  /* members: hide 신청일·처리일 columns (col + cells) */
-  .col-m-date, .col-m-date2 { display: none; }
+  /* members: hide 포인트·신청일·처리일 columns (col + cells) */
+  .col-m-points, .col-m-date, .col-m-date2 { display: none; }
   #view-members .data th:nth-child(5), #view-members .data td:nth-child(5),
-  #view-members .data th:nth-child(6), #view-members .data td:nth-child(6) { display: none; }
+  #view-members .data th:nth-child(6), #view-members .data td:nth-child(6),
+  #view-members .data th:nth-child(7), #view-members .data td:nth-child(7) { display: none; }
   .col-m-name { width: 60px; }
   .col-m-status { width: 52px; }
   .col-m-grade { width: 86px; }
   .col-m-actions { width: 128px; }
   .grade-select { max-width: 82px; height: 30px; padding: 0 20px 0 7px; font-size: 11.5px; background-position: right 5px center; }
+
+  /* points: 좁은 화면에서는 원장 일시·처리자 열 숨김 */
+  .pt-rule-bar { padding: 13px 14px; gap: 10px; }
+  .pt-rule-icon { width: 34px; height: 34px; border-radius: 10px; }
+  .pt-rule-text strong { font-size: 13.5px; }
+  .pt-rule-text span { font-size: 12px; }
+  .pt-toolbar { margin: 12px 14px; }
+  .pt-ledger-table { min-width: 560px; }
+  .col-pl-date, .col-pl-actor { display: none; }
+  #view-points .pt-ledger-table th:nth-child(1), #view-points .pt-ledger-table td:nth-child(1),
+  #view-points .pt-ledger-table th:nth-child(6), #view-points .pt-ledger-table td:nth-child(6) { display: none; }
+  .pt-panel .panel-head { padding: 14px 14px 12px; }
 
   .form-grid.two { grid-template-columns: 1fr; }
   .detail-grid { grid-template-columns: 1fr; }
@@ -864,6 +948,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 20a6.5 6.5 0 0 1 13 0"/><path d="M16.5 11.5l2 2 3.5-3.5"/></svg>
           <span class="nav-label">회원 승인 관리</span>
           <span class="nav-badge" id="navMemberCount" hidden>0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="points">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 8.8c-.5-.9-1.5-1.4-2.8-1.4-1.7 0-2.9.9-2.9 2.2 0 1.2 1 1.8 2.9 2.2 1.9.4 2.9 1 2.9 2.2 0 1.3-1.2 2.2-2.9 2.2-1.3 0-2.3-.5-2.8-1.4"/><path d="M12 5.8v12.4"/></svg>
+          <span class="nav-label">포인트 관리</span>
         </button>
         <button type="button" class="nav-item" data-view="notices">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5"/></svg>
@@ -1185,7 +1273,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         <div class="table-card">
           <table class="data" aria-label="회원 가입 신청 목록">
             <colgroup>
-              <col class="col-m-name"><col><col class="col-m-status"><col class="col-m-grade"><col class="col-m-date"><col class="col-m-date2"><col class="col-m-actions">
+              <col class="col-m-name"><col><col class="col-m-status"><col class="col-m-grade"><col class="col-m-points"><col class="col-m-date"><col class="col-m-date2"><col class="col-m-actions">
             </colgroup>
             <thead>
               <tr>
@@ -1193,6 +1281,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
                 <th scope="col">이메일</th>
                 <th scope="col">상태</th>
                 <th scope="col">등급</th>
+                <th scope="col" class="pt-right">포인트</th>
                 <th scope="col">신청일</th>
                 <th scope="col">처리일</th>
                 <th scope="col" style="text-align:right">관리</th>
@@ -1201,6 +1290,94 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
             <tbody id="membersBody"></tbody>
           </table>
           <div class="table-empty" id="membersEmpty" hidden>가입 신청 내역이 없습니다.</div>
+        </div>
+      </section>
+
+      <!-- ===== View: 포인트 관리 ===== -->
+      <section class="view" id="view-points" aria-labelledby="pointsTitle" hidden>
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">MEMBER POINTS</p>
+            <h1 id="pointsTitle">포인트 관리</h1>
+            <p class="page-sub">회원별 보유 포인트를 확인하고 적립·차감할 수 있습니다. 모든 회원에게 매월 1일(KST) 기본 포인트 400,000P가 자동 충전되며, 이메일(ID) 변경 요청이 월 5회를 초과하면 1회당 20,000P가 자동 차감됩니다.</p>
+          </div>
+          <div class="page-head-actions">
+            <button type="button" class="btn btn-outline" id="pointsRefillBtn">새로고침 · 월간 자동 충전 확인</button>
+          </div>
+        </div>
+
+        <div class="pt-rule-bar" role="note">
+          <span class="pt-rule-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 8.8c-.5-.9-1.5-1.4-2.8-1.4-1.7 0-2.9.9-2.9 2.2 0 1.2 1 1.8 2.9 2.2 1.9.4 2.9 1 2.9 2.2 0 1.3-1.2 2.2-2.9 2.2-1.3 0-2.3-.5-2.8-1.4"/><path d="M12 5.8v12.4"/></svg></span>
+          <div class="pt-rule-text">
+            <strong>매월 1일 기본 포인트 400,000P 자동 충전</strong>
+            <span>매월 1일(KST)이 지나면 회원별 잔액이 그달 400,000P로 자동 충전되고 원장에 기록됩니다. 이메일(ID) 변경 요청은 월 5회까지 무료이며, 6회째부터 1회당 20,000P가 자동 차감됩니다. ‘새로고침’은 이번 달 아직 충전되지 않은 회원만 안전하게 충전합니다.</span>
+          </div>
+        </div>
+
+        <div class="panel pt-panel">
+          <div class="panel-head">
+            <h2>회원별 보유 포인트</h2>
+            <span class="result-count" id="pointsMemberSummary"></span>
+          </div>
+          <div class="toolbar pt-toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg>
+              <input type="search" id="pointsSearch" placeholder="회원 검색 (이름·이메일)" aria-label="포인트 보유 회원 검색" autocomplete="off">
+            </div>
+          </div>
+          <div class="pt-table-scroll">
+            <table class="data pt-member-table" aria-label="회원별 보유 포인트 목록">
+              <colgroup>
+                <col class="col-pm-name"><col><col class="col-pm-status"><col class="col-pm-grade"><col class="col-pm-points"><col class="col-pm-actions">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">이름</th>
+                  <th scope="col">이메일</th>
+                  <th scope="col">상태</th>
+                  <th scope="col">등급</th>
+                  <th scope="col" class="pt-right">보유 포인트</th>
+                  <th scope="col" class="pt-right">관리</th>
+                </tr>
+              </thead>
+              <tbody id="pointsMembersBody"></tbody>
+            </table>
+            <div class="table-empty" id="pointsMembersEmpty" hidden>회원이 없습니다.</div>
+          </div>
+        </div>
+
+        <div class="panel pt-panel">
+          <div class="panel-head">
+            <div>
+              <h2>포인트 적립 · 차감 내역 (원장)</h2>
+            </div>
+            <div class="pt-ledger-head-tools">
+              <div class="segmented" role="group" aria-label="포인트 원장 변동 필터">
+                <button type="button" data-pfilter="all" aria-pressed="true">전체 <span class="cnt" id="cntPointAll">0</span></button>
+                <button type="button" data-pfilter="add" aria-pressed="false">적립 <span class="cnt" id="cntPointAdd">0</span></button>
+                <button type="button" data-pfilter="sub" aria-pressed="false">차감 <span class="cnt" id="cntPointSub">0</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="pt-table-scroll">
+            <table class="data pt-ledger-table" aria-label="포인트 적립·차감 내역">
+              <colgroup>
+                <col class="col-pl-date"><col class="col-pl-email"><col class="col-pl-delta"><col class="col-pl-balance"><col><col class="col-pl-actor">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">일시</th>
+                  <th scope="col">회원 이메일</th>
+                  <th scope="col" class="pt-right">변동</th>
+                  <th scope="col" class="pt-right">잔액</th>
+                  <th scope="col">사유</th>
+                  <th scope="col">처리자</th>
+                </tr>
+              </thead>
+              <tbody id="pointsLedgerBody"></tbody>
+            </table>
+            <div class="table-empty" id="pointsLedgerEmpty" hidden>포인트 변동 내역이 없습니다.</div>
+          </div>
         </div>
       </section>
 
@@ -1672,6 +1849,62 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   </div>
 </div>
 
+<!-- ================= 포인트 적립·차감 modal ================= -->
+<div class="modal-backdrop" id="pointsModal" aria-hidden="true">
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="pointsModalTitle">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">MEMBER POINTS</p>
+        <h3 id="pointsModalTitle">포인트 적립 · 차감</h3>
+        <p class="modal-sub" id="pointsModalSub">대상 회원의 포인트를 적립하거나 차감합니다.</p>
+      </div>
+      <button type="button" class="icon-btn" id="pointsModalClose" aria-label="포인트 적립·차감 창 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-note" id="pointsModalNote" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor"/></svg>
+        <span>읽기 전용 미리보기입니다. Supabase 연결·로그인 후 포인트를 적립·차감할 수 있습니다.</span>
+      </div>
+      <div class="pt-target">
+        <span class="pt-target-label">대상 회원</span>
+        <strong id="pointsTargetName">—</strong>
+        <span class="pt-target-email" id="pointsTargetEmail">—</span>
+        <span class="pt-target-balance">현재 잔액<strong id="pointsTargetBalance">0 P</strong></span>
+      </div>
+      <div class="field">
+        <label>처리 유형</label>
+        <div class="segmented pt-mode" role="group" aria-label="포인트 적립 또는 차감 선택" id="pointsModeGroup">
+          <button type="button" data-pmode="add" aria-pressed="true">적립 (+)</button>
+          <button type="button" data-pmode="sub" aria-pressed="false">차감 (−)</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="pmAmount">금액 (포인트) <span class="req">*</span></label>
+        <input type="text" id="pmAmount" inputmode="numeric" autocomplete="off" placeholder="예: 10000">
+        <div class="pt-quick" role="group" aria-label="빠른 금액 선택">
+          <button type="button" class="pt-quick-btn" data-pquick="10000">10,000</button>
+          <button type="button" class="pt-quick-btn" data-pquick="20000">20,000</button>
+          <button type="button" class="pt-quick-btn" data-pquick="50000">50,000</button>
+          <button type="button" class="pt-quick-btn" data-pquick="100000">100,000</button>
+        </div>
+        <span class="pt-after-hint" id="pmAfterHint">처리 후 잔액: —</span>
+      </div>
+      <div class="field">
+        <label for="pmReason">사유 <span class="pm-opt">선택</span></label>
+        <textarea id="pmReason" rows="2" maxlength="200" placeholder="예: 이벤트 적립 · 이메일(ID) 변경 요청 추가 차감 등"></textarea>
+      </div>
+      <p class="field-error" id="pointsFormError" role="alert" hidden></p>
+    </div>
+    <div class="modal-foot">
+      <span class="grow"></span>
+      <button type="button" class="btn btn-outline" id="pointsCancelBtn">취소</button>
+      <button type="button" class="btn btn-primary" id="pointsSubmitBtn">적립 실행</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= Confirm dialog ================= -->
 <div class="modal-backdrop" id="confirmModal" aria-hidden="true">
   <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
@@ -1743,6 +1976,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     memberSearch: "",
     memberFilter: "all",
     memberGradeFilter: "all",
+    pointsLedger: [],
+    pointsSearch: "",
+    ledgerFilter: "all",
+    pointsTargetId: null,
+    pmMode: "add",
     site: null,
     siteExists: false,
     siteUpdatedAt: null,
@@ -1797,18 +2035,26 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   /* 회원 가입 신청 미리보기 데이터 — 실제 회원 개인정보를 지어내지 않기 위해 예시(placeholder)만 둡니다.
      등급 컬럼(비회원·일반·우수·VIP)과 대표 관리자 고정 배지를 확인하기 위한 화면용 예시입니다. */
   var PREVIEW_MEMBERS = [
-    { id: "demo-m6", name: "예시 회원 E", email: "member-e@example.com", status: "승인", grade: "비회원", memo: "",
+    { id: "demo-m6", name: "예시 회원 E", email: "member-e@example.com", status: "승인", grade: "비회원", memo: "", points: 400000, points_refill_month: "2027-01",
       created_at: "2026-12-31T17:10:00+09:00", reviewed_at: "2026-12-31T17:40:00+09:00", updated_at: "2026-12-31T17:40:00+09:00" },
-    { id: "demo-m5", name: "대표 관리자", email: "kpsclg01024067432@gmail.com", status: "승인", grade: "관리자", memo: "대표 관리자 계정 (관리자 등급 고정)",
+    { id: "demo-m5", name: "대표 관리자", email: "kpsclg01024067432@gmail.com", status: "승인", grade: "관리자", memo: "대표 관리자 계정 (관리자 등급 고정)", points: 400000, points_refill_month: "2027-01",
       created_at: "2026-12-31T09:00:00+09:00", reviewed_at: "2026-12-31T09:00:00+09:00", updated_at: "2026-12-31T09:00:00+09:00" },
-    { id: "demo-m4", name: "예시 회원 A", email: "member-a@example.com", status: "승인", grade: "일반", memo: "",
+    { id: "demo-m4", name: "예시 회원 A", email: "member-a@example.com", status: "승인", grade: "일반", memo: "", points: 450000, points_refill_month: "2027-01",
       created_at: "2026-12-31T15:20:00+09:00", reviewed_at: "2026-12-31T16:05:00+09:00", updated_at: "2026-12-31T16:05:00+09:00" },
-    { id: "demo-m3", name: "예시 회원 B", email: "member-b@example.com", status: "승인", grade: "우수", memo: "",
+    { id: "demo-m3", name: "예시 회원 B", email: "member-b@example.com", status: "승인", grade: "우수", memo: "", points: 380000, points_refill_month: "2027-01",
       created_at: "2026-12-30T13:10:00+09:00", reviewed_at: "2026-12-30T14:00:00+09:00", updated_at: "2026-12-31T10:30:00+09:00" },
-    { id: "demo-m2", name: "예시 회원 C", email: "member-c@example.com", status: "승인", grade: "VIP", memo: "",
+    { id: "demo-m2", name: "예시 회원 C", email: "member-c@example.com", status: "승인", grade: "VIP", memo: "", points: 400000, points_refill_month: "2027-01",
       created_at: "2026-12-29T11:40:00+09:00", reviewed_at: "2026-12-29T12:15:00+09:00", updated_at: "2026-12-31T10:32:00+09:00" },
-    { id: "demo-m1", name: "예시 회원 D", email: "member-d@example.com", status: "대기", grade: "일반", memo: "",
+    { id: "demo-m1", name: "예시 회원 D", email: "member-d@example.com", status: "대기", grade: "일반", memo: "", points: 400000, points_refill_month: "2027-01",
       created_at: "2026-12-31T18:45:00+09:00", reviewed_at: null, updated_at: "2026-12-31T18:45:00+09:00" }
+  ];
+
+  /* 포인트 원장 미리보기 데이터 — 실제 회원의 거래를 지어내지 않기 위해 예시(placeholder)만 둡니다. */
+  var PREVIEW_POINTS_LEDGER = [
+    { id: "demo-p4", member_email: "member-a@example.com", delta: 50000, balance_after: 450000, reason: "우수 회원 승격 감사 적립 (예시)", admin_email: "kpsclg01024067432@gmail.com", created_at: "2027-01-01T00:10:00+09:00" },
+    { id: "demo-p3", member_email: "member-b@example.com", delta: -20000, balance_after: 380000, reason: "이메일(ID) 변경 요청 6회차 자동 차감 (예시)", admin_email: "system", created_at: "2026-12-31T14:20:00+09:00" },
+    { id: "demo-p2", member_email: "member-b@example.com", delta: 400000, balance_after: 400000, reason: "매월 1일 기본 포인트 400,000P 자동 충전 (예시)", admin_email: "system", created_at: "2026-12-01T00:00:00+09:00" },
+    { id: "demo-p1", member_email: "member-a@example.com", delta: 400000, balance_after: 400000, reason: "매월 1일 기본 포인트 400,000P 자동 충전 (예시)", admin_email: "system", created_at: "2026-12-01T00:00:00+09:00" }
   ];
 
   /* ---------- Elements ---------- */
@@ -1865,6 +2111,15 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var memberModalClose = $("memberModalClose"), memberCancelBtn = $("memberCancelBtn");
   var memberDetail = $("memberDetail"), mmMemo = $("mmMemo"), memberStatusActions = $("memberStatusActions");
   var memberSaveBtn = $("memberSaveBtn"), memberDeleteBtn = $("memberDeleteBtn"), memberFormError = $("memberFormError");
+
+  var pointsRefillBtn = $("pointsRefillBtn"), pointsSearch = $("pointsSearch"), pointsMemberSummary = $("pointsMemberSummary");
+  var pointsMembersBody = $("pointsMembersBody"), pointsMembersEmpty = $("pointsMembersEmpty");
+  var pointsLedgerBody = $("pointsLedgerBody"), pointsLedgerEmpty = $("pointsLedgerEmpty");
+  var cntPointAll = $("cntPointAll"), cntPointAdd = $("cntPointAdd"), cntPointSub = $("cntPointSub");
+  var pointsModal = $("pointsModal"), pointsModalClose = $("pointsModalClose"), pointsModalNote = $("pointsModalNote");
+  var pointsTargetName = $("pointsTargetName"), pointsTargetEmail = $("pointsTargetEmail"), pointsTargetBalance = $("pointsTargetBalance");
+  var pointsModeGroup = $("pointsModeGroup"), pmAmount = $("pmAmount"), pmReason = $("pmReason"), pmAfterHint = $("pmAfterHint");
+  var pointsFormError = $("pointsFormError"), pointsCancelBtn = $("pointsCancelBtn"), pointsSubmitBtn = $("pointsSubmitBtn");
 
   var siteForm = $("siteForm"), siteNote = $("siteNote"), siteFormError = $("siteFormError");
   var siteSaveBtn = $("siteSaveBtn"), siteResetBtn = $("siteResetBtn"), sitePreviewBtn = $("sitePreviewBtn"), siteUpdatedText = $("siteUpdatedText");
@@ -2123,6 +2378,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   function normalizeMember(r) {
     var g = String(r.grade || "").trim();
     if (["비회원", "일반", "우수", "VIP", "관리자"].indexOf(g) === -1) g = "일반";
+    var pts = Number(r.points);
+    if (r.points === null || r.points === undefined || !isFinite(pts)) pts = 0;
     return {
       id: r.id,
       email: r.email || "",
@@ -2130,10 +2387,33 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       memo: r.memo || "",
       status: r.status || "대기",
       grade: g,
+      points: pts,
+      points_refill_month: r.points_refill_month ? String(r.points_refill_month) : "",
       reviewed_at: r.reviewed_at || null,
       created_at: r.created_at || null,
       updated_at: r.updated_at || null
     };
+  }
+  function normalizeLedger(r) {
+    var d = Number(r.delta); if (!isFinite(d)) d = 0;
+    var b = Number(r.balance_after); if (!isFinite(b)) b = 0;
+    return {
+      id: r.id,
+      member_email: r.member_email || "",
+      delta: d,
+      balance_after: b,
+      reason: r.reason || "",
+      admin_email: r.admin_email || "",
+      created_at: r.created_at || null
+    };
+  }
+  function formatPointNumber(n) {
+    var v = Number(n);
+    if (!isFinite(v)) v = 0;
+    return v.toLocaleString("ko-KR");
+  }
+  function formatPointsP(n) {
+    return formatPointNumber(n) + " P";
   }
   function sortNotices() {
     state.notices.sort(function (a, b) {
@@ -2204,12 +2484,20 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   function reloadInquiries() { return loadInquiries().then(function () { renderAll(); }); }
   function reloadVoc() { return loadVoc().then(function () { renderAll(); }); }
   function loadMembers() {
-    return rest("GET", "member_requests", "select=id,created_at,email,name,memo,status,grade,reviewed_at,updated_at&order=created_at.desc,id.desc").then(function (rows) {
+    return rest("GET", "member_requests", "select=id,created_at,email,name,memo,status,grade,points,points_refill_month,reviewed_at,updated_at&order=created_at.desc,id.desc").then(function (rows) {
       state.members = (rows || []).map(normalizeMember);
       sortMembers();
     });
   }
   function reloadMembers() { return loadMembers().then(function () { renderAll(); }); }
+  function loadPointsLedger() {
+    return rest("GET", "member_points", "select=id,member_email,delta,balance_after,reason,admin_email,created_at&order=created_at.desc,id.desc&limit=200").then(function (rows) {
+      state.pointsLedger = (rows || []).map(normalizeLedger);
+    });
+  }
+  function reloadPoints() {
+    return Promise.all([loadMembers(), loadPointsLedger()]).then(function () { renderAll(); });
+  }
 
   /* ---------- Mode / gate ---------- */
   function showGate(opts) {
@@ -2275,6 +2563,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     btnNewNotice.disabled = !live;
     btnNewNotice.title = live ? "" : "미리보기에서는 새 공지를 작성할 수 없습니다. (Supabase 연결 후 활성화)";
 
+    pointsRefillBtn.disabled = !live;
+    pointsRefillBtn.title = live ? "이번 달 아직 충전되지 않은 회원만 400,000P로 안전하게 충전합니다." : "미리보기에서는 새로고침할 수 없습니다.";
+
     applySiteModeUI();
   }
 
@@ -2287,6 +2578,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     renderInquiries();
     renderVoc();
     renderMembers();
+    renderPoints();
     renderNavCounts();
   }
 
@@ -2691,6 +2983,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       }
       tr.appendChild(tdGrade);
 
+      var tdPoints = el("td", "pt-right");
+      tdPoints.appendChild(el("span", "pt-balance-strong", formatPointsP(m.points)));
+      tr.appendChild(tdPoints);
+
       tr.appendChild(el("td", "date-cell", formatDateTime(m.created_at)));
       tr.appendChild(el("td", "date-cell", m.reviewed_at ? formatDateTime(m.reviewed_at) : "—"));
 
@@ -2700,6 +2996,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       if (m.status !== "승인") acts.push({ act: "승인", label: "승인", cls: "row-btn approve" });
       if (m.status !== "거절") acts.push({ act: "거절", label: "거절", cls: "row-btn reject" });
       if (m.status !== "대기") acts.push({ act: "대기", label: "대기", cls: "row-btn" });
+      acts.push({ act: "points", label: "포인트", cls: "row-btn points" });
       acts.push({ act: "detail", label: "메모", cls: "row-btn" });
       if (!isAdminEmail(m.email)) acts.push({ act: "email", label: "이메일 변경", cls: "row-btn email" });
       acts.push({ act: "delete", label: "삭제", cls: "row-btn danger" });
@@ -2707,14 +3004,266 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         var b = el("button", a.cls, a.label);
         b.type = "button";
         b.setAttribute("data-mact", a.act);
-        b.setAttribute("aria-label", (m.name || m.email) + " 가입 신청 " + a.label);
-        if (!live) { b.disabled = true; b.title = "미리보기에서는 변경할 수 없습니다."; }
+        b.setAttribute("aria-label", (m.name || m.email) + (a.act === "points" ? " 포인트 적립·차감" : " 가입 신청 " + a.label));
+        if (!live && a.act !== "points") { b.disabled = true; b.title = "미리보기에서는 변경할 수 없습니다."; }
         wrap.appendChild(b);
       });
       tdAct.appendChild(wrap);
       tr.appendChild(tdAct);
 
       membersBody.appendChild(tr);
+    });
+  }
+
+  /* ---------- 포인트 관리 (member_requests.points · member_points 원장) ---------- */
+  function filteredPointsMembers() {
+    var q = state.pointsSearch.trim().toLowerCase();
+    return state.members.filter(function (m) {
+      if (!q) return true;
+      var hay = (m.name + " " + m.email).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+  }
+  function renderPoints() {
+    renderPointsMembers();
+    renderPointsLedger();
+  }
+  function renderPointsMembers() {
+    var list = filteredPointsMembers();
+    clear(pointsMembersBody);
+    pointsMemberSummary.textContent = state.members.length + "명 중 " + list.length + "명 표시";
+    if (!list.length) {
+      pointsMembersEmpty.hidden = false;
+      pointsMembersEmpty.textContent = state.members.length
+        ? "조건에 맞는 회원이 없습니다. 검색어를 조정해 보세요."
+        : "등록된 회원이 없습니다.";
+      return;
+    }
+    pointsMembersEmpty.hidden = true;
+    list.forEach(function (m) {
+      var tr = el("tr");
+      tr.setAttribute("data-pid", String(m.id));
+
+      var tdName = el("td");
+      var nm = el("span", "name-strong", m.name || "—");
+      nm.title = m.name || "";
+      tdName.appendChild(nm);
+      tr.appendChild(tdName);
+
+      var tdEmail = el("td");
+      var em = el("span", "contact-text", m.email);
+      em.title = m.email;
+      tdEmail.appendChild(em);
+      tr.appendChild(tdEmail);
+
+      var tdStatus = el("td");
+      tdStatus.appendChild(memberChip(m.status));
+      tr.appendChild(tdStatus);
+
+      var tdGrade = el("td");
+      var gradeVal = isAdminEmail(m.email) ? "관리자" : (m.grade || "일반");
+      tdGrade.appendChild(el("span", "chip " + (gradeVal === "관리자" ? "chip-done" : ""), gradeVal));
+      tr.appendChild(tdGrade);
+
+      var tdPoints = el("td", "pt-right");
+      tdPoints.appendChild(el("span", "pt-balance-strong", formatPointsP(m.points)));
+      tr.appendChild(tdPoints);
+
+      var tdAct = el("td", "pt-right");
+      var btn = el("button", "row-btn points", "적립/차감");
+      btn.type = "button";
+      btn.setAttribute("data-pmact", "adjust");
+      btn.setAttribute("aria-label", (m.name || m.email) + " 포인트 적립·차감");
+      tdAct.appendChild(btn);
+      tr.appendChild(tdAct);
+
+      pointsMembersBody.appendChild(tr);
+    });
+  }
+  function filteredLedger() {
+    return state.pointsLedger.filter(function (r) {
+      if (state.ledgerFilter === "add" && r.delta <= 0) return false;
+      if (state.ledgerFilter === "sub" && r.delta >= 0) return false;
+      return true;
+    });
+  }
+  function renderPointsLedger() {
+    var addCnt = 0, subCnt = 0;
+    state.pointsLedger.forEach(function (r) { if (r.delta >= 0) addCnt++; else subCnt++; });
+    cntPointAll.textContent = String(state.pointsLedger.length);
+    cntPointAdd.textContent = String(addCnt);
+    cntPointSub.textContent = String(subCnt);
+
+    var list = filteredLedger();
+    clear(pointsLedgerBody);
+    if (!list.length) {
+      pointsLedgerEmpty.hidden = false;
+      pointsLedgerEmpty.textContent = state.pointsLedger.length
+        ? "조건에 맞는 변동 내역이 없습니다."
+        : "포인트 변동 내역이 없습니다.";
+      return;
+    }
+    pointsLedgerEmpty.hidden = true;
+    list.forEach(function (r) {
+      var tr = el("tr");
+      tr.appendChild(el("td", "date-cell", formatDateTime(r.created_at)));
+
+      var tdEmail = el("td");
+      var em = el("span", "contact-text", r.member_email);
+      em.title = r.member_email;
+      tdEmail.appendChild(em);
+      tr.appendChild(tdEmail);
+
+      var tdDelta = el("td", "pt-right");
+      var sign = r.delta > 0 ? "+" : (r.delta < 0 ? "-" : "");
+      tdDelta.appendChild(el("span", "pt-delta " + (r.delta < 0 ? "minus" : "plus"), sign + formatPointNumber(Math.abs(r.delta)) + " P"));
+      tr.appendChild(tdDelta);
+
+      var tdB = el("td", "pt-right");
+      tdB.appendChild(el("span", "pt-balance-strong", formatPointsP(r.balance_after)));
+      tr.appendChild(tdB);
+
+      var tdReason = el("td");
+      var rs = el("span", "pt-reason-text", r.reason || "—");
+      rs.title = r.reason || "";
+      tdReason.appendChild(rs);
+      tr.appendChild(tdReason);
+
+      var tdActor = el("td");
+      var isSystem = String(r.admin_email || "").toLowerCase() === "system" || !r.admin_email;
+      var ac = el("span", "pt-actor-text", isSystem ? "시스템" : r.admin_email);
+      ac.title = isSystem ? "시스템 자동 처리" : r.admin_email;
+      tdActor.appendChild(ac);
+      tr.appendChild(tdActor);
+
+      pointsLedgerBody.appendChild(tr);
+    });
+  }
+
+  /* ---------- 포인트 적립·차감 modal ---------- */
+  function pointsTargetMember() { return findMember(state.pointsTargetId); }
+  function showPointsError(msg) {
+    if (!msg) { pointsFormError.hidden = true; pointsFormError.textContent = ""; return; }
+    pointsFormError.textContent = msg;
+    pointsFormError.hidden = false;
+  }
+  function parsePointInput(v) {
+    var digits = String(v || "").replace(/[^0-9]/g, "");
+    if (!digits) return 0;
+    var n = parseInt(digits, 10);
+    return isFinite(n) ? n : 0;
+  }
+  function updatePointsModalUI() {
+    var live = state.mode === "live";
+    var m = pointsTargetMember();
+    if (!m) return;
+    var isSub = state.pmMode === "sub";
+    Array.prototype.forEach.call(pointsModeGroup.querySelectorAll("[data-pmode]"), function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-pmode") === state.pmMode ? "true" : "false");
+      b.disabled = !live;
+    });
+    Array.prototype.forEach.call(pointsModal.querySelectorAll("[data-pquick]"), function (b) { b.disabled = !live; });
+    pmAmount.disabled = !live;
+    pmReason.disabled = !live;
+    pointsSubmitBtn.disabled = !live;
+    pointsSubmitBtn.textContent = live ? (isSub ? "차감 실행" : "적립 실행") : (isSub ? "차감 실행 (연결 전)" : "적립 실행 (연결 전)");
+    pointsSubmitBtn.title = live ? "" : "미리보기에서는 포인트를 적립·차감할 수 없습니다.";
+
+    pointsTargetName.textContent = m.name || "—";
+    pointsTargetName.title = m.name || "";
+    pointsTargetEmail.textContent = m.email;
+    pointsTargetEmail.title = m.email;
+    pointsTargetBalance.textContent = formatPointsP(m.points);
+
+    var amount = parsePointInput(pmAmount.value);
+    pmAfterHint.classList.remove("is-error");
+    if (!amount) {
+      pmAfterHint.textContent = "처리 후 잔액: —";
+      return;
+    }
+    var after = isSub ? (m.points - amount) : (m.points + amount);
+    if (isSub && after < 0) {
+      pmAfterHint.textContent = "잔액 부족 — 보유 " + formatPointsP(m.points) + "보다 많이 차감할 수 없습니다.";
+      pmAfterHint.classList.add("is-error");
+    } else {
+      pmAfterHint.textContent = "처리 후 잔액: " + formatPointsP(after) + " (" + (isSub ? "-" : "+") + formatPointNumber(amount) + " P)";
+    }
+  }
+  function openPointsModal(member) {
+    var live = state.mode === "live";
+    state.pointsTargetId = String(member.id);
+    state.pmMode = "add";
+    pmAmount.value = "";
+    pmReason.value = "";
+    pointsModalNote.hidden = live;
+    showPointsError("");
+    updatePointsModalUI();
+    openModal(pointsModal);
+    try { (live ? pmAmount : pointsModalClose).focus(); } catch (e) {}
+  }
+  function submitPointsAdjust() {
+    if (state.mode !== "live" || state.busy) return;
+    var m = pointsTargetMember();
+    if (!m) return;
+    showPointsError("");
+    var amount = parsePointInput(pmAmount.value);
+    if (!amount) {
+      showPointsError("적립·차감할 포인트 금액을 입력해 주세요.");
+      try { pmAmount.focus(); } catch (e) {}
+      return;
+    }
+    if (amount > 100000000) {
+      showPointsError("한 번에 처리할 수 있는 금액은 최대 100,000,000 P입니다.");
+      try { pmAmount.focus(); } catch (e) {}
+      return;
+    }
+    var isSub = state.pmMode === "sub";
+    if (isSub && amount > m.points) {
+      showPointsError("보유 포인트(" + formatPointsP(m.points) + ")보다 많이 차감할 수 없습니다.");
+      try { pmAmount.focus(); } catch (e) {}
+      return;
+    }
+    var delta = isSub ? -amount : amount;
+    var reason = pmReason.value.trim();
+    state.busy = true;
+    setBtnBusy(pointsSubmitBtn, true, isSub ? "차감 중…" : "적립 중…");
+    rest("POST", "rpc/admin_adjust_member_points", "", { p_email: m.email, p_delta: delta, p_reason: reason }).then(function (result) {
+      return Promise.all([loadMembers(), loadPointsLedger()]).then(function () { return result; });
+    }).then(function (result) {
+      state.busy = false;
+      setBtnBusy(pointsSubmitBtn, false);
+      delete pointsSubmitBtn.dataset.idleLabel;
+      var fresh = findMember(m.id);
+      var newBal = NaN;
+      if (typeof result === "number" && isFinite(result)) newBal = result;
+      else if (result && typeof result === "object" && result.admin_adjust_member_points !== undefined) newBal = Number(result.admin_adjust_member_points);
+      if (!isFinite(newBal) && fresh) newBal = fresh.points;
+      closeModal(pointsModal);
+      renderAll();
+      toast((m.name || m.email) + " 님 포인트 " + (isSub ? "-" : "+") + formatPointNumber(amount) + " P " + (isSub ? "차감" : "적립") + " 완료 · 잔액 " + formatPointsP(isFinite(newBal) ? newBal : (fresh ? fresh.points : 0)));
+    }).catch(function (err) {
+      state.busy = false;
+      setBtnBusy(pointsSubmitBtn, false);
+      updatePointsModalUI();
+      showPointsError("포인트 처리에 실패했습니다: " + errText(err));
+    });
+  }
+  function refreshPointsWithRefill() {
+    if (state.mode !== "live" || state.busy) return;
+    state.busy = true;
+    setBtnBusy(pointsRefillBtn, true, "새로고침 중…");
+    rest("POST", "rpc/refill_all_member_points_monthly", "", {}).then(function (cnt) {
+      return Promise.all([loadMembers(), loadPointsLedger()]).then(function () { return cnt; });
+    }).then(function (cnt) {
+      state.busy = false;
+      setBtnBusy(pointsRefillBtn, false);
+      renderAll();
+      var n = (typeof cnt === "number" && isFinite(cnt)) ? cnt : (Number(cnt) || 0);
+      toast("포인트 잔액을 새로고침했습니다." + (n > 0 ? " 이번 달 자동 충전 " + n + "명" : " 이번 달 추가 충전 대상 없음"));
+    }).catch(function (err) {
+      state.busy = false;
+      setBtnBusy(pointsRefillBtn, false);
+      toast("새로고침에 실패했습니다: " + errText(err));
     });
   }
 
@@ -2814,6 +3363,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     memberDetail.appendChild(detailItem("이메일", m.email));
     memberDetail.appendChild(detailItem("가입 상태", m.status || "대기"));
     memberDetail.appendChild(detailItem("회원 등급", isAdminEmail(m.email) ? "관리자 (고정)" : (m.grade || "일반")));
+    memberDetail.appendChild(detailItem("포인트 잔액", formatPointsP(m.points) + (m.points_refill_month ? " · " + m.points_refill_month + " 충전" : ""), { plain: true }));
     memberDetail.appendChild(detailItem("신청일", formatDateTime(m.created_at)));
     memberDetail.appendChild(detailItem("처리일", m.reviewed_at ? formatDateTime(m.reviewed_at) : "—", { plain: true }));
     memberDetail.appendChild(detailItem("최근 수정", m.updated_at ? formatDateTime(m.updated_at) : "—", { plain: true }));
@@ -3708,9 +4258,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   /* ---------- View switching ---------- */
   function setView(view) {
-    if (["overview", "members", "notices", "inquiries", "voc", "site"].indexOf(view) === -1) view = "overview";
+    if (["overview", "members", "points", "notices", "inquiries", "voc", "site"].indexOf(view) === -1) view = "overview";
     state.view = view;
-    ["overview", "members", "notices", "inquiries", "voc", "site"].forEach(function (v) {
+    ["overview", "members", "points", "notices", "inquiries", "voc", "site"].forEach(function (v) {
       $("view-" + v).hidden = v !== view;
     });
     Array.prototype.forEach.call(document.querySelectorAll(".nav-item"), function (btn) {
@@ -4430,6 +4980,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         var item = findMember(row.getAttribute("data-id"));
         if (!item) return;
         var act = btn.getAttribute("data-mact");
+        if (act === "points") { openPointsModal(item); return; }
         if (act === "email") { if (state.mode === "live") openEmailModal(item.email, null); return; }
         if (act === "detail" || state.mode !== "live") { openMemberModal(item); return; }
         if (act === "delete") { requestDeleteMember(item); return; }
@@ -4504,6 +5055,49 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     memberModalClose.addEventListener("click", function () { closeModal(memberModal); });
     memberCancelBtn.addEventListener("click", function () { closeModal(memberModal); });
     memberModal.addEventListener("click", function (e) { if (e.target === memberModal) closeModal(memberModal); });
+
+    /* ----- 포인트 관리 (member_requests.points · member_points) ----- */
+    pointsSearch.addEventListener("input", function () { state.pointsSearch = pointsSearch.value; renderPointsMembers(); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pfilter]"), function (btn) {
+      btn.addEventListener("click", function () {
+        state.ledgerFilter = btn.getAttribute("data-pfilter");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-pfilter]"), function (b) {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+        renderPointsLedger();
+      });
+    });
+    pointsMembersBody.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-pmact]");
+      if (!btn) return;
+      var row = btn.closest("tr[data-pid]");
+      if (!row) return;
+      var m = findMember(row.getAttribute("data-pid"));
+      if (m) openPointsModal(m);
+    });
+    pointsRefillBtn.addEventListener("click", function () { refreshPointsWithRefill(); });
+    pointsModalClose.addEventListener("click", function () { closeModal(pointsModal); });
+    pointsCancelBtn.addEventListener("click", function () { closeModal(pointsModal); });
+    pointsModal.addEventListener("click", function (e) { if (e.target === pointsModal) closeModal(pointsModal); });
+    pointsSubmitBtn.addEventListener("click", function () { submitPointsAdjust(); });
+    pointsModeGroup.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-pmode]");
+      if (!btn || state.mode !== "live") return;
+      state.pmMode = btn.getAttribute("data-pmode") === "sub" ? "sub" : "add";
+      showPointsError("");
+      updatePointsModalUI();
+    });
+    pointsModal.addEventListener("click", function (e) {
+      var q = (e.target && e.target.closest) ? e.target.closest("button[data-pquick]") : null;
+      if (!q || state.mode !== "live") return;
+      pmAmount.value = q.getAttribute("data-pquick");
+      showPointsError("");
+      updatePointsModalUI();
+    });
+    pmAmount.addEventListener("input", function () {
+      showPointsError("");
+      updatePointsModalUI();
+    });
 
     /* ----- 홈페이지 편집 (site_settings) ----- */
     siteForm.addEventListener("submit", function (e) { e.preventDefault(); });
@@ -4590,6 +5184,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
       if (confirmModal.classList.contains("open")) { e.preventDefault(); settleConfirm(false); return; }
+      if (pointsModal.classList.contains("open")) { e.preventDefault(); closeModal(pointsModal); return; }
       if (emailModal.classList.contains("open")) { e.preventDefault(); closeModal(emailModal); return; }
       if (memberModal.classList.contains("open")) { e.preventDefault(); closeModal(memberModal); return; }
       if (vocModal.classList.contains("open")) { e.preventDefault(); closeModal(vocModal); return; }
@@ -4611,6 +5206,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     sortVoc();
     state.members = PREVIEW_MEMBERS.map(normalizeMember);
     sortMembers();
+    state.pointsLedger = PREVIEW_POINTS_LEDGER.map(normalizeLedger);
     state.site = mergeSiteSettings(null);
     applyModeUI();
     fillSiteForm();
@@ -4643,7 +5239,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       saveSession(state.session);
       state.mode = "live";
       applyModeUI();
-      return Promise.all([loadNotices(), loadInquiries(), loadVoc(), loadMembers(), loadSiteSettings()]).then(function () {
+      return Promise.all([loadNotices(), loadInquiries(), loadVoc(), loadMembers(), loadPointsLedger(), loadSiteSettings()]).then(function () {
         state.syncedAt = new Date();
         applyModeUI();
         renderAll();
@@ -4663,7 +5259,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     bindEvents();
 
     var hash = String(window.location.hash || "").replace("#", "");
-    if (hash === "overview" || hash === "members" || hash === "notices" || hash === "inquiries" || hash === "voc" || hash === "site") state.view = hash;
+    if (hash === "overview" || hash === "members" || hash === "points" || hash === "notices" || hash === "inquiries" || hash === "voc" || hash === "site") state.view = hash;
 
     /* ?preview=1 — 예시 데이터로만 보여 주는 읽기 전용 미리보기 (저장·삭제·등급 변경 불가, 실제 API 호출 없음) */
     if (IS_PREVIEW_REQ) { startPreview(); return; }

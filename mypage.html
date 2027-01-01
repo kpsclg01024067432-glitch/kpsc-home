@@ -354,12 +354,69 @@ h1, h2, h3, p { margin: 0; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 .modal-actions .btn { height: 46px; padding: 0 18px; font-size: 14.5px; }
 
+/* ============ 내 포인트 ============ */
+.mp-card-points { margin-bottom: 18px; }
+.points-refill-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--teal-050); border: 1px solid #B9E3DB; color: var(--teal-dark);
+  font-size: 12px; font-weight: 800; white-space: nowrap;
+}
+.points-refill-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
+.points-balance-row {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap;
+  margin-top: 16px; padding: 16px 18px;
+  background: linear-gradient(135deg, #F4FBFA 0%, #FFFFFF 70%);
+  border: 1px solid #D5ECE7; border-radius: 16px;
+}
+.points-balance {
+  display: flex; align-items: baseline; gap: 5px;
+  font-size: 42px; font-weight: 800; letter-spacing: -0.035em; line-height: 1;
+  color: var(--navy); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.points-balance .points-unit { font-size: 18px; font-weight: 800; color: var(--teal-dark); letter-spacing: 0; }
+.points-rules { flex: 1 1 260px; max-width: 560px; font-size: 12.5px; line-height: 1.65; color: var(--ink-3); text-align: right; }
+.points-status { margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--ink-3); }
+.points-history-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line);
+}
+.points-history-head h3 { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--navy); }
+.pt-table-wrap { margin-top: 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
+.pt-table thead th {
+  padding: 10px 14px; text-align: left; white-space: nowrap;
+  background: #F8FAFC; border-bottom: 1px solid var(--line);
+  font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; color: var(--ink-3);
+}
+.pt-table tbody td {
+  padding: 12px 14px; font-size: 13.5px; border-bottom: 1px solid var(--line);
+  vertical-align: middle; color: var(--ink-2);
+}
+.pt-table tbody tr:last-child td { border-bottom: none; }
+.pt-table th.num, .pt-table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pt-table td.pt-date { white-space: nowrap; font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pt-delta { font-weight: 800; white-space: nowrap; }
+.pt-delta.plus { color: var(--teal-dark); }
+.pt-delta.minus { color: #B33626; }
+.pt-balance-num { font-weight: 800; color: var(--navy); white-space: nowrap; }
+.pt-reason { min-width: 180px; color: var(--ink-2); }
+.pt-empty { padding: 24px 16px; text-align: center; font-size: 13.5px; color: var(--ink-3); }
+.profile-point-note {
+  margin-top: 14px; padding: 11px 13px; border-radius: 11px;
+  background: var(--teal-050); border: 1px solid #B9E3DB;
+  font-size: 12.5px; font-weight: 700; line-height: 1.6; color: var(--teal-dark);
+}
+.profile-point-note.is-admin { background: var(--navy-050); border-color: #C9D8E8; color: var(--navy-700); }
+
 /* ============ Responsive ============ */
 @media (max-width: 860px) {
   .mp-grid { grid-template-columns: minmax(0, 1fr); }
   .mp-main { padding: 26px 18px 44px; }
   .mp-hero h1 { font-size: 27px; }
   .mp-card { padding: 22px 20px; border-radius: 18px; }
+  .points-rules { text-align: left; max-width: none; }
+  .points-balance { font-size: 34px; }
 }
 @media (max-width: 640px) {
   .mp-header-inner { padding: 9px 14px; }
@@ -498,6 +555,40 @@ h1, h2, h3, p { margin: 0; }
     <div class="notice" id="accountNotice" role="status" hidden></div>
   </section>
 
+  <!-- 내 포인트 -->
+  <section class="mp-card mp-card-points" aria-labelledby="pointsCardTitle">
+    <div class="card-head">
+      <div>
+        <h2 id="pointsCardTitle">내 포인트</h2>
+        <p class="card-sub">매월 1일 기본 포인트 400,000P가 자동 충전됩니다.</p>
+      </div>
+      <span class="points-refill-chip">매월 1일 400,000P 자동 충전</span>
+    </div>
+    <div class="points-balance-row">
+      <p class="points-balance" aria-live="polite"><span id="pointsBalance">—</span><span class="points-unit">P</span></p>
+      <p class="points-rules">기본 400,000P · 매월 1일 자동 충전 · 이메일(ID) 변경 요청 월 5회 초과 시 1회당 20,000P 자동 차감 · 기본정보 변경 시 바뀐 항목당 10P 자동 차감</p>
+    </div>
+    <p class="points-status" id="pointsStatus" hidden></p>
+    <div class="points-history-head">
+      <h3>포인트 적립 · 차감 내역</h3>
+      <span class="card-sub" style="margin-top:0">최근 50건</span>
+    </div>
+    <div class="pt-table-wrap">
+      <table class="pt-table" aria-label="내 포인트 적립·차감 내역">
+        <thead>
+          <tr>
+            <th scope="col">일시</th>
+            <th scope="col" class="num">변동</th>
+            <th scope="col" class="num">잔액</th>
+            <th scope="col">사유</th>
+          </tr>
+        </thead>
+        <tbody id="pointsHistoryBody"></tbody>
+      </table>
+      <div class="pt-empty" id="pointsHistoryEmpty">포인트 적립·차감 내역이 없습니다.</div>
+    </div>
+  </section>
+
   <div class="mp-grid">
     <!-- 회원정보 수정 -->
     <section class="mp-card" aria-labelledby="profileTitle">
@@ -525,6 +616,7 @@ h1, h2, h3, p { margin: 0; }
           <span class="field-hint">최대 300자</span>
         </div>
         <div class="notice" id="profileNotice" role="status" hidden></div>
+        <p class="profile-point-note" id="profilePointNote">기본정보 변경 시 바뀐 항목당 10P가 자동 차감되며(400,000P 기본 · 매월 1일 자동 충전), 관리자에게 변경 알림이 접수됩니다.</p>
         <div class="form-actions">
           <button type="submit" class="btn btn-primary" id="profileSaveBtn">회원정보 저장</button>
         </div>
@@ -627,7 +719,11 @@ h1, h2, h3, p { margin: 0; }
   var EMAIL_REQUEST_TYPE = "이메일(ID) 변경 요청";
   var ADMIN_EMAIL = "kpsclg01024067432@gmail.com";
   var EMAIL_CHANGE_MONTHLY_LIMIT = 5;
-  var EMAIL_QUOTA_EXHAUSTED_MSG = "이번 달 요청 한도(5회)를 모두 사용했습니다. 다음 달 1일에 초기화됩니다.";
+  var EMAIL_OVERAGE_FEE = 20000;
+  var POINTS_MONTHLY_REFILL = 400000;
+  var PROFILE_CHANGE_FEE = 10;
+  var EMAIL_QUOTA_EXHAUSTED_MSG = "이번 달 무료 변경 요청 5회를 모두 사용했습니다. 추가 요청은 1회당 20,000P가 차감됩니다.";
+  var POINTS_LOW_BALANCE_MSG = "보유 포인트가 부족합니다. 추가 이메일(ID) 변경 요청 1회당 20,000P가 필요합니다.";
 
   var UA = (typeof navigator !== "undefined" && navigator.userAgent) ? String(navigator.userAgent) : "";
   var IN_APP_UA_RE = /Instagram|KAKAOTALK|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp/i;
@@ -660,6 +756,9 @@ h1, h2, h3, p { margin: 0; }
     accountEmail: $("accountEmail"), accountBadge: $("accountBadge"),
     gradeBadge: $("gradeBadge"), gradeNote: $("gradeNote"),
     accountNotice: $("accountNotice"), openEmailRequestBtn: $("openEmailRequestBtn"),
+    profilePointNote: $("profilePointNote"),
+    pointsBalance: $("pointsBalance"), pointsStatus: $("pointsStatus"),
+    pointsHistoryBody: $("pointsHistoryBody"), pointsHistoryEmpty: $("pointsHistoryEmpty"),
     emailLockPill: $("emailLockPill"), emailAdminBadge: $("emailAdminBadge"),
     emailReadonlyNote: $("emailReadonlyNote"), emailQuotaNote: $("emailQuotaNote"),
     accountCardSub: $("accountCardSub"),
@@ -699,8 +798,16 @@ h1, h2, h3, p { margin: 0; }
     busyEmailRequest: false,
     emailQuotaUsed: null,
     emailQuotaError: false,
-    emailChanged: false
+    emailChanged: false,
+    points: null,
+    pointsHistory: [],
+    pointsError: false
   };
+  var PREVIEW_POINTS_HISTORY = [
+    { delta: 400000, balance_after: 400000, reason: "매월 1일 기본 포인트 400,000P 자동 충전 (예시)", admin_email: "system", created_at: "2027-01-01T00:05:00+09:00" },
+    { delta: -20000, balance_after: 379990, reason: "이메일(ID) 변경 요청 6회차 자동 차감 (예시)", admin_email: "system", created_at: "2026-12-30T15:10:00+09:00" },
+    { delta: -10, balance_after: 399990, reason: "기본정보 변경(이름) 차감 (예시)", admin_email: "system", created_at: "2026-12-28T10:00:00+09:00" }
+  ];
   var IS_PREVIEW = false;
   try { IS_PREVIEW = new URLSearchParams(window.location.search).get("preview") === "1"; } catch (e) {}
 
@@ -875,6 +982,28 @@ h1, h2, h3, p { margin: 0; }
     return String(v).trim();
   }
   function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  function fmtPoints(n) {
+    var v = Number(n);
+    if (!isFinite(v)) v = 0;
+    return v.toLocaleString("ko-KR");
+  }
+  function clearChildren(node) { while (node && node.firstChild) node.removeChild(node.firstChild); }
+  function parseJsonAny(t) { try { return JSON.parse(t); } catch (e) { return undefined; } }
+  var mpDtf;
+  try {
+    mpDtf = new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    });
+  } catch (e) { mpDtf = null; }
+  function formatDateTime(iso) {
+    var d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return String(iso || "").slice(0, 16).replace("T", " ");
+    if (!mpDtf) return d.toISOString().slice(0, 16).replace("T", " ");
+    var parts = {};
+    mpDtf.formatToParts(d).forEach(function (p) { parts[p.type] = p.value; });
+    return parts.year + "-" + parts.month + "-" + parts.day + " " + parts.hour + ":" + parts.minute;
+  }
   function isValidKrPhone(v) {
     var raw = String(v || "").trim();
     if (!raw) return true;
@@ -932,6 +1061,76 @@ h1, h2, h3, p { margin: 0; }
     els.headerUserBadge.textContent = shown;
     els.headerUserBadge.title = state.email;
   }
+  function pointsKnown() {
+    return state.points !== null && state.points !== undefined && !isNaN(Number(state.points));
+  }
+  function renderProfilePointNote() {
+    if (!els.profilePointNote) return;
+    if (state.admin) {
+      els.profilePointNote.textContent = "대표 관리자 계정은 기본정보 변경이 무료입니다.";
+      els.profilePointNote.classList.add("is-admin");
+    } else {
+      els.profilePointNote.textContent = "기본정보 변경 시 바뀐 항목당 10P가 자동 차감되며(400,000P 기본 · 매월 1일 자동 충전), 관리자에게 변경 알림이 접수됩니다.";
+      els.profilePointNote.classList.remove("is-admin");
+    }
+  }
+  function renderPoints() {
+    if (els.pointsBalance) els.pointsBalance.textContent = pointsKnown() ? fmtPoints(state.points) : "—";
+    if (els.pointsStatus) {
+      if (!state.preview && state.pointsError && !pointsKnown()) {
+        els.pointsStatus.textContent = "포인트 정보를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.";
+        els.pointsStatus.hidden = false;
+      } else if (!state.preview && !state.pointsError && !pointsKnown() && !state.admin) {
+        els.pointsStatus.textContent = "등록된 포인트 정보가 없습니다.";
+        els.pointsStatus.hidden = false;
+      } else {
+        els.pointsStatus.hidden = true;
+        els.pointsStatus.textContent = "";
+      }
+    }
+    renderPointsHistory();
+  }
+  function renderPointsHistory() {
+    if (!els.pointsHistoryBody) return;
+    clearChildren(els.pointsHistoryBody);
+    var rows = Array.isArray(state.pointsHistory) ? state.pointsHistory : [];
+    if (!rows.length) {
+      els.pointsHistoryEmpty.hidden = false;
+      els.pointsHistoryEmpty.textContent = (state.pointsError && !state.preview)
+        ? "포인트 내역을 불러오지 못했습니다. 잠시 후 새로고침해 주세요."
+        : "포인트 적립·차감 내역이 없습니다.";
+      return;
+    }
+    els.pointsHistoryEmpty.hidden = true;
+    rows.forEach(function (r) {
+      var d = Number(r.delta); if (!isFinite(d)) d = 0;
+      var b = Number(r.balance_after); if (!isFinite(b)) b = 0;
+      var tr = document.createElement("tr");
+      var tdDate = document.createElement("td");
+      tdDate.className = "pt-date";
+      tdDate.textContent = formatDateTime(r.created_at);
+      tr.appendChild(tdDate);
+      var tdDelta = document.createElement("td");
+      tdDelta.className = "num";
+      var sp = document.createElement("span");
+      sp.className = "pt-delta " + (d < 0 ? "minus" : "plus");
+      sp.textContent = (d > 0 ? "+" : (d < 0 ? "-" : "")) + fmtPoints(Math.abs(d)) + " P";
+      tdDelta.appendChild(sp);
+      tr.appendChild(tdDelta);
+      var tdB = document.createElement("td");
+      tdB.className = "num";
+      var sb = document.createElement("span");
+      sb.className = "pt-balance-num";
+      sb.textContent = fmtPoints(b) + " P";
+      tdB.appendChild(sb);
+      tr.appendChild(tdB);
+      var tdR = document.createElement("td");
+      tdR.className = "pt-reason";
+      tdR.textContent = r.reason || "—";
+      tr.appendChild(tdR);
+      els.pointsHistoryBody.appendChild(tr);
+    });
+  }
   function renderAccount() {
     renderUserBadge();
     els.accountEmail.value = state.email;
@@ -939,56 +1138,72 @@ h1, h2, h3, p { margin: 0; }
     els.accountBadge.classList.toggle("is-admin", !!state.admin);
     els.adminConsoleLink.hidden = !state.admin;
     renderGradeBadge();
+    renderPoints();
+    renderProfilePointNote();
     renderEmailAccess();
   }
 
-  /* ---------- 이메일(ID) 변경 권한(대표 관리자 무제한 · 그 외 월 5회) UI ---------- */
+  /* ---------- 이메일(ID) 변경 권한(대표 관리자 무제한 · 그 외 월 5회 무료 + 초과 시 20,000P 차감) UI ---------- */
+  function emailQuotaKnown() {
+    return typeof state.emailQuotaUsed === "number" && !isNaN(state.emailQuotaUsed);
+  }
+  function emailQuotaExhausted() {
+    return emailQuotaKnown() && state.emailQuotaUsed >= EMAIL_CHANGE_MONTHLY_LIMIT;
+  }
+  function emailOverageLowBalance() {
+    return !state.superAdmin && emailQuotaExhausted() && pointsKnown() && Number(state.points) < EMAIL_OVERAGE_FEE;
+  }
   function emailQuotaLabel() {
-    var used = Number(state.emailQuotaUsed);
-    if (isNaN(used)) used = 0;
-    var remaining = Math.max(0, EMAIL_CHANGE_MONTHLY_LIMIT - Math.min(EMAIL_CHANGE_MONTHLY_LIMIT, Math.max(0, used)));
-    return "이번 달 남은 변경 요청: " + remaining + " / " + EMAIL_CHANGE_MONTHLY_LIMIT + "회 (매월 1일 초기화)";
+    var used = emailQuotaKnown() ? Math.max(0, Number(state.emailQuotaUsed)) : 0;
+    if (used >= EMAIL_CHANGE_MONTHLY_LIMIT) {
+      return "이번 달 무료 변경 요청 5회를 모두 사용했습니다. 추가 요청은 1회당 20,000P가 자동 차감됩니다. (매월 1일 초기화)";
+    }
+    return "이번 달 무료 변경 요청: " + used + " / " + EMAIL_CHANGE_MONTHLY_LIMIT + "회 (초과 시 1회당 20,000P 자동 차감 · 매월 1일 초기화)";
   }
   function emailQuotaText() {
     var text = emailQuotaLabel();
-    if (typeof state.emailQuotaUsed === "number" && state.emailQuotaUsed >= EMAIL_CHANGE_MONTHLY_LIMIT) {
-      text += "\n" + EMAIL_QUOTA_EXHAUSTED_MSG;
+    if (emailQuotaExhausted() && pointsKnown()) {
+      text += "\n보유 포인트: " + fmtPoints(state.points) + " P";
+      if (Number(state.points) < EMAIL_OVERAGE_FEE) text += " · " + POINTS_LOW_BALANCE_MSG;
+    } else if (emailQuotaExhausted() && state.pointsError) {
+      text += "\n보유 포인트를 확인하지 못했습니다.";
     }
     return text;
   }
   function updateEmailQuotaNote(el) {
     if (!el) return;
-    var used = state.emailQuotaUsed;
-    var known = (typeof used === "number" && !isNaN(used));
-    var exhausted = known && used >= EMAIL_CHANGE_MONTHLY_LIMIT;
+    var known = emailQuotaKnown();
+    var exhausted = known && state.emailQuotaUsed >= EMAIL_CHANGE_MONTHLY_LIMIT;
+    var low = exhausted && pointsKnown() && Number(state.points) < EMAIL_OVERAGE_FEE;
     el.hidden = false;
-    el.classList.toggle("is-exhausted", exhausted);
+    el.classList.toggle("is-exhausted", exhausted || low);
     if (known) el.textContent = emailQuotaText();
-    else if (state.emailQuotaError) el.textContent = "이번 달 남은 변경 요청: 확인하지 못했습니다. (요청 시 서버에서 한도가 자동 확인됩니다.)";
-    else el.textContent = "이번 달 남은 변경 요청: 확인 중…";
+    else if (state.emailQuotaError) el.textContent = "이번 달 무료 변경 요청 횟수: 확인하지 못했습니다. (요청 시 서버에서 한도가 자동 확인됩니다.)";
+    else el.textContent = "이번 달 무료 변경 요청 횟수: 확인 중…";
   }
   function renderEmailAccess() {
     var adminMode = !!state.superAdmin;
-    var used = state.emailQuotaUsed;
-    var known = (typeof used === "number" && !isNaN(used));
-    var exhausted = !adminMode && known && used >= EMAIL_CHANGE_MONTHLY_LIMIT;
+    var exhausted = !adminMode && emailQuotaExhausted();
+    var lowBalance = !adminMode && emailOverageLowBalance();
 
     els.emailLockPill.hidden = adminMode;
     els.emailAdminBadge.hidden = !adminMode;
-    els.openEmailRequestBtn.textContent = adminMode ? "이메일(ID) 바로 변경" : "관리자에게 변경 요청";
+    els.openEmailRequestBtn.textContent = adminMode
+      ? "이메일(ID) 바로 변경"
+      : (exhausted ? "추가 변경 요청 (20,000P 차감)" : "관리자에게 변경 요청");
     els.emailReadonlyNote.textContent = adminMode
       ? "대표 관리자 계정은 관리자 요청 없이 이메일(ID)을 바로 변경할 수 있습니다. (무제한)"
-      : "이메일(ID)은 직접 수정할 수 없으며, 관리자 요청을 통해서만 변경됩니다.";
+      : "이메일(ID)은 직접 수정할 수 없으며, 관리자 요청을 통해서만 변경됩니다. 월 5회 무료 요청 후 추가 요청은 1회당 20,000P가 자동 차감됩니다.";
     if (els.accountCardSub) {
       els.accountCardSub.textContent = adminMode
         ? "로그인한 계정의 기본 정보입니다. 대표 관리자 계정은 이메일(ID)을 바로 변경할 수 있습니다."
         : "로그인한 계정의 기본 정보입니다. 이메일(ID)은 직접 수정할 수 없습니다.";
     }
 
-    els.openEmailRequestBtn.disabled = !!state.preview || exhausted;
+    els.openEmailRequestBtn.disabled = !!state.preview || lowBalance;
     els.openEmailRequestBtn.title = state.preview
       ? "미리보기에서는 저장·요청할 수 없습니다."
-      : (exhausted ? EMAIL_QUOTA_EXHAUSTED_MSG : "");
+      : (lowBalance ? POINTS_LOW_BALANCE_MSG : "");
 
     if (adminMode) {
       els.emailQuotaNote.hidden = true;
@@ -1004,8 +1219,9 @@ h1, h2, h3, p { margin: 0; }
     }
 
     if (!state.busyEmailRequest) {
-      els.emailRequestSubmit.disabled = !!state.preview || exhausted;
-      els.emailRequestSubmit.title = exhausted ? EMAIL_QUOTA_EXHAUSTED_MSG : "";
+      els.emailRequestSubmit.disabled = !!state.preview || lowBalance;
+      els.emailRequestSubmit.title = lowBalance ? POINTS_LOW_BALANCE_MSG : "";
+      els.emailRequestSubmit.textContent = emailSubmitLabel();
     }
   }
 
@@ -1080,7 +1296,7 @@ h1, h2, h3, p { margin: 0; }
   }
   function fetchMemberRecord(email, accessToken) {
     var g = startGuard(AUTH_TIMEOUT_MS);
-    return guardedFetch(g, base + "/rest/v1/member_requests?select=status,name,grade&email=eq." +
+    return guardedFetch(g, base + "/rest/v1/member_requests?select=status,name,grade,points&email=eq." +
       encodeURIComponent(String(email || "").trim().toLowerCase()) + "&order=id.desc&limit=1", {
       headers: { apikey: anonKey, Authorization: "Bearer " + accessToken, Accept: "application/json" }
     }).then(function (r) {
@@ -1089,9 +1305,74 @@ h1, h2, h3, p { margin: 0; }
       return r.json().then(function (rows) {
         if (!Array.isArray(rows)) return null;
         var rec = rows[0] || {};
-        return { status: rec.status ? String(rec.status) : "", name: rec.name ? String(rec.name) : "", grade: rec.grade ? String(rec.grade) : "" };
+        var pts = Number(rec.points);
+        return {
+          status: rec.status ? String(rec.status) : "",
+          name: rec.name ? String(rec.name) : "",
+          grade: rec.grade ? String(rec.grade) : "",
+          points: (rec.points === null || rec.points === undefined || !isFinite(pts)) ? null : pts
+        };
       });
     }).catch(function () { stopGuard(g); return null; });
+  }
+
+  /* ---------- 내 포인트 조회 (member_requests.points · member_points 원장) ---------- */
+  function loadPointsData() {
+    if (state.preview || !backendReady || !state.token || !state.email) return Promise.resolve();
+    var email = state.email.trim().toLowerCase();
+    var headers = { apikey: anonKey, Authorization: "Bearer " + state.token, Accept: "application/json" };
+    var g1 = startGuard(AUTH_TIMEOUT_MS);
+    var balanceReq = guardedFetch(g1, base + "/rest/v1/member_requests?select=points&email=eq." +
+      encodeURIComponent(email) + "&order=id.desc&limit=1", { headers: headers })
+      .then(function (r) { stopGuard(g1); return r.ok ? r.json().then(function (rows) { return Array.isArray(rows) ? rows : null; }) : null; })
+      .catch(function () { stopGuard(g1); return null; });
+    var g2 = startGuard(AUTH_TIMEOUT_MS);
+    var ledgerReq = guardedFetch(g2, base + "/rest/v1/member_points?select=delta,balance_after,reason,admin_email,created_at&member_email=eq." +
+      encodeURIComponent(email) + "&order=created_at.desc,id.desc&limit=50", { headers: headers })
+      .then(function (r) { stopGuard(g2); return r.ok ? r.json().then(function (rows) { return Array.isArray(rows) ? rows : null; }) : null; })
+      .catch(function () { stopGuard(g2); return null; });
+    return Promise.all([balanceReq, ledgerReq]).then(function (res) {
+      var prow = res[0], ledger = res[1];
+      if (Array.isArray(prow) && prow.length) {
+        var n = Number(prow[0].points);
+        if (isFinite(n)) state.points = n;
+      }
+      if (Array.isArray(ledger)) {
+        state.pointsHistory = ledger;
+        state.pointsError = false;
+        if (!pointsKnown() && ledger.length) {
+          var lb = Number(ledger[0].balance_after);
+          if (isFinite(lb)) state.points = lb;
+        }
+      } else {
+        state.pointsError = true;
+      }
+      renderPoints();
+      renderEmailAccess();
+    });
+  }
+
+  /* 기본정보 변경 포인트 차감 RPC (charge_profile_change_points) — Auth PUT 전에 호출 */
+  function chargeProfileChangePoints(fields) {
+    var g = startGuard(AUTH_TIMEOUT_MS);
+    return guardedFetch(g, base + "/rest/v1/rpc/charge_profile_change_points", {
+      method: "POST",
+      headers: {
+        apikey: anonKey,
+        Authorization: "Bearer " + state.token,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify({ p_fields: fields })
+    }).then(function (res) {
+      return res.text().catch(function () { return ""; }).then(function (t) {
+        stopGuard(g);
+        return { ok: res.ok, status: res.status, data: parseJsonText(t), raw: t };
+      });
+    }, function (err) {
+      stopGuard(g);
+      throw err;
+    });
   }
 
   function rejectMemberAndGoLogin() {
@@ -1116,6 +1397,9 @@ h1, h2, h3, p { margin: 0; }
     state.statusLabel = "승인 회원 (미리보기)";
     state.grade = "일반";
     state.meta = { name: "미리보기 회원", phone: "010-1234-5678", bio: "마이페이지 화면 미리보기입니다." };
+    state.points = POINTS_MONTHLY_REFILL;
+    state.pointsHistory = PREVIEW_POINTS_HISTORY.slice();
+    state.pointsError = false;
     showApp();
     els.previewBar.hidden = false;
     renderAccount();
@@ -1177,6 +1461,7 @@ h1, h2, h3, p { margin: 0; }
         showApp();
         renderAccount();
         fillProfileForm();
+        loadPointsData();
         return;
       }
 
@@ -1185,10 +1470,12 @@ h1, h2, h3, p { margin: 0; }
         if (rec && rec.status === "승인") {
           state.statusLabel = "승인 회원";
           state.grade = (rec.grade === "비회원" || rec.grade === "우수" || rec.grade === "VIP" || rec.grade === "관리자") ? rec.grade : "일반";
+          if (rec.points !== null && rec.points !== undefined) state.points = rec.points;
           showApp();
           renderAccount();
           fillProfileForm();
           loadEmailQuota();
+          loadPointsData();
           return;
         }
         rejectMemberAndGoLogin();
@@ -1231,64 +1518,146 @@ h1, h2, h3, p { margin: 0; }
     var v = validateProfile();
     if (!v) return;
 
-    state.busyProfile = true;
-    setBtnBusy(els.profileSaveBtn, true, "회원정보 저장", "저장 중…");
-    var g = startGuard(AUTH_TIMEOUT_MS);
-    /* 이메일(ID)은 관리자 요청으로만 변경 가능 — payload 에 email 필드를 절대 포함하지 않습니다. */
-    var payload = { data: { name: v.name, phone: v.phone, bio: v.bio } };
+    /* 실제로 값이 바뀐 항목만 추린다 — 항목당 10P 자동 차감·관리자 알림 대상 */
+    var changedFields = [];
+    if (v.name !== (state.meta.name || "")) changedFields.push("이름");
+    if (v.phone !== (state.meta.phone || "")) changedFields.push("연락처");
+    if (v.bio !== (state.meta.bio || "")) changedFields.push("한 줄 소개");
+    if (!changedFields.length) {
+      showNotice(els.profileNotice, "변경된 내용이 없습니다.", "success");
+      toast("변경된 내용이 없습니다.");
+      return;
+    }
 
-    guardedFetch(g, base + "/auth/v1/user", {
-      method: "PUT",
-      headers: {
-        apikey: anonKey,
-        Authorization: "Bearer " + state.token,
-        "Content-Type": "application/json",
-        Accept: "application/json"
-      },
-      body: JSON.stringify(payload)
-    }).then(function (res) {
-      return res.text().catch(function () { return ""; }).then(function (t) {
-        stopGuard(g);
-        return { ok: res.ok, status: res.status, data: parseJsonText(t) };
-      });
-    }).then(function (out) {
-      try {
-        if (out.ok) {
-          state.meta.name = v.name;
-          state.meta.phone = v.phone;
-          state.meta.bio = v.bio;
-          updateStoredSessionName(state.token, v.name);
-          renderUserBadge();
-          els.profileName.value = v.name;
-          els.profilePhone.value = v.phone;
-          els.profileBio.value = v.bio;
-          clearErr(els.fieldName);
-          clearErr(els.fieldPhone);
-          showNotice(els.profileNotice, "회원정보가 저장되었습니다.", "success");
-          toast("회원정보가 저장되었습니다.");
-          return;
-        }
-        if (out.status === 401 || out.status === 403) {
-          clearSession();
-          redirectLogin("expired");
-          return;
-        }
-        var msg;
-        if (out.status === 429) msg = withCode("요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.", out);
-        else if (out.status === 400 || out.status === 422) msg = withCode("회원정보를 저장하지 못했습니다. 입력 내용을 확인해 주세요.", out);
-        else msg = withCode("회원정보를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.", out);
-        showNotice(els.profileNotice, msg, "error");
-      } catch (ex) {
-        showNotice(els.profileNotice, "회원정보 저장 중 예기치 않은 오류가 발생했습니다. (오류 코드: " + errorLabel(ex) + ")", "error");
-      } finally {
-        state.busyProfile = false;
-        setBtnBusy(els.profileSaveBtn, false, "회원정보 저장");
-      }
-    }, function (err) {
-      stopGuard(g);
+    /* 대표 관리자는 무료 — 그 외 회원은 Auth PUT 전에 포인트 차감 RPC를 먼저 호출한다. */
+    var chargePoints = !state.admin;
+    var feePoints = chargePoints ? changedFields.length * PROFILE_CHANGE_FEE : 0;
+    state.busyProfile = true;
+    setBtnBusy(els.profileSaveBtn, true, "회원정보 저장", chargePoints ? "포인트 차감 중…" : "저장 중…");
+
+    function finishProfile() {
       state.busyProfile = false;
       setBtnBusy(els.profileSaveBtn, false, "회원정보 저장");
-      showNotice(els.profileNotice, timeoutOrNetworkMessage(err, g, "인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요."), "error");
+    }
+
+    var pre = chargePoints ? chargeProfileChangePoints(changedFields).then(function (out) {
+      if (!out.ok) {
+        var rpcErr = new Error("charge_failed");
+        rpcErr.rpcOut = out;
+        throw rpcErr;
+      }
+      var n = NaN;
+      if (typeof out.data === "number") n = out.data;
+      else if (out.data && typeof out.data.charge_profile_change_points === "number") n = out.data.charge_profile_change_points;
+      else {
+        var raw = parseJsonAny(out.raw);
+        if (typeof raw === "number") n = raw;
+        else if (raw && typeof raw.charge_profile_change_points === "number") n = raw.charge_profile_change_points;
+      }
+      if (isFinite(n)) {
+        state.points = n;
+        renderPoints();
+        renderEmailAccess();
+      } else {
+        loadPointsData();
+      }
+      setBtnBusy(els.profileSaveBtn, true, "회원정보 저장", "저장 중…");
+      return { charged: true, newBalance: isFinite(n) ? n : null };
+    }) : Promise.resolve({ charged: false, newBalance: null });
+
+    pre.then(function (chargeInfo) {
+      var g = startGuard(AUTH_TIMEOUT_MS);
+      /* 이메일(ID)은 관리자 요청으로만 변경 가능 — payload 에 email 필드를 절대 포함하지 않습니다. */
+      var payload = { data: { name: v.name, phone: v.phone, bio: v.bio } };
+
+      guardedFetch(g, base + "/auth/v1/user", {
+        method: "PUT",
+        headers: {
+          apikey: anonKey,
+          Authorization: "Bearer " + state.token,
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        return res.text().catch(function () { return ""; }).then(function (t) {
+          stopGuard(g);
+          return { ok: res.ok, status: res.status, data: parseJsonText(t) };
+        });
+      }).then(function (out) {
+        try {
+          if (out.ok) {
+            state.meta.name = v.name;
+            state.meta.phone = v.phone;
+            state.meta.bio = v.bio;
+            updateStoredSessionName(state.token, v.name);
+            renderUserBadge();
+            els.profileName.value = v.name;
+            els.profilePhone.value = v.phone;
+            els.profileBio.value = v.bio;
+            clearErr(els.fieldName);
+            clearErr(els.fieldPhone);
+            if (chargeInfo.charged) {
+              var doneMsg = "회원정보가 저장되었습니다. (" + changedFields.join(", ") + " " + changedFields.length + "개 항목 변경 · " + fmtPoints(feePoints) + "P 차감" +
+                (chargeInfo.newBalance !== null ? " · 잔액 " + fmtPoints(chargeInfo.newBalance) + " P" : "") + ")";
+              showNotice(els.profileNotice, doneMsg, "success");
+              toast("회원정보 저장 완료 · " + fmtPoints(feePoints) + "P 차감");
+              loadPointsData();
+            } else {
+              showNotice(els.profileNotice, "회원정보가 저장되었습니다.", "success");
+              toast("회원정보가 저장되었습니다.");
+            }
+            return;
+          }
+          if (out.status === 401 || out.status === 403) {
+            clearSession();
+            redirectLogin("expired");
+            return;
+          }
+          var msg;
+          if (out.status === 429) msg = withCode("요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.", out);
+          else if (out.status === 400 || out.status === 422) msg = withCode("회원정보를 저장하지 못했습니다. 입력 내용을 확인해 주세요.", out);
+          else msg = withCode("회원정보를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.", out);
+          if (chargeInfo.charged) {
+            msg = "포인트 " + fmtPoints(feePoints) + "P가 차감되었으나 회원정보 저장에 실패했습니다. " + msg;
+            loadPointsData();
+          }
+          showNotice(els.profileNotice, msg, "error");
+        } catch (ex) {
+          showNotice(els.profileNotice, "회원정보 저장 중 예기치 않은 오류가 발생했습니다. (오류 코드: " + errorLabel(ex) + ")", "error");
+        } finally {
+          finishProfile();
+        }
+      }, function (err) {
+        stopGuard(g);
+        finishProfile();
+        var netMsg = timeoutOrNetworkMessage(err, g, "인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요.");
+        if (chargeInfo.charged) {
+          netMsg = "포인트 " + fmtPoints(feePoints) + "P가 차감되었으나 회원정보 저장에 실패했습니다. " + netMsg;
+          loadPointsData();
+        }
+        showNotice(els.profileNotice, netMsg, "error");
+      });
+    }, function (err) {
+      finishProfile();
+      var out = err && err.rpcOut;
+      if (!out) {
+        showNotice(els.profileNotice, timeoutOrNetworkMessage(err, null, "인증 서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요."), "error");
+        return;
+      }
+      if (out.status === 401 || out.status === 403) {
+        clearSession();
+        redirectLogin("expired");
+        return;
+      }
+      var serverMsg = (out.data && typeof out.data.message === "string") ? out.data.message.trim() : "";
+      var blocked = out.data && String(out.data.code || "") === "P0001";
+      if (blocked || (serverMsg && /[가-힣]/.test(serverMsg))) {
+        showNotice(els.profileNotice, serverMsg || "보유 포인트가 부족하여 기본정보를 변경할 수 없습니다.", "error");
+        loadPointsData();
+        return;
+      }
+      showNotice(els.profileNotice, withCode("포인트 차감 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.", out), "error");
     });
   });
 
@@ -1397,14 +1766,15 @@ h1, h2, h3, p { margin: 0; }
 
   /* ---------- 이메일(ID) 변경: 대표 관리자 즉시 변경(무제한) · 그 외 관리자 요청(월 5회) ---------- */
   function emailSubmitLabel() {
-    return state.superAdmin ? "이메일(ID) 변경하기" : "변경 요청 보내기";
+    if (state.superAdmin) return "이메일(ID) 변경하기";
+    return emailQuotaExhausted() ? "추가 변경 요청 (20,000P 차감)" : "변경 요청 보내기";
   }
   function syncEmailModalMode() {
     var adminMode = !!state.superAdmin;
     els.emailRequestTitle.textContent = adminMode ? "이메일(ID) 바로 변경" : "이메일(ID) 변경 요청";
     els.emailRequestSub.textContent = adminMode
       ? "대표 관리자 계정은 관리자 요청 없이 이메일(ID)을 바로 변경할 수 있습니다. (무제한)"
-      : "이메일(ID)은 직접 수정할 수 없으며, 관리자 요청을 통해서만 변경됩니다. 변경을 원하시면 아래 내용을 작성해 접수해 주세요.";
+      : "이메일(ID)은 직접 수정할 수 없으며, 관리자 요청을 통해서만 변경됩니다. 변경을 원하시면 아래 내용을 작성해 접수해 주세요. 월 5회 무료 요청 후 추가 요청은 1회당 20,000P가 자동 차감됩니다.";
     els.fieldReqReason.hidden = adminMode;
     els.adminEmailWarning.hidden = !adminMode;
     els.adminEmailConfirmWrap.hidden = !adminMode;
@@ -1415,8 +1785,8 @@ h1, h2, h3, p { margin: 0; }
   }
   function openEmailRequestModal() {
     if (state.emailChanged) return;
-    if (!state.superAdmin && typeof state.emailQuotaUsed === "number" && state.emailQuotaUsed >= EMAIL_CHANGE_MONTHLY_LIMIT) {
-      showNotice(els.accountNotice, EMAIL_QUOTA_EXHAUSTED_MSG, "error");
+    if (!state.superAdmin && emailOverageLowBalance()) {
+      showNotice(els.accountNotice, POINTS_LOW_BALANCE_MSG, "error");
       return;
     }
     hideNotice(els.emailRequestNotice);
@@ -1518,6 +1888,7 @@ h1, h2, h3, p { margin: 0; }
     if (!v) return;
 
     var adminMode = !!state.superAdmin;
+    var overageCharge = !adminMode && emailQuotaExhausted();
     var idleLabel = emailSubmitLabel();
     state.busyEmailRequest = true;
     setBtnBusy(els.emailRequestSubmit, true, idleLabel, adminMode ? "변경 중…" : "접수 중…");
@@ -1562,9 +1933,15 @@ h1, h2, h3, p { margin: 0; }
           clearErr(els.fieldReqEmail);
           clearErr(els.fieldReqReason);
           closeEmailRequestModal();
-          showNotice(els.accountNotice, "이메일 변경 요청이 관리자에게 접수되었습니다. 확인 후 처리해 드립니다.", "success");
-          toast("이메일 변경 요청이 관리자에게 접수되었습니다. 확인 후 처리해 드립니다.");
+          if (overageCharge) {
+            showNotice(els.accountNotice, "이메일 변경 요청이 접수되었습니다. 이번 달 무료 5회를 초과하여 20,000P가 자동 차감되었습니다.", "success");
+            toast("이메일 변경 요청 접수 · 20,000P 차감");
+          } else {
+            showNotice(els.accountNotice, "이메일 변경 요청이 관리자에게 접수되었습니다. 확인 후 처리해 드립니다.", "success");
+            toast("이메일 변경 요청이 관리자에게 접수되었습니다. 확인 후 처리해 드립니다.");
+          }
           loadEmailQuota();
+          loadPointsData();
           return;
         }
         var adminErr = (out.data && typeof out.data.error === "string") ? out.data.error.trim() : "";
@@ -1593,6 +1970,7 @@ h1, h2, h3, p { margin: 0; }
         if (triggerBlocked || (serverMsg && /[가-힣]/.test(serverMsg))) {
           showNotice(els.emailRequestNotice, serverMsg || EMAIL_QUOTA_EXHAUSTED_MSG, "error");
           loadEmailQuota();
+          loadPointsData();
           return;
         }
         var msg;
