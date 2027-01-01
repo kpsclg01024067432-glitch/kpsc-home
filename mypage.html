@@ -358,6 +358,28 @@ h1, h2, h3, p { margin: 0; }
 
 /* ============ 내 포인트 ============ */
 .mp-card-points { margin-bottom: 18px; }
+.points-expiry-banner {
+  display: flex; align-items: flex-start; gap: 12px;
+  margin-bottom: 16px; padding: 14px 16px;
+  background: linear-gradient(135deg, #FFF5E1 0%, #FFFDF8 100%);
+  border: 1.5px solid #F0C36B; border-left: 5px solid #D97706; border-radius: 14px;
+}
+.points-expiry-banner[hidden] { display: none !important; }
+.points-expiry-body { flex: 1; min-width: 0; }
+.points-expiry-title {
+  display: block; font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; color: #7A4306;
+}
+.points-expiry-text {
+  margin: 5px 0 0; font-size: 13px; line-height: 1.65; color: #5B3F0B; overflow-wrap: anywhere;
+}
+.points-expiry-text strong { color: #A33322; font-weight: 800; }
+.points-expiry-close {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; margin: -2px -4px 0 0; border-radius: 8px; border: none;
+  background: transparent; color: #8A6A2E; font-size: 20px; line-height: 1; font-weight: 700;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.points-expiry-close:hover { background: rgba(217, 119, 6, 0.12); color: #7A4306; }
 .points-refill-chip {
   flex: none; display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 12px; border-radius: 999px;
@@ -559,6 +581,13 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
 
   <!-- 내 포인트 -->
   <section class="mp-card mp-card-points" aria-labelledby="pointsCardTitle">
+    <div class="points-expiry-banner" id="pointsExpiryBanner" role="status" aria-live="polite" hidden>
+      <div class="points-expiry-body">
+        <strong class="points-expiry-title" id="pointsExpiryTitle">⏰ 포인트 자동 소멸 안내</strong>
+        <p class="points-expiry-text" id="pointsExpiryText"></p>
+      </div>
+      <button type="button" class="points-expiry-close" id="pointsExpiryClose" aria-label="포인트 자동 소멸 안내 닫기">×</button>
+    </div>
     <div class="card-head">
       <div>
         <h2 id="pointsCardTitle">내 포인트</h2>
@@ -760,6 +789,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     accountNotice: $("accountNotice"), openEmailRequestBtn: $("openEmailRequestBtn"),
     profilePointNote: $("profilePointNote"),
     pointsBalance: $("pointsBalance"), pointsStatus: $("pointsStatus"),
+    pointsExpiryBanner: $("pointsExpiryBanner"), pointsExpiryTitle: $("pointsExpiryTitle"), pointsExpiryText: $("pointsExpiryText"), pointsExpiryClose: $("pointsExpiryClose"),
     pointsHistoryBody: $("pointsHistoryBody"), pointsHistoryEmpty: $("pointsHistoryEmpty"),
     emailLockPill: $("emailLockPill"), emailAdminBadge: $("emailAdminBadge"),
     emailReadonlyNote: $("emailReadonlyNote"), emailQuotaNote: $("emailQuotaNote"),
@@ -803,7 +833,8 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     emailChanged: false,
     points: null,
     pointsHistory: [],
-    pointsError: false
+    pointsError: false,
+    expiryBannerClosed: false
   };
   var PREVIEW_POINTS_HISTORY = [
     { delta: 400000, balance_after: 400000, reason: "매월 1일 기본 포인트 400,000P 자동 충전 (예시)", admin_email: "system", created_at: "2027-01-01T00:05:00+09:00" },
@@ -1094,6 +1125,44 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       }
     }
     renderPointsHistory();
+    renderPointsExpiryBanner();
+  }
+
+  /* ---------- 말일 3일 전 포인트 자동 소멸 안내 배너 (KST 기준, 미리보기는 항상 표시) ---------- */
+  function kstTodayParts() {
+    try {
+      var p = {};
+      new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+      return { y: Number(p.year), m: Number(p.month), d: Number(p.day) };
+    } catch (e) {
+      var now = new Date(Date.now() + 9 * 3600 * 1000);
+      return { y: now.getUTCFullYear(), m: now.getUTCMonth() + 1, d: now.getUTCDate() };
+    }
+  }
+  function renderPointsExpiryBanner() {
+    if (!els.pointsExpiryBanner) return;
+    var show = !state.admin && !state.expiryBannerClosed && pointsKnown();
+    var t = kstTodayParts();
+    var lastDay = new Date(Date.UTC(t.y, t.m, 0)).getUTCDate();
+    var daysLeft = lastDay - t.d;
+    if (state.preview && daysLeft > 3) daysLeft = 3;
+    if (!state.preview && daysLeft > 3) show = false;
+    if (!show) { els.pointsExpiryBanner.hidden = true; return; }
+    var mm = (t.m < 10 ? "0" : "") + t.m;
+    var dd = (lastDay < 10 ? "0" : "") + lastDay;
+    var dLabel = daysLeft <= 0 ? "D-DAY" : "D-" + daysLeft;
+    if (els.pointsExpiryTitle) els.pointsExpiryTitle.textContent = "⏰ 포인트 자동 소멸 안내 (" + dLabel + ")";
+    if (els.pointsExpiryText) {
+      clearChildren(els.pointsExpiryText);
+      var amt = document.createElement("strong");
+      amt.textContent = fmtPoints(state.points) + " P";
+      els.pointsExpiryText.appendChild(document.createTextNode("이번 달 말일(" + mm + "/" + dd + " 23:59)에 현재 보유 포인트 "));
+      els.pointsExpiryText.appendChild(amt);
+      els.pointsExpiryText.appendChild(document.createTextNode("가 이월 없이 자동 소멸되며, 다음 달 1일 기본 " + fmtPoints(POINTS_MONTHLY_REFILL) + " P가 새로 충전됩니다."));
+    }
+    els.pointsExpiryBanner.hidden = false;
   }
   function renderPointsHistory() {
     if (!els.pointsHistoryBody) return;
@@ -2020,6 +2089,12 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   });
 
   els.retryBtn.addEventListener("click", boot);
+  if (els.pointsExpiryClose) {
+    els.pointsExpiryClose.addEventListener("click", function () {
+      state.expiryBannerClosed = true;
+      if (els.pointsExpiryBanner) els.pointsExpiryBanner.hidden = true;
+    });
+  }
 
   boot();
 })();
