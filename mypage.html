@@ -597,7 +597,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     </div>
     <div class="points-balance-row">
       <p class="points-balance" aria-live="polite"><span id="pointsBalance">—</span><span class="points-unit">P</span></p>
-      <p class="points-rules">기본 400,000P · 남은 포인트는 매월 말일 이월 없이 자동 소멸되며, 매월 1일 기본 400,000P가 새로 충전됩니다 · 이메일(ID) 변경 요청 월 5회 초과 시 1회당 40,000P 자동 차감 · 기본정보 변경 시 바뀐 항목당 10P 자동 차감</p>
+      <p class="points-rules">기본 400,000P · 남은 포인트는 매월 말일 이월 없이 자동 소멸되며, 매월 1일 기본 400,000P가 새로 충전됩니다 · 이메일(ID) 변경 요청 월 5회 초과 시 1회당 40,000P 자동 차감 · 기본정보 변경 시 바뀐 항목당 20P 자동 차감(변경 전·후 관리자 알림·메일 접수)</p>
     </div>
     <p class="points-status" id="pointsStatus" hidden></p>
     <div class="points-history-head">
@@ -647,7 +647,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
           <span class="field-hint">최대 300자</span>
         </div>
         <div class="notice" id="profileNotice" role="status" hidden></div>
-        <p class="profile-point-note" id="profilePointNote">기본정보 변경 시 바뀐 항목당 10P가 자동 차감되며(400,000P 기본 · 매월 1일 자동 충전 · 남은 포인트는 매월 말일 소멸), 관리자에게 변경 알림이 접수됩니다.</p>
+        <p class="profile-point-note" id="profilePointNote">기본정보 변경 시 바뀐 항목당 20P가 자동 차감되며(400,000P 기본 · 말일 이월 없이 자동 소멸 · 매월 1일 자동 충전), 변경 전·후 내역이 관리자에게 알림·메일로 접수됩니다.</p>
         <div class="form-actions">
           <button type="submit" class="btn btn-primary" id="profileSaveBtn">회원정보 저장</button>
         </div>
@@ -752,7 +752,10 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   var EMAIL_CHANGE_MONTHLY_LIMIT = 5;
   var EMAIL_OVERAGE_FEE = 40000;
   var POINTS_MONTHLY_REFILL = 400000;
-  var PROFILE_CHANGE_FEE = 10;
+  var PROFILE_CHANGE_FEE = 20;
+  var PROFILE_CHANGE_FIELDS = ["이름", "연락처", "한 줄 소개"];
+  var NOTIFY_PROFILE_CHANGE_PATH = "/functions/v1/notify-profile-change";
+  var NOTIFY_PROFILE_CHANGE_TIMEOUT_MS = 15000;
   var EMAIL_QUOTA_EXHAUSTED_MSG = "이번 달 무료 변경 요청 5회를 모두 사용했습니다. 추가 요청은 1회당 40,000P가 차감됩니다.";
   var POINTS_LOW_BALANCE_MSG = "보유 포인트가 부족합니다. 추가 이메일(ID) 변경 요청 1회당 40,000P가 필요합니다.";
 
@@ -840,7 +843,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     { delta: 400000, balance_after: 400000, reason: "매월 1일 기본 포인트 400,000P 자동 충전 (예시)", admin_email: "system", created_at: "2027-01-01T00:05:00+09:00" },
     { delta: -359990, balance_after: 0, reason: "매월 말일 포인트 자동 소멸 — 이월 없음 (예시)", admin_email: "system", created_at: "2026-12-31T23:59:00+09:00" },
     { delta: -40000, balance_after: 359990, reason: "이메일(ID) 변경 요청 6회차 40,000P 자동 차감 (예시)", admin_email: "system", created_at: "2026-12-30T15:10:00+09:00" },
-    { delta: -10, balance_after: 399990, reason: "기본정보 변경(이름) 차감 (예시)", admin_email: "system", created_at: "2026-12-28T10:00:00+09:00" }
+    { delta: -20, balance_after: 399980, reason: "기본정보 변경(이름: 홍길동 → 홍길순) — 항목당 20P 차감 (예시)", admin_email: "system", created_at: "2026-12-28T10:00:00+09:00" }
   ];
   var IS_PREVIEW = false;
   try { IS_PREVIEW = new URLSearchParams(window.location.search).get("preview") === "1"; } catch (e) {}
@@ -1106,7 +1109,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       els.profilePointNote.textContent = "대표 관리자 계정은 기본정보 변경이 무료입니다.";
       els.profilePointNote.classList.add("is-admin");
     } else {
-      els.profilePointNote.textContent = "기본정보 변경 시 바뀐 항목당 10P가 자동 차감되며(400,000P 기본 · 매월 1일 자동 충전 · 남은 포인트는 매월 말일 소멸), 관리자에게 변경 알림이 접수됩니다.";
+      els.profilePointNote.textContent = "기본정보 변경 시 바뀐 항목당 20P가 자동 차감되며(400,000P 기본 · 말일 이월 없이 자동 소멸 · 매월 1일 자동 충전), 변경 전·후 내역이 관리자에게 알림·메일로 접수됩니다.";
       els.profilePointNote.classList.remove("is-admin");
     }
   }
@@ -1426,8 +1429,10 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     });
   }
 
-  /* 기본정보 변경 포인트 차감 RPC (charge_profile_change_points) — Auth PUT 전에 호출 */
-  function chargeProfileChangePoints(fields) {
+  /* 기본정보 변경 포인트 차감 RPC (charge_profile_change_points) — Auth PUT 전에 호출
+     · p_fields: 바뀐 항목 이름 배열 · p_changes: [{ field, before, after }] 배열
+     · 서버에서 항목 수 × 20P 차감 + member_points 원장 + inquiries('기본정보 변경 알림')에 변경 전 → 변경 후 기록 */
+  function chargeProfileChangePoints(fields, changes) {
     var g = startGuard(AUTH_TIMEOUT_MS);
     return guardedFetch(g, base + "/rest/v1/rpc/charge_profile_change_points", {
       method: "POST",
@@ -1437,7 +1442,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
         "Content-Type": "application/json",
         Accept: "application/json"
       },
-      body: JSON.stringify({ p_fields: fields })
+      body: JSON.stringify({ p_fields: fields, p_changes: changes || [] })
     }).then(function (res) {
       return res.text().catch(function () { return ""; }).then(function (t) {
         stopGuard(g);
@@ -1447,6 +1452,35 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       stopGuard(g);
       throw err;
     });
+  }
+
+  /* 기본정보 변경 알림 메일 (Edge Function: notify-profile-change) — 저장 성공 후 비차단 호출
+     · 실패해도 회원정보 저장은 이미 완료된 상태로 처리하고 콘솔 경고만 남긴다. */
+  function notifyProfileChange(payload) {
+    try {
+      if (!backendReady || !state.token) return;
+      var g = startGuard(NOTIFY_PROFILE_CHANGE_TIMEOUT_MS);
+      guardedFetch(g, base + NOTIFY_PROFILE_CHANGE_PATH, {
+        method: "POST",
+        headers: {
+          apikey: anonKey,
+          Authorization: "Bearer " + state.token,
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        return res.text().catch(function () { return ""; }).then(function (t) {
+          stopGuard(g);
+          if (!res.ok) console.warn("[notify-profile-change] HTTP " + res.status + " " + t);
+        });
+      }).catch(function (err) {
+        stopGuard(g);
+        console.warn("[notify-profile-change] 알림 메일 호출 실패 — 회원정보 저장은 정상 처리됨", err && err.message ? err.message : err);
+      });
+    } catch (ex) {
+      console.warn("[notify-profile-change] 호출을 건너뜀", ex && ex.message ? ex.message : ex);
+    }
   }
 
   function rejectMemberAndGoLogin() {
@@ -1592,11 +1626,16 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     var v = validateProfile();
     if (!v) return;
 
-    /* 실제로 값이 바뀐 항목만 추린다 — 항목당 10P 자동 차감·관리자 알림 대상 */
+    /* 실제로 값이 바뀐 항목만 추린다 — 항목당 20P 자동 차감·관리자 알림(변경 전 → 변경 후) 대상 */
     var changedFields = [];
-    if (v.name !== (state.meta.name || "")) changedFields.push("이름");
-    if (v.phone !== (state.meta.phone || "")) changedFields.push("연락처");
-    if (v.bio !== (state.meta.bio || "")) changedFields.push("한 줄 소개");
+    var changes = [];
+    function addChange(field, before, after) {
+      changedFields.push(field);
+      changes.push({ field: field, before: before || "", after: after || "" });
+    }
+    if (v.name !== (state.meta.name || "")) addChange(PROFILE_CHANGE_FIELDS[0], state.meta.name || "", v.name);
+    if (v.phone !== (state.meta.phone || "")) addChange(PROFILE_CHANGE_FIELDS[1], state.meta.phone || "", v.phone);
+    if (v.bio !== (state.meta.bio || "")) addChange(PROFILE_CHANGE_FIELDS[2], state.meta.bio || "", v.bio);
     if (!changedFields.length) {
       showNotice(els.profileNotice, "변경된 내용이 없습니다.", "success");
       toast("변경된 내용이 없습니다.");
@@ -1614,7 +1653,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       setBtnBusy(els.profileSaveBtn, false, "회원정보 저장");
     }
 
-    var pre = chargePoints ? chargeProfileChangePoints(changedFields).then(function (out) {
+    var pre = chargePoints ? chargeProfileChangePoints(changedFields, changes).then(function (out) {
       if (!out.ok) {
         var rpcErr = new Error("charge_failed");
         rpcErr.rpcOut = out;
@@ -1677,6 +1716,14 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
               showNotice(els.profileNotice, doneMsg, "success");
               toast("회원정보 저장 완료 · " + fmtPoints(feePoints) + "P 차감");
               loadPointsData();
+              /* 저장 성공 후에만 관리자 알림 메일(변경 전 → 변경 후)을 비차단으로 요청 — 실패해도 저장은 유지 */
+              notifyProfileChange({
+                email: state.email,
+                name: v.name,
+                changes: changes,
+                deductedPoints: feePoints,
+                balanceAfter: chargeInfo.newBalance
+              });
             } else {
               showNotice(els.profileNotice, "회원정보가 저장되었습니다.", "success");
               toast("회원정보가 저장되었습니다.");

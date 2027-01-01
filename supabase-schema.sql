@@ -666,7 +666,7 @@ create trigger trg_enforce_email_change_request_limit
 
 -- ----------------------------------------------------------------------------
 -- 13) 회원별 포인트 (기본 400,000P · 매월 1일 자동 충전 · 적립/차감 원장 · 기본정보 변경 차감)
---     — 운영 DB에 이미 적용됨 (2027-01-01 문서화용)
+--     — 운영 DB에 이미 적용됨 (2027-01-01 문서화용 · 기본정보 변경 20P/변경 전·후 내역 반영분은 재실행 필요)
 -- ----------------------------------------------------------------------------
 --   · 남은 포인트는 매월 말일 이월 없이 자동 소멸되며, 매월 1일 기본 400,000P가 새로 충전됩니다.
 --   · 모든 회원에게 기본 400,000P 지급. member_requests.points 에 현재 잔액,
@@ -679,9 +679,16 @@ create trigger trg_enforce_email_change_request_limit
 --     남은 포인트를 말일 이월 없이 자동 소멸(원장 -잔액 기록)한 뒤 400,000P 로 새로 충전(원장 +400,000 기록)합니다.
 --     회원당 소멸·충전 2줄이 'system' 으로 기록되며 여러 번 호출해도 안전합니다.
 --     admin.html 포인트 관리의 '새로고침' 버튼이 POST /rest/v1/rpc/refill_all_member_points_monthly 로 호출합니다.
---   · charge_profile_change_points(): mypage.html 기본정보(이름·연락처·한 줄 소개) 저장 시
---     실제로 바뀐 항목 수 × 10P 를 차감하고 원장과 관리자 알림(inquiries, type '기본정보 변경 알림')을 기록합니다.
+--   · charge_profile_change_points(p_fields text[], p_changes jsonb default '[]'::jsonb):
+--     mypage.html 기본정보(이름·연락처·한 줄 소개) 저장 시 Auth PUT 전에 호출됩니다.
+--     실제로 바뀐 항목 수 × 20P 를 차감하고 원장과 관리자 알림(inquiries, type '기본정보 변경 알림')에
+--     항목별 `변경 전 → 변경 후` 내역을 기록합니다.
+--     · p_fields: 바뀐 항목 이름 배열 (예: {'이름','연락처'})
+--     · p_changes: [{ "field": "이름", "before": "홍길동", "after": "홍길순" }, ...] — 원장 사유·알림 본문에 기록
 --     대표 관리자는 무료(차감 없음). 잔액 부족 시 P0001 한국어 예외를 반환합니다.
+--   · 저장 성공 후 mypage.html 이 Edge Function notify-profile-change 를 비차단으로 호출해
+--     같은 변경 전 → 변경 후 내역을 관리자 메일(ADMIN_NOTIFY_EMAIL, 기본 helplus_kr@naver.com)로 발송합니다.
+--     (소스: supabase/functions/notify-profile-change/index.ts · NAVER_SMTP_PASS 시크릿 필요)
 -- ----------------------------------------------------------------------------
 alter table public.member_requests add column if not exists points integer not null default 400000;
 alter table public.member_requests add column if not exists points_refill_month text not null
@@ -809,8 +816,16 @@ end;
 $$;
 grant execute on function public.admin_adjust_member_points(text, integer, text) to authenticated;
 
--- 기본정보 변경 차감 RPC — 실제로 바뀐 항목 수 × 10P · 원장 + 관리자 알림 기록 · 새 잔액 반환
-create or replace function public.charge_profile_change_points(p_fields text[])
+-- 기본정보 변경 차감 RPC — 실제로 바뀐 항목 수 × 20P · 원장 + 관리자 알림(변경 전 → 변경 후) 기록 · 새 잔액 반환
+--   · mypage.html 이 Auth PUT /auth/v1/user 전에 { p_fields, p_changes } 로 호출합니다.
+--   · p_changes = [{ "field": "이름", "before": "홍길동", "after": "홍길순" }, ...]
+--   · 저장 성공 후 mypage.html 이 Edge Function notify-profile-change 를 호출해 같은 내역을 관리자 메일로 보냅니다.
+drop function if exists public.charge_profile_change_points(text[]);
+
+create or replace function public.charge_profile_change_points(
+  p_fields text[],
+  p_changes jsonb default '[]'::jsonb
+)
 returns integer
 language plpgsql
 security definer
@@ -818,6 +833,7 @@ set search_path = public
 as $$
 declare
   v_email text := lower(coalesce(auth.jwt() ->> 'email', ''));
+  v_changes jsonb := case when jsonb_typeof(coalesce(p_changes, '[]'::jsonb)) = 'array' then coalesce(p_changes, '[]'::jsonb) else '[]'::jsonb end;
   v_fields text[];
   v_count integer;
   v_fee integer;
@@ -825,6 +841,9 @@ declare
   v_name text;
   v_points integer;
   v_new integer;
+  v_detail text;
+  v_summary text;
+  v_at text := to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM-DD HH24:MI:SS');
 begin
   if v_email = '' then
     raise exception '로그인이 필요합니다.'
@@ -834,7 +853,40 @@ begin
   select coalesce(array_agg(f), '{}'::text[]) into v_fields
   from (select btrim(unnest(coalesce(p_fields, '{}'::text[]))) as f) s
   where coalesce(f, '') <> '';
+
+  /* p_fields 가 비었으면 p_changes 의 field 이름으로 대체 */
+  if coalesce(array_length(v_fields, 1), 0) = 0 then
+    select coalesce(array_agg(btrim(c ->> 'field')), '{}'::text[]) into v_fields
+    from jsonb_array_elements(v_changes) c
+    where coalesce(btrim(c ->> 'field'), '') <> '';
+  end if;
   v_count := coalesce(array_length(v_fields, 1), 0);
+
+  /* 변경 항목별 '변경 전 → 변경 후' 줄 (관리자 알림 본문) */
+  select string_agg(
+           '• ' || coalesce(nullif(btrim(c ->> 'field'), ''), '항목') || ': ' ||
+           coalesce(nullif(btrim(c ->> 'before'), ''), '(없음)') || ' → ' ||
+           coalesce(nullif(btrim(c ->> 'after'), ''), '(없음)'),
+           E'\n' order by ord)
+    into v_detail
+  from jsonb_array_elements(v_changes) with ordinality as t(c, ord)
+  where coalesce(btrim(c ->> 'field'), '') <> '';
+
+  /* 원장 사유용 한 줄 요약 — 이름: 홍길동 → 홍길순 / 연락처: 010-1111-2222 → 010-3333-4444 */
+  select string_agg(
+           coalesce(nullif(btrim(c ->> 'field'), ''), '항목') || ': ' ||
+           coalesce(nullif(btrim(c ->> 'before'), ''), '(없음)') || ' → ' ||
+           coalesce(nullif(btrim(c ->> 'after'), ''), '(없음)'),
+           ' / ' order by ord)
+    into v_summary
+  from jsonb_array_elements(v_changes) with ordinality as t(c, ord)
+  where coalesce(btrim(c ->> 'field'), '') <> '';
+  if coalesce(v_summary, '') = '' then
+    v_summary := array_to_string(v_fields, ', ');
+  end if;
+  if coalesce(v_detail, '') = '' then
+    v_detail := '• 변경 항목: ' || array_to_string(v_fields, ', ');
+  end if;
 
   perform public.refill_all_member_points_monthly();
 
@@ -854,7 +906,7 @@ begin
     return v_points;
   end if;
 
-  v_fee := v_count * 10;
+  v_fee := v_count * 20;
   if v_points < v_fee then
     raise exception '보유 포인트가 부족하여 기본정보를 변경할 수 없습니다. (필요 % P · 보유 % P)', v_fee, v_points
       using errcode = 'P0001';
@@ -862,19 +914,22 @@ begin
   v_new := v_points - v_fee;
   update public.member_requests mr set points = v_new where mr.id = v_id;
   insert into public.member_points (member_email, delta, balance_after, reason, admin_email)
-  values (v_email, -v_fee, v_new, '기본정보 변경(' || array_to_string(v_fields, ', ') || ') — 항목당 10P 차감', 'system');
+  values (v_email, -v_fee, v_new, '기본정보 변경(' || v_summary || ') — 항목당 20P 차감', 'system');
   insert into public.inquiries (name, contact, type, message, source)
   values (
     coalesce(nullif(btrim(v_name), ''), v_email),
     v_email,
     '기본정보 변경 알림',
-    '회원이 기본정보를 변경했습니다.\n변경 항목: ' || array_to_string(v_fields, ', ') || ' (' || v_count || '개 · ' || v_fee || 'P 차감)\n차감 후 잔액: ' || v_new || ' P',
+    '회원이 기본정보를 변경했습니다.' || E'\n' ||
+    '변경 일시: ' || v_at || ' (KST)' || E'\n' ||
+    '변경 항목 (' || v_count || '개 · ' || v_fee || 'P 차감 · 차감 후 잔액 ' || v_new || ' P):' || E'\n' ||
+    v_detail,
     'helplus.kr/mypage'
   );
   return v_new;
 end;
 $$;
-grant execute on function public.charge_profile_change_points(text[]) to authenticated;
+grant execute on function public.charge_profile_change_points(text[], jsonb) to authenticated;
 
 -- ----------------------------------------------------------------------------
 -- 연결 확인용 (참고)
