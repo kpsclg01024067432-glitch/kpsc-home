@@ -2548,7 +2548,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 
   /* 평문만 textContent 로 주입. 답변 안의 http(s) URL 은 안전한 링크로 자동 변환 */
   function appendFaqAnswerContent(el, text) {
-    var re = /https?:\/\/[^\s<>"']+/g;
+    /* ASCII URL 문자만 매칭해 뒤에 붙은 한글·괄호에서 정확히 끊습니다 */
+    var re = /https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]+/g;
     var last = 0, m;
     while ((m = re.exec(text))) {
       if (m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index)));
