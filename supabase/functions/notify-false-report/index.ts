@@ -7,7 +7,10 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
  * 비차단으로 호출합니다. (회원가입 · 1:1 문의 · 고객의 소리 · 게시판 · 마이페이지)
  *
  *   POST /functions/v1/notify-false-report
- *   { action: "register" | "release", email, name, source, flags: string[], summary, reason, note, until, caseId }
+ *   { action: "register" | "release", email, name, source, flags: string[], summary, reason, note, until,
+ *     caseId, case_id, caseNumber, createdAt }
+ *   · 징계번호(caseNumber): KPSC-D-YYYYMMDD-XXXX — YYYYMMDD 는 등록·발송 시각의 KST 날짜,
+ *     XXXX 는 4자리 0 패딩 caseId. caseNumber 가 안 넘어오면 caseId + KST 날짜로 생성합니다.
  *
  * · action="register" (기본값): 허위·AI 의심 콘텐츠 자동 감지 → 숨김 + 징계위원회 자동 등록 안내 메일
  *     (관리자 + 회원 본인).
@@ -149,6 +152,34 @@ function kstParts(date: Date): Record<string, string> {
 function kstDisplay(date: Date): string {
   const p = kstParts(date);
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second} (KST)`;
+}
+
+/* 징계번호 KPSC-D-YYYYMMDD-XXXX — YYYYMMDD 는 KST 날짜, XXXX 는 4자리 0 패딩 case id */
+function kstYmd(date: Date): string {
+  const p = kstParts(date);
+  return `${p.year}${p.month}${p.day}`;
+}
+function padCaseId(rawId: unknown): string {
+  if (rawId === null || rawId === undefined || rawId === "") return "";
+  const text = String(rawId).trim();
+  if (!text) return "";
+  const n = Number(text);
+  let out: string;
+  if (Number.isFinite(n) && n >= 0 && Math.floor(n) === n) {
+    out = String(n);
+  } else {
+    const digits = text.replace(/\D/g, "");
+    out = digits ? digits.slice(-4) : "0";
+  }
+  while (out.length < 4) out = "0" + out;
+  if (out.length > 4) out = out.slice(-4);
+  return out;
+}
+function buildCaseNumber(rawCaseNumber: string, caseId: unknown, createdAt: Date): string {
+  const passed = cleanText(rawCaseNumber, 40);
+  if (passed) return passed.toUpperCase();
+  const idPart = padCaseId(caseId);
+  return `KPSC-D-${kstYmd(createdAt)}-${idPart || "0000"}`;
 }
 
 function rfc2822Kst(date: Date): string {
@@ -343,6 +374,7 @@ type ReportData = {
   summary: string;
   until: Date;
   detectedAt: Date;
+  caseNumber: string;
 };
 type ReleaseData = {
   email: string;
@@ -350,11 +382,12 @@ type ReleaseData = {
   reason: string;
   note: string;
   caseId: number | string | null;
+  caseNumber: string;
   releasedAt: Date;
 };
 
 function buildAdminMail(data: ReportData): MailContent {
-  const { email, source, flags, summary, until, detectedAt } = data;
+  const { email, source, flags, summary, until, detectedAt, caseNumber } = data;
   const detectedKst = kstDisplay(detectedAt);
   const untilKst = kstDisplay(until);
   const reasonText = flags.length ? flags.join(" / ") : "허위 정보 작성 패턴 감지";
@@ -367,6 +400,7 @@ function buildAdminMail(data: ReportData): MailContent {
     "",
     "허위·AI 의심 정보 패턴이 자동 감지되어 해당 콘텐츠를 숨김 처리하고 징계위원회에 자동 등록했습니다.",
     "",
+    `· 징계번호: ${caseNumber}`,
     `· 감지 위치: ${sourceText}`,
     `· 이메일: ${emailText}`,
     `· 감지 사유: ${reasonText}`,
@@ -396,7 +430,8 @@ function buildAdminMail(data: ReportData): MailContent {
   <tr><td style="padding:22px 26px;">
     <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">허위 정보 작성 패턴이 자동 감지되어 해당 계정을 <strong>2주(14일)간 로그인·신규 회원가입 일시 정지</strong> 처리했습니다.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
-      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">감지 위치</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(sourceText)}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">징계번호</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(caseNumber)}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">감지 위치</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(sourceText)}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">이메일</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(emailText)}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">감지 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(detectedKst)}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">정지 해제 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;color:#b91c1c;">${esc(untilKst)} (2주/14일)</td></tr>
@@ -418,7 +453,7 @@ function buildAdminMail(data: ReportData): MailContent {
 }
 
 function buildMemberMail(data: ReportData): MailContent {
-  const { flags, summary, until, detectedAt } = data;
+  const { flags, summary, until, detectedAt, caseNumber } = data;
   const detectedKst = kstDisplay(detectedAt);
   const untilKst = kstDisplay(until);
   const reasonText = flags.length ? flags.join(" / ") : "허위 정보 작성 패턴 감지";
@@ -430,6 +465,7 @@ function buildMemberMail(data: ReportData): MailContent {
     "안녕하세요, KPSC입니다.",
     "회원님 계정에서 허위·AI 의심 정보 작성 패턴이 자동 감지되어 아래와 같이 징계위원회에 등록되었습니다.",
     "",
+    `· 징계번호: ${caseNumber}`,
     `· 감지 일시: ${detectedKst}`,
     `· 감지 사유: ${reasonText}`,
     `· 정지 기간: 2주(14일) — 로그인 및 신규 회원가입 일시 정지`,
@@ -453,7 +489,8 @@ function buildMemberMail(data: ReportData): MailContent {
   <tr><td style="padding:22px 26px;">
     <p style="margin:0 0 16px;font-size:14px;line-height:1.75;">안녕하세요, KPSC입니다.<br>회원님 계정에서 <strong>허위 정보 작성 패턴이 자동 감지</strong>되어 아래와 같이 이용이 일시 정지되었습니다.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-bottom:18px;">
-      <tr><td style="padding:12px 14px;font-size:13px;color:#475569;width:130px;">감지 일시</td><td style="padding:12px 14px;font-size:13px;font-weight:700;">${esc(detectedKst)}</td></tr>
+      <tr><td style="padding:12px 14px;font-size:13px;color:#475569;width:130px;">징계번호</td><td style="padding:12px 14px;font-size:13px;font-weight:700;">${esc(caseNumber)}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">감지 일시</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;">${esc(detectedKst)}</td></tr>
       <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">감지 사유</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;word-break:break-word;">${esc(reasonText)}</td></tr>
       <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">정지 기간</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;">2주(14일) · 로그인 및 신규 회원가입 일시 정지</td></tr>
       <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">정지 해제 일시</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:14px;font-weight:700;color:#b91c1c;">${esc(untilKst)}</td></tr>
@@ -472,7 +509,7 @@ function buildMemberMail(data: ReportData): MailContent {
  * action="release": 징계 해제 확인 메일 (회원 + 관리자)
  */
 function buildReleaseAdminMail(data: ReleaseData): MailContent {
-  const { email, name, reason, note, caseId, releasedAt } = data;
+  const { email, name, reason, note, caseNumber, releasedAt } = data;
   const releasedKst = kstDisplay(releasedAt);
   const subject = `[KPSC] 징계위원회 해제 처리 알림`;
   const textLines: string[] = [
@@ -481,7 +518,7 @@ function buildReleaseAdminMail(data: ReleaseData): MailContent {
     "대표 관리자가 징계위원회의 징계를 해제했습니다.",
     "",
     `· 회원: ${name || "(이름 없음)"} (${email || "이메일 없음"})`,
-    `· 징계 번호: ${caseId ?? "(없음)"}`,
+    `· 징계번호: ${caseNumber}`,
     `· 해제 사유(원 징계 사유): ${reason || "(사유 없음)"}`,
     `· 해제 메모: ${note || "(메모 없음)"}`,
     `· 해제 일시: ${releasedKst}`,
@@ -503,7 +540,7 @@ function buildReleaseAdminMail(data: ReleaseData): MailContent {
     <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">대표 관리자가 아래 징계를 <strong>해제</strong> 처리했습니다.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">회원</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(name || "(이름 없음)")} (${esc(email || "이메일 없음")})</td></tr>
-      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">징계 번호</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(String(caseId ?? "(없음)"))}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">징계번호</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(caseNumber)}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">원 징계 사유</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(reason || "(사유 없음)")}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">해제 메모</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(note || "(메모 없음)")}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">해제 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;color:#0a6b5c;">${esc(releasedKst)}</td></tr>
@@ -517,7 +554,7 @@ function buildReleaseAdminMail(data: ReleaseData): MailContent {
 }
 
 function buildReleaseMemberMail(data: ReleaseData): MailContent {
-  const { reason, note, releasedAt } = data;
+  const { reason, note, caseNumber, releasedAt } = data;
   const releasedKst = kstDisplay(releasedAt);
   const subject = `[KPSC] 징계위원회 징계 해제 안내`;
   const textLines: string[] = [
@@ -526,7 +563,8 @@ function buildReleaseMemberMail(data: ReleaseData): MailContent {
     "안녕하세요, KPSC입니다.",
     "회원님의 징계위원회 징계가 아래와 같이 해제되었음을 안내드립니다.",
     "",
-    `· 원 징계 사유: ${reason || "(사유 없음)"}`,
+    `· 징계번호: ${caseNumber}`,
+    `· 원 징계 사유: ${reason || "(사유 없음)"}`, 
     `· 해제 메모: ${note || "(메모 없음)"}`,
     `· 해제 일시: ${releasedKst}`,
     "",
@@ -547,7 +585,8 @@ function buildReleaseMemberMail(data: ReleaseData): MailContent {
   <tr><td style="padding:22px 26px;">
     <p style="margin:0 0 16px;font-size:14px;line-height:1.75;">안녕하세요, KPSC입니다.<br>회원님의 <strong>징계위원회 징계가 해제</strong>되었음을 안내드립니다.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-bottom:18px;">
-      <tr><td style="padding:12px 14px;font-size:13px;color:#475569;width:130px;">원 징계 사유</td><td style="padding:12px 14px;font-size:13px;font-weight:700;word-break:break-word;">${esc(reason || "(사유 없음)")}</td></tr>
+      <tr><td style="padding:12px 14px;font-size:13px;color:#475569;width:130px;">징계번호</td><td style="padding:12px 14px;font-size:13px;font-weight:700;">${esc(caseNumber)}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">원 징계 사유</td><td style="padding:12px 14px;font-size:13px;font-weight:700;word-break:break-word;">${esc(reason || "(사유 없음)")}</td></tr>
       <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">해제 메모</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;word-break:break-word;">${esc(note || "(메모 없음)")}</td></tr>
       <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">해제 일시</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:14px;font-weight:700;color:#0a6b5c;">${esc(releasedKst)}</td></tr>
     </table>
@@ -669,8 +708,9 @@ Deno.serve(async (req: Request) => {
   const personName = cleanText(body.name, 60);
   const noteText = cleanText(body.note, 500);
   const reasonText = cleanText(body.reason, 300);
-  const rawCaseId = body.caseId;
+  const rawCaseId = body.caseId ?? body.case_id;
   const caseId = (typeof rawCaseId === "number" || typeof rawCaseId === "string") ? rawCaseId : null;
+  const rawCaseNumber = typeof body.caseNumber === "string" ? body.caseNumber : (typeof body.case_number === "string" ? body.case_number : "");
 
   const source = cleanText(body.source, MAX_SOURCE_LEN);
   const flagsRaw = Array.isArray(body.flags) ? body.flags : [];
@@ -682,6 +722,13 @@ Deno.serve(async (req: Request) => {
   const summary = cleanText(body.summary, MAX_SUMMARY_LEN) || flags.join(" / ").slice(0, MAX_SUMMARY_LEN);
 
   const now = new Date();
+  let caseCreatedAt = now;
+  const rawCreatedAt = body.createdAt ?? body.created_at;
+  if (rawCreatedAt) {
+    const parsedCreated = new Date(String(rawCreatedAt));
+    if (Number.isFinite(parsedCreated.getTime())) caseCreatedAt = parsedCreated;
+  }
+  const caseNumber = buildCaseNumber(rawCaseNumber, caseId, caseCreatedAt);
   let until = new Date(now.getTime() + SUSPENSION_DAYS * 24 * 3600 * 1000);
   if (body.until) {
     const parsed = new Date(String(body.until));
@@ -711,7 +758,7 @@ Deno.serve(async (req: Request) => {
 
   /* 3-1) 해제(release) 메일 — 회원 + 관리자 */
   if (action === "release") {
-    const rdata: ReleaseData = { email, name: personName, reason: reasonText, note: noteText, caseId, releasedAt: now };
+    const rdata: ReleaseData = { email, name: personName, reason: reasonText, note: noteText, caseId, caseNumber, releasedAt: now };
     const adminMail = buildReleaseAdminMail(rdata);
     let adminSent = false;
     let adminError = "";
@@ -741,6 +788,7 @@ Deno.serve(async (req: Request) => {
       ok: true,
       action,
       sent: true,
+      caseNumber,
       admin: { to: adminNotifyEmail, subject: adminMail.subject },
       member: emailValid ? { to: email, sent: memberSent, error: memberError ? memberError.slice(0, 200) : undefined } : { skipped: "no_valid_email" },
     });
@@ -754,6 +802,7 @@ Deno.serve(async (req: Request) => {
     summary,
     until,
     detectedAt: now,
+    caseNumber,
   };
 
   /* 4) 메일 1 → 관리자 */
@@ -795,6 +844,7 @@ Deno.serve(async (req: Request) => {
     ok: true,
     action,
     sent: true,
+    caseNumber,
     admin: { to: adminNotifyEmail, subject: adminMail.subject },
     member: emailValid ? { to: email, sent: memberSent, error: memberError ? memberError.slice(0, 200) : undefined } : { skipped: "no_valid_email" },
     untilKst: kstDisplay(until),

@@ -12,6 +12,7 @@
        handleFalseSubmission(input)    정지 기록(RPC report_false_submission) +
                                        관리자·회원 자동 메일(Edge Function notify-false-report)
        formatKst(value)                KST 'YYYY-MM-DD HH:MM (KST)' 문자열
+       formatDisciplinaryNumber(item)  징계번호 'KPSC-D-YYYYMMDD-XXXX' (KST 날짜 · 4자리 id · case_number 우선)
        suspensionMessage(info, action) 정지 안내 문구 (차단된 저장·제출용)
        loginSuspendedMessage(info)     로그인·회원가입 차단 안내 문구
        isAdminEmail(email)             대표 관리자 계정 여부
@@ -254,6 +255,58 @@
     }
   }
 
+  /* ---------- 징계번호 · KPSC-D-YYYYMMDD-XXXX ----------
+     · YYYYMMDD: 등록(created_at) 시각의 Asia/Seoul(KST) 날짜. 없으면 현재 KST 날짜.
+     · XXXX: 징계 내역 id 를 4자리 0 패딩 (예: id=7 → 0007).
+     · row.case_number 가 있으면 그 값을 우선 사용합니다. */
+  function kstYyyymmdd(value) {
+    if (value === null || value === undefined || value === "") return "";
+    var d = (value instanceof Date) ? value : new Date(value);
+    if (isNaN(d.getTime())) return "";
+    try {
+      var parts = {};
+      new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(d).forEach(function (p) { parts[p.type] = p.value; });
+      if (parts.year && parts.month && parts.day) return parts.year + parts.month + parts.day;
+    } catch (e) {}
+    var kst = new Date(d.getTime() + 9 * 3600 * 1000);
+    return kst.getUTCFullYear() + ("0" + (kst.getUTCMonth() + 1)).slice(-2) + ("0" + kst.getUTCDate()).slice(-2);
+  }
+  function padCaseId(rawId) {
+    if (rawId === null || rawId === undefined || rawId === "") return "";
+    var idText = str(rawId).trim();
+    var n = Number(idText);
+    var out;
+    if (isFinite(n) && n >= 0 && Math.floor(n) === n) {
+      out = String(n);
+    } else {
+      var digits = idText.replace(/\D/g, "");
+      out = digits || "0";
+      if (digits.length > 4) out = digits.slice(-4);
+    }
+    while (out.length < 4) out = "0" + out;
+    return out;
+  }
+  function formatDisciplinaryNumber(item) {
+    var d = item || {};
+    var explicit = (d.case_number !== null && d.case_number !== undefined && str(d.case_number).trim())
+      ? str(d.case_number).trim()
+      : str(d.caseNumber).trim();
+    if (explicit) return explicit;
+    var rawId = d.id;
+    if (rawId === null || rawId === undefined || rawId === "") rawId = d.case_id;
+    if (rawId === null || rawId === undefined || rawId === "") rawId = d.caseId;
+    if (rawId === null || rawId === undefined || rawId === "") return "";
+    var idPart = padCaseId(rawId);
+    var createdRaw = (d.created_at !== null && d.created_at !== undefined && d.created_at !== "")
+      ? d.created_at
+      : ((d.createdAt !== null && d.createdAt !== undefined && d.createdAt !== "") ? d.createdAt : null);
+    var ymd = createdRaw ? kstYyyymmdd(createdRaw) : "";
+    if (!ymd) ymd = kstYyyymmdd(new Date());
+    return "KPSC-D-" + ymd + "-" + idPart;
+  }
+
   function checkEmailSuspended(email) {
     var em = str(email).trim().toLowerCase();
     if (!em || isAdminEmail(em)) {
@@ -357,7 +410,9 @@
               source: source,
               flags: flags,
               summary: summary,
-              until: until || ""
+              until: until || "",
+              caseId: (rpcData && (rpcData.case_id || rpcData.caseId)) || null,
+              caseNumber: (rpcData && (rpcData.case_number || rpcData.caseNumber)) || ""
             }),
             keepalive: true
           }).catch(function () {});
@@ -500,6 +555,13 @@
     }).then(function (rpcData) {
       var data = rpcData || {};
       var until = data.suspended_until || "";
+      var caseIdVal = (data.case_id !== undefined && data.case_id !== null) ? data.case_id : null;
+      var caseCreatedAt = data.created_at || data.createdAt || new Date().toISOString();
+      var caseNumberVal = formatDisciplinaryNumber({
+        case_number: data.case_number || data.caseNumber,
+        id: caseIdVal,
+        created_at: caseCreatedAt
+      });
       try {
         fetch(base + "/functions/v1/notify-false-report", {
           method: "POST",
@@ -521,7 +583,10 @@
             reason: reason,
             flags: flags,
             summary: str(d.summary || flags.join(" / ")).slice(0, 600),
-            caseId: data.case_id || null,
+            caseId: caseIdVal,
+            case_id: caseIdVal,
+            caseNumber: caseNumberVal,
+            createdAt: caseCreatedAt,
             until: until
           }),
           keepalive: true
@@ -530,12 +595,13 @@
       return {
         ok: true,
         flagged: true,
-        caseId: data.case_id || null,
+        caseId: caseIdVal,
+        caseNumber: caseNumberVal,
         logId: data.log_id || null,
         suspendedUntil: until,
         suspendedUntilKst: until ? formatKst(until) : "",
         reason: reason
-      };
+      }; 
     }).catch(function (err) {
       return { ok: false, error: err && err.message ? err.message : "flag_failed" };
     });
@@ -547,6 +613,13 @@
     var base = supabaseUrl();
     var key = anonKey();
     if (!base || !key || typeof fetch !== "function") return Promise.resolve(false);
+    var caseIdVal = (d.caseId !== undefined && d.caseId !== null && d.caseId !== "") ? d.caseId : d.case_id;
+    if (caseIdVal === undefined) caseIdVal = null;
+    var caseNumberVal = str(d.caseNumber).trim() || str(d.case_number).trim() || formatDisciplinaryNumber({
+      case_number: d.case_number || d.caseNumber,
+      id: caseIdVal,
+      created_at: d.createdAt || d.created_at || new Date().toISOString()
+    });
     return fetch(base + "/functions/v1/notify-false-report", {
       method: "POST",
       headers: {
@@ -561,7 +634,10 @@
         name: str(d.name).trim().slice(0, 60),
         reason: str(d.reason).slice(0, 300),
         note: str(d.note).slice(0, 500),
-        caseId: d.caseId || null,
+        caseId: caseIdVal,
+        case_id: caseIdVal,
+        caseNumber: caseNumberVal,
+        createdAt: str(d.createdAt || d.created_at || ""),
         source: str(d.source || "징계위원회").slice(0, 80)
       }),
       keepalive: true
@@ -596,6 +672,7 @@
     checkEmailSuspended: checkEmailSuspended,
     handleFalseSubmission: handleFalseSubmission,
     formatKst: formatKst,
+    formatDisciplinaryNumber: formatDisciplinaryNumber,
     suspensionMessage: suspensionMessage,
     loginSuspendedMessage: loginSuspendedMessage
   };

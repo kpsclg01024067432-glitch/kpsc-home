@@ -525,6 +525,20 @@ create policy "site_settings_admin_all"
 grant select on public.site_settings to anon, authenticated;
 grant insert, update, delete on public.site_settings to authenticated;
 
+-- 10-1) site_settings.value (key='home') JSONB 키 구성 — 컬럼 추가 없이 기존 행에 함께 저장
+--   · 문구 14키: brandTagline · hero1Title · hero1Subtitle · hero2Title · hero2Subtitle ·
+--     hero3Title · hero3Subtitle · hoursText · emailText · kakaoUrl · aboutTitle · aboutBody ·
+--     footerNote · businessInfo
+--   · banner      : { enabled, text, linkLabel, linkUrl, theme('navy'|'teal'|'amber') } — 상단 공지 띠
+--   · topBanner   : { enabled, text, linkLabel, linkUrl, bgColor('#1d4ed8'|'#111827'|'#b45309'|'#047857'|'#7c3aed'), dismissible }
+--                   — 홈페이지 최상단 배너 (닫기는 KST 날짜 기준 오늘 하루 숨김 · localStorage)
+--   · popup       : { enabled, title, body, imageUrl, buttonLabel, buttonUrl, hideTodayEnabled }
+--                   — 홈 첫 화면 팝업 모달 (‘오늘 하루 보지 않기’ → localStorage 에 KST YYYY-MM-DD 저장)
+--   · sections    : { hero:{visible}, about:{visible}, services:{visible}, travel:{visible}, process:{visible}, faq:{visible}, notices:{visible}, voc:{visible}, contact:{visible} }
+--   · sectionOrder: [섹션 id …] · customSections: [{ id, visible, eyebrow, title, body, ctaLabel, ctaUrl }] (최대 3)
+--   · faqs        : [{ q, a }] (최대 50)
+--   · linkUrl · buttonUrl 은 http:// · https:// · #앵커 · 상대경로만 허용(javascript: 등 차단), imageUrl 은 http(s) · 상대경로만 허용.
+
 -- ----------------------------------------------------------------------------
 -- 11) 사진·파일 첨부 저장소 (Supabase Storage) — 운영 DB에 이미 적용됨 (문서화용)
 -- ----------------------------------------------------------------------------
@@ -1124,6 +1138,9 @@ create policy "flagged_content_admin_read" on public.flagged_content_logs
 grant select on public.flagged_content_logs to authenticated;
 
 -- 14-3) 징계위원회 (disciplinary_cases) — 관리자 전체 / 회원은 본인 내역만 SELECT
+--       · 징계번호(case_number)는 화면·메일에서 KPSC-D-YYYYMMDD-XXXX 형식으로 표시합니다.
+--         (YYYYMMDD = 등록 시각 created_at 의 KST 날짜, XXXX = 4자리 0 패딩 id)
+--         컬럼 case_number 가 있으면 그 값을 우선 사용하고, 없으면 created_at + id 로 생성합니다.
 create table if not exists public.disciplinary_cases (
   id bigint generated always as identity primary key,
   member_email text not null, member_name text not null default '',

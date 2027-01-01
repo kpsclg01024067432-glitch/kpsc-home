@@ -486,6 +486,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
 .my-item-status.active { background: #E5F4F1; color: #0A6B5C; }
 .my-item-status.deleted { background: #FFF4E5; color: #A9560B; }
 .my-item-status.flagged { background: #FDECEA; color: #B33626; }
+.my-item-case { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: #EEF2FF; color: #3730A3; border: 1px solid #D7DDFB; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
 .my-item-title { font-size: 14px; font-weight: 800; color: #0D2036; word-break: break-word; }
 .my-item-meta { font-size: 12px; color: #6C7E93; line-height: 1.55; word-break: break-word; }
 .my-item-body { font-size: 13px; color: #43556B; background: #F4F7FA; border-radius: 10px; padding: 9px 11px; white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow: auto; }
@@ -948,7 +949,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     { table: "voc", id: "demo-v1", title: "여행 상담 친절했습니다", body: "상담이 친절했습니다.", category: "칭찬", created_at: "2026-12-29T09:30:00+09:00", deleted_at: null, deleted_by: "", delete_count: 0, restore_count: 0, is_flagged_hidden: true, flagged_reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현" }
   ];
   var PREVIEW_MY_DISC = [
-    { id: "demo-case-1", member_name: "미리보기 회원", source_table: "voc", item_id: "demo-v1", reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", resolved_at: null, resolve_note: "", created_at: "2027-01-01T12:00:00+09:00" }
+    { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_name: "미리보기 회원", source_table: "voc", item_id: "demo-v1", reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", resolved_at: null, resolve_note: "", created_at: "2027-01-01T12:00:00+09:00" }
   ];
   var PREVIEW_POINTS_HISTORY = [
     { delta: 400000, balance_after: 400000, reason: "매월 1일 기본 포인트 400,000P 자동 충전 (예시)", admin_email: "system", created_at: "2027-01-01T00:05:00+09:00" },
@@ -1692,7 +1693,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     var gbUrl = base + "/rest/v1/grade_boards?select=id,min_grade,category,title,body,author_name,created_at,updated_at,deleted_at,deleted_by,delete_count,restore_count,is_flagged_hidden,flagged_reason&author_email=eq." + em + "&order=created_at.desc&limit=100";
     var vocUrl = base + "/rest/v1/voc?select=id,cat,title,body,author,created_at,updated_at,deleted_at,deleted_by,delete_count,restore_count,is_flagged_hidden,flagged_reason&author_email=eq." + em + "&order=created_at.desc&limit=100";
     var cmtUrl = base + "/rest/v1/voc_comments?select=id,voc_id,author,body,created_at,deleted_at,deleted_by,delete_count,restore_count,is_flagged_hidden,flagged_reason&author_email=eq." + em + "&order=created_at.desc&limit=100";
-    var discUrl = base + "/rest/v1/disciplinary_cases?select=id,member_email,member_name,source_table,item_id,reason,flags,status,suspended_until,resolved_at,resolved_by,resolve_note,created_at&order=created_at.desc&limit=50";
+    var discUrl = base + "/rest/v1/disciplinary_cases?select=*&order=created_at.desc&limit=50";
     var safe = function (url) { return myFetch(url).catch(function () { return []; }); };
     return Promise.all([safe(gbUrl), safe(vocUrl), safe(cmtUrl), safe(discUrl)]).then(function (res) {
       var items = [];
@@ -1768,6 +1769,12 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     });
   }
 
+  function myDiscCaseNumber(item) {
+    var g = window.KPSCGuard;
+    if (g && typeof g.formatDisciplinaryNumber === "function") return g.formatDisciplinaryNumber(item || {});
+    return "";
+  }
+
   function renderMyDisc() {
     clearChildren(els.myDiscList);
     var list = state.discCases || [];
@@ -1778,6 +1785,8 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       var top = document.createElement("div"); top.className = "my-item-top";
       var st = document.createElement("span"); st.className = "my-item-status " + (c.status === "징계중" ? "flagged" : "active"); st.textContent = c.status || "징계중";
       top.appendChild(st);
+      var caseNo = myDiscCaseNumber(c);
+      if (caseNo) { var cn = document.createElement("span"); cn.className = "my-item-case"; cn.setAttribute("data-case-number", caseNo); cn.textContent = "징계번호 " + caseNo; top.appendChild(cn); }
       if (c.source_table) { var ty = document.createElement("span"); ty.className = "my-item-type"; ty.textContent = TABLE_LABELS[c.source_table] || c.source_table; top.appendChild(ty); }
       li.appendChild(top);
       var meta = document.createElement("div"); meta.className = "my-item-meta";

@@ -459,6 +459,39 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .site-faq-card .field textarea { min-height: 76px; }
 .site-faq-card .field input[type="text"] { min-height: 42px; font-size: 14px; }
 .site-faq-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.site-mini-chips { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* ============ 배너 · 팝업 관리 (topBanner · popup) ============ */
+.bp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 14px; align-items: start; }
+.bp-col { border: 1px solid var(--line); border-radius: 14px; background: #FBFDFF; padding: 14px 16px 16px; display: grid; gap: 12px; }
+.bp-subtitle { margin: 0; font-size: 14px; font-weight: 800; color: var(--navy); letter-spacing: -0.01em; }
+.bp-preview-label { font-size: 12px; font-weight: 800; color: var(--ink-3); letter-spacing: 0.02em; margin-top: 2px; }
+.bp-banner-preview { overflow: hidden; border-radius: 11px; background: #1d4ed8; color: #fff; transition: opacity 0.15s ease; }
+.bp-banner-preview.is-off { opacity: 0.5; }
+.bp-banner-inner { position: relative; padding: 10px 42px 10px 14px; display: flex; align-items: center; justify-content: center; gap: 6px 10px; flex-wrap: wrap; text-align: center; font-size: 13.5px; font-weight: 700; line-height: 1.5; }
+.bp-banner-inner.has-no-close { padding-right: 14px; }
+.bp-banner-text { white-space: pre-line; overflow-wrap: anywhere; }
+.bp-banner-link { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; border: 1.5px solid currentColor; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.bp-banner-close { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; display: grid; place-items: center; font-size: 18px; line-height: 1; opacity: 0.8; }
+.bp-popup-preview { display: flex; justify-content: center; padding: 16px 10px; border-radius: 11px; background: #EEF2F6; border: 1px dashed var(--line-strong); transition: opacity 0.15s ease; }
+.bp-popup-preview.is-off { opacity: 0.5; }
+.bp-popup-card { position: relative; width: 100%; max-width: 300px; background: #fff; border-radius: 16px; box-shadow: 0 14px 34px rgba(13, 32, 54, 0.18); overflow: hidden; }
+.bp-popup-media { background: var(--mist); }
+.bp-popup-media[hidden] { display: none !important; }
+.bp-popup-media img { display: block; width: 100%; max-height: 120px; object-fit: cover; }
+.bp-popup-content { padding: 18px 18px 10px; }
+.bp-popup-close { position: absolute; right: 10px; top: 10px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 15px; line-height: 1; color: var(--ink-2); }
+.bp-popup-title { display: block; font-size: 15.5px; font-weight: 800; color: var(--navy); line-height: 1.4; padding-right: 26px; overflow-wrap: anywhere; }
+.bp-popup-title[hidden] { display: none !important; }
+.bp-popup-body { margin: 7px 0 0; font-size: 13px; line-height: 1.65; color: var(--ink-2); white-space: pre-line; overflow-wrap: anywhere; }
+.bp-popup-body[hidden] { display: none !important; }
+.bp-popup-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 18px 14px; flex-wrap: wrap; }
+.bp-popup-today { font-size: 11.5px; font-weight: 700; color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }
+.bp-popup-today[hidden] { display: none !important; }
+.bp-popup-cta { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 11.5px; font-weight: 800; }
+.bp-popup-cta[hidden] { display: none !important; }
+.bp-col .toggle-row { padding: 10px 12px; background: #fff; }
+@media (max-width: 900px) { .bp-grid { grid-template-columns: 1fr; } }
 @media (max-width: 1180px) { .site-editor-grid, .site-cms-grid { grid-template-columns: 1fr; } }
 
 /* Column widths — notices */
@@ -899,6 +932,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .adm-disc-flags { margin: 0; padding-left: 18px; font-size: 12.5px; color: #7F1D1D; line-height: 1.55; }
 .adm-disc-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
 .adm-disc-note-input { width: 100%; min-height: 66px; border: 1px solid var(--line-strong); border-radius: 10px; padding: 9px 11px; font: inherit; font-size: 13px; }
+.chip-case { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; background: #EEF2FF; color: #3730A3; border: 1px solid #D7DDFB; font-weight: 800; }
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -1499,7 +1533,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <div>
             <p class="eyebrow">HOMEPAGE EDITOR</p>
             <h1 id="siteTitle">홈페이지 편집</h1>
-            <p class="page-sub">helplus.kr 메인 홈페이지의 문구·상단 공지 띠·섹션 구성·커스텀 안내·자주 묻는 질문을 편집합니다. 저장하면 홈페이지에 바로 반영됩니다.</p>
+            <p class="page-sub">helplus.kr 메인 홈페이지의 문구·상단 공지 띠·배너·팝업·섹션 구성·커스텀 안내·자주 묻는 질문을 편집합니다. 저장하면 홈페이지에 바로 반영됩니다.</p>
             <div class="site-sync-bar">
               <span class="sync-badge"><span class="sync-dot" aria-hidden="true"></span>자동 동기화 ON</span>
               <span class="site-last-saved" id="siteLastSaved">마지막 저장 —</span>
@@ -1666,6 +1700,112 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
                   </div>
                   <ul class="site-section-list" id="siteSectionList" aria-label="섹션 순서 및 표시 설정"></ul>
                   <p class="site-cms-help">숨긴 섹션은 상단 메뉴(GNB)·모바일 메뉴·푸터 링크에서도 함께 숨겨집니다.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel site-panel site-panel-wide" aria-labelledby="sitePanelBpTitle">
+              <div class="panel-head">
+                <h2 id="sitePanelBpTitle">배너 · 팝업 관리</h2>
+                <span class="site-mini-chips">
+                  <span class="site-mini-chip" id="siteTopBannerState">배너 OFF</span>
+                  <span class="site-mini-chip" id="sitePopupState">팝업 OFF</span>
+                </span>
+              </div>
+              <div class="site-panel-body">
+                <p class="site-cms-help">홈페이지 <strong>최상단 상단 배너</strong>와 <strong>첫 화면 홈 팝업창</strong>을 편집합니다. 켜기 전에는 홈페이지에 표시되지 않으며, ‘저장 및 홈페이지 반영’을 누르면 즉시 반영됩니다. 링크·이미지 URL 은 https:// · http:// · 상대경로 · #앵커만 허용되며, 모든 문구는 텍스트로만 안전하게 출력됩니다.</p>
+                <div class="bp-grid">
+                  <div class="bp-col">
+                    <h3 class="bp-subtitle">상단 배너 (헤더 위 최상단 띠)</h3>
+                    <div class="toggle-row">
+                      <span class="toggle-text"><strong>상단 배너 표시</strong><span>켜고 문구를 입력하면 홈페이지 헤더 위에 배너가 표시됩니다.</span></span>
+                      <input type="checkbox" class="switch" id="sfTopBannerEnabled" aria-label="상단 배너 표시">
+                    </div>
+                    <div class="field">
+                      <label for="sfTopBannerText">배너 문구 *</label>
+                      <input type="text" id="sfTopBannerText" maxlength="200" placeholder="예: 2027년 설 연휴 상담 운영 안내" autocomplete="off">
+                    </div>
+                    <div class="form-grid two">
+                      <div class="field">
+                        <label for="sfTopBannerLinkLabel">버튼 라벨 (선택)</label>
+                        <input type="text" id="sfTopBannerLinkLabel" maxlength="30" placeholder="예: 자세히 보기" autocomplete="off">
+                      </div>
+                      <div class="field">
+                        <label for="sfTopBannerLinkUrl">버튼 링크 URL (선택)</label>
+                        <input type="text" id="sfTopBannerLinkUrl" maxlength="300" placeholder="https://… 또는 #notices" inputmode="url" autocomplete="off">
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label>배경 색상</label>
+                      <div class="theme-options" role="radiogroup" aria-label="상단 배너 배경 색상" id="sfTopBannerColorGroup">
+                        <label class="theme-option is-checked" data-color="#1d4ed8"><input type="radio" name="sfTopBannerColor" value="#1d4ed8" checked><span class="theme-swatch" style="background:#1d4ed8" aria-hidden="true"></span>블루</label>
+                        <label class="theme-option" data-color="#111827"><input type="radio" name="sfTopBannerColor" value="#111827"><span class="theme-swatch" style="background:#111827" aria-hidden="true"></span>차콜</label>
+                        <label class="theme-option" data-color="#b45309"><input type="radio" name="sfTopBannerColor" value="#b45309"><span class="theme-swatch" style="background:#b45309" aria-hidden="true"></span>앰버</label>
+                        <label class="theme-option" data-color="#047857"><input type="radio" name="sfTopBannerColor" value="#047857"><span class="theme-swatch" style="background:#047857" aria-hidden="true"></span>그린</label>
+                        <label class="theme-option" data-color="#7c3aed"><input type="radio" name="sfTopBannerColor" value="#7c3aed"><span class="theme-swatch" style="background:#7c3aed" aria-hidden="true"></span>바이올렛</label>
+                      </div>
+                    </div>
+                    <div class="toggle-row">
+                      <span class="toggle-text"><strong>닫기 버튼 표시</strong><span>방문자가 × 버튼으로 오늘 하루 배너를 숨길 수 있습니다.</span></span>
+                      <input type="checkbox" class="switch" id="sfTopBannerDismissible" aria-label="상단 배너 닫기 버튼 표시" checked>
+                    </div>
+                    <div class="bp-preview-label">실시간 미리보기</div>
+                    <div class="bp-banner-preview is-off" id="sfTopBannerPreview" aria-live="polite">
+                      <div class="bp-banner-inner" id="sfTopBannerPreviewInner">
+                        <span class="bp-banner-text" id="sfTopBannerPreviewText">배너 문구를 입력하면 여기에 표시됩니다.</span>
+                        <span class="bp-banner-link" id="sfTopBannerPreviewLink" hidden>자세히 보기 ›</span>
+                        <span class="bp-banner-close" id="sfTopBannerPreviewClose" aria-hidden="true">×</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="bp-col">
+                    <h3 class="bp-subtitle">홈 팝업창 (첫 화면 모달)</h3>
+                    <div class="toggle-row">
+                      <span class="toggle-text"><strong>홈 팝업창 표시</strong><span>켜면 홈페이지 첫 화면에 팝업창이 표시됩니다. × · ESC · 배경 클릭으로 닫힙니다.</span></span>
+                      <input type="checkbox" class="switch" id="sfPopupEnabled" aria-label="홈 팝업창 표시">
+                    </div>
+                    <div class="field">
+                      <label for="sfPopupTitle">팝업 제목 *</label>
+                      <input type="text" id="sfPopupTitle" maxlength="100" placeholder="예: KPSC여행사 봄 여행 상담 안내" autocomplete="off">
+                    </div>
+                    <div class="field">
+                      <label for="sfPopupBody">팝업 본문</label>
+                      <textarea id="sfPopupBody" rows="4" maxlength="1000" placeholder="팝업 본문 (줄바꿈은 그대로 표시됩니다)"></textarea>
+                    </div>
+                    <div class="field">
+                      <label for="sfPopupImageUrl">팝업 이미지 URL (선택)</label>
+                      <input type="text" id="sfPopupImageUrl" maxlength="500" placeholder="https://… 또는 /icons/icon-512.png" inputmode="url" autocomplete="off">
+                    </div>
+                    <div class="form-grid two">
+                      <div class="field">
+                        <label for="sfPopupButtonLabel">버튼 라벨 (선택)</label>
+                        <input type="text" id="sfPopupButtonLabel" maxlength="30" placeholder="예: 자세히 보기" autocomplete="off">
+                      </div>
+                      <div class="field">
+                        <label for="sfPopupButtonUrl">버튼 URL (선택)</label>
+                        <input type="text" id="sfPopupButtonUrl" maxlength="300" placeholder="https://… 또는 #contact" inputmode="url" autocomplete="off">
+                      </div>
+                    </div>
+                    <div class="toggle-row">
+                      <span class="toggle-text"><strong>‘오늘 하루 보지 않기’ 버튼</strong><span>방문자가 오늘 하루 팝업을 다시 보지 않도록 숨길 수 있습니다.</span></span>
+                      <input type="checkbox" class="switch" id="sfPopupHideToday" aria-label="오늘 하루 보지 않기 버튼 표시" checked>
+                    </div>
+                    <div class="bp-preview-label">실시간 미리보기</div>
+                    <div class="bp-popup-preview is-off" id="sfPopupPreview" aria-live="polite">
+                      <div class="bp-popup-card">
+                        <div class="bp-popup-media" id="sfPopupPreviewMedia" hidden><img id="sfPopupPreviewImage" alt=""></div>
+                        <div class="bp-popup-content">
+                          <span class="bp-popup-close" aria-hidden="true">×</span>
+                          <strong class="bp-popup-title" id="sfPopupPreviewTitle">팝업 제목</strong>
+                          <p class="bp-popup-body" id="sfPopupPreviewBody">팝업 본문이 여기에 표시됩니다.</p>
+                        </div>
+                        <div class="bp-popup-foot">
+                          <span class="bp-popup-today" id="sfPopupPreviewToday">오늘 하루 보지 않기</span>
+                          <span class="bp-popup-cta" id="sfPopupPreviewCta" hidden>버튼</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </section>
@@ -2152,9 +2292,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   /* 징계위원회 미리보기 데이터 (예시) */
   var PREVIEW_DISC_CASES = [
-    { id: "demo-case-1", member_email: "member-b@example.com", member_name: "예시 회원 B", source_table: "voc", item_id: 101,
+    { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_email: "member-b@example.com", member_name: "예시 회원 B", source_table: "voc", item_id: 101,
       reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", created_at: "2027-01-01T12:00:00+09:00" },
-    { id: "demo-case-2", member_email: "member-a@example.com", member_name: "예시 회원 A", source_table: "grade_boards", item_id: 55,
+    { id: "demo-case-2", case_number: "KPSC-D-20261227-0002", member_email: "member-a@example.com", member_name: "예시 회원 A", source_table: "grade_boards", item_id: 55,
       reason: "AI·허위성 정보 의심: 광고·유인 스팸 패턴", flags: ["광고·유인 스팸 패턴 — \"오픈채팅 문의\""], status: "해제됨", suspended_until: "2027-01-10T09:00:00+09:00", created_at: "2026-12-27T09:00:00+09:00", resolved_at: "2026-12-30T10:20:00+09:00", resolved_by: "kpsclg01024067432@gmail.com", resolve_note: "소명 확인 후 해제 (예시)" }
   ];
   var PREVIEW_FLAGGED_LOGS = [
@@ -2646,6 +2786,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         r = r || {};
         return {
           id: r.id,
+          case_number: String(r.case_number || ""),
           member_email: String(r.member_email || ""),
           member_name: String(r.member_name || ""),
           source_table: String(r.source_table || ""),
@@ -3118,6 +3259,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   function discTableLabel(t) {
     return t === "grade_boards" ? "게시판 글" : t === "voc" ? "고객의 소리" : t === "voc_comments" ? "댓글" : (t || "기타");
   }
+  function discCaseNumber(item) {
+    var g = window.KPSCGuard;
+    if (g && typeof g.formatDisciplinaryNumber === "function") return g.formatDisciplinaryNumber(item || {});
+    return "";
+  }
 
   function renderDisciplinaryAdmin() {
     var live = state.mode === "live";
@@ -3145,6 +3291,12 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       var top = el("div", "adm-disc-top");
       top.appendChild(el("span", "adm-disc-name", c.member_name || "회원"));
       top.appendChild(el("span", "adm-disc-email", c.member_email || "(이메일 없음)"));
+      var caseNo = discCaseNumber(c);
+      if (caseNo) {
+        var cnChip = el("span", "chip chip-case", "징계번호 " + caseNo);
+        cnChip.setAttribute("data-case-number", caseNo);
+        top.appendChild(cnChip);
+      }
       var st = el("span", "chip " + (c.status === "징계중" ? "chip-rejected" : "chip-done"), c.status || "징계중");
       top.appendChild(st);
       if (c.source_table) top.appendChild(el("span", "chip chip-draft", discTableLabel(c.source_table) + (c.item_id ? " #" + c.item_id : "")));
@@ -3254,21 +3406,24 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   function releaseDisciplinaryCase(c) {
     if (state.mode !== "live" || !c) return;
+    var caseNo = discCaseNumber(c);
     var note = "";
-    try { note = window.prompt("‘" + (c.member_name || c.member_email || "회원") + "’님 징계 해제 사유 메모(선택). 해제 메일 본문에 함께 안내됩니다.", ""); } catch (e) { note = ""; }
+    try { note = window.prompt("‘" + (c.member_name || c.member_email || "회원") + "’님 징계" + (caseNo ? "(징계번호 " + caseNo + ")" : "") + " 해제 사유 메모(선택). 해제 메일 본문에 함께 안내됩니다.", ""); } catch (e) { note = ""; }
     if (note === null) return;
     note = String(note || "").trim().slice(0, 500);
     rest("POST", "rpc/release_disciplinary_case", "", { p_case_id: c.id, p_note: note }).then(function (res) {
       var data = res || {};
+      var relCaseId = (data.case_id !== undefined && data.case_id !== null) ? data.case_id : c.id;
+      var relCaseNumber = data.case_number || caseNo || discCaseNumber({ case_number: c.case_number, id: relCaseId, created_at: c.created_at });
       try {
         fetch(BASE + "/functions/v1/notify-false-report", {
           method: "POST",
           headers: { apikey: ANON, Authorization: "Bearer " + ANON, "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ action: "release", email: data.email || c.member_email || "", name: data.name || c.member_name || "", reason: data.reason || c.reason || "", note: data.note || note, caseId: data.case_id || c.id, source: "징계위원회" }),
+          body: JSON.stringify({ action: "release", email: data.email || c.member_email || "", name: data.name || c.member_name || "", reason: data.reason || c.reason || "", note: data.note || note, caseId: relCaseId, case_id: relCaseId, caseNumber: relCaseNumber, createdAt: c.created_at || "", source: "징계위원회" }),
           keepalive: true
         }).catch(function () {});
       } catch (e) {}
-      toast("징계가 해제되었습니다. 회원·관리자 해제 메일 발송을 요청했습니다.");
+      toast("징계" + (relCaseNumber ? "(" + relCaseNumber + ")" : "") + "가 해제되었습니다. 회원·관리자 해제 메일 발송을 요청했습니다.");
       return Promise.all([loadDisciplinary(), loadMembers()]).then(function () { renderAll(); });
     }).catch(function (err) {
       toast("징계 해제에 실패했습니다: " + errText(err));
@@ -4076,6 +4231,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   SITE_SECTION_DEFS.forEach(function (d) { SITE_SECTION_LABELS[d[0]] = d[1]; });
   var SITE_SECTION_DEFAULT_ORDER = SITE_SECTION_DEFS.map(function (d) { return d[0]; });
   var SITE_BANNER_THEMES = ["navy", "teal", "amber"];
+  var SITE_TOP_BANNER_COLORS = ["#1d4ed8", "#111827", "#b45309", "#047857", "#7c3aed"];
   var SITE_MAX_CUSTOM = 3;
   var SITE_SYNC_CHANNEL = "kpsc_site_sync";
   var SITE_SYNC_STORAGE_KEY = "kpsc_site_sync_ts";
@@ -4092,11 +4248,27 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var siteFaqList = $("siteFaqList"), siteFaqCount = $("siteFaqCount");
   var siteFaqAdd = $("siteFaqAdd"), siteFaqReset = $("siteFaqReset"), siteFaqHint = $("siteFaqHint");
 
+  /* 배너 · 팝업 관리 (site_settings.value.topBanner · popup) */
+  var siteTopBannerState = $("siteTopBannerState"), sitePopupState = $("sitePopupState");
+  var sfTopBannerEnabled = $("sfTopBannerEnabled"), sfTopBannerText = $("sfTopBannerText");
+  var sfTopBannerLinkLabel = $("sfTopBannerLinkLabel"), sfTopBannerLinkUrl = $("sfTopBannerLinkUrl");
+  var sfTopBannerDismissible = $("sfTopBannerDismissible");
+  var sfPopupEnabled = $("sfPopupEnabled"), sfPopupTitle = $("sfPopupTitle"), sfPopupBody = $("sfPopupBody");
+  var sfPopupImageUrl = $("sfPopupImageUrl"), sfPopupButtonLabel = $("sfPopupButtonLabel"), sfPopupButtonUrl = $("sfPopupButtonUrl");
+  var sfPopupHideToday = $("sfPopupHideToday");
+  var sfTopBannerPreview = $("sfTopBannerPreview"), sfTopBannerPreviewInner = $("sfTopBannerPreviewInner");
+  var sfTopBannerPreviewText = $("sfTopBannerPreviewText"), sfTopBannerPreviewLink = $("sfTopBannerPreviewLink"), sfTopBannerPreviewClose = $("sfTopBannerPreviewClose");
+  var sfPopupPreview = $("sfPopupPreview"), sfPopupPreviewMedia = $("sfPopupPreviewMedia"), sfPopupPreviewImage = $("sfPopupPreviewImage");
+  var sfPopupPreviewTitle = $("sfPopupPreviewTitle"), sfPopupPreviewBody = $("sfPopupPreviewBody");
+  var sfPopupPreviewToday = $("sfPopupPreviewToday"), sfPopupPreviewCta = $("sfPopupPreviewCta");
+
   function defaultCmsSettings() {
     var sections = { hero: true };
     SITE_SECTION_DEFAULT_ORDER.forEach(function (id) { sections[id] = true; });
     return {
       banner: { enabled: false, text: "", linkLabel: "", linkUrl: "", theme: "navy" },
+      topBanner: { enabled: false, text: "", linkLabel: "", linkUrl: "", bgColor: SITE_TOP_BANNER_COLORS[0], dismissible: true },
+      popup: { enabled: false, title: "", body: "", imageUrl: "", buttonLabel: "", buttonUrl: "", hideTodayEnabled: true },
       sections: sections,
       sectionOrder: SITE_SECTION_DEFAULT_ORDER.slice(),
       customSections: []
@@ -4129,6 +4301,31 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           linkLabel: typeof b.linkLabel === "string" ? b.linkLabel : "",
           linkUrl: typeof b.linkUrl === "string" ? b.linkUrl : "",
           theme: SITE_BANNER_THEMES.indexOf(b.theme) !== -1 ? b.theme : "navy"
+        };
+      }
+      if (raw.topBanner && typeof raw.topBanner === "object") {
+        var tb = raw.topBanner;
+        var tbColor = typeof tb.bgColor === "string" ? tb.bgColor.trim().toLowerCase() : "";
+        if (SITE_TOP_BANNER_COLORS.indexOf(tbColor) === -1) tbColor = SITE_TOP_BANNER_COLORS[0];
+        cms.topBanner = {
+          enabled: tb.enabled === true || tb.enabled === "true",
+          text: typeof tb.text === "string" ? tb.text : "",
+          linkLabel: typeof tb.linkLabel === "string" ? tb.linkLabel : "",
+          linkUrl: typeof tb.linkUrl === "string" ? tb.linkUrl : "",
+          bgColor: tbColor,
+          dismissible: !(tb.dismissible === false || tb.dismissible === "false")
+        };
+      }
+      if (raw.popup && typeof raw.popup === "object") {
+        var pp = raw.popup;
+        cms.popup = {
+          enabled: pp.enabled === true || pp.enabled === "true",
+          title: typeof pp.title === "string" ? pp.title : "",
+          body: typeof pp.body === "string" ? pp.body : "",
+          imageUrl: typeof pp.imageUrl === "string" ? pp.imageUrl : "",
+          buttonLabel: typeof pp.buttonLabel === "string" ? pp.buttonLabel : "",
+          buttonUrl: typeof pp.buttonUrl === "string" ? pp.buttonUrl : "",
+          hideTodayEnabled: !(pp.hideTodayEnabled === false || pp.hideTodayEnabled === "false")
         };
       }
       if (raw.sections && typeof raw.sections === "object") {
@@ -4191,6 +4388,120 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     if (siteBannerState) {
       siteBannerState.textContent = on ? "ON" : "OFF";
       siteBannerState.classList.toggle("is-on", on);
+    }
+  }
+
+  /* ---------- 상단 배너 · 홈 팝업 미리보기 도우미 ---------- */
+  function isAllowedBannerLinkUrl(raw) {
+    var u = String(raw || "").trim();
+    if (!u) return true;
+    if (/[\u0000-\u001F\u007F]/.test(u)) return false;
+    if (u.charAt(0) === "#") return true;
+    if (/^https?:\/\//i.test(u)) return true;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return false;
+    if (u.slice(0, 2) === "//") return false;
+    return true;
+  }
+  function isAllowedImageUrl(raw) {
+    var u = String(raw || "").trim();
+    if (!u) return true;
+    if (/[\u0000-\u001F\u007F]/.test(u)) return false;
+    if (/^https?:\/\//i.test(u)) return true;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return false;
+    if (u.slice(0, 2) === "//") return false;
+    return true;
+  }
+  function topBannerInkColor(hex) {
+    var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    if (!isFinite(r) || !isFinite(g) || !isFinite(b)) return "#ffffff";
+    return (r * 299 + g * 587 + b * 114) / 1000 >= 160 ? "#111827" : "#ffffff";
+  }
+  function getTopBannerColor() {
+    if (!siteForm) return SITE_TOP_BANNER_COLORS[0];
+    var checked = siteForm.querySelector('input[name="sfTopBannerColor"]:checked');
+    return checked && SITE_TOP_BANNER_COLORS.indexOf(checked.value) !== -1 ? checked.value : SITE_TOP_BANNER_COLORS[0];
+  }
+  function setTopBannerColor(color) {
+    if (SITE_TOP_BANNER_COLORS.indexOf(color) === -1) color = SITE_TOP_BANNER_COLORS[0];
+    if (!siteForm) return;
+    Array.prototype.forEach.call(siteForm.querySelectorAll('input[name="sfTopBannerColor"]'), function (r) {
+      r.checked = r.value === color;
+    });
+  }
+  function syncTopBannerColorUI() {
+    var cur = getTopBannerColor();
+    if (!siteForm) return;
+    Array.prototype.forEach.call(siteForm.querySelectorAll("#sfTopBannerColorGroup .theme-option"), function (label) {
+      label.classList.toggle("is-checked", label.getAttribute("data-color") === cur);
+    });
+  }
+  function updateBannerPopupStateChips() {
+    var tbOn = !!(sfTopBannerEnabled && sfTopBannerEnabled.checked);
+    if (siteTopBannerState) {
+      siteTopBannerState.textContent = tbOn ? "배너 ON" : "배너 OFF";
+      siteTopBannerState.classList.toggle("is-on", tbOn);
+    }
+    var ppOn = !!(sfPopupEnabled && sfPopupEnabled.checked);
+    if (sitePopupState) {
+      sitePopupState.textContent = ppOn ? "팝업 ON" : "팝업 OFF";
+      sitePopupState.classList.toggle("is-on", ppOn);
+    }
+  }
+  function updateBannerPopupPreviews() {
+    /* 1) 상단 배너 미리보기 */
+    if (sfTopBannerPreview) {
+      var tbOn = !!(sfTopBannerEnabled && sfTopBannerEnabled.checked);
+      var tbText = sfTopBannerText ? sfTopBannerText.value.trim() : "";
+      var tbLink = sfTopBannerLinkLabel ? sfTopBannerLinkLabel.value.trim() : "";
+      var tbColor = getTopBannerColor();
+      var tbDismiss = !sfTopBannerDismissible ? true : !!sfTopBannerDismissible.checked;
+      sfTopBannerPreview.style.backgroundColor = tbColor;
+      sfTopBannerPreview.style.color = topBannerInkColor(tbColor);
+      sfTopBannerPreview.classList.toggle("is-off", !tbOn);
+      if (sfTopBannerPreviewText) sfTopBannerPreviewText.textContent = tbText || "배너 문구를 입력하면 여기에 표시됩니다.";
+      if (sfTopBannerPreviewLink) {
+        if (tbLink) { sfTopBannerPreviewLink.textContent = tbLink + " ›"; sfTopBannerPreviewLink.hidden = false; }
+        else sfTopBannerPreviewLink.hidden = true;
+      }
+      if (sfTopBannerPreviewClose) sfTopBannerPreviewClose.hidden = !tbDismiss;
+      if (sfTopBannerPreviewInner) sfTopBannerPreviewInner.classList.toggle("has-no-close", !tbDismiss);
+    }
+    /* 2) 홈 팝업 미리보기 */
+    if (sfPopupPreview) {
+      var ppOn = !!(sfPopupEnabled && sfPopupEnabled.checked);
+      var ppTitle = sfPopupTitle ? sfPopupTitle.value.trim() : "";
+      var ppBody = sfPopupBody ? sfPopupBody.value.replace(/\r\n/g, "\n").trim() : "";
+      var ppImage = sfPopupImageUrl ? sfPopupImageUrl.value.trim() : "";
+      var ppBtn = sfPopupButtonLabel ? sfPopupButtonLabel.value.trim() : "";
+      var ppToday = !sfPopupHideToday ? true : !!sfPopupHideToday.checked;
+      sfPopupPreview.classList.toggle("is-off", !ppOn);
+      if (sfPopupPreviewTitle) {
+        sfPopupPreviewTitle.textContent = ppTitle || "팝업 제목";
+        sfPopupPreviewTitle.hidden = false;
+      }
+      if (sfPopupPreviewBody) {
+        sfPopupPreviewBody.textContent = ppBody || "팝업 본문이 여기에 표시됩니다.";
+        sfPopupPreviewBody.hidden = false;
+      }
+      if (sfPopupPreviewMedia && sfPopupPreviewImage) {
+        if (ppImage && isAllowedImageUrl(ppImage)) {
+          sfPopupPreviewImage.onerror = function () { sfPopupPreviewMedia.hidden = true; };
+          sfPopupPreviewImage.onload = function () { sfPopupPreviewMedia.hidden = false; };
+          sfPopupPreviewImage.src = ppImage;
+          sfPopupPreviewImage.alt = ppTitle || "팝업 이미지 미리보기";
+          sfPopupPreviewMedia.hidden = false;
+        } else {
+          sfPopupPreviewImage.onerror = null;
+          sfPopupPreviewImage.onload = null;
+          sfPopupPreviewImage.removeAttribute("src");
+          sfPopupPreviewMedia.hidden = true;
+        }
+      }
+      if (sfPopupPreviewToday) sfPopupPreviewToday.hidden = !ppToday;
+      if (sfPopupPreviewCta) {
+        if (ppBtn) { sfPopupPreviewCta.textContent = ppBtn; sfPopupPreviewCta.hidden = false; }
+        else sfPopupPreviewCta.hidden = true;
+      }
     }
   }
   function refreshSiteEditorDisabled() {
@@ -4491,6 +4802,24 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     sfBannerLinkUrl.value = b.linkUrl || "";
     setBannerTheme(b.theme || "navy");
     updateBannerStateChip();
+    var tb = s.topBanner || defaultCmsSettings().topBanner;
+    if (sfTopBannerEnabled) sfTopBannerEnabled.checked = !!tb.enabled;
+    if (sfTopBannerText) sfTopBannerText.value = tb.text || "";
+    if (sfTopBannerLinkLabel) sfTopBannerLinkLabel.value = tb.linkLabel || "";
+    if (sfTopBannerLinkUrl) sfTopBannerLinkUrl.value = tb.linkUrl || "";
+    setTopBannerColor(tb.bgColor || SITE_TOP_BANNER_COLORS[0]);
+    syncTopBannerColorUI();
+    if (sfTopBannerDismissible) sfTopBannerDismissible.checked = tb.dismissible !== false;
+    var pp = s.popup || defaultCmsSettings().popup;
+    if (sfPopupEnabled) sfPopupEnabled.checked = !!pp.enabled;
+    if (sfPopupTitle) sfPopupTitle.value = pp.title || "";
+    if (sfPopupBody) sfPopupBody.value = pp.body || "";
+    if (sfPopupImageUrl) sfPopupImageUrl.value = pp.imageUrl || "";
+    if (sfPopupButtonLabel) sfPopupButtonLabel.value = pp.buttonLabel || "";
+    if (sfPopupButtonUrl) sfPopupButtonUrl.value = pp.buttonUrl || "";
+    if (sfPopupHideToday) sfPopupHideToday.checked = pp.hideTodayEnabled !== false;
+    updateBannerPopupStateChips();
+    updateBannerPopupPreviews();
     sfHeroVisible.checked = !s.sections || s.sections.hero !== false;
     renderSiteSectionList();
     renderSiteCustomList();
@@ -4507,18 +4836,32 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     refreshSiteEditorDisabled();
   }
 
+  function knownSiteValueKeys() {
+    var known = { banner: 1, topBanner: 1, popup: 1, sections: 1, sectionOrder: 1, customSections: 1, faqs: 1 };
+    Object.keys(SITE_DEFAULTS).forEach(function (k) { known[k] = 1; });
+    return known;
+  }
+
   function loadSiteSettings() {
     return rest("GET", "site_settings", "select=key,value,updated_at&key=eq." + encodeURIComponent(SITE_SETTINGS_KEY)).then(function (rows) {
       var row = rows && rows[0];
       state.siteExists = !!row;
       state.site = mergeSiteSettings(row && row.value ? row.value : null);
       state.siteUpdatedAt = row && row.updated_at ? row.updated_at : null;
+      /* 이 편집기가 모르는 키가 DB 값에 있으면 그대로 보존합니다. */
+      state.siteUnknown = {};
+      if (row && row.value && typeof row.value === "object" && !Array.isArray(row.value)) {
+        var known = knownSiteValueKeys();
+        Object.keys(row.value).forEach(function (k) {
+          if (!known[k]) state.siteUnknown[k] = row.value[k];
+        });
+      }
       fillSiteForm();
     });
   }
 
   function collectSiteForm() {
-    var payload = {};
+    var payload = Object.assign({}, state.siteUnknown || {});
     SITE_FIELDS.forEach(function (pair) {
       var input = $(pair[1]);
       payload[pair[0]] = input ? input.value.trim() : "";
@@ -4564,6 +4907,23 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     if (custom.length) payload.customSections = custom;
     /* FAQ 는 항상 value.faqs 배열로 저장 (기존 14개 문구 키와 함께 유지) */
     payload.faqs = faqs;
+    payload.topBanner = {
+      enabled: !!(sfTopBannerEnabled && sfTopBannerEnabled.checked),
+      text: sfTopBannerText ? sfTopBannerText.value.trim() : "",
+      linkLabel: sfTopBannerLinkLabel ? sfTopBannerLinkLabel.value.trim() : "",
+      linkUrl: sfTopBannerLinkUrl ? sfTopBannerLinkUrl.value.trim() : "",
+      bgColor: getTopBannerColor(),
+      dismissible: !sfTopBannerDismissible ? true : !!sfTopBannerDismissible.checked
+    };
+    payload.popup = {
+      enabled: !!(sfPopupEnabled && sfPopupEnabled.checked),
+      title: sfPopupTitle ? sfPopupTitle.value.trim() : "",
+      body: sfPopupBody ? sfPopupBody.value.replace(/\r\n/g, "\n").trim() : "",
+      imageUrl: sfPopupImageUrl ? sfPopupImageUrl.value.trim() : "",
+      buttonLabel: sfPopupButtonLabel ? sfPopupButtonLabel.value.trim() : "",
+      buttonUrl: sfPopupButtonUrl ? sfPopupButtonUrl.value.trim() : "",
+      hideTodayEnabled: !sfPopupHideToday ? true : !!sfPopupHideToday.checked
+    };
     return payload;
   }
 
@@ -4599,6 +4959,35 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     }
     if (b.linkUrl && !isAllowedSiteUrl(b.linkUrl)) {
       return { field: "sfBannerLinkUrl", msg: "버튼 링크 URL은 https://, http://, mailto:, #앵커 또는 상대경로만 사용할 수 있습니다." };
+    }
+    var tb = payload.topBanner || {};
+    if (tb.enabled && !tb.text) {
+      return { field: "sfTopBannerText", msg: "상단 배너를 켜려면 배너 문구를 입력해 주세요." };
+    }
+    if (tb.linkLabel && !tb.linkUrl) {
+      return { field: "sfTopBannerLinkUrl", msg: "상단 배너 버튼 라벨을 입력했다면 버튼 링크 URL도 입력해 주세요." };
+    }
+    if (tb.linkUrl && !tb.linkLabel) {
+      return { field: "sfTopBannerLinkLabel", msg: "상단 배너 버튼 링크 URL을 입력했다면 버튼 라벨도 입력해 주세요." };
+    }
+    if (tb.linkUrl && !isAllowedBannerLinkUrl(tb.linkUrl)) {
+      return { field: "sfTopBannerLinkUrl", msg: "상단 배너 링크 URL은 https://, http://, #앵커 또는 상대경로만 사용할 수 있습니다." };
+    }
+    var pp = payload.popup || {};
+    if (pp.enabled && !pp.title) {
+      return { field: "sfPopupTitle", msg: "홈 팝업창을 켜려면 팝업 제목을 입력해 주세요." };
+    }
+    if (pp.imageUrl && !isAllowedImageUrl(pp.imageUrl)) {
+      return { field: "sfPopupImageUrl", msg: "팝업 이미지 URL은 https://, http:// 또는 상대경로만 사용할 수 있습니다." };
+    }
+    if (pp.buttonLabel && !pp.buttonUrl) {
+      return { field: "sfPopupButtonUrl", msg: "팝업 버튼 라벨을 입력했다면 버튼 URL도 입력해 주세요." };
+    }
+    if (pp.buttonUrl && !pp.buttonLabel) {
+      return { field: "sfPopupButtonLabel", msg: "팝업 버튼 URL을 입력했다면 버튼 라벨도 입력해 주세요." };
+    }
+    if (pp.buttonUrl && !isAllowedBannerLinkUrl(pp.buttonUrl)) {
+      return { field: "sfPopupButtonUrl", msg: "팝업 버튼 URL은 https://, http://, #앵커 또는 상대경로만 사용할 수 있습니다." };
     }
     var faqs = payload.faqs || [];
     if (!faqs.length) {
@@ -4661,7 +5050,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   function resetSiteDefaults() {
     if (state.mode !== "live" || state.busy) return;
-    confirmDialog("기본값으로 되돌리시겠습니까?", "저장된 홈페이지 편집 내용(문구·공지 띠·섹션 구성·커스텀 섹션·자주 묻는 질문)이 삭제되고, 홈페이지가 원래의 기본값으로 되돌아갑니다.", "되돌리기").then(function (ok) {
+    confirmDialog("기본값으로 되돌리시겠습니까?", "저장된 홈페이지 편집 내용(문구·공지 띠·상단 배너·홈 팝업·섹션 구성·커스텀 섹션·자주 묻는 질문)이 삭제되고, 홈페이지가 원래의 기본값으로 되돌아갑니다.", "되돌리기").then(function (ok) {
       if (!ok) return;
       var defs = mergeSiteSettings(null);
       if (!state.siteExists) {
@@ -4677,6 +5066,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         setBtnBusy(siteResetBtn, false);
         state.siteExists = false;
         state.siteUpdatedAt = null;
+        state.siteUnknown = {};
         state.site = defs;
         fillSiteForm();
         broadcastSiteSync();
@@ -5593,6 +5983,20 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     sfBannerEnabled.addEventListener("change", updateBannerStateChip);
     Array.prototype.forEach.call(siteForm.querySelectorAll('input[name="sfBannerTheme"]'), function (r) {
       r.addEventListener("change", syncBannerThemeUI);
+    });
+    /* 배너 · 팝업 관리 — 실시간 미리보기 갱신 */
+    Array.prototype.forEach.call([sfTopBannerEnabled, sfTopBannerText, sfTopBannerLinkLabel, sfTopBannerLinkUrl, sfTopBannerDismissible], function (node) {
+      if (!node) return;
+      node.addEventListener("input", function () { updateBannerPopupStateChips(); updateBannerPopupPreviews(); });
+      node.addEventListener("change", function () { updateBannerPopupStateChips(); updateBannerPopupPreviews(); });
+    });
+    Array.prototype.forEach.call(siteForm.querySelectorAll('input[name="sfTopBannerColor"]'), function (r) {
+      r.addEventListener("change", function () { syncTopBannerColorUI(); updateBannerPopupPreviews(); });
+    });
+    Array.prototype.forEach.call([sfPopupEnabled, sfPopupTitle, sfPopupBody, sfPopupImageUrl, sfPopupButtonLabel, sfPopupButtonUrl, sfPopupHideToday], function (node) {
+      if (!node) return;
+      node.addEventListener("input", function () { updateBannerPopupStateChips(); updateBannerPopupPreviews(); });
+      node.addEventListener("change", function () { updateBannerPopupStateChips(); updateBannerPopupPreviews(); });
     });
     siteCustomAdd.addEventListener("click", function () {
       if (state.mode !== "live") return;
