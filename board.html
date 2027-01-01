@@ -666,7 +666,7 @@ h1, h2, h3, p { margin: 0; }
       <button type="button" class="row-btn" id="inqReloadBtn">새로고침</button>
     </div>
     <p class="inq-privacy" id="inqPrivacyNotice">🔒 개인정보 보호 안내: 작성자 이름(마스킹)과 답변 완료된 문의·답변만 공개되며, 연락처·이메일 등 개인정보는 대표 관리자와 문의자 본인에게만 보입니다.</p>
-    <p class="inq-edit-note" id="inqEditNotice">1:1 문의는 접수 후 작성자의 수정·삭제가 불가합니다. (추가 문의는 새로 접수해 주세요.)</p>
+    <p class="inq-edit-note" id="inqEditNotice">1:1 문의는 삭제 불가(관리자만) · 1회 무료 수정 가능 · 2회부터 관리자 수정 요청 (30 P 차감) · 대표 관리자는 수정 무제한 (0 P)</p>
     <div class="bd-error" id="inqError" role="alert" hidden><span id="inqErrorText"></span></div>
     <div class="bd-loading" id="inqLoading" role="status" hidden><span class="spinner" aria-hidden="true"></span>문의 답변을 불러오고 있습니다…</div>
     <ul class="inq-list" id="inqList" aria-live="polite"></ul>
@@ -674,7 +674,7 @@ h1, h2, h3, p { margin: 0; }
       <strong>아직 답변 완료된 1:1 문의가 없습니다</strong>
       <p id="inqEmptyText">관리자 답변이 등록된 문의는 이곳에 문의 내용과 답변으로 공개됩니다.</p>
     </div>
-    <p class="inq-ask">새 문의는 <a href="index.html#inquiry">홈페이지 1:1 문의</a>로 접수해 주세요. 내가 접수한 문의의 상태와 답변은 <a href="mypage.html">마이페이지</a>에서도 확인할 수 있습니다.</p>
+    <p class="inq-ask">새 문의는 <a href="index.html#inquiry">홈페이지 1:1 문의</a>로 접수해 주세요. 내가 접수한 문의의 상태·답변 확인과 수정(1회 무료 수정 · 2회부터 관리자 수정 요청)은 <a href="mypage.html">마이페이지</a>에서 할 수 있습니다.</p>
   </section>
 </main>
 
@@ -2194,7 +2194,8 @@ h1, h2, h3, p { margin: 0; }
      · Supabase RPC public.list_answered_inquiries() (anon·authenticated 허용)
      · 개인정보 보호는 DB(RPC)에서 강제: contact 는 대표 관리자·문의자 본인에게만 내려오고
        그 외에는 null(전송 안 됨), author_name 은 그 외에 마스킹(홍*동)되어 내려옵니다.
-     · 1:1 문의는 접수 후 수정·삭제 불가 (회원은 SELECT 전용 RLS, 수정·삭제는 관리자만)
+     · 1:1 문의 삭제 불가(관리자만) · 회원은 본인 문의 1회 무료 수정(edit_inquiry_once) 가능,
+       2회부터는 관리자 수정 요청(30 P 차감 · request_inquiry_edit) 후 관리자가 수정 · 대표 관리자는 수정 무제한 (0 P)
        → 이 게시판에는 수정·삭제 버튼을 두지 않습니다.
      ===================================================================== */
   function normalizeInquiry(r) {

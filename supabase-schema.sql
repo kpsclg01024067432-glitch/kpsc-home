@@ -1419,9 +1419,14 @@ grant execute on function public.flag_content_item(text,bigint,text,jsonb) to an
 --         using (lower(coalesce(auth.jwt() ->> 'email','')) <> '' and
 --               (lower(coalesce(author_email,'')) = lower(auth.jwt() ->> 'email')
 --                or lower(coalesce(contact,'')) = lower(auth.jwt() ->> 'email')));
---   · 1:1 문의는 접수 후 작성자(회원)의 수정·삭제 불가 — 회원은 SELECT 전용(inquiries_own_read),
---     UPDATE·DELETE 는 대표 관리자만 가능합니다. mypage.html ‘내 1:1 문의 내역’·board.html ‘💬 1:1 문의 답변’에
---     ‘1:1 문의는 접수 후 작성자의 수정·삭제가 불가합니다. (추가 문의는 새로 접수해 주세요.)’ 안내를 표시합니다.
+--   · 1:1 문의 수정·삭제 정책 (2027-01-01 확정 — 15-2 참고)
+--       - 삭제 : 작성자(회원) 불가 · 대표 관리자만 가능 (회원은 SELECT 전용 RLS inquiries_own_read)
+--       - 수정 1회차 : 작성자 본인이 무료 수정 1회 (edit_count 0 → 1)
+--       - 수정 2회차부터 : 작성자 직접 수정 불가 → ‘관리자에게 수정 요청 (30 P 차감)’ 버튼(30 P 자동 차감)
+--       - 대표 관리자(kpsclg01024067432@gmail.com) : 수정 무제한 (0 P 차감 · 횟수 제한 없음)
+--       - 포인트 : 매월 1일 400,000 P 자동 충전 · 말일 잔여 포인트 이월 없이 자동 소멸(말일 3일 전 배너 + 매월 28일 09:00 정기 알림)
+--     - mypage.html ‘내 1:1 문의 내역’ 카드 안내 :
+--       ‘삭제 불가 · 1회 무료 수정 가능 · 2회부터 관리자 수정 요청 (30 P 차감) · 대표 관리자는 수정 무제한 (0 P) · 매월 1일 충전/말일 소멸’
 --
 -- 15-1) 고객문의게시판 — public.list_answered_inquiries() RPC (라이브 DB 적용 완료 · 2027-01-01)
 --       · board.html ‘💬 1:1 문의 답변’ 탭(등급 제한 없음 · 비회원·회원 모두 열람)에서 호출
@@ -1441,6 +1446,35 @@ grant execute on function public.flag_content_item(text,bigint,text,jsonb) to an
 --       · board.html?preview=1&tab=inq 로 DB를 건드리지 않고 예시 행(마스킹된 타인 문의 contact null +
 --         내 문의 is_mine contact 표시) 미리보기를 확인할 수 있습니다.
 --       · 진입 링크: index.html #contact 상단 · mypage.html ‘내 1:1 문의 내역’ 카드 · board.html 탭(?tab=inq)
+--
+-- 15-2) 1:1 문의 수정 — 1회 무료 본인 수정 · 2회부터 관리자 수정 요청(30 P 차감) · 대표 관리자 무제한 (라이브 DB 적용 완료 · 2027-01-01)
+--       · 컬럼: alter table public.inquiries add column if not exists edit_count integer not null default 0;
+--       · public.edit_inquiry_once(p_id bigint, p_type text, p_message text) returns jsonb
+--           - grant execute to authenticated (로그인 JWT 필요 · anon 불가)
+--           - 로그인 이메일이 그 문의의 author_email 또는 contact 이메일과 같을 때만 허용 (대표 관리자는 예외)
+--           - 회원은 edit_count = 0 일 때만 1회 허용 → type·message 갱신 + edit_count = edit_count + 1
+--             이미 사용한 경우 P0001 ‘무료 수정 1회를 이미 사용했습니다. 2회부터는 관리자에게 수정 요청(30P 차감)을 이용해 주세요.’
+--           - 대표 관리자는 edit_count 와 무관하게 횟수 제한 없이 수정 가능 (0 P 차감)
+--           - 반환: { ok: true, id, edit_count }
+--       · public.request_inquiry_edit(p_id bigint, p_requested_message text, p_reason text default '') returns jsonb
+--           - grant execute to authenticated (로그인 JWT 필요)
+--           - 본인 문의(또는 대표 관리자)만 허용 · 내부에서 refill_all_member_points_monthly() 호출
+--           - 회원: member_requests.points 에서 30 P 확인·차감(부족 시 P0001 ‘포인트가 부족합니다. (필요: 30P, 현재: %P)’),
+--             member_points 원장에 delta=-30 · reason ‘1:1 문의 2회 이상 수정 요청 (문의 #<id>)’ 기록
+--           - public.inquiries 에 type ‘1:1 문의 수정 요청’ · status ‘신규’ 행 접수
+--             (본문: ‘[원본 문의 #<id>] / 사유: … / 수정 요청 내용: …’ → admin.html ‘1:1 문의 관리’에 뜸)
+--           - 대표 관리자는 0 P 차감(charged = 0)으로 동일하게 접수만 됨 — 실제 수정은 admin.html 문의 상세에서 직접
+--           - 반환: { ok: true, request_id, charged, balance_after } (관리자는 balance_after null)
+--       · 화면 연결
+--           - mypage.html ‘내 1:1 문의 내역’ : inquiries SELECT 에 edit_count 포함
+--               · edit_count < 1 → [무료 수정 (1회)] 버튼 + 모달(문의 유형·내용 수정) → edit_inquiry_once
+--               · edit_count >= 1 → [관리자에게 수정 요청 (30 P 차감)] 버튼 + 모달(수정 요청 내용·사유) → request_inquiry_edit
+--               · 대표 관리자 로그인 시 [수정 (대표 관리자 무제한 · 0 P)]
+--               · 삭제 버튼은 없음(관리자만 admin.html 에서 삭제) · ‘1:1 문의 수정 요청’ 접수 행은 ‘관리자 확인 대기’ 안내
+--           - admin.html 문의 상세 모달 : 문의 유형·문의 내용을 직접 수정해 저장(PATCH inquiries) · 상세에 ‘문의 수정 횟수’ 표시
+--               · ‘대표 관리자는 문의 유형·내용을 횟수 제한 없이 무료(0 P)로 수정할 수 있습니다.’ 안내
+--           - board.html ‘💬 1:1 문의 답변’ 탭 고지 : ‘1:1 문의는 삭제 불가(관리자만) · 1회 무료 수정 가능 ·
+--             2회부터 관리자 수정 요청 (30 P 차감) · 대표 관리자는 수정 무제한 (0 P)’ (수정·삭제 버튼은 없음)
 
 -- ----------------------------------------------------------------------------
 -- 연결 확인용 (참고)

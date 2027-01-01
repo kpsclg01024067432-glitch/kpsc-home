@@ -731,6 +731,12 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 #iqReply:disabled { background-color: #F3F6F9; }
 #iqMemo { background: #FAFBFD; }
 
+/* 1:1 문의 유형·내용 직접 수정 (대표 관리자 무제한 · 0 P) */
+.field > label .edit-tag { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0; vertical-align: 1px; background: var(--teal-050, #E5F4F1); color: #0A6B5C; border: 1px solid #9FD9CD; }
+.iq-policy-note { margin: 0; padding: 10px 12px; border: 1px solid #B9E3DB; border-radius: 10px; background: #F1FAF7; color: #0A5A4C; font-size: 12.5px; font-weight: 700; line-height: 1.6; word-break: keep-all; }
+#iqType { border-color: #9FD9CD; background: #FBFFFE; }
+#iqType:disabled, #inquiryMessage:disabled { background-color: #F3F6F9; }
+
 /* 이메일(ID) 즉시 변경 안내 (문의 상세) */
 .email-quick-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -1937,7 +1943,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     <div class="modal-body">
       <div class="modal-note" id="inquiryModalNote" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor"/></svg>
-        <span>읽기 전용 미리보기입니다. Supabase 연결·로그인 후 문의 상태·고객 답변·내부 메모를 저장하거나 삭제할 수 있습니다.</span>
+        <span>읽기 전용 미리보기입니다. Supabase 연결·로그인 후 문의 유형·내용·상태·고객 답변·내부 메모를 저장하거나 삭제할 수 있습니다.</span>
       </div>
       <dl class="detail-grid" id="inquiryDetail"></dl>
       <div class="email-quick-bar" id="inquiryEmailAction" hidden>
@@ -1947,9 +1953,15 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         </div>
         <button type="button" class="btn btn-primary btn-sm" id="inquiryEmailChangeBtn">이메일(ID) 즉시 변경</button>
       </div>
-      <div class="message-box">
-        <span class="message-label">문의 내용</span>
-        <p class="message-text" id="inquiryMessage"></p>
+      <p class="iq-policy-note" id="inqPolicyNote">대표 관리자는 문의 유형·내용을 횟수 제한 없이 무료(0 P)로 수정할 수 있습니다. 회원은 삭제 불가 · 1회 무료 수정 가능 · 2회부터 관리자 수정 요청 (30 P 차감)으로만 수정됩니다.</p>
+      <div class="field">
+        <label for="iqType">문의 유형 <span class="edit-tag">관리자 수정 가능</span></label>
+        <select id="iqType"></select>
+      </div>
+      <div class="field">
+        <label for="inquiryMessage">문의 내용 <span class="edit-tag">관리자 수정 가능</span></label>
+        <textarea id="inquiryMessage" rows="5" placeholder="문의 내용을 입력해 주세요. 저장하면 고객의 원문 문의가 이 내용으로 바뀝니다."></textarea>
+        <p class="field-hint" id="inquiryEditMeta" hidden></p>
       </div>
       <div class="attachments-box" id="inquiryAttachments" hidden></div>
       <div class="field">
@@ -2416,6 +2428,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var inquiryModal = $("inquiryModal"), inquiryModalTitle = $("inquiryModalTitle"), inquiryModalSub = $("inquiryModalSub"), inquiryModalNote = $("inquiryModalNote");
   var inquiryModalClose = $("inquiryModalClose"), inquiryCancelBtn = $("inquiryCancelBtn");
   var inquiryDetail = $("inquiryDetail"), inquiryMessage = $("inquiryMessage"), inquiryAttachments = $("inquiryAttachments");
+  var iqType = $("iqType"), inquiryEditMeta = $("inquiryEditMeta"), iqPolicyNote = $("inqPolicyNote");
   var iqStatus = $("iqStatus"), iqMemo = $("iqMemo"), iqReply = $("iqReply"), iqReplyMeta = $("iqReplyMeta");
   var inquirySaveBtn = $("inquirySaveBtn"), inquiryDeleteBtn = $("inquiryDeleteBtn"), inquiryFormError = $("inquiryFormError");
 
@@ -2699,7 +2712,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       replied_at: r.replied_at || null,
       replied_by: r.replied_by || "",
       attachments: Array.isArray(r.attachments) ? r.attachments : [],
-      created_at: r.created_at || null
+      created_at: r.created_at || null,
+      edit_count: isFinite(Number(r.edit_count)) ? Number(r.edit_count) : 0
     };
   }
   function normalizeVoc(r) {
@@ -2814,7 +2828,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     });
   }
   function loadInquiries() {
-    return rest("GET", "inquiries", "select=id,name,contact,type,message,source,status,memo,attachments,created_at,author_email,reply,replied_at,replied_by&order=created_at.desc").then(function (rows) {
+    return rest("GET", "inquiries", "select=id,name,contact,type,message,source,status,memo,attachments,created_at,author_email,reply,replied_at,replied_by,edit_count&order=created_at.desc").then(function (rows) {
       state.inquiries = (rows || []).map(normalizeInquiry);
       sortInquiries();
     });
@@ -5344,6 +5358,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     });
   }
 
+  /* 1:1 문의 유형 옵션 (index.html 문의 접수 유형 + 내부·요청 유형) — 대표 관리자가 직접 수정 가능 */
+  var ADMIN_INQ_TYPES = ["KPSC여행사", "종합서비스 운영", "용인에너지협동조합", "제휴·협력", "우수 회원 등업 문의", "VIP 회원 등업 문의", "VVIP 회원 등업 문의", "VVVIP 회원 등업 문의", "기타", "기본정보 변경 알림", "허위 작성 자동 감지", "이메일(ID) 변경 요청", "1:1 문의 수정 요청"];
+
   function openInquiryModal(id) {
     var q = findInquiry(id);
     if (!q) return;
@@ -5362,8 +5379,18 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     inquiryDetail.appendChild(detailItem("유입 경로", q.source || "helplus.kr", { plain: true }));
     inquiryDetail.appendChild(detailItem("처리 상태", q.status));
     inquiryDetail.appendChild(detailItem("고객 답변", String(q.reply || "").trim() ? "답변 작성됨" : "답변 대기"));
+    var iqEditCount = Number(q.edit_count) || 0;
+    inquiryDetail.appendChild(detailItem("문의 수정 이력", "누적 " + iqEditCount + "회 · " + (iqEditCount >= 1 ? "회원 무료 수정 사용 완료(이후 관리자 수정 요청 30 P)" : "회원 무료 수정 1회 남음") + " · 대표 관리자 무제한 (0 P)"));
 
-    inquiryMessage.textContent = q.message || "문의 내용이 없습니다.";
+    /* 문의 유형·내용 — 대표 관리자가 횟수 제한 없이 무료(0 P)로 직접 수정 (PATCH inquiries) */
+    clear(iqType);
+    var iqTypeOpts = ADMIN_INQ_TYPES.slice();
+    if (q.type && iqTypeOpts.indexOf(q.type) === -1) iqTypeOpts.unshift(q.type);
+    iqTypeOpts.forEach(function (t) { var o = document.createElement("option"); o.value = t; o.textContent = t; iqType.appendChild(o); });
+    iqType.value = q.type && iqTypeOpts.indexOf(q.type) !== -1 ? q.type : iqTypeOpts[0];
+    inquiryMessage.value = q.message || "";
+    inquiryEditMeta.textContent = "문의 수정 누적 " + iqEditCount + "회 · 대표 관리자는 횟수 제한 없이 무료(0 P)로 유형·내용을 수정할 수 있습니다.";
+    inquiryEditMeta.hidden = false;
     renderAdminAttachments(inquiryAttachments, q.attachments);
 
     var isEmailRequest = String(q.type || "").trim() === EMAIL_CHANGE_TYPE;
@@ -5390,6 +5417,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     iqStatus.disabled = !live;
     iqMemo.disabled = !live;
     iqReply.disabled = !live;
+    iqType.disabled = !live;
+    inquiryMessage.disabled = !live;
+    if (iqPolicyNote) iqPolicyNote.textContent = live
+      ? "대표 관리자는 문의 유형·내용을 횟수 제한 없이 무료(0 P)로 수정할 수 있습니다. 회원은 삭제 불가 · 1회 무료 수정 가능 · 2회부터 관리자 수정 요청 (30 P 차감)으로만 수정됩니다."
+      : "미리보기에서는 문의 유형·내용을 수정할 수 없습니다. (대표 관리자는 수정 무제한 · 0 P)";
     inquiryModalNote.hidden = live;
 
     inquirySaveBtn.disabled = !live;
@@ -5415,7 +5447,18 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
     var reply = iqReply.value.trim();
     var prevReply = String(q.reply || "").trim();
+    var nextType = iqType.value;
+    var nextMessage = inquiryMessage.value.trim();
+    if (!nextMessage) {
+      showFormError(inquiryFormError, "문의 내용을 입력해 주세요.");
+      try { inquiryMessage.focus(); } catch (e) {}
+      return;
+    }
     var payload = { status: iqStatus.value, memo: iqMemo.value.trim() };
+    /* 문의 유형·내용 — 대표 관리자는 횟수 제한 없이 무료(0 P)로 직접 수정 (edit_count 증가 없음) */
+    if (nextType !== String(q.type || "")) payload.type = nextType;
+    if (nextMessage !== String(q.message || "").trim()) payload.message = nextMessage;
+    var contentChanged = payload.type !== undefined || payload.message !== undefined;
     if (reply) {
       /* 고객에게 보이는 답변 — 저장 시 고객 마이페이지 ‘내 1:1 문의 내역’에 바로 노출되고 상태는 ‘답변완료’가 됩니다. */
       payload.reply = reply;
@@ -5442,7 +5485,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       delete inquirySaveBtn.dataset.idleLabel;
       closeModal(inquiryModal);
       renderAll();
-      toast(reply ? "고객 답변·상태가 저장되었습니다. 고객 마이페이지에 노출됩니다." : "문의 정보가 저장되었습니다.");
+      var saveMsgs = [];
+      if (contentChanged) saveMsgs.push("문의 유형·내용이 저장되었습니다. (대표 관리자 수정 · 무제한 · 0 P)");
+      if (reply) saveMsgs.push(reply !== prevReply ? "고객 답변·상태가 저장되었습니다. 고객 마이페이지에 노출됩니다." : "고객 답변·상태가 저장되었습니다.");
+      toast(saveMsgs.length ? saveMsgs.join(" ") : "문의 정보가 저장되었습니다.");
     }).catch(function (err) {
       state.busy = false;
       inquirySaveBtn.disabled = false;

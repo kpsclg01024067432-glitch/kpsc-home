@@ -518,6 +518,10 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
 .my-inq-public-link { margin: 10px 0 0; font-size: 12.5px; color: #43556B; line-height: 1.55; }
 .my-inq-public-link a { color: #0A6B5C; font-weight: 800; }
 .my-inq-public-link a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.my-inq-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 2px; }
+.my-inq-edit-info { flex: 1 1 220px; min-width: 0; font-size: 12px; font-weight: 700; color: #5C6E82; line-height: 1.5; }
+.my-inq-actions .my-item-btn { height: 36px; padding: 0 14px; }
+.my-inq-edit-note { font-size: 12.5px; font-weight: 700; line-height: 1.6; }
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -692,7 +696,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       <div>
         <h2 id="myInquiryTitle">내 1:1 문의 내역</h2>
         <p class="card-sub">로그인한 계정으로 접수한 1:1 문의와 관리자 답변을 확인할 수 있습니다. 본인 문의만 표시되며 다른 회원의 문의는 보이지 않습니다.</p>
-        <p class="my-inq-notice" id="myInqEditNotice">1:1 문의는 접수 후 작성자의 수정·삭제가 불가합니다. (추가 문의는 새로 접수해 주세요.)</p>
+        <p class="my-inq-notice" id="myInqEditNotice">삭제 불가 · 1회 무료 수정 가능 · 2회부터 관리자 수정 요청 (30 P 차감) · 대표 관리자는 수정 무제한 (0 P) · 매월 1일 충전/말일 소멸</p>
         <p class="my-inq-public-link">답변 완료된 문의·관리자 답변은 <a href="board.html?tab=inq">💬 1:1 문의 답변 게시판</a>에서도 확인할 수 있습니다. (연락처·이메일 등 개인정보는 대표 관리자와 문의자 본인에게만 보입니다.)</p>
       </div>
       <button type="button" class="btn-request" id="myInquiryReload">새로고침</button>
@@ -865,6 +869,41 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   </div>
 </div>
 
+<!-- ================= 1:1 문의 수정(1회 무료) / 관리자 수정 요청(30 P) 모달 ================= -->
+<div class="modal-backdrop" id="inqEditModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="inqEditTitle" aria-describedby="inqEditSub">
+    <div class="modal-head">
+      <div>
+        <h2 id="inqEditTitle">1:1 문의 수정</h2>
+        <p class="modal-sub" id="inqEditSub"></p>
+      </div>
+      <button type="button" class="modal-close" id="inqEditClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form class="modal-form" id="inqEditForm" novalidate>
+      <p class="notice notice-warning my-inq-edit-note" id="inqEditNotice" role="note">삭제 불가 · 1회 무료 수정 가능 · 2회부터 관리자 수정 요청 (30 P 차감) · 대표 관리자는 수정 무제한 (0 P) · 매월 1일 충전/말일 소멸</p>
+      <div class="field" id="inqEditTypeField">
+        <label for="inqEditType">문의 유형</label>
+        <select id="inqEditType"></select>
+      </div>
+      <div class="field" id="inqEditMessageField">
+        <label for="inqEditMessage" id="inqEditMessageLabel">문의 내용 <span class="req">*</span></label>
+        <textarea id="inqEditMessage" rows="6" maxlength="5000" placeholder="문의 내용을 입력해 주세요"></textarea>
+      </div>
+      <div class="field" id="inqEditReasonField" hidden>
+        <label for="inqEditReason">수정 요청 사유 <small>(선택)</small></label>
+        <textarea id="inqEditReason" rows="2" maxlength="500" placeholder="예: 일정이 바뀌어 문의 내용을 다시 정리했습니다."></textarea>
+      </div>
+      <p class="notice notice-error" id="inqEditError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="inqEditCancel">취소</button>
+        <button type="submit" class="btn btn-primary" id="inqEditSubmit">수정 저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="kpsc-config.js"></script>
@@ -949,6 +988,11 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     myEditModal: $("myEditModal"), myEditForm: $("myEditForm"), myEditTitle: $("myEditTitle"), myEditSub: $("myEditSub"),
     myEditClose: $("myEditClose"), myEditCancel: $("myEditCancel"), myEditSave: $("myEditSave"), myEditError: $("myEditError"),
     myEditCatField: $("myEditCatField"), myEditCat: $("myEditCat"), myEditTitleField: $("myEditTitleField"), myEditTitleInput: $("myEditTitleInput"), myEditBody: $("myEditBody"),
+    inqEditModal: $("inqEditModal"), inqEditForm: $("inqEditForm"), inqEditTitle: $("inqEditTitle"), inqEditSub: $("inqEditSub"),
+    inqEditNotice: $("inqEditNotice"), inqEditClose: $("inqEditClose"), inqEditCancel: $("inqEditCancel"), inqEditSubmit: $("inqEditSubmit"),
+    inqEditTypeField: $("inqEditTypeField"), inqEditType: $("inqEditType"),
+    inqEditMessageLabel: $("inqEditMessageLabel"), inqEditMessage: $("inqEditMessage"),
+    inqEditReasonField: $("inqEditReasonField"), inqEditReason: $("inqEditReason"), inqEditError: $("inqEditError"),
     toast: $("toast")
   };
 
@@ -978,7 +1022,9 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     myInquiries: [],
     myInquiriesError: false,
     busyItem: false,
-    editTarget: null
+    editTarget: null,
+    inqEditTarget: null,
+    inqEditMode: "edit"
   };
   var TABLE_LABELS = { grade_boards: "게시판 글", voc: "고객의 소리", voc_comments: "댓글" };
   var PREVIEW_MY_ITEMS = [
@@ -990,13 +1036,13 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_name: "미리보기 회원", source_table: "voc", item_id: "demo-v1", reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", resolved_at: null, resolve_note: "", created_at: "2027-01-01T12:00:00+09:00" }
   ];
   var PREVIEW_MY_INQUIRIES = [
-    { id: "demo-iq1", type: "기타", message: "홈페이지에 안내된 운영시간이 금요일도 휴무인지 다시 한번 확인 부탁드립니다.", status: "신규", reply: "", replied_at: null, attachments: [], created_at: "2027-01-01T11:05:00+09:00" },
+    { id: "demo-iq1", type: "기타", message: "홈페이지에 안내된 운영시간이 금요일도 휴무인지 다시 한번 확인 부탁드립니다.", status: "신규", reply: "", replied_at: null, attachments: [], edit_count: 0, created_at: "2027-01-01T11:05:00+09:00" },
     { id: "demo-iq2", type: "KPSC여행사", message: "2월에 부모님 모시고 다낭 4박 5일 견적 문의드립니다.\n어머니가 거동이 불편하셔서 휠체어 지원도 가능한지 궁금합니다.", status: "답변완료",
       reply: "안녕하세요, KPSC입니다.\n문의해 주신 다낭 4박 5일 일정은 어머니께서 편하게 이동하실 수 있도록 공항 휠체어 지원과 이동 동선을 포함한 견적서로 준비해 드립니다.\n자세한 일정과 비용은 KPSC브랜드톡으로 안내드리겠습니다. 감사합니다.",
-      replied_at: "2026-12-31T19:30:00+09:00",
+      replied_at: "2026-12-31T19:30:00+09:00", edit_count: 1,
       attachments: [{ name: "다낭 여행지 사진 (예시).png", url: "https://helplus.kr/travel.png", size: 1714558, type: "image/png" }],
       created_at: "2026-12-31T18:12:00+09:00" },
-    { id: "demo-iq3", type: "종합서비스 운영", message: "법인 설립 관련 서류 대행도 가능한가요? 가능하다면 필요 서류와 예상 비용을 안내 부탁드립니다.", status: "확인중", reply: "", replied_at: null, attachments: [], created_at: "2026-12-30T09:40:00+09:00" }
+    { id: "demo-iq3", type: "종합서비스 운영", message: "법인 설립 관련 서류 대행도 가능한가요? 가능하다면 필요 서류와 예상 비용을 안내 부탁드립니다.", status: "확인중", reply: "", replied_at: null, attachments: [], edit_count: 0, created_at: "2026-12-30T09:40:00+09:00" }
   ];
   var PREVIEW_POINTS_HISTORY = [
     { delta: 400000, balance_after: 400000, reason: "매월 1일 기본 포인트 400,000P 자동 충전 (예시)", admin_email: "system", created_at: "2027-01-01T00:05:00+09:00" },
@@ -1989,6 +2035,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   function normalizeMyInquiry(r) {
     r = r || {};
     var st = ["신규", "확인중", "답변완료"].indexOf(r.status) !== -1 ? r.status : "신규";
+    var ec = parseInt(r.edit_count, 10);
     return {
       id: r.id,
       type: String(r.type || "문의"),
@@ -1999,7 +2046,8 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       attachments: Array.isArray(r.attachments) ? r.attachments : [],
       created_at: r.created_at || null,
       author_email: String(r.author_email || ""),
-      contact: String(r.contact || "")
+      contact: String(r.contact || ""),
+      edit_count: isFinite(ec) && ec > 0 ? ec : 0
     };
   }
   function myInquirySnippet(msg) {
@@ -2075,6 +2123,39 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       } else {
         var wait = document.createElement("div"); wait.className = "my-inq-wait"; wait.textContent = "답변 준비 중입니다."; li.appendChild(wait);
       }
+
+      /* 1:1 문의 수정 정책 — 삭제 불가(관리자만) · 1회 무료 본인 수정 · 2회부터 관리자 수정 요청(30 P 차감) */
+      if (item.type === INQ_EDIT_REQUEST_TYPE) {
+        var reqWait = document.createElement("div"); reqWait.className = "my-inq-wait";
+        reqWait.textContent = "관리자에게 수정 요청이 접수되었습니다. (30 P 차감 · 관리자 확인 후 원본 문의가 수정됩니다.)";
+        li.appendChild(reqWait);
+      } else if (INQ_EDIT_BLOCKED_TYPES.indexOf(item.type) === -1) {
+        var adminUser = !!(state.superAdmin || state.admin);
+        var used = Number(item.edit_count) || 0;
+        var canFree = adminUser || used < 1;
+        var act = document.createElement("div"); act.className = "my-inq-actions";
+        var info = document.createElement("span"); info.className = "my-inq-edit-info";
+        info.textContent = adminUser
+          ? "대표 관리자는 수정 무제한 (0 P) · 삭제 불가"
+          : (canFree
+            ? "무료 수정 0/1회 사용 · 1회 수정 후에는 관리자 수정 요청(30 P 차감)만 가능 · 삭제 불가"
+            : "무료 수정 1/1회 사용 완료 · 다음 수정부터 관리자 수정 요청 (30 P 차감) · 삭제 불가");
+        var ebtn = document.createElement("button");
+        ebtn.type = "button";
+        ebtn.className = "my-item-btn" + (canFree ? " primary" : "");
+        ebtn.textContent = canFree
+          ? (adminUser ? "수정 (대표 관리자 무제한 · 0 P)" : "무료 수정 (1회)")
+          : "관리자에게 수정 요청 (30 P 차감)";
+        ebtn.title = canFree
+          ? "1회 무료로 수정할 수 있습니다. 삭제는 관리자만 가능합니다."
+          : "2회부터는 직접 수정할 수 없으며, 관리자에게 수정 요청 시 30 P가 차감됩니다.";
+        ebtn.addEventListener("click", (function (it, mode) {
+          return function () { openInqEditModal(it, mode); };
+        })(item, canFree ? "edit" : "request"));
+        act.appendChild(info);
+        act.appendChild(ebtn);
+        li.appendChild(act);
+      }
       els.myInquiryList.appendChild(li);
     });
   }
@@ -2088,7 +2169,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     }
     /* RLS(inquiries_own_read)가 회원 본인 행만 돌려주며, 관리자 계정으로 로그인했을 때도
        내 이메일이 author_email 또는 contact 와 일치하는 문의만 걸러서 표시합니다. */
-    var url = base + "/rest/v1/inquiries?select=id,type,message,status,reply,replied_at,attachments,created_at,author_email,contact&order=created_at.desc&limit=200";
+    var url = base + "/rest/v1/inquiries?select=id,type,message,status,reply,replied_at,attachments,created_at,author_email,contact,edit_count&order=created_at.desc&limit=200";
     return myFetch(url).then(function (rows) {
       var mine = (Array.isArray(rows) ? rows : []).filter(function (r) {
         return String(r.author_email || "").trim().toLowerCase() === em || String(r.contact || "").trim().toLowerCase() === em;
@@ -2100,6 +2181,135 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       state.myInquiries = [];
       state.myInquiriesError = true;
       renderMyInquiries();
+    });
+  }
+
+  /* ---------- 1:1 문의 수정 정책 ----------
+     · 삭제 불가 (관리자만) · 회원은 SELECT 전용
+     · 1회차: 본인 무료 수정 1회 — RPC edit_inquiry_once(p_id, p_type, p_message) (edit_count 0→1)
+     · 2회차부터: 직접 수정 불가 → RPC request_inquiry_edit(p_id, p_requested_message, p_reason)
+       (30 P 자동 차감 + member_points 원장 + '1:1 문의 수정 요청' 문의 접수 → 관리자가 admin.html 에서 수정)
+     · 대표 관리자(kpsclg01024067432@gmail.com)는 두 RPC 모두 무제한·0 P (DB에서 예외 처리) */
+  var INQ_EDIT_REQUEST_TYPE = "1:1 문의 수정 요청";
+  var INQ_EDIT_BLOCKED_TYPES = [INQ_EDIT_REQUEST_TYPE, "기본정보 변경 알림", "허위 작성 자동 감지", "이메일(ID) 변경 요청"];
+  var INQ_EDIT_FEE = 30;
+  var INQ_EDIT_POLICY_NOTE = "삭제 불가 · 1회 무료 수정 가능 · 2회부터 관리자 수정 요청 (30 P 차감) · 대표 관리자는 수정 무제한 (0 P) · 매월 1일 충전/말일 소멸";
+  var INQ_TYPES = ["KPSC여행사", "종합서비스 운영", "용인에너지협동조합", "제휴·협력", "우수 회원 등업 문의", "VIP 회원 등업 문의", "VVIP 회원 등업 문의", "VVVIP 회원 등업 문의", "기타"];
+
+  function inqSubmitIdleLabel() {
+    if (state.inqEditMode === "request") return INQ_EDIT_FEE + " P 차감 후 수정 요청";
+    return (state.superAdmin || state.admin) ? "수정 저장 (대표 관리자 무제한 · 0 P)" : "무료 수정 저장 (1회 사용)";
+  }
+
+  function openInqEditModal(item, mode) {
+    if (!item || !els.inqEditModal) return;
+    state.inqEditTarget = item;
+    state.inqEditMode = mode === "request" ? "request" : "edit";
+    var isReq = state.inqEditMode === "request";
+    var adminUser = !!(state.superAdmin || state.admin);
+
+    els.inqEditTitle.textContent = isReq
+      ? "관리자에게 수정 요청 (30 P 차감)"
+      : (adminUser ? "1:1 문의 수정 (대표 관리자 무제한 · 0 P)" : "1:1 문의 무료 수정 (1회)");
+    els.inqEditSub.textContent = isReq
+      ? "2회부터는 직접 수정할 수 없습니다. 수정할 내용과 사유를 적어 요청하면 30 P가 자동 차감되고, 관리자가 확인 후 원본 문의를 수정합니다. (삭제 불가)"
+      : (adminUser
+        ? "대표 관리자는 문의 유형·내용을 횟수 제한 없이 0 P로 수정할 수 있습니다."
+        : "1:1 문의는 접수 후 1회 무료로 수정할 수 있습니다. 저장하면 무료 수정 1회가 사용되며, 그다음 수정부터는 관리자 수정 요청(30 P 차감)만 가능합니다.");
+    els.inqEditNotice.textContent = INQ_EDIT_POLICY_NOTE;
+
+    clearChildren(els.inqEditType);
+    var types = INQ_TYPES.slice();
+    if (item.type && types.indexOf(item.type) === -1) types.unshift(item.type);
+    types.forEach(function (t) {
+      var o = document.createElement("option"); o.value = t; o.textContent = t; els.inqEditType.appendChild(o);
+    });
+    els.inqEditType.value = item.type && types.indexOf(item.type) !== -1 ? item.type : types[0];
+    els.inqEditType.disabled = isReq;
+    els.inqEditTypeField.hidden = isReq;
+
+    els.inqEditMessageLabel.textContent = isReq ? "수정 요청 내용" : "문의 내용";
+    var star = document.createElement("span"); star.className = "req"; star.textContent = " *";
+    els.inqEditMessageLabel.appendChild(star);
+    els.inqEditMessage.placeholder = isReq ? "관리자가 반영할 수정 내용을 적어 주세요" : "문의 내용을 입력해 주세요";
+    els.inqEditMessage.value = item.message || "";
+    els.inqEditReasonField.hidden = !isReq;
+    els.inqEditReason.value = "";
+
+    els.inqEditError.hidden = true;
+    els.inqEditError.textContent = "";
+    els.inqEditSubmit.disabled = false;
+    els.inqEditSubmit.textContent = inqSubmitIdleLabel();
+    delete els.inqEditSubmit.dataset.idleLabel;
+
+    els.inqEditModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    try { els.inqEditMessage.focus(); } catch (e) {}
+  }
+
+  function closeInqEditModal() {
+    if (!els.inqEditModal || els.inqEditModal.hidden) return;
+    els.inqEditModal.hidden = true;
+    document.body.style.overflow = "";
+    state.inqEditTarget = null;
+  }
+
+  function submitInqEdit(e) {
+    if (e) e.preventDefault();
+    var item = state.inqEditTarget;
+    if (!item || state.busyItem) return;
+    var isReq = state.inqEditMode === "request";
+    var msg = els.inqEditMessage.value.trim();
+    els.inqEditError.hidden = true;
+    els.inqEditError.textContent = "";
+    if (!msg) {
+      els.inqEditError.textContent = isReq ? "수정 요청 내용을 입력해 주세요." : "문의 내용을 입력해 주세요.";
+      els.inqEditError.hidden = false;
+      try { els.inqEditMessage.focus(); } catch (ex) {}
+      return;
+    }
+    if (state.preview) {
+      closeInqEditModal();
+      toast("미리보기에서는 실제로 수정·요청되지 않습니다.");
+      return;
+    }
+    state.busyItem = true;
+    setBtnBusy(els.inqEditSubmit, true, inqSubmitIdleLabel(), isReq ? "요청 중…" : "저장 중…");
+    var call = isReq
+      ? { path: "/rest/v1/rpc/request_inquiry_edit", body: { p_id: Number(item.id), p_requested_message: msg, p_reason: els.inqEditReason.value.trim() } }
+      : { path: "/rest/v1/rpc/edit_inquiry_once", body: { p_id: Number(item.id), p_type: els.inqEditType.value, p_message: msg } };
+    myFetch(base + call.path, { method: "POST", body: JSON.stringify(call.body) }).then(function (res) {
+      state.busyItem = false;
+      setBtnBusy(els.inqEditSubmit, false, inqSubmitIdleLabel());
+      closeInqEditModal();
+      if (isReq) {
+        var charged = Number(res && res.charged) || 0;
+        var bal = (res && res.balance_after !== null && res.balance_after !== undefined) ? Number(res.balance_after) : null;
+        if (charged > 0 && bal !== null && isFinite(bal)) {
+          state.points = bal;
+          renderPoints();
+        }
+        toast("관리자 수정 요청이 접수되었습니다." + (charged > 0
+          ? " " + fmtPoints(charged) + " P 차감" + (bal !== null && isFinite(bal) ? " · 잔액 " + fmtPoints(bal) + " P" : "")
+          : ""));
+        if (charged > 0) loadPointsData();
+      } else {
+        toast((state.superAdmin || state.admin)
+          ? "1:1 문의가 수정되었습니다. (대표 관리자 무제한 · 0 P)"
+          : "무료 수정이 완료되었습니다. (무료 수정 1회 사용 완료 — 다음 수정부터 관리자 수정 요청 · 30 P)");
+      }
+      loadMyInquiries();
+    }).catch(function (err) {
+      state.busyItem = false;
+      setBtnBusy(els.inqEditSubmit, false, inqSubmitIdleLabel());
+      var m = (err && err.message) ? String(err.message) : "알 수 없는 오류";
+      els.inqEditError.textContent = (isReq ? "수정 요청에 실패했습니다: " : "수정에 실패했습니다: ") + m;
+      els.inqEditError.hidden = false;
+      if (!isReq && /무료 수정 1회를 이미 사용/.test(m)) loadMyInquiries();
+      if (isReq && /포인트가 부족|회원 정보를 찾을 수 없/.test(m)) {
+        loadPointsData();
+        loadMyInquiries();
+      }
     });
   }
 
@@ -2749,6 +2959,13 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   if (els.myEditModal) els.myEditModal.addEventListener("click", function (e) { if (e.target === els.myEditModal) closeMyEdit(); });
   document.addEventListener("keydown", function (e) {
     if ((e.key === "Escape" || e.key === "Esc") && els.myEditModal && !els.myEditModal.hidden) closeMyEdit();
+  });
+  if (els.inqEditForm) els.inqEditForm.addEventListener("submit", submitInqEdit);
+  if (els.inqEditClose) els.inqEditClose.addEventListener("click", closeInqEditModal);
+  if (els.inqEditCancel) els.inqEditCancel.addEventListener("click", closeInqEditModal);
+  if (els.inqEditModal) els.inqEditModal.addEventListener("click", function (e) { if (e.target === els.inqEditModal) closeInqEditModal(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Escape" || e.key === "Esc") && els.inqEditModal && !els.inqEditModal.hidden) closeInqEditModal();
   });
   els.logoutBtn.addEventListener("click", function () {
     var token = state.token;
