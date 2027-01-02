@@ -1,9 +1,23 @@
 {
   "source": "site_updates",
   "site": "https://helplus.kr",
-  "generated_at": "2027-01-02T14:56:04+09:00",
+  "generated_at": "2027-01-02T14:56:45+09:00",
   "count": 20,
   "items": [
+    {
+      "short_sha": "4c4b724",
+      "sha": "4c4b724d3c05c2d43b8868121ec94091aa3c2c3e",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "내부 영문 코드를 쉬운 한국어 감지 사유로 변환 + reason 필드 누락 수정",
+      "summary": "내부 영문 코드를 쉬운 한국어 감지 사유로 변환 + reason 필드 누락 수정",
+      "body": "내부 영문 코드를 쉬운 한국어 감지 사유로 변환 + reason 필드 누락 수정\n\nsupabase/functions/notify-false-report/index.ts",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T14:56:37+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n내부 영문 코드를 쉬운 한국어 감지 사유로 변환 + reason 필드 누락 수정\n내부 영문 코드를 쉬운 한국어 감지 사유로 변환 + reason 필드 누락 수정\n\nhttps://helplus.kr",
+      "files": []
+    },
     {
       "short_sha": "461a640",
       "sha": "461a640e24837a770adf85f9c45503159d460144",
@@ -368,20 +382,6 @@
       "files": [
         "admin.html"
       ]
-    },
-    {
-      "short_sha": "4882593",
-      "sha": "488259336ef170462182c195a11f4d3f2f7d4825",
-      "category": "공지",
-      "kind": "site_update",
-      "badge": "업데이트 공지",
-      "title": "가입 거절 사유 신청자 표시·비회원 공지(마스킹) 자동 등록 연동과 징계위원회 해제 버튼 커스텀 모달 수정",
-      "summary": "가입 거절 사유 신청자 표시·비회원 공지(마스킹) 자동 등록 연동과 징계위원회 해제 버튼 커스텀 모달 수정",
-      "body": "가입 거절 사유 신청자 표시·비회원 공지(마스킹) 자동 등록 연동과 징계위원회 해제 버튼 커스텀 모달 수정\n\n- admin.html: member_requests SELECT·normalizeMember에 rejection_reason 추가, 회원 상세 모달에 거절 사유 입력란(#mmRejectReason)과 개인정보 마스킹·비회원 공지 자동 등록 안내 추가, 목록·상세에 거절 사유 표시, 거절 처리를 rpc/reject_member_request 호출로 통일(사유 비어 있으면 입력 유도), 성공 토스트에 마스킹 이름·이메일·공지 등록 안내\n- admin.html: releaseDisciplinaryCase의 window.prompt 제거 → 커스텀 #discReleaseModal(대상 회원·징계번호·사유·선택 메모·오류 표시·처리 중 disabled), p_case_id 숫자형 전달, 해제 실패 시 모달 유지 및 오류 표시\n- login.html: member_requests 조회에 rejection_reason 포함, 거절된 신청자에게 실제 거절 사유 + 비회원 게시판 공지(마스킹) 안내 표시\n- board.html: 해제 모달 p_case_id 숫자형 전달·처리 중 상태·오류 표시 및 모달 유지 보강\n- supabase-schema.sql: rejection_reason 컬럼·reject_member_request 문서화(15-4)\n- sw.js: 캐시 버전 v6 → v7\n\n\nadmin.html\nboard.html\nlogin.html\nsupabase-schema.sql\nsw.js",
-      "date": "2027.01.02",
-      "pub_date": "2027-01-02T11:28:39+09:00",
-      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n가입 거절 사유 신청자 표시·비회원 공지(마스킹) 자동 등록 연동과 징계위원회 해제 버튼 커스텀 모달 수정\n가입 거절 사유 신청자 표시·비회원 공지(마스킹) 자동 등록 연동과 징계위원회 해제 버튼 커스텀 모달 수정\n\nhttps://helplus.kr",
-      "files": []
     }
   ]
 }
