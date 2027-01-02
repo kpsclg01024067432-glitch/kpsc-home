@@ -2196,3 +2196,140 @@ create index if not exists social_posts_created_at_idx on public.social_posts (c
 --   select * from public.false_report_logs order by created_at desc limit 20;
 --   select public.is_email_suspended('test@example.org');  -- 익명 토큰으로 호출 가능
 -- ----------------------------------------------------------------------------
+
+-- ----------------------------------------------------------------------------
+-- 19) 블로그 · 카페 · SNS 상세 모달 댓글·답글 (social_post_comments) — 2027-01-02
+--   · 네이버 블로그 자동 수집 글(post_key 'naver_blog:{log_no}') ·
+--     관리자 직접 게시(social_posts, post_key 'social:{id}') ·
+--     홈페이지 업데이트 공지(post_key 'update:{short_sha}') 모두에 댓글·답글 가능
+--   · 읽기는 누구나(공개), 쓰기는 로그인 회원(auth.uid() is not null) 이상,
+--     is_admin_reply 는 대표 관리자(helplus_kr@naver.com)만 true (기존 enforce_comment_admin_flag 트리거 재사용)
+--   · 재실행 안전(if not exists / create or replace / drop policy if exists)
+-- ----------------------------------------------------------------------------
+create table if not exists public.social_post_comments (
+  id           bigint generated always as identity primary key,
+  post_key     text not null,
+  parent_id    bigint references public.social_post_comments(id) on delete cascade,
+  author_id    uuid default auth.uid(),
+  author_name  text not null default '',
+  author_email text not null default '',
+  is_admin_reply boolean not null default false,
+  body         text not null,
+  created_at   timestamptz not null default now()
+);
+create index if not exists social_post_comments_key_idx
+  on public.social_post_comments (post_key, created_at asc, id asc);
+create index if not exists social_post_comments_parent_idx
+  on public.social_post_comments (parent_id);
+
+-- 작성자 정보 서버 고정(이메일·uid·이름 위조 방지) + 수정 시 보존
+create or replace function public.social_post_comments_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare em text := lower(coalesce(auth.jwt() ->> 'email', ''));
+begin
+  if tg_op = 'UPDATE' then
+    new.id := old.id;
+    new.post_key := old.post_key;
+    new.parent_id := old.parent_id;
+    new.author_id := old.author_id;
+    new.author_email := old.author_email;
+    new.author_name := old.author_name;
+    new.created_at := old.created_at;
+    return new;
+  end if;
+  new.author_id := auth.uid();
+  new.author_email := em;
+  if btrim(coalesce(new.author_name, '')) = '' then
+    new.author_name := coalesce(nullif(btrim(auth.jwt() -> 'user_metadata' ->> 'name'), ''), nullif(split_part(em, '@', 1), ''), '회원');
+  end if;
+  return new;
+end; $$;
+
+drop trigger if exists social_post_comments_guard on public.social_post_comments;
+create trigger social_post_comments_guard
+  before insert or update on public.social_post_comments
+  for each row execute function public.social_post_comments_guard();
+
+-- is_admin_reply 위조 방지 (기존 enforce_comment_admin_flag 재사용)
+drop trigger if exists social_post_comments_enforce_admin_flag on public.social_post_comments;
+create trigger social_post_comments_enforce_admin_flag
+  before insert or update on public.social_post_comments
+  for each row execute function public.enforce_comment_admin_flag();
+
+-- 답글 부모 검증 (같은 글의 댓글에만 답글)
+create or replace function public.social_comment_parent_ok(p_parent_id bigint, p_post_key text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select case when p_parent_id is null then true
+    else exists (select 1 from public.social_post_comments p where p.id = p_parent_id and p.post_key = p_post_key)
+  end;
+$$;
+grant execute on function public.social_comment_parent_ok(bigint,text) to anon, authenticated;
+
+alter table public.social_post_comments enable row level security;
+
+-- SELECT — 누구나 공개 조회
+drop policy if exists "social_post_comments_public_read" on public.social_post_comments;
+create policy "social_post_comments_public_read"
+  on public.social_post_comments for select
+  to anon, authenticated
+  using (true);
+
+-- INSERT — 로그인 회원(auth.uid() is not null), 본인 이메일로만, 같은 글의 댓글에만 답글
+drop policy if exists "social_post_comments_member_insert" on public.social_post_comments;
+create policy "social_post_comments_member_insert"
+  on public.social_post_comments for insert
+  to authenticated
+  with check (
+    auth.uid() is not null
+    and lower(author_email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+    and public.social_comment_parent_ok(parent_id, post_key)
+  );
+
+-- UPDATE — 본인 또는 대표 관리자만
+drop policy if exists "social_post_comments_own_update" on public.social_post_comments;
+create policy "social_post_comments_own_update"
+  on public.social_post_comments for update
+  to authenticated
+  using (author_id = auth.uid() or lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com')
+  with check (author_id = auth.uid() or lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com');
+
+-- DELETE — 본인 또는 대표 관리자만
+drop policy if exists "social_post_comments_own_delete" on public.social_post_comments;
+create policy "social_post_comments_own_delete"
+  on public.social_post_comments for delete
+  to authenticated
+  using (author_id = auth.uid() or lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com');
+
+grant select on public.social_post_comments to anon;
+grant select, insert, update, delete on public.social_post_comments to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+-- 댓글 목록 RPC (이메일 미노출 + 본인 여부 is_mine)
+create or replace function public.list_social_comments(p_post_key text)
+returns table (
+  id bigint, post_key text, parent_id bigint, author_name text,
+  is_admin_reply boolean, body text, created_at timestamptz, is_mine boolean
+)
+language sql stable security definer set search_path = public as $$
+  select c.id, c.post_key, c.parent_id, c.author_name, c.is_admin_reply, c.body, c.created_at,
+         (coalesce(auth.jwt() ->> 'email', '') <> ''
+          and lower(c.author_email) = lower(auth.jwt() ->> 'email')) as is_mine
+  from public.social_post_comments c
+  where c.post_key = p_post_key
+  order by c.created_at asc, c.id asc;
+$$;
+grant execute on function public.list_social_comments(text) to anon, authenticated;
+
+-- 글별 댓글 수 RPC (카드 하단 댓글 N 표시용)
+create or replace function public.social_comment_counts()
+returns table (post_key text, cnt bigint)
+language sql stable security definer set search_path = public as $$
+  select c.post_key, count(*)::bigint as cnt
+  from public.social_post_comments c
+  group by c.post_key;
+$$;
+grant execute on function public.social_comment_counts() to anon, authenticated;

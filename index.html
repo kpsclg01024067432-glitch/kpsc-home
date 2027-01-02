@@ -1380,9 +1380,78 @@ ul { margin: 0; padding: 0; list-style: none; }
 .soc-modal-body { white-space: pre-wrap; line-height: 1.75; color: var(--ink-2); font-size: 14.5px; word-break: keep-all; }
 .soc-modal-link { margin-top: 16px; text-decoration: none; }
 .soc-modal-link[hidden] { display: none !important; }
+/* ---------- 관리자 직접 작성 · 상세 모달 · 댓글 (2027-01-02) ---------- */
+.badge-update { background: #E8F1FF; color: #1A4FA0; }
+.soc-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.soc-admin-new[hidden] { display: none !important; }
+.soc-tab-cnt { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; margin-left: 5px; padding: 0 6px; border-radius: 999px; background: rgba(13, 32, 54, .08); color: inherit; font-size: 11px; font-weight: 800; line-height: 1; vertical-align: middle; }
+.tab[aria-selected="true"] .soc-tab-cnt { background: rgba(255, 255, 255, .30); }
+.soc-admin-note { margin: 0 0 12px; padding: 9px 12px; border-radius: 10px; background: #EAF0F6; color: var(--navy-700); font-size: 12.5px; font-weight: 700; line-height: 1.55; }
+.soc-admin-note[hidden] { display: none !important; }
+.soc-card-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.soc-card-wrap .soc-card { flex: 1; }
+.soc-card.is-draft { opacity: .85; border-style: dashed; }
+.soc-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 4px; }
+.soc-card-foot .soc-more { margin-top: 0; padding-top: 0; }
+.soc-cmt-count { font-size: 12px; font-weight: 800; color: var(--ink-3); white-space: nowrap; }
+.soc-draft-badge { display: inline-flex; align-items: center; padding: 3px 7px; border-radius: 999px; background: #FDECEA; color: #A33322; font-size: 11px; font-weight: 800; }
+.soc-card-admin { display: flex; gap: 6px; }
+.soc-card-admin button { flex: 1; padding: 7px 6px; border-radius: 9px; border: 1px solid var(--line-strong); background: #fff; color: var(--navy); font-size: 12px; font-weight: 800; cursor: pointer; }
+.soc-card-admin button[data-sact="delete"] { color: #A33322; border-color: #F1C9C1; }
+.soc-card-admin button:hover { background: #F4F8FB; }
+.hc-detail-imgs { display: grid; gap: 10px; margin-bottom: 14px; }
+.hc-detail-imgs[hidden] { display: none !important; }
+.hc-detail-img { width: 100%; max-height: 520px; object-fit: contain; border-radius: 12px; background: #F1F5F9; display: block; }
+.hc-detail-body { white-space: pre-wrap; line-height: 1.8; color: var(--ink-2); font-size: 14.5px; word-break: keep-all; overflow-wrap: anywhere; }
+.hc-detail-admin { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line-strong); }
+.hc-detail-admin[hidden] { display: none !important; }
+.btn-danger { background: #fff; color: #A33322; border-color: #F1C9C1; }
+.btn-danger:hover { background: #FDF1EF; border-color: #E2A99E; }
+.hc-detail-copy { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hc-detail-copy[hidden] { display: none !important; }
+.hc-detail-origin { font-size: 12px; color: var(--ink-3); text-decoration: underline; }
+.hc-cmt { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.hc-cmt-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.hc-cmt-head strong { font-size: 15px; color: var(--ink); }
+.hc-cmt-hint { font-size: 12px; color: var(--ink-3); }
+.hc-cmt-list, .hc-cmt-replies { list-style: none; margin: 0; padding: 0; }
+.hc-cmt-replies { margin-top: 8px; padding-left: 16px; border-left: 2px solid var(--line); }
+.hc-cmt-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.hc-cmt-item:last-child { border-bottom: none; }
+.hc-cmt-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-3); }
+.hc-cmt-author { color: var(--ink); font-weight: 800; }
+.hc-admin-badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 800; }
+.hc-cmt-text { margin: 6px 0 0; white-space: pre-wrap; line-height: 1.65; color: var(--ink-2); font-size: 14px; word-break: break-word; }
+.hc-cmt-tools { margin-left: auto; display: inline-flex; gap: 6px; }
+.hc-cmt-tools button { border: 1px solid var(--line-strong); background: #fff; border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 800; color: var(--navy); cursor: pointer; }
+.hc-cmt-tools button[data-hcaction="delete"] { color: #A33322; border-color: #F1C9C1; }
+.hc-cmt-empty, .hc-cmt-error { margin: 8px 0 0; font-size: 13px; color: var(--ink-3); }
+.hc-cmt-error { color: #B33626; font-weight: 700; }
+.hc-cmt-form { margin-top: 12px; padding: 12px; border-radius: 12px; background: #F4F8FB; }
+.hc-cmt-form[hidden] { display: none !important; }
+.hc-cmt-form-who { display: block; font-size: 12.5px; font-weight: 800; color: var(--navy-700); margin-bottom: 6px; }
+.hc-cmt-form textarea, .hc-reply-form textarea { width: 100%; min-height: 74px; border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; resize: vertical; box-sizing: border-box; }
+.hc-reply-form textarea { min-height: 58px; margin-top: 6px; }
+.hc-cmt-form-foot, .hc-reply-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.hc-cmt-count-label { font-size: 12px; color: var(--ink-3); }
+.hc-cmt-login { margin-top: 12px; padding: 12px; border-radius: 12px; background: #F4F8FB; font-size: 13px; color: var(--ink-2); text-align: center; }
+.hc-cmt-login[hidden] { display: none !important; }
+.hc-reply-form { margin-top: 8px; padding: 10px; border-radius: 10px; background: #F4F8FB; }
+.hc-reply-form[hidden] { display: none !important; }
+.hc-form-body .form-row { gap: 14px; }
+.hc-form-body .field { margin-bottom: 14px; }
+.hc-form-body .field textarea { min-height: 120px; }
+.hc-form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.hc-check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--navy-700); }
+.hc-check input { width: 18px; height: 18px; accent-color: var(--teal-dark); }
+.hc-form-error { font-size: 13.5px; font-weight: 700; color: #B33626; line-height: 1.6; padding: 11px 13px; background: #FDF1EF; border: 1px solid #F2C4BC; border-radius: 10px; }
+.hc-form-error[hidden] { display: none !important; }
+.hc-form-note { margin: 0 0 12px; font-size: 12px; color: var(--ink-3); line-height: 1.6; }
 @media (max-width: 640px) {
   .soc-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
   .soc-link { padding: 8px 12px; font-size: 12.5px; }
+  .hc-form-row-3 { grid-template-columns: 1fr; gap: 0; }
+  .hc-cmt-replies { padding-left: 10px; }
 }
 </style>
 <noscript>
@@ -1972,32 +2041,36 @@ ul { margin: 0; padding: 0; list-style: none; }
           <h2 id="blogcafeTitle">블로그 · 카페 · SNS</h2>
           <p>KPSC의 네이버 블로그 새 글은 자동으로 반영되고, 카카오톡 채널 · 인스타그램 · 페이스북 · 스레드 · 카페 소식은 대표가 직접 게시합니다. 회원 게시판은 카페처럼 카테고리별로 이용할 수 있습니다.</p>
         </div>
-        <div class="soc-links">
-          <a class="soc-link soc-link-naver" href="https://blog.naver.com/helplus_kr" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
-          <a class="soc-link soc-link-kakao" href="http://pf.kakao.com/_VqFIX" target="_blank" rel="noopener noreferrer">카카오톡 채널</a>
-          <a class="soc-link soc-link-insta" href="https://www.instagram.com/official.helplus.kr/" target="_blank" rel="noopener noreferrer">인스타그램</a>
-          <a class="soc-link" href="board.html">카페 게시판 →</a>
+        <div class="soc-head-actions">
+          <div class="soc-links">
+            <a class="soc-link soc-link-naver" href="https://blog.naver.com/helplus_kr" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
+            <a class="soc-link soc-link-kakao" href="http://pf.kakao.com/_VqFIX" target="_blank" rel="noopener noreferrer">카카오톡 채널</a>
+            <a class="soc-link soc-link-insta" href="https://www.instagram.com/official.helplus.kr/" target="_blank" rel="noopener noreferrer">인스타그램</a>
+            <a class="soc-link" href="board.html">카페 게시판 →</a>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm soc-admin-new" id="socAdminNewBtn" hidden>＋ 새 글·SNS 게시</button>
         </div>
       </div>
 
       <div class="soc-bar reveal">
         <div class="tabs soc-tabs" role="tablist" aria-label="소식 출처 필터" id="socTabs">
-          <button type="button" class="tab" role="tab" aria-selected="true" data-sfilter="all">전체</button>
-          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="naver_blog">네이버 블로그</button>
-          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="kakao_channel">카카오톡 채널</button>
-          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="instagram">인스타그램</button>
-          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="facebook">페이스북</button>
-          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="threads">스레드</button>
-          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="cafe">카페</button>
-          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="direct">직접 게시</button>
+          <button type="button" class="tab" role="tab" aria-selected="true" data-sfilter="all">전체 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="naver_blog">네이버 블로그 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="kakao_channel">카카오톡 채널 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="instagram">인스타그램 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="facebook">페이스북 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="threads">스레드 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="cafe">카페 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="direct">직접 게시 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
         </div>
         <div class="notice-count" id="socCount" role="status" aria-live="polite">전체 <b>0</b>건</div>
       </div>
+      <div class="soc-admin-note" id="socAdminNote" hidden></div>
 
       <div class="soc-loading" id="socLoading" role="status">소식을 불러오는 중…</div>
       <div class="soc-grid" id="socGrid" aria-live="polite"></div>
       <div class="notice-empty" id="socEmpty" hidden>아직 등록된 소식이 없습니다.</div>
-      <p class="soc-note">네이버 블로그 공개 RSS 자동 반영 · 마지막 자동 반영 <span id="socSyncedAt">확인 중…</span></p>
+      <p class="soc-note">네이버 블로그 공개 RSS 자동 반영 · 마지막 자동 반영 <span id="socSyncedAt">확인 중…</span><br>인스타그램 · 카카오톡 채널 · 페이스북 · 스레드는 공개 RSS가 없어 대표가 직접 올린 글만 표시되며, 홈페이지 업데이트 공지도 함께 자동 게시됩니다.</p>
     </div>
   </section>
 
@@ -2358,29 +2431,143 @@ ul { margin: 0; padding: 0; list-style: none; }
   </div>
 </div>
 
-<!-- ================= 블로그 · 카페 · SNS 상세 모달 ================= -->
-<div class="modal-backdrop" id="socModal" role="dialog" aria-modal="true" aria-labelledby="socModalTitle">
+<!-- ================= 블로그 · 카페 · SNS 상세 모달 (전체 본문 + 댓글·답글) ================= -->
+<div class="modal-backdrop" id="hcSocialDetailModal" role="dialog" aria-modal="true" aria-labelledby="hcDetailTitle">
   <div class="modal" role="document">
     <div class="modal-head">
       <div>
         <div class="modal-meta">
-          <span class="soc-badge" id="socModalBadge" data-source="direct">직접 게시</span>
-          <span class="modal-date" id="socModalDate"></span>
+          <span class="soc-badge" id="hcDetailBadge" data-source="direct">직접 게시</span>
+          <span class="soc-draft-badge" id="hcDetailDraft" hidden>비공개</span>
+          <span class="modal-date" id="hcDetailDate"></span>
         </div>
-        <h3 id="socModalTitle">소식</h3>
+        <h3 id="hcDetailTitle">소식</h3>
       </div>
-      <button type="button" class="modal-close" id="socModalClose" aria-label="소식 닫기">
+      <button type="button" class="modal-close" id="hcDetailClose" aria-label="소식 닫기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
     <div class="modal-body">
-      <img class="soc-modal-img" id="socModalImg" alt="" hidden referrerpolicy="no-referrer">
-      <div class="soc-modal-body" id="socModalBody"></div>
-      <a class="btn btn-primary btn-sm soc-modal-link" id="socModalLink" href="#" target="_blank" rel="noopener noreferrer" hidden>원문 보기 →</a>
+      <div class="hc-detail-imgs" id="hcDetailImgs" hidden></div>
+      <div class="hc-detail-body" id="hcDetailBody"></div>
+      <div class="hc-detail-admin" id="hcDetailAdmin" hidden>
+        <button type="button" class="btn btn-outline btn-sm" id="hcDetailEditBtn">수정</button>
+        <button type="button" class="btn btn-outline btn-sm" id="hcDetailPublishBtn">비공개로 전환</button>
+        <button type="button" class="btn btn-danger btn-sm" id="hcDetailDeleteBtn">삭제</button>
+      </div>
+      <div class="hc-detail-copy" id="hcDetailCopyWrap" hidden>
+        <button type="button" class="btn btn-outline btn-sm" id="hcDetailCopyBtn">원문 주소 복사</button>
+        <a class="hc-detail-origin" id="hcDetailOrigin" href="#" target="_blank" rel="noopener noreferrer" hidden>원문 페이지 ↗</a>
+      </div>
+      <section class="hc-cmt" id="hcCmt" aria-label="댓글">
+        <div class="hc-cmt-head">
+          <strong>댓글 <span id="hcCmtCount">0</span></strong>
+          <span class="hc-cmt-hint">승인된 회원과 대표 관리자가 댓글·답글을 작성할 수 있습니다.</span>
+        </div>
+        <ul class="hc-cmt-list" id="hcCmtList" aria-live="polite"></ul>
+        <p class="hc-cmt-empty" id="hcCmtEmpty" hidden>아직 댓글이 없습니다. 첫 번째 댓글을 남겨 보세요.</p>
+        <p class="hc-cmt-error" id="hcCmtError" role="alert" hidden></p>
+        <form class="hc-cmt-form" id="hcCmtForm" novalidate hidden>
+          <span class="hc-cmt-form-who" id="hcCmtWho"></span>
+          <textarea id="hcCmtBody" maxlength="600" placeholder="댓글을 입력해 주세요. (최대 600자 · 개인 연락처는 적지 마세요)" aria-label="댓글 내용"></textarea>
+          <div class="hc-cmt-form-foot">
+            <span class="hc-cmt-count-label" id="hcCmtCountLabel">0 / 600</span>
+            <button type="submit" class="btn btn-primary btn-sm" id="hcCmtSubmit">댓글 등록</button>
+          </div>
+        </form>
+        <div class="hc-cmt-login" id="hcCmtLoginNote" hidden>댓글·답글을 작성하려면 로그인해 주세요. <a href="login.html">로그인 →</a></div>
+      </section>
     </div>
     <div class="modal-foot">
-      <button type="button" class="btn btn-primary btn-sm" id="socModalOk">확인</button>
+      <span></span>
+      <button type="button" class="btn btn-primary btn-sm" id="hcDetailOk">확인</button>
     </div>
+  </div>
+</div>
+
+<!-- ================= 대표 관리자: 홈페이지에서 바로 새 글·SNS 게시 ================= -->
+<div class="modal-backdrop" id="hcSocialModal" role="dialog" aria-modal="true" aria-labelledby="hcSocialModalTitle">
+  <div class="modal" role="document">
+    <form id="hcSocialForm" novalidate>
+      <div class="modal-head">
+        <div>
+          <div class="modal-meta"><span class="badge badge-guide">대표 관리자 전용</span></div>
+          <h3 id="hcSocialModalTitle">새 글 · SNS 게시</h3>
+        </div>
+        <button type="button" class="modal-close" id="hcSocialClose" aria-label="작성 창 닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body hc-form-body">
+        <p class="hc-form-note">여기서 저장한 글은 <strong>홈페이지 ‘블로그 · 카페 · SNS’</strong> 섹션에 즉시 올라가고 방문자 누구나 볼 수 있습니다. 인스타그램 · 카카오톡 채널 · 페이스북 · 스레드는 공개 RSS가 없어 대표가 직접 올린 글만 표시됩니다.</p>
+        <div class="form-row">
+          <div class="field">
+            <label for="hcSource">출처 <span class="req">*</span></label>
+            <select id="hcSource">
+              <option value="direct">직접 게시</option>
+              <option value="naver_blog">네이버 블로그</option>
+              <option value="kakao_channel">카카오톡 채널</option>
+              <option value="instagram">인스타그램</option>
+              <option value="facebook">페이스북</option>
+              <option value="threads">스레드</option>
+              <option value="cafe">카페</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="hcCategory">분류 <span class="req">*</span></label>
+            <select id="hcCategory">
+              <option value="카페">카페</option>
+              <option value="블로그">블로그</option>
+              <option value="인스타">인스타</option>
+              <option value="공지">공지</option>
+              <option value="자유">자유</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" id="hcFieldTitle">
+          <label for="hcTitle">제목 <span class="req">*</span></label>
+          <input id="hcTitle" type="text" maxlength="120" placeholder="제목을 입력해 주세요" autocomplete="off">
+          <span class="field-error">제목을 입력해 주세요.</span>
+        </div>
+        <div class="field">
+          <label for="hcSummary">요약 <small>(선택 · 카드에 표시)</small></label>
+          <input id="hcSummary" type="text" maxlength="200" placeholder="한두 줄 요약" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="hcBody">본문 <small>(전체 글 · 상세 모달에 표시)</small></label>
+          <textarea id="hcBody" maxlength="8000" placeholder="본문을 입력해 주세요."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="hcUrl">원문 URL <small>(선택)</small></label>
+            <input id="hcUrl" type="url" maxlength="500" placeholder="https://…" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="hcImage">이미지 URL <small>(선택)</small></label>
+            <input id="hcImage" type="url" maxlength="500" placeholder="https://…" autocomplete="off">
+          </div>
+        </div>
+        <div class="hc-form-row-3">
+          <div class="field">
+            <label for="hcAuthor">작성자</label>
+            <input id="hcAuthor" type="text" maxlength="30" value="KPSC" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="hcDate">게시일</label>
+            <input id="hcDate" type="date">
+          </div>
+          <div class="field">
+            <label>공개 설정</label>
+            <label class="hc-check"><input type="checkbox" id="hcPublished" checked> 홈페이지에 공개</label>
+          </div>
+        </div>
+        <p class="hc-form-error" id="hcFormError" role="alert" hidden></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline btn-sm" id="hcCancel">취소</button>
+        <button type="submit" class="btn btn-primary btn-sm" id="hcSave">게시하기</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -3134,7 +3321,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     try { return localStorage.getItem(POPUP_HIDE_KEY) === kstTodayKey(); } catch (e) { return false; }
   }
   function otherModalOpenForPopup() {
-    var ids = ["noticeModal", "socModal", "vocModal", "vocWriteModal", "inquiryModal", "pwaGuideModal"];
+    var ids = ["noticeModal", "socModal", "hcSocialDetailModal", "hcSocialModal", "vocModal", "vocWriteModal", "inquiryModal", "pwaGuideModal"];
     for (var i = 0; i < ids.length; i++) {
       var el2 = document.getElementById(ids[i]);
       if (el2 && el2.classList.contains("open")) return true;
@@ -3514,16 +3701,42 @@ ul { margin: 0; padding: 0; list-style: none; }
   }
 
   function loadNotices() {
+    var reqUpdates = fetch("data/updates.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("updates " + r.status); return r.json(); })
+      .then(function (d) { SITE_UPDATES = mapUpdateNoticeRows(d); return SITE_UPDATES; })
+      .catch(function () { return SITE_UPDATES; });
     if (!backendReady()) {
-      var seed = SEED_NOTICES.slice();
-      lastSyncSig.notices = JSON.stringify(seed);
-      return Promise.resolve(seed);
+      return reqUpdates.then(function (upd) {
+        var seed = SEED_NOTICES.slice().concat(upd || []).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; });
+        lastSyncSig.notices = JSON.stringify(seed);
+        return seed;
+      });
     }
-    /* Phase 2 (Supabase REST): notices 테이블에서 공개된 공지를 최신순으로 조회 */
-    return fetchRestJson("notices?select=id,cat,title,date,body&published=eq.true&order=date.desc").then(function (rows) {
+    /* Phase 2 (Supabase REST): notices 테이블 공지 + 홈페이지 업데이트 자동 공지(data/updates.json) 병합 */
+    var reqDb = fetchRestJson("notices?select=id,cat,title,date,body&published=eq.true&order=date.desc").then(function (rows) {
       return mapNoticeRows(rows);
     }).catch(function () {
       return SEED_NOTICES.slice();
+    });
+    return Promise.all([reqDb, reqUpdates]).then(function (res) {
+      return res[0].concat(res[1] || []).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; });
+    });
+  }
+
+  /* 홈페이지 업데이트 공지(data/updates.json) → 공지사항 목록 항목 (id는 DB 공지와 겹치지 않는 음수가 아닌 큰 번호) */
+  function mapUpdateNoticeRows(data) {
+    var items = (data && Array.isArray(data.items)) ? data.items : [];
+    return items.map(function (u, i) {
+      var date = u.date || (u.pub_date ? String(u.pub_date).slice(0, 10).replace(/-/g, ".") : "");
+      return {
+        id: 900000000 - i,
+        cat: "공지",
+        title: u.title || "(업데이트 공지)",
+        date: date,
+        body: u.body || u.summary || "",
+        isUpdate: true,
+        short_sha: u.short_sha || ""
+      };
     });
   }
 
@@ -3568,7 +3781,16 @@ ul { margin: 0; padding: 0; list-style: none; }
     if (siteSyncInFlight) { siteSyncPending = true; return Promise.resolve(false); }
     siteSyncInFlight = true;
     var reqSite = fetchSiteSettingsRow().catch(function () { return undefined; });
-    var reqNotices = fetchRestJson("notices?select=id,cat,title,date,body&published=eq.true&order=date.desc").catch(function () { return undefined; });
+    var reqNotices = Promise.all([
+      fetchRestJson("notices?select=id,cat,title,date,body&published=eq.true&order=date.desc").catch(function () { return undefined; }),
+      fetch("data/updates.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("updates " + r.status); return r.json(); }).catch(function () { return null; })
+    ]).then(function (nr) {
+      var db = nr[0];
+      if (db === undefined && nr[1] === null) return undefined;
+      if (nr[1] !== null) SITE_UPDATES = mapUpdateNoticeRows(nr[1]);
+      var base = db === undefined ? SEED_NOTICES.slice() : mapNoticeRows(db);
+      return base.concat(SITE_UPDATES).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; });
+    });
     var reqVoc = fetchRestJson("voc?select=id,cat,title,author,body,status,reply,replied_at,published,created_at,attachments&published=eq.true&order=created_at.desc,id.desc").catch(function () { return undefined; });
     return Promise.all([reqSite, reqNotices, reqVoc]).then(function (res) {
       siteSyncInFlight = false;
@@ -3583,7 +3805,7 @@ ul { margin: 0; padding: 0; list-style: none; }
         }
       }
       if (res[1] !== undefined) {
-        var noticeList = mapNoticeRows(res[1]);
+        var noticeList = res[1];
         var nSig = JSON.stringify(noticeList);
         if (nSig !== lastSyncSig.notices) {
           lastSyncSig.notices = nSig;
@@ -4455,6 +4677,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
   /* ---------- Notices: search + filter + modal prev/next ---------- */
   var NOTICES = [];
+  var SITE_UPDATES = [];
   var visibleNotices = [];
   var currentFilter = "전체";
   var noticeBody = document.getElementById("noticeBody");
@@ -4535,8 +4758,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 
       var tdCat = document.createElement("td");
       var badge = document.createElement("span");
-      badge.className = badgeClass(n.cat);
-      badge.textContent = n.cat;
+      badge.className = n.isUpdate ? "badge badge-update" : badgeClass(n.cat);
+      badge.textContent = n.isUpdate ? "업데이트 공지" : n.cat;
       tdCat.appendChild(badge);
 
       var tdTitle = document.createElement("td");
@@ -4577,8 +4800,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   }
   function fillModal(n) {
     currentNoticeId = n.id;
-    modalCat.className = badgeClass(n.cat);
-    modalCat.textContent = n.cat;
+    modalCat.className = n.isUpdate ? "badge badge-update" : badgeClass(n.cat);
+    modalCat.textContent = n.isUpdate ? "업데이트 공지" : n.cat;
     modalDate.textContent = n.date;
     modalTitle.textContent = n.title;
     modalBody.textContent = n.body;
@@ -5649,7 +5872,7 @@ ul { margin: 0; padding: 0; list-style: none; }
       guardSource: "index.html #voc · 고객의 소리 댓글 답글"
     });
   });
-  /* ---------- 블로그 · 카페 · SNS 통합 피드 (네이버 블로그 RSS 자동 + 관리자 직접 게시) ---------- */
+  /* ---------- 블로그 · 카페 · SNS 통합 피드 (네이버 블로그 전체 본문 + 관리자 직접 게시 + 홈페이지 업데이트 + 댓글·답글) ---------- */
   var SOC_LABELS = {
     naver_blog: "네이버 블로그",
     kakao_channel: "카카오톡 채널",
@@ -5659,25 +5882,89 @@ ul { margin: 0; padding: 0; list-style: none; }
     cafe: "카페",
     direct: "직접 게시"
   };
+  var SOC_CATEGORIES = ["블로그", "카페", "인스타", "공지", "자유"];
   var SOC = [];
+  var SOC_UPDATES = [];
   var socFilter = "all";
   var socLoaded = false;
   var socLastSig = "";
+  var socCommentCounts = {};
+  var socCountsSig = "";
+  var socDetailItem = null;
+  var socComments = [];
+  var socCmtReqId = 0;
+  var socReplyOpenId = null;
+  var socComposeEditingId = null;
+  var socBusy = false;
   var socGridEl = document.getElementById("socGrid");
   var socCountEl = document.getElementById("socCount");
   var socEmptyEl = document.getElementById("socEmpty");
   var socLoadingEl = document.getElementById("socLoading");
   var socSyncedEl = document.getElementById("socSyncedAt");
   var socTabEls = document.querySelectorAll("#socTabs [data-sfilter]");
-  var socModalEl = document.getElementById("socModal");
-  var socModalBadge = document.getElementById("socModalBadge");
-  var socModalDate = document.getElementById("socModalDate");
-  var socModalTitle = document.getElementById("socModalTitle");
-  var socModalImg = document.getElementById("socModalImg");
-  var socModalBody = document.getElementById("socModalBody");
-  var socModalLink = document.getElementById("socModalLink");
-  var socLastFocus = null;
+  var socAdminNewBtn = document.getElementById("socAdminNewBtn");
+  var socAdminNoteEl = document.getElementById("socAdminNote");
 
+  /* 상세 모달 (전체 본문 + 댓글·답글) */
+  var hcDetailModal = document.getElementById("hcSocialDetailModal");
+  var hcDetailBadge = document.getElementById("hcDetailBadge");
+  var hcDetailDraft = document.getElementById("hcDetailDraft");
+  var hcDetailDate = document.getElementById("hcDetailDate");
+  var hcDetailTitle = document.getElementById("hcDetailTitle");
+  var hcDetailImgs = document.getElementById("hcDetailImgs");
+  var hcDetailBody = document.getElementById("hcDetailBody");
+  var hcDetailAdmin = document.getElementById("hcDetailAdmin");
+  var hcDetailEditBtn = document.getElementById("hcDetailEditBtn");
+  var hcDetailPublishBtn = document.getElementById("hcDetailPublishBtn");
+  var hcDetailDeleteBtn = document.getElementById("hcDetailDeleteBtn");
+  var hcDetailCopyWrap = document.getElementById("hcDetailCopyWrap");
+  var hcDetailCopyBtn = document.getElementById("hcDetailCopyBtn");
+  var hcDetailOrigin = document.getElementById("hcDetailOrigin");
+  var hcCmtCount = document.getElementById("hcCmtCount");
+  var hcCmtList = document.getElementById("hcCmtList");
+  var hcCmtEmpty = document.getElementById("hcCmtEmpty");
+  var hcCmtError = document.getElementById("hcCmtError");
+  var hcCmtForm = document.getElementById("hcCmtForm");
+  var hcCmtWho = document.getElementById("hcCmtWho");
+  var hcCmtBody = document.getElementById("hcCmtBody");
+  var hcCmtCountLabel = document.getElementById("hcCmtCountLabel");
+  var hcCmtSubmit = document.getElementById("hcCmtSubmit");
+  var hcCmtLoginNote = document.getElementById("hcCmtLoginNote");
+  var hcDetailLastFocus = null;
+
+  /* 작성 모달 (대표 관리자 전용) */
+  var hcSocialModal = document.getElementById("hcSocialModal");
+  var hcSocialForm = document.getElementById("hcSocialForm");
+  var hcSocialModalTitle = document.getElementById("hcSocialModalTitle");
+  var hcSource = document.getElementById("hcSource");
+  var hcCategory = document.getElementById("hcCategory");
+  var hcTitle = document.getElementById("hcTitle");
+  var hcFieldTitle = document.getElementById("hcFieldTitle");
+  var hcSummary = document.getElementById("hcSummary");
+  var hcBody = document.getElementById("hcBody");
+  var hcUrl = document.getElementById("hcUrl");
+  var hcImage = document.getElementById("hcImage");
+  var hcAuthor = document.getElementById("hcAuthor");
+  var hcDate = document.getElementById("hcDate");
+  var hcPublished = document.getElementById("hcPublished");
+  var hcFormError = document.getElementById("hcFormError");
+  var hcSave = document.getElementById("hcSave");
+
+  function socAdminSession() {
+    var s = readAuthSession();
+    return (s && s.access_token && isAdminEmail(s.email)) ? s : null;
+  }
+  function socAdminToken() {
+    var a = socAdminSession();
+    return a ? String(a.access_token || "") : "";
+  }
+  function socMemberName(sess, admin) {
+    var nm = sess && sess.name ? String(sess.name).trim() : "";
+    if (nm) return nm;
+    if (admin) return "관리자";
+    var em = sess && sess.email ? String(sess.email).trim() : "";
+    return em ? em.split("@")[0] : "회원";
+  }
   function socHttpUrl(u) {
     var s = String(u || "").trim();
     return /^https?:\/\//i.test(s) ? s : "";
@@ -5700,39 +5987,108 @@ ul { margin: 0; padding: 0; list-style: none; }
       return p.year + ". " + p.month + ". " + p.day + ". " + p.hour + ":" + p.minute + " (KST)";
     } catch (e) { return d.toISOString().slice(0, 16).replace("T", " "); }
   }
+  function socCommentDate(iso) {
+    var d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return "";
+    try {
+      var p = {};
+      new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+      return p.year + "." + p.month + "." + p.day + " " + p.hour + ":" + p.minute;
+    } catch (e) { return d.toISOString().slice(0, 16).replace("T", " "); }
+  }
+  function socTodayKst() {
+    var now = new Date();
+    try {
+      var p = {};
+      new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now).forEach(function (x) { p[x.type] = x.value; });
+      return p.year + "-" + p.month + "-" + p.day;
+    } catch (e) { return now.toISOString().slice(0, 10); }
+  }
+  function socDateInputValue(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    try {
+      var p = {};
+      new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+      return p.year + "-" + p.month + "-" + p.day;
+    } catch (e) { return d.toISOString().slice(0, 10); }
+  }
   function socSourceOf(item) {
     return SOC_LABELS[item.source] ? item.source : "direct";
+  }
+  function socDefaultCategory(src) {
+    if (src === "naver_blog") return "블로그";
+    if (src === "instagram") return "인스타";
+    return "카페";
   }
   function socMapNaver(data) {
     var items = (data && Array.isArray(data.items)) ? data.items : [];
     return items.map(function (it) {
+      var logNo = String(it.log_no || it.link || it.title || "");
+      var imgs = Array.isArray(it.images) ? it.images.filter(function (u) { return socHttpUrl(u); }) : [];
       return {
-        key: "naver-" + (it.log_no || it.link || it.title),
+        key: "naver_blog:" + logNo,
+        postKey: "naver_blog:" + logNo,
         source: "naver_blog",
         category: it.category || "블로그",
         title: it.title || "(제목 없음)",
         summary: it.summary || "",
-        body: it.summary || "",
+        body: it.body || it.summary || "",
+        images: imgs,
         url: socHttpUrl(it.link),
-        image_url: socHttpUrl(it.thumbnail),
+        image_url: socHttpUrl(it.thumbnail) || (imgs[0] || ""),
         author_name: "KPSC",
-        published_at: it.pub_date || ""
+        published_at: it.pub_date || "",
+        published: true,
+        managed: false,
+        isUpdate: false
       };
     });
   }
   function socMapPosts(rows) {
     return (rows || []).map(function (r) {
       return {
-        key: "post-" + r.id,
+        key: "social:" + r.id,
+        postKey: "social:" + r.id,
+        dbId: r.id,
         source: socSourceOf(r),
         category: r.category || "카페",
         title: r.title || "(제목 없음)",
         summary: r.summary || "",
         body: r.body || r.summary || "",
+        images: [],
         url: socHttpUrl(r.url),
         image_url: socHttpUrl(r.image_url),
         author_name: r.author_name || "KPSC",
-        published_at: r.published_at || r.created_at || ""
+        published_at: r.published_at || r.created_at || "",
+        published: r.published !== false,
+        managed: true,
+        isUpdate: false
+      };
+    });
+  }
+  function socMapUpdates(data) {
+    var items = (data && Array.isArray(data.items)) ? data.items : [];
+    return items.map(function (u) {
+      var sha = String(u.short_sha || "");
+      return {
+        key: "update:" + sha,
+        postKey: "update:" + sha,
+        source: "direct",
+        category: "공지",
+        title: u.title || "(업데이트 공지)",
+        summary: u.summary || "",
+        body: u.body || u.summary || "",
+        images: [],
+        url: "",
+        image_url: "",
+        author_name: "KPSC",
+        published_at: u.pub_date || "",
+        published: true,
+        managed: false,
+        isUpdate: true,
+        sns_text: u.sns_text || ""
       };
     });
   }
@@ -5740,29 +6096,68 @@ ul { margin: 0; padding: 0; list-style: none; }
     var ta = Date.parse(a.published_at) || 0, tb = Date.parse(b.published_at) || 0;
     return tb - ta;
   }
+  function socCountFor(src) {
+    if (src === "all") return SOC.length;
+    return SOC.filter(function (it) { return socSourceOf(it) === src; }).length;
+  }
+  function socUpdateTabs() {
+    Array.prototype.forEach.call(socTabEls, function (btn) {
+      var f = btn.getAttribute("data-sfilter") || "all";
+      var span = btn.querySelector(".soc-tab-cnt");
+      if (span) span.textContent = String(socCountFor(f));
+    });
+  }
+  function socUpdateAdminUI() {
+    var admin = !!socAdminSession();
+    if (socAdminNewBtn) socAdminNewBtn.hidden = !admin;
+    if (socAdminNoteEl) {
+      if (admin) {
+        var drafts = SOC.filter(function (it) { return it.managed && !it.published; }).length;
+        socAdminNoteEl.textContent = "🔑 대표 관리자 모드 — 이 화면에서 바로 새 글·SNS 게시, 수정, 공개/비공개 전환, 삭제를 할 수 있습니다. (현재 " + SOC.length + "건" + (drafts ? " · 비공개 " + drafts + "건 포함" : "") + ")";
+        socAdminNoteEl.hidden = false;
+      } else {
+        socAdminNoteEl.hidden = true;
+        socAdminNoteEl.textContent = "";
+      }
+    }
+  }
+  function socCommentLabel(n) {
+    return "댓글 " + (Number(n) || 0);
+  }
   function renderSocial() {
     if (!socGridEl) return;
-    var list = SOC.filter(function (it) { return socFilter === "all" || it.source === socFilter; });
+    socUpdateTabs();
+    socUpdateAdminUI();
+    var list = SOC.filter(function (it) { return socFilter === "all" || socSourceOf(it) === socFilter; });
     socGridEl.textContent = "";
-    if (socCountEl) socCountEl.innerHTML = "전체 <b>" + list.length + "</b>건";
+    if (socCountEl) {
+      var label = socFilter === "all" ? "전체" : (SOC_LABELS[socFilter] || socFilter);
+      socCountEl.innerHTML = label + " <b>" + list.length + "</b>건";
+    }
     if (!list.length) {
-      if (socEmptyEl) socEmptyEl.hidden = false;
+      if (socEmptyEl) { socEmptyEl.hidden = false; socEmptyEl.textContent = "아직 등록된 소식이 없습니다."; }
       return;
     }
     if (socEmptyEl) socEmptyEl.hidden = true;
+    var admin = !!socAdminSession();
     list.forEach(function (it) {
       var src = socSourceOf(it);
+      var wrap = document.createElement("div");
+      wrap.className = "soc-card-wrap";
+
       var card = document.createElement("button");
       card.type = "button";
-      card.className = "soc-card";
+      card.className = "soc-card" + (it.managed && !it.published ? " is-draft" : "");
       card.setAttribute("data-source", src);
+      card.setAttribute("data-post-key", it.postKey);
       card.setAttribute("aria-label", (SOC_LABELS[src] || src) + " 소식: " + it.title + " 상세 보기");
 
       var thumb = document.createElement("div");
       thumb.className = "soc-thumb";
-      if (it.image_url) {
+      var thumbUrl = it.image_url || (it.images && it.images[0]) || "";
+      if (thumbUrl) {
         var img = document.createElement("img");
-        img.src = it.image_url;
+        img.src = thumbUrl;
         img.alt = "";
         img.loading = "lazy";
         img.referrerPolicy = "no-referrer";
@@ -5791,6 +6186,12 @@ ul { margin: 0; padding: 0; list-style: none; }
       badge.setAttribute("data-source", src);
       badge.textContent = SOC_LABELS[src] || src;
       top.appendChild(badge);
+      if (it.managed && !it.published) {
+        var draftBadge = document.createElement("span");
+        draftBadge.className = "soc-draft-badge";
+        draftBadge.textContent = "비공개";
+        top.appendChild(draftBadge);
+      }
       var date = document.createElement("span");
       date.className = "soc-date";
       date.textContent = socDateLabel(it.published_at);
@@ -5809,55 +6210,489 @@ ul { margin: 0; padding: 0; list-style: none; }
         body.appendChild(p);
       }
 
+      var foot = document.createElement("div");
+      foot.className = "soc-card-foot";
       var more = document.createElement("span");
       more.className = "soc-more";
-      more.textContent = it.url ? "자세히 · 원문 보기 →" : "자세히 보기 →";
-      body.appendChild(more);
+      more.textContent = "자세히 보기 →";
+      foot.appendChild(more);
+      var cmt = document.createElement("span");
+      cmt.className = "soc-cmt-count";
+      cmt.textContent = socCommentLabel(socCommentCounts[it.postKey] || 0);
+      foot.appendChild(cmt);
+      body.appendChild(foot);
 
       card.appendChild(body);
-      card.addEventListener("click", function () { openSocModal(it, card); });
-      socGridEl.appendChild(card);
+      card.addEventListener("click", function () { openSocDetail(it, card); });
+      wrap.appendChild(card);
+
+      if (admin && it.managed) {
+        var bar = document.createElement("div");
+        bar.className = "soc-card-admin";
+        var bEdit = document.createElement("button");
+        bEdit.type = "button";
+        bEdit.textContent = "수정";
+        bEdit.setAttribute("data-sact", "edit");
+        bEdit.setAttribute("aria-label", it.title + " 수정");
+        bEdit.addEventListener("click", function (e) { e.stopPropagation(); openSocialCompose(it); });
+        var bPub = document.createElement("button");
+        bPub.type = "button";
+        bPub.textContent = it.published ? "비공개로" : "공개로";
+        bPub.setAttribute("data-sact", "publish");
+        bPub.setAttribute("aria-label", it.title + (it.published ? " 비공개로 전환" : " 공개로 전환"));
+        bPub.addEventListener("click", function (e) { e.stopPropagation(); toggleSocialPublished(it, bPub); });
+        var bDel = document.createElement("button");
+        bDel.type = "button";
+        bDel.textContent = "삭제";
+        bDel.setAttribute("data-sact", "delete");
+        bDel.setAttribute("aria-label", it.title + " 삭제");
+        bDel.addEventListener("click", function (e) { e.stopPropagation(); deleteSocialPost(it); });
+        bar.appendChild(bEdit);
+        bar.appendChild(bPub);
+        bar.appendChild(bDel);
+        wrap.appendChild(bar);
+      }
+      socGridEl.appendChild(wrap);
     });
   }
-  function openSocModal(it, trigger) {
-    if (!socModalEl) return;
-    socLastFocus = trigger || document.activeElement;
+
+  /* ---------- 상세 모달: 전체 본문 · 이미지 · 관리자 버튼 ---------- */
+  function openSocDetail(it, trigger) {
+    if (!hcDetailModal || !it) return;
+    hcDetailLastFocus = trigger || document.activeElement;
+    socDetailItem = it;
     var src = socSourceOf(it);
-    socModalBadge.textContent = SOC_LABELS[src] || src;
-    socModalBadge.setAttribute("data-source", src);
-    socModalDate.textContent = socDateLabel(it.published_at) + (it.author_name ? " · " + it.author_name : "");
-    socModalTitle.textContent = it.title;
-    if (it.image_url) {
-      socModalImg.src = it.image_url;
-      socModalImg.hidden = false;
-      socModalImg.onerror = function () { socModalImg.hidden = true; socModalImg.removeAttribute("src"); };
+    hcDetailBadge.textContent = SOC_LABELS[src] || src;
+    hcDetailBadge.setAttribute("data-source", src);
+    if (hcDetailDraft) hcDetailDraft.hidden = !(it.managed && !it.published);
+    hcDetailDate.textContent = socDateLabel(it.published_at) + (it.author_name ? " · " + it.author_name : "");
+    hcDetailTitle.textContent = it.title;
+
+    hcDetailImgs.textContent = "";
+    var imgs = Array.isArray(it.images) && it.images.length ? it.images.slice() : [];
+    if (it.image_url && imgs.indexOf(it.image_url) === -1) imgs.unshift(it.image_url);
+    if (imgs.length) {
+      imgs.forEach(function (u) {
+        var img = document.createElement("img");
+        img.className = "hc-detail-img";
+        img.src = u;
+        img.alt = "";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("error", function () {
+          if (img.parentNode) img.parentNode.removeChild(img);
+          if (!hcDetailImgs.children.length) hcDetailImgs.hidden = true;
+        });
+        hcDetailImgs.appendChild(img);
+      });
+      hcDetailImgs.hidden = false;
     } else {
-      socModalImg.hidden = true;
-      socModalImg.removeAttribute("src");
+      hcDetailImgs.hidden = true;
     }
-    socModalBody.textContent = (it.body || it.summary || "내용이 없습니다.").trim();
+
+    var bodyText = (it.body || it.summary || "").trim();
+    hcDetailBody.textContent = bodyText || "내용이 없습니다.";
+
+    var admin = !!socAdminSession();
+    var canManage = admin && it.managed;
+    hcDetailAdmin.hidden = !canManage;
+    if (canManage && hcDetailPublishBtn) hcDetailPublishBtn.textContent = it.published ? "비공개로 전환" : "공개로 전환";
+
     if (it.url) {
-      socModalLink.href = it.url;
-      socModalLink.hidden = false;
+      hcDetailCopyWrap.hidden = false;
+      hcDetailOrigin.hidden = false;
+      hcDetailOrigin.href = it.url;
+      if (hcDetailCopyBtn) hcDetailCopyBtn.textContent = "원문 주소 복사";
     } else {
-      socModalLink.hidden = true;
-      socModalLink.setAttribute("href", "#");
+      hcDetailCopyWrap.hidden = true;
+      hcDetailOrigin.hidden = true;
+      hcDetailOrigin.setAttribute("href", "#");
     }
-    socModalEl.classList.add("open");
+
+    var sess = readAuthSession();
+    var loggedIn = !!(sess && sess.access_token);
+    if (hcCmtForm) hcCmtForm.hidden = !loggedIn;
+    if (hcCmtLoginNote) hcCmtLoginNote.hidden = loggedIn;
+    if (loggedIn && hcCmtWho) {
+      var adm = isAdminEmail(sess.email);
+      hcCmtWho.textContent = socMemberName(sess, adm) + (adm ? " (대표 관리자 · 댓글에 관리자 배지 표시)" : "") + " 댓글 작성";
+    }
+    if (hcCmtBody) hcCmtBody.value = "";
+    if (hcCmtCountLabel) hcCmtCountLabel.textContent = "0 / 600";
+    if (hcCmtError) { hcCmtError.hidden = true; hcCmtError.textContent = ""; }
+    if (hcCmtEmpty) { hcCmtEmpty.hidden = true; hcCmtEmpty.textContent = "아직 댓글이 없습니다. 첫 번째 댓글을 남겨 보세요."; }
+    socReplyOpenId = null;
+    socComments = [];
+    if (hcCmtList) hcCmtList.textContent = "";
+    if (hcCmtCount) hcCmtCount.textContent = String(socCommentCounts[it.postKey] || 0);
+
+    hcDetailModal.classList.add("open");
     document.body.style.overflow = "hidden";
-    try { document.getElementById("socModalClose").focus(); } catch (e) {}
+    try { document.getElementById("hcDetailClose").focus(); } catch (e) {}
+    loadSocComments(it.postKey);
   }
-  function closeSocModal() {
-    if (!socModalEl) return;
-    socModalEl.classList.remove("open");
+  function closeSocDetail() {
+    if (!hcDetailModal) return;
+    hcDetailModal.classList.remove("open");
     if (!document.querySelector(".modal-backdrop.open")) document.body.style.overflow = "";
-    if (socLastFocus && typeof socLastFocus.focus === "function") { try { socLastFocus.focus(); } catch (e) {} }
+    if (hcDetailLastFocus && typeof hcDetailLastFocus.focus === "function") { try { hcDetailLastFocus.focus(); } catch (e) {} }
   }
-  function socApplyData(naverData, postRows) {
-    var merged = socMapNaver(naverData).concat(socMapPosts(postRows)).sort(socSort);
+
+  /* ---------- 댓글 · 답글 (social_post_comments) ---------- */
+  function socCommentHeaders(withPrefer) {
+    var cfg = window.KPSC_BACKEND || {};
+    var s = readAuthSession();
+    var tok = (s && s.access_token) ? s.access_token : cfg.supabaseAnonKey;
+    var h = { apikey: String(cfg.supabaseAnonKey || ""), Authorization: "Bearer " + tok, Accept: "application/json", "Content-Type": "application/json" };
+    if (withPrefer) h.Prefer = "return=representation";
+    return h;
+  }
+  function socRefreshCardCommentCount(postKey, n) {
+    if (!socGridEl) return;
+    Array.prototype.forEach.call(socGridEl.querySelectorAll(".soc-card[data-post-key]"), function (card) {
+      if (card.getAttribute("data-post-key") === postKey) {
+        var cc = card.querySelector(".soc-cmt-count");
+        if (cc) cc.textContent = socCommentLabel(n);
+      }
+    });
+  }
+  function loadSocComments(postKey) {
+    if (!backendReady()) { if (hcCmtEmpty) { hcCmtEmpty.textContent = "지금은 댓글을 불러올 수 없습니다."; hcCmtEmpty.hidden = false; } return; }
+    var reqId = ++socCmtReqId;
+    if (hcCmtError) { hcCmtError.hidden = true; hcCmtError.textContent = ""; }
+    fetch(restUrl("rpc/list_social_comments"), { method: "POST", headers: socCommentHeaders(false), body: JSON.stringify({ p_post_key: postKey }), cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (rows) {
+        if (reqId !== socCmtReqId) return;
+        if (!socDetailItem || socDetailItem.postKey !== postKey) return;
+        socComments = (rows || []).map(function (c) {
+          var pid = c.parent_id;
+          if (pid === "" || pid === undefined) pid = null;
+          return {
+            id: Number(c.id),
+            parent_id: pid === null ? null : Number(pid),
+            author_name: c.author_name || "회원",
+            is_admin_reply: c.is_admin_reply === true,
+            is_mine: c.is_mine === true,
+            body: c.body || "",
+            created_at: c.created_at || null
+          };
+        });
+        socCommentCounts[postKey] = socComments.length;
+        socRefreshCardCommentCount(postKey, socComments.length);
+        renderSocComments();
+      })
+      .catch(function (err) {
+        if (reqId !== socCmtReqId) return;
+        if (hcCmtError) {
+          hcCmtError.textContent = "댓글을 불러오지 못했습니다: " + (err && err.message ? err.message : "잠시 후 다시 시도해 주세요.");
+          hcCmtError.hidden = false;
+        }
+      });
+  }
+  function renderSocComments() {
+    if (!hcCmtList) return;
+    hcCmtList.textContent = "";
+    if (hcCmtCount) hcCmtCount.textContent = String(socComments.length);
+    if (!socComments.length) {
+      if (hcCmtEmpty) { hcCmtEmpty.textContent = "아직 댓글이 없습니다. 첫 번째 댓글을 남겨 보세요."; hcCmtEmpty.hidden = false; }
+      return;
+    }
+    if (hcCmtEmpty) hcCmtEmpty.hidden = true;
+
+    var map = {};
+    socComments.forEach(function (c) { map[String(c.id)] = c; });
+    var children = {};
+    var tops = [];
+    socComments.forEach(function (c) {
+      var pid = c.parent_id === null || c.parent_id === undefined ? null : String(c.parent_id);
+      if (pid && map[pid] && pid !== String(c.id)) {
+        if (!children[pid]) children[pid] = [];
+        children[pid].push(c);
+      } else {
+        tops.push(c);
+      }
+    });
+    var sess = readAuthSession();
+    var loggedIn = !!(sess && sess.access_token);
+    var admin = !!(sess && isAdminEmail(sess.email));
+
+    function buildItem(c, depth) {
+      var li = document.createElement("li");
+      li.className = "hc-cmt-item" + (depth > 0 ? " hc-cmt-reply" : "");
+      li.setAttribute("data-cid", String(c.id));
+
+      var meta = document.createElement("div");
+      meta.className = "hc-cmt-meta";
+      var au = document.createElement("strong");
+      au.className = "hc-cmt-author";
+      au.textContent = c.author_name || "회원";
+      meta.appendChild(au);
+      if (c.is_admin_reply) {
+        var b = document.createElement("span");
+        b.className = "hc-admin-badge";
+        b.textContent = "관리자";
+        meta.appendChild(b);
+      }
+      var dt = document.createElement("span");
+      dt.textContent = socCommentDate(c.created_at);
+      meta.appendChild(dt);
+
+      var tools = document.createElement("span");
+      tools.className = "hc-cmt-tools";
+      if (loggedIn && depth === 0) {
+        var rb = document.createElement("button");
+        rb.type = "button";
+        rb.setAttribute("data-hcaction", "reply");
+        rb.setAttribute("data-cid", String(c.id));
+        rb.textContent = socReplyOpenId === String(c.id) ? "답글 닫기" : "답글";
+        tools.appendChild(rb);
+      }
+      if (loggedIn && (c.is_mine || admin)) {
+        var db = document.createElement("button");
+        db.type = "button";
+        db.setAttribute("data-hcaction", "delete");
+        db.setAttribute("data-cid", String(c.id));
+        db.textContent = "삭제";
+        tools.appendChild(db);
+      }
+      meta.appendChild(tools);
+      li.appendChild(meta);
+
+      var p = document.createElement("p");
+      p.className = "hc-cmt-text";
+      p.textContent = c.body || "";
+      li.appendChild(p);
+
+      if (depth === 0 && socReplyOpenId === String(c.id)) {
+        var form = document.createElement("form");
+        form.className = "hc-reply-form";
+        form.setAttribute("data-reply-parent", String(c.id));
+        form.noValidate = true;
+        var ta = document.createElement("textarea");
+        ta.maxLength = 600;
+        ta.setAttribute("data-reply-body", "1");
+        ta.placeholder = (c.author_name || "회원") + " 님에게 답글을 입력해 주세요. (최대 600자)";
+        ta.setAttribute("aria-label", "답글 내용");
+        form.appendChild(ta);
+        var err = document.createElement("p");
+        err.className = "hc-cmt-error";
+        err.hidden = true;
+        form.appendChild(err);
+        var foot = document.createElement("div");
+        foot.className = "hc-reply-form-foot";
+        var cnt = document.createElement("span");
+        cnt.className = "hc-cmt-count-label";
+        cnt.setAttribute("data-reply-count", "1");
+        cnt.textContent = "0 / 600";
+        var btns = document.createElement("span");
+        btns.style.display = "inline-flex";
+        btns.style.gap = "6px";
+        var cbtn = document.createElement("button");
+        cbtn.type = "button";
+        cbtn.className = "btn btn-outline btn-sm";
+        cbtn.setAttribute("data-reply-cancel", "1");
+        cbtn.textContent = "취소";
+        var sbtn = document.createElement("button");
+        sbtn.type = "submit";
+        sbtn.className = "btn btn-primary btn-sm";
+        sbtn.textContent = "답글 등록";
+        btns.appendChild(cbtn);
+        btns.appendChild(sbtn);
+        foot.appendChild(cnt);
+        foot.appendChild(btns);
+        form.appendChild(foot);
+        li.appendChild(form);
+      }
+
+      var kids = children[String(c.id)] || [];
+      if (kids.length && depth < 2) {
+        var ul = document.createElement("ul");
+        ul.className = "hc-cmt-replies";
+        kids.forEach(function (k) { ul.appendChild(buildItem(k, depth + 1)); });
+        li.appendChild(ul);
+      }
+      return li;
+    }
+    tops.forEach(function (c) { hcCmtList.appendChild(buildItem(c, 0)); });
+  }
+  function socPostComment(opts) {
+    opts = opts || {};
+    var sess = readAuthSession();
+    var errEl = opts.errorEl || hcCmtError;
+    if (!sess || !sess.access_token) {
+      if (errEl) { errEl.textContent = "댓글·답글을 작성하려면 로그인해 주세요."; errEl.hidden = false; }
+      return;
+    }
+    if (!socDetailItem) return;
+    var body = String(opts.body || "").trim();
+    if (!body) {
+      if (errEl) { errEl.textContent = "댓글 내용을 입력해 주세요."; errEl.hidden = false; }
+      return;
+    }
+    if (errEl) { errEl.hidden = true; errEl.textContent = ""; }
+    var btn = opts.submitBtn;
+    var idle = opts.idleLabel || "댓글 등록";
+    if (btn) { btn.disabled = true; btn.textContent = "등록 중…"; }
+    var adm = isAdminEmail(sess.email);
+    var payload = {
+      post_key: socDetailItem.postKey,
+      parent_id: opts.parentId ? Number(opts.parentId) : null,
+      author_name: socMemberName(sess, adm),
+      body: body
+    };
+    fetch(restUrl("social_post_comments"), { method: "POST", headers: socCommentHeaders(true), body: JSON.stringify(payload), cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) {
+          return r.text().catch(function () { return ""; }).then(function (t) {
+            var m = "HTTP " + r.status;
+            try { var j = JSON.parse(t); m = j.message || j.hint || j.details || m; } catch (e) {}
+            throw new Error(m);
+          });
+        }
+        return r.json().catch(function () { return null; });
+      })
+      .then(function () {
+        if (btn) { btn.disabled = false; btn.textContent = idle; }
+        socReplyOpenId = null;
+        if (!opts.parentId) {
+          if (hcCmtBody) hcCmtBody.value = "";
+          if (hcCmtCountLabel) hcCmtCountLabel.textContent = "0 / 600";
+        }
+        if (socDetailItem) loadSocComments(socDetailItem.postKey);
+      })
+      .catch(function (err) {
+        if (btn) { btn.disabled = false; btn.textContent = idle; }
+        if (errEl) {
+          errEl.textContent = "댓글 등록에 실패했습니다: " + (err && err.message ? err.message : "잠시 후 다시 시도해 주세요.");
+          errEl.hidden = false;
+        }
+      });
+  }
+  function socDeleteComment(id) {
+    var sess = readAuthSession();
+    if (!sess || !sess.access_token) return;
+    if (!window.confirm("이 댓글을 삭제하시겠습니까? 달린 답글도 함께 삭제됩니다.")) return;
+    fetch(restUrl("social_post_comments?id=eq." + encodeURIComponent(id)), { method: "DELETE", headers: socCommentHeaders(false), cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        if (socDetailItem) loadSocComments(socDetailItem.postKey);
+      })
+      .catch(function (err) {
+        if (hcCmtError) {
+          hcCmtError.textContent = "댓글 삭제에 실패했습니다: " + (err && err.message ? err.message : "잠시 후 다시 시도해 주세요.");
+          hcCmtError.hidden = false;
+        }
+      });
+  }
+
+  /* ---------- 대표 관리자: 홈페이지에서 바로 작성·수정·공개전환·삭제 ---------- */
+  function socPostRest(method, query, payload) {
+    var cfg = window.KPSC_BACKEND || {};
+    var headers = {
+      apikey: String(cfg.supabaseAnonKey || ""),
+      Authorization: "Bearer " + socAdminToken(),
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      Prefer: "return=representation"
+    };
+    return fetch(restUrl("social_posts" + (query ? "?" + query : "")), {
+      method: method,
+      headers: headers,
+      body: payload ? JSON.stringify(payload) : undefined,
+      cache: "no-store"
+    }).then(function (r) {
+      if (!r.ok) {
+        return r.text().catch(function () { return ""; }).then(function (t) {
+          var m = "HTTP " + r.status;
+          try { var j = JSON.parse(t); m = j.message || j.hint || j.details || m; } catch (e) {}
+          throw new Error(m);
+        });
+      }
+      if (r.status === 204) return null;
+      return r.text().then(function (t) { try { return t ? JSON.parse(t) : null; } catch (e) { return null; } });
+    });
+  }
+  function socShowFormError(msg) {
+    if (!hcFormError) return;
+    hcFormError.textContent = msg;
+    hcFormError.hidden = false;
+  }
+  function openSocialCompose(post) {
+    if (!socAdminSession() || !hcSocialModal) return;
+    socComposeEditingId = post && post.managed ? String(post.dbId) : null;
+    hcSocialModalTitle.textContent = socComposeEditingId ? "소식 수정" : "새 글 · SNS 게시";
+    hcSource.value = post ? socSourceOf(post) : "direct";
+    hcCategory.value = post ? (SOC_CATEGORIES.indexOf(post.category) !== -1 ? post.category : "카페") : socDefaultCategory(hcSource.value);
+    hcTitle.value = post ? post.title : "";
+    hcSummary.value = post ? (post.summary || "") : "";
+    hcBody.value = post ? (post.body || "") : "";
+    hcUrl.value = post ? (post.url || "") : "";
+    hcImage.value = post ? (post.image_url || "") : "";
+    hcAuthor.value = post ? (post.author_name || "KPSC") : "KPSC";
+    hcDate.value = post ? (socDateInputValue(post.published_at) || socTodayKst()) : socTodayKst();
+    hcPublished.checked = post ? !!post.published : true;
+    hcFieldTitle.classList.remove("invalid");
+    hcFormError.hidden = true;
+    hcFormError.textContent = "";
+    if (hcSave) { hcSave.disabled = false; hcSave.textContent = socComposeEditingId ? "수정 저장" : "게시하기"; }
+    hcSocialModal.classList.add("open");
+    document.body.style.overflow = "hidden";
+    var mb = hcSocialModal.querySelector(".modal");
+    if (mb) mb.scrollTop = 0;
+    try { hcTitle.focus(); } catch (e) {}
+  }
+  function closeSocialCompose() {
+    if (!hcSocialModal) return;
+    hcSocialModal.classList.remove("open");
+    if (!document.querySelector(".modal-backdrop.open")) document.body.style.overflow = "";
+  }
+  function toggleSocialPublished(it, btn) {
+    if (!it || !it.managed || !socAdminSession()) return;
+    var next = !it.published;
+    if (btn) btn.disabled = true;
+    socPostRest("PATCH", "id=eq." + encodeURIComponent(it.dbId), { published: next }).then(function () {
+      socLastSig = "";
+      return loadSocialFeed();
+    }).then(function () {
+      if (socDetailItem && socDetailItem.managed && String(socDetailItem.dbId) === String(it.dbId) && hcDetailModal && hcDetailModal.classList.contains("open")) {
+        var fresh = SOC.filter(function (x) { return x.managed && String(x.dbId) === String(it.dbId); })[0];
+        if (fresh) {
+          socDetailItem = fresh;
+          if (hcDetailDraft) hcDetailDraft.hidden = !(fresh.managed && !fresh.published);
+          if (hcDetailPublishBtn) hcDetailPublishBtn.textContent = fresh.published ? "비공개로 전환" : "공개로 전환";
+        }
+      }
+      showSyncToast();
+    }).catch(function (err) {
+      if (btn) btn.disabled = false;
+      window.alert("공개 상태 변경에 실패했습니다: " + (err && err.message ? err.message : "잠시 후 다시 시도해 주세요."));
+    });
+  }
+  function deleteSocialPost(it) {
+    if (!it || !it.managed || !socAdminSession()) return;
+    if (!window.confirm("‘" + it.title + "’ 소식을 삭제하시겠습니까?\n삭제한 소식은 복구할 수 없습니다.")) return;
+    socPostRest("DELETE", "id=eq." + encodeURIComponent(it.dbId), null).then(function () {
+      if (socDetailItem && String(socDetailItem.dbId) === String(it.dbId) && hcDetailModal && hcDetailModal.classList.contains("open")) closeSocDetail();
+      socLastSig = "";
+      return loadSocialFeed();
+    }).then(function () {
+      showSyncToast();
+    }).catch(function (err) {
+      window.alert("삭제에 실패했습니다: " + (err && err.message ? err.message : "잠시 후 다시 시도해 주세요."));
+    });
+  }
+
+  /* ---------- 데이터 로드 ---------- */
+  function socApplyData(naverData, postRows, updData) {
+    if (updData) SOC_UPDATES = socMapUpdates(updData);
+    var merged = socMapNaver(naverData).concat(socMapPosts(postRows)).concat(SOC_UPDATES).sort(socSort);
     var synced = naverData && naverData.synced_at ? naverData.synced_at : "";
     if (socSyncedEl && synced) socSyncedEl.textContent = socDateTimeLabel(synced);
-    var sig = JSON.stringify(merged);
+    var sig = JSON.stringify(merged) + "|" + socCountsSig + "|" + (socAdminSession() ? "admin" : "guest");
     if (sig === socLastSig && socLoaded) return false;
     socLastSig = sig;
     SOC = merged;
@@ -5872,24 +6707,49 @@ ul { margin: 0; padding: 0; list-style: none; }
       if (!r.ok) throw new Error("naver " + r.status);
       return r.json();
     }).catch(function () { return null; });
-    var reqPosts = backendReady()
-      ? fetchRestJson("social_posts?select=id,source,category,title,summary,body,url,image_url,author_name,published_at,created_at&published=eq.true&order=published_at.desc&limit=100").catch(function () { return null; })
+    var reqUpdates = fetch("data/updates.json", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("updates " + r.status);
+      return r.json();
+    }).catch(function () { return null; });
+    var reqPosts = Promise.resolve(null);
+    if (backendReady()) {
+      var q = "social_posts?select=id,source,category,title,summary,body,url,image_url,author_name,published,published_at,created_at&order=published_at.desc,id.desc&limit=500";
+      var adminTok = socAdminToken();
+      if (adminTok) {
+        reqPosts = fetch(restUrl(q), { headers: { apikey: window.KPSC_BACKEND.supabaseAnonKey, Authorization: "Bearer " + adminTok, Accept: "application/json" }, cache: "no-store" })
+          .then(function (r) { if (!r.ok) throw new Error("posts " + r.status); return r.json(); })
+          .catch(function () { return fetchRestJson(q + "&published=eq.true").catch(function () { return null; }); });
+      } else {
+        reqPosts = fetchRestJson(q + "&published=eq.true").catch(function () { return null; });
+      }
+    }
+    var reqCounts = backendReady()
+      ? fetch(restUrl("rpc/social_comment_counts"), { method: "POST", headers: { apikey: window.KPSC_BACKEND.supabaseAnonKey, Authorization: "Bearer " + window.KPSC_BACKEND.supabaseAnonKey, Accept: "application/json", "Content-Type": "application/json" }, body: "{}", cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("counts " + r.status); return r.json(); }).catch(function () { return null; })
       : Promise.resolve(null);
-    return Promise.all([reqNaver, reqPosts]).then(function (res) {
+    return Promise.all([reqNaver, reqPosts, reqUpdates, reqCounts]).then(function (res) {
       if (socLoadingEl) socLoadingEl.hidden = true;
-      var naverData = res[0];
-      var posts = res[1];
-      if (naverData === null && posts === null) {
-        if (!socLoaded) {
-          if (socEmptyEl) { socEmptyEl.textContent = "소식을 불러오지 못했습니다. 잠시 후 새로고침해 주세요."; socEmptyEl.hidden = false; }
+      var naverData = res[0], posts = res[1], updData = res[2], counts = res[3];
+      if (counts && counts.length !== undefined) {
+        var map = {};
+        counts.forEach(function (row) { if (row && row.post_key) map[String(row.post_key)] = Number(row.cnt) || 0; });
+        var sig = JSON.stringify(map);
+        if (sig !== socCountsSig) { socCountsSig = sig; socCommentCounts = map; }
+      }
+      if (naverData === null && posts === null && updData === null) {
+        if (!socLoaded && socEmptyEl) {
+          socEmptyEl.textContent = "소식을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.";
+          socEmptyEl.hidden = false;
         }
         return;
       }
-      socApplyData(naverData, posts || []);
+      socApplyData(naverData, posts || [], updData);
     }).catch(function () {
       if (socLoadingEl) socLoadingEl.hidden = true;
     });
   }
+
+  /* ---------- 이벤트 연결 ---------- */
   Array.prototype.forEach.call(socTabEls, function (btn) {
     btn.addEventListener("click", function () {
       socFilter = btn.getAttribute("data-sfilter") || "all";
@@ -5897,12 +6757,157 @@ ul { margin: 0; padding: 0; list-style: none; }
       renderSocial();
     });
   });
-  if (socModalEl) {
-    document.getElementById("socModalClose").addEventListener("click", closeSocModal);
-    document.getElementById("socModalOk").addEventListener("click", closeSocModal);
-    socModalEl.addEventListener("click", function (e) { if (e.target === socModalEl) closeSocModal(); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && socModalEl.classList.contains("open")) closeSocModal(); });
+  if (socAdminNewBtn) socAdminNewBtn.addEventListener("click", function () { openSocialCompose(null); });
+
+  if (hcDetailModal) {
+    document.getElementById("hcDetailClose").addEventListener("click", closeSocDetail);
+    document.getElementById("hcDetailOk").addEventListener("click", closeSocDetail);
+    hcDetailModal.addEventListener("click", function (e) { if (e.target === hcDetailModal) closeSocDetail(); });
+    if (hcDetailEditBtn) hcDetailEditBtn.addEventListener("click", function () {
+      if (!socDetailItem || !socDetailItem.managed) return;
+      var it = socDetailItem;
+      closeSocDetail();
+      openSocialCompose(it);
+    });
+    if (hcDetailPublishBtn) hcDetailPublishBtn.addEventListener("click", function () {
+      if (!socDetailItem || !socDetailItem.managed) return;
+      toggleSocialPublished(socDetailItem, hcDetailPublishBtn);
+    });
+    if (hcDetailDeleteBtn) hcDetailDeleteBtn.addEventListener("click", function () {
+      if (!socDetailItem || !socDetailItem.managed) return;
+      deleteSocialPost(socDetailItem);
+    });
+    if (hcDetailCopyBtn) hcDetailCopyBtn.addEventListener("click", function () {
+      if (!socDetailItem || !socDetailItem.url) return;
+      var url = socDetailItem.url;
+      var done = function () {
+        hcDetailCopyBtn.textContent = "복사됨 ✓";
+        window.setTimeout(function () { if (hcDetailCopyBtn) hcDetailCopyBtn.textContent = "원문 주소 복사"; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(function () { window.prompt("아래 주소를 복사해 주세요.", url); });
+      } else {
+        window.prompt("아래 주소를 복사해 주세요.", url);
+      }
+    });
+    if (hcCmtList) {
+      hcCmtList.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest("button[data-hcaction], button[data-reply-cancel]") : null;
+        if (!btn) return;
+        if (btn.hasAttribute("data-reply-cancel")) { socReplyOpenId = null; renderSocComments(); return; }
+        var act = btn.getAttribute("data-hcaction");
+        var cid = btn.getAttribute("data-cid");
+        if (act === "reply") {
+          socReplyOpenId = (socReplyOpenId !== null && String(socReplyOpenId) === String(cid)) ? null : String(cid);
+          renderSocComments();
+          if (socReplyOpenId !== null) {
+            var ta = hcCmtList.querySelector('form[data-reply-parent="' + String(cid) + '"] textarea');
+            if (ta) { try { ta.focus(); } catch (e2) {} }
+          }
+        } else if (act === "delete") {
+          socDeleteComment(cid);
+        }
+      });
+      hcCmtList.addEventListener("input", function (e) {
+        var t = e.target;
+        if (!t || !t.hasAttribute || !t.hasAttribute("data-reply-body")) return;
+        var form = t.closest ? t.closest("form.hc-reply-form") : null;
+        var cnt = form ? form.querySelector("[data-reply-count]") : null;
+        if (cnt) cnt.textContent = t.value.length + " / 600";
+      });
+      hcCmtList.addEventListener("submit", function (e) {
+        var form = e.target;
+        if (!form || !form.classList || !form.classList.contains("hc-reply-form")) return;
+        e.preventDefault();
+        var parentId = form.getAttribute("data-reply-parent");
+        var ta = form.querySelector("[data-reply-body]");
+        var err = form.querySelector(".hc-cmt-error");
+        var sbtn = form.querySelector('button[type="submit"]');
+        if (sbtn && sbtn.disabled) return;
+        socPostComment({ parentId: parentId, body: ta ? ta.value : "", errorEl: err, submitBtn: sbtn, idleLabel: "답글 등록" });
+      });
+    }
   }
+  if (hcCmtBody) hcCmtBody.addEventListener("input", function () {
+    if (hcCmtCountLabel) hcCmtCountLabel.textContent = hcCmtBody.value.length + " / 600";
+  });
+  if (hcCmtForm) hcCmtForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (hcCmtSubmit && hcCmtSubmit.disabled) return;
+    if (hcCmtError) { hcCmtError.hidden = true; hcCmtError.textContent = ""; }
+    socPostComment({ body: hcCmtBody ? hcCmtBody.value : "", errorEl: hcCmtError, submitBtn: hcCmtSubmit, idleLabel: "댓글 등록" });
+  });
+
+  if (hcSocialModal) {
+    document.getElementById("hcSocialClose").addEventListener("click", closeSocialCompose);
+    document.getElementById("hcCancel").addEventListener("click", closeSocialCompose);
+    hcSocialModal.addEventListener("click", function (e) { if (e.target === hcSocialModal) closeSocialCompose(); });
+    if (hcSource) hcSource.addEventListener("change", function () {
+      if (!socComposeEditingId) hcCategory.value = socDefaultCategory(hcSource.value);
+    });
+    if (hcTitle) hcTitle.addEventListener("input", function () { if (hcTitle.value.trim()) hcFieldTitle.classList.remove("invalid"); });
+    if (hcSocialForm) hcSocialForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (socBusy) return;
+      if (!socAdminSession()) { socShowFormError("대표 관리자만 작성할 수 있습니다."); return; }
+      var title = hcTitle.value.trim();
+      var summary = hcSummary.value.trim();
+      var body = hcBody.value.trim();
+      var url = hcUrl.value.trim();
+      var image = hcImage.value.trim();
+      hcFieldTitle.classList.toggle("invalid", !title);
+      hcFormError.hidden = true;
+      if (!title) { try { hcTitle.focus(); } catch (e2) {} return; }
+      if (!summary && !body) { socShowFormError("요약 또는 본문을 입력해 주세요."); return; }
+      if (url && !/^https?:\/\//i.test(url)) { socShowFormError("원문 URL은 http:// 또는 https://로 시작해야 합니다."); return; }
+      if (image && !/^https?:\/\//i.test(image)) { socShowFormError("이미지 URL은 http:// 또는 https://로 시작해야 합니다."); return; }
+      var src = SOC_LABELS[hcSource.value] ? hcSource.value : "direct";
+      var cat = SOC_CATEGORIES.indexOf(hcCategory.value) !== -1 ? hcCategory.value : "카페";
+      var dateVal = hcDate.value || socTodayKst();
+      var existing = null;
+      if (socComposeEditingId) {
+        existing = SOC.filter(function (x) { return x.managed && String(x.dbId) === socComposeEditingId; })[0] || null;
+      }
+      var publishedAt = dateVal + "T09:00:00+09:00";
+      if (existing && existing.published_at && socDateInputValue(existing.published_at) === dateVal) publishedAt = existing.published_at;
+      var payload = {
+        source: src,
+        category: cat,
+        title: title,
+        summary: summary,
+        body: body,
+        url: url,
+        image_url: image,
+        author_name: hcAuthor.value.trim() || "KPSC",
+        published: !!hcPublished.checked,
+        published_at: publishedAt
+      };
+      var editingId = socComposeEditingId;
+      socBusy = true;
+      if (hcSave) { hcSave.disabled = true; hcSave.textContent = "저장 중…"; }
+      var req = editingId
+        ? socPostRest("PATCH", "id=eq." + encodeURIComponent(editingId), payload)
+        : socPostRest("POST", "", payload);
+      req.then(function () {
+        socBusy = false;
+        if (hcSave) { hcSave.disabled = false; hcSave.textContent = editingId ? "수정 저장" : "게시하기"; }
+        closeSocialCompose();
+        socLastSig = "";
+        if (socAdminNoteEl) socAdminNoteEl.textContent = editingId ? "소식이 수정되었습니다." : "소식이 게시되었습니다. 홈페이지에 바로 반영됩니다.";
+        return loadSocialFeed();
+      }).catch(function (err) {
+        socBusy = false;
+        if (hcSave) { hcSave.disabled = false; hcSave.textContent = editingId ? "수정 저장" : "게시하기"; }
+        socShowFormError("저장에 실패했습니다: " + (err && err.message ? err.message : "잠시 후 다시 시도해 주세요."));
+      });
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (hcSocialModal && hcSocialModal.classList.contains("open")) { closeSocialCompose(); return; }
+    if (hcDetailModal && hcDetailModal.classList.contains("open")) { closeSocDetail(); return; }
+  });
+
   loadSocialFeed();
 
   loadVoc();

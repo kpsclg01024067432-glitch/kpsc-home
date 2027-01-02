@@ -1485,7 +1485,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
               <div class="soc-auto-cell"><span>마지막 자동 반영</span><strong id="socialAutoSynced">—</strong></div>
               <div class="soc-auto-cell soc-auto-wide"><span>최신 글</span><strong id="socialAutoLatest">—</strong></div>
             </div>
-            <p class="adm-disc-hint" style="margin:12px 0 0">📡 네이버 블로그는 공개 RSS(rss.blog.naver.com/helplus_kr.xml)를 무료 GitHub Actions가 매시간 확인해 홈페이지 data/naver-blog.json으로 자동 반영합니다. <strong>인스타그램 · 카카오톡 채널 · 페이스북 · 스레드</strong>는 공개 RSS 미지원으로 자동 수집되지 않으므로, 위 [새 글 직접 게시]에서 URL·사진·본문을 직접 등록해 주세요.</p>
+            <p class="adm-disc-hint" style="margin:12px 0 0">📡 네이버 블로그는 공개 RSS(rss.blog.naver.com/helplus_kr.xml)를 무료 GitHub Actions가 매시간 확인해 홈페이지 data/naver-blog.json(전체 본문·이미지 포함)으로 자동 반영합니다. <strong>인스타그램 · 카카오톡 채널 · 페이스북 · 스레드</strong>는 공개 RSS·무료 자동 게시 API가 없어 자동 수집·자동 발행되지 않으므로, 홈페이지 ‘블로그 · 카페 · SNS’의 [＋ 새 글·SNS 게시](또는 이 화면의 [새 글 직접 게시]·게시판 상단 [＋ SNS 소식 바로 게시])에서 직접 등록해 주세요.</p>
+            <p class="adm-disc-hint" style="margin:8px 0 0">🗣 외부 SNS에 그대로 올릴 문구는 홈페이지 업데이트 공지 파일 <code>data/updates.json</code>의 각 항목 <code>sns_text</code>에 들어 있습니다(홈페이지에 push할 때마다 자동 갱신). 복사해서 인스타그램·카카오톡 채널·페이스북·스레드에 붙여 넣기만 하면 됩니다.</p>
           </div>
         </section>
 

@@ -222,6 +222,8 @@ h1, h2, h3, p { margin: 0; }
 .cat-badge[data-cat="카톡채널"] { background: #FEF3B0; color: #6B5200; }
 .cat-badge[data-cat="페북"] { background: #E7EFFD; color: #1A4FA0; }
 .cat-badge[data-cat="스레드"] { background: #ECECEF; color: #1A1A1A; }
+.bd-admin-sns-note { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; background: #EAF0F6; color: #1D3A5A; font-size: 13px; font-weight: 600; line-height: 1.55; }
+.bd-admin-sns-note[hidden] { display: none !important; }
 
 /* ---------- 카페형 카테고리 탭 ---------- */
 .bd-catbar {
@@ -670,6 +672,7 @@ h1, h2, h3, p { margin: 0; }
       <span class="bd-status-guide" id="gradeGuide">로그인하면 회원 등급에 맞는 게시판을 이용할 수 있습니다.</span>
     </div>
     <a class="bd-status-link" id="statusGradeLink" href="login.html?next=board.html">로그인 / 회원가입 신청 →</a>
+    <button type="button" class="bd-write-btn" id="bdSnsOpenBtn" hidden>＋ SNS 소식 바로 게시</button>
   </section>
 
   <div class="bd-tabs-wrap">
@@ -687,6 +690,7 @@ h1, h2, h3, p { margin: 0; }
     </div>
     <p class="bd-tabs-note">🔒 표시된 게시판은 내 등급보다 높아 잠겨 있습니다.</p>
   </div>
+  <p class="bd-admin-sns-note" id="bdAdminSnsNote" hidden>🔑 대표 관리자: <strong>＋ SNS 소식 바로 게시</strong>로 홈페이지 ‘블로그 · 카페 · SNS’ 피드에 바로 올리거나, 아래 <strong>✏️ 글쓰기</strong>에서 분류(공지·블로그·카페·인스타·카톡채널·페북·스레드)를 골라 게시글을 작성할 수 있습니다.</p>
 
   <!-- 게시글 목록 -->
   <section class="bd-panel" id="boardPanel" aria-label="게시글 목록">
@@ -902,6 +906,88 @@ h1, h2, h3, p { margin: 0; }
       <div class="modal-actions">
         <button type="button" class="btn btn-outline" id="writeCancelBtn">취소</button>
         <button type="submit" class="btn btn-primary" id="writeSubmitBtn">등록하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= 대표 관리자: SNS 소식 바로 게시 (홈페이지 #blogcafe 피드로 올림) ================= -->
+<div class="modal-backdrop" id="bdSocialModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="bdSocialModalTitle">
+  <div class="modal-card" role="document">
+    <div class="modal-head">
+      <div>
+        <h2 id="bdSocialModalTitle">SNS 소식 바로 게시</h2>
+        <p class="modal-sub">저장하면 홈페이지 <strong>블로그 · 카페 · SNS</strong> 섹션에 바로 올라가고 방문자 누구나 볼 수 있습니다. (인스타그램·카카오톡 채널·페이스북·스레드는 공개 RSS가 없어 대표가 직접 올린 글만 표시됩니다.)</p>
+      </div>
+      <button type="button" class="modal-close" id="bdSocialClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form class="write-form" id="bdSocialForm" novalidate>
+      <div class="form-row">
+        <div class="field">
+          <label for="bsSource">출처 <span class="req">*</span></label>
+          <select id="bsSource">
+            <option value="direct">직접 게시</option>
+            <option value="naver_blog">네이버 블로그</option>
+            <option value="kakao_channel">카카오톡 채널</option>
+            <option value="instagram">인스타그램</option>
+            <option value="facebook">페이스북</option>
+            <option value="threads">스레드</option>
+            <option value="cafe">카페</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bsCategory">분류 <span class="req">*</span></label>
+          <select id="bsCategory">
+            <option value="카페">카페</option>
+            <option value="블로그">블로그</option>
+            <option value="인스타">인스타</option>
+            <option value="공지">공지</option>
+            <option value="자유">자유</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" id="bsFieldTitle">
+        <label for="bsTitle">제목 <span class="req">*</span></label>
+        <input id="bsTitle" type="text" maxlength="120" placeholder="제목을 입력해 주세요" autocomplete="off">
+        <span class="field-error">제목을 입력해 주세요.</span>
+      </div>
+      <div class="field">
+        <label for="bsSummary">요약 <small>(선택 · 카드에 표시)</small></label>
+        <input id="bsSummary" type="text" maxlength="200" placeholder="한두 줄 요약" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="bsBody">본문 <small>(전체 글 · 상세 모달에 표시)</small></label>
+        <textarea id="bsBody" maxlength="8000" placeholder="본문을 입력해 주세요."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="bsUrl">원문 URL <small>(선택)</small></label>
+          <input id="bsUrl" type="url" maxlength="500" placeholder="https://…" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="bsImage">이미지 URL <small>(선택)</small></label>
+          <input id="bsImage" type="url" maxlength="500" placeholder="https://…" autocomplete="off">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="bsAuthor">작성자</label>
+          <input id="bsAuthor" type="text" maxlength="30" value="KPSC" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="bsDate">게시일</label>
+          <input id="bsDate" type="date">
+        </div>
+      </div>
+      <div class="field">
+        <label class="consent-label" for="bsPublished"><input type="checkbox" id="bsPublished" checked> 홈페이지에 공개 (체크 해제 시 비공개 · 관리자만 보임)</label>
+      </div>
+      <p class="form-error" id="bsFormError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="bdSocialCancel">취소</button>
+        <button type="submit" class="btn btn-primary" id="bdSocialSave">게시하기</button>
       </div>
     </form>
   </div>
@@ -1431,6 +1517,11 @@ h1, h2, h3, p { margin: 0; }
     if (els.bdAdminLink) els.bdAdminLink.hidden = !(state.admin && !state.preview);
     if (els.bdLogoutBtn) els.bdLogoutBtn.hidden = !loggedIn;
     if (els.discTab) els.discTab.hidden = !(loggedIn || state.preview);
+    var snsAdmin = !!(state.admin && !state.preview);
+    var bdSnsOpenBtn = document.getElementById("bdSnsOpenBtn");
+    var bdAdminSnsNote = document.getElementById("bdAdminSnsNote");
+    if (bdSnsOpenBtn) bdSnsOpenBtn.hidden = !snsAdmin;
+    if (bdAdminSnsNote) bdAdminSnsNote.hidden = !snsAdmin;
 
     if (els.gradeGuide) {
       if (state.preview) {
@@ -3432,6 +3523,124 @@ h1, h2, h3, p { margin: 0; }
       selectTab(requestedTab);
     });
   }
+
+  /* =====================================================================
+     대표 관리자: board.html 상단에서 바로 SNS 소식(social_posts) 게시
+     → 저장하면 홈페이지 index.html ‘블로그 · 카페 · SNS’ 피드(#blogcafe)에 바로 노출
+     ===================================================================== */
+  (function bindAdminSnsCompose() {
+    var modal = document.getElementById("bdSocialModal");
+    if (!modal) return;
+    var form = document.getElementById("bdSocialForm");
+    var srcSel = document.getElementById("bsSource");
+    var catSel = document.getElementById("bsCategory");
+    var fTitle = document.getElementById("bsFieldTitle");
+    var tIn = document.getElementById("bsTitle");
+    var sIn = document.getElementById("bsSummary");
+    var bIn = document.getElementById("bsBody");
+    var uIn = document.getElementById("bsUrl");
+    var iIn = document.getElementById("bsImage");
+    var aIn = document.getElementById("bsAuthor");
+    var dIn = document.getElementById("bsDate");
+    var pIn = document.getElementById("bsPublished");
+    var errEl = document.getElementById("bsFormError");
+    var saveBtn = document.getElementById("bdSocialSave");
+    var openBtn = document.getElementById("bdSnsOpenBtn");
+    var busy = false;
+    var SOURCES = ["naver_blog", "kakao_channel", "instagram", "facebook", "threads", "cafe", "direct"];
+    var CATS = ["블로그", "카페", "인스타", "공지", "자유"];
+    function todayKst() {
+      var now = new Date();
+      try {
+        var p = {};
+        new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now).forEach(function (x) { p[x.type] = x.value; });
+        return p.year + "-" + p.month + "-" + p.day;
+      } catch (e) { return now.toISOString().slice(0, 10); }
+    }
+    function showErr(msg) { errEl.textContent = msg; errEl.hidden = false; }
+    function open() {
+      if (!state.admin || state.preview || !backendReady) return;
+      form.reset();
+      srcSel.value = "direct";
+      catSel.value = "카페";
+      aIn.value = "KPSC";
+      dIn.value = todayKst();
+      pIn.checked = true;
+      fTitle.classList.remove("invalid");
+      errEl.hidden = true;
+      errEl.textContent = "";
+      busy = false;
+      saveBtn.disabled = false;
+      saveBtn.textContent = "게시하기";
+      openModal(modal);
+      try { tIn.focus(); } catch (e) {}
+    }
+    function close() { if (!busy) closeModal(modal); }
+    if (openBtn) openBtn.addEventListener("click", open);
+    document.getElementById("bdSocialClose").addEventListener("click", close);
+    document.getElementById("bdSocialCancel").addEventListener("click", close);
+    modal.addEventListener("click", function (e) { if (e.target === modal) close(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) close();
+    });
+    tIn.addEventListener("input", function () { if (tIn.value.trim()) fTitle.classList.remove("invalid"); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (busy) return;
+      if (!state.admin || !state.token) { showErr("대표 관리자만 게시할 수 있습니다."); return; }
+      var title = tIn.value.trim();
+      var summary = sIn.value.trim();
+      var body = bIn.value.trim();
+      var url = uIn.value.trim();
+      var image = iIn.value.trim();
+      fTitle.classList.toggle("invalid", !title);
+      errEl.hidden = true;
+      if (!title) { try { tIn.focus(); } catch (e2) {} return; }
+      if (!summary && !body) { showErr("요약 또는 본문을 입력해 주세요."); return; }
+      if (url && !/^https?:\/\//i.test(url)) { showErr("원문 URL은 http:// 또는 https://로 시작해야 합니다."); return; }
+      if (image && !/^https?:\/\//i.test(image)) { showErr("이미지 URL은 http:// 또는 https://로 시작해야 합니다."); return; }
+      var payload = {
+        source: SOURCES.indexOf(srcSel.value) !== -1 ? srcSel.value : "direct",
+        category: CATS.indexOf(catSel.value) !== -1 ? catSel.value : "카페",
+        title: title,
+        summary: summary,
+        body: body,
+        url: url,
+        image_url: image,
+        author_name: aIn.value.trim() || "KPSC",
+        published: !!pIn.checked,
+        published_at: (dIn.value || todayKst()) + "T09:00:00+09:00"
+      };
+      busy = true;
+      saveBtn.disabled = true;
+      saveBtn.textContent = "저장 중…";
+      fetch(base + "/rest/v1/social_posts", {
+        method: "POST",
+        headers: { apikey: anonKey, Authorization: "Bearer " + state.token, "Content-Type": "application/json", Accept: "application/json", Prefer: "return=representation" },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        if (!r.ok) {
+          return r.text().catch(function () { return ""; }).then(function (t) {
+            var m = "HTTP " + r.status;
+            try { var j = JSON.parse(t); m = j.message || j.hint || j.details || m; } catch (e3) {}
+            throw new Error(m);
+          });
+        }
+        return r.json().catch(function () { return null; });
+      }).then(function () {
+        busy = false;
+        saveBtn.disabled = false;
+        saveBtn.textContent = "게시하기";
+        closeModal(modal);
+        toast("SNS 소식이 홈페이지 ‘블로그 · 카페 · SNS’ 피드에 게시되었습니다.");
+      }).catch(function (err) {
+        busy = false;
+        saveBtn.disabled = false;
+        saveBtn.textContent = "게시하기";
+        showErr("저장에 실패했습니다: " + (err && err.message ? err.message : "잠시 후 다시 시도해 주세요."));
+      });
+    });
+  })();
 
   boot();
 })();

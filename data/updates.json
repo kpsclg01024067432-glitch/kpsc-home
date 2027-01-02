@@ -1,0 +1,379 @@
+{
+  "source": "site_updates",
+  "site": "https://helplus.kr",
+  "generated_at": "2027-01-02T14:21:36+09:00",
+  "count": 20,
+  "items": [
+    {
+      "short_sha": "d9e91e0",
+      "sha": "d9e91e026fac963563a5cdc4408996920fe7373c",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "대표 관리자 전 기능 0 P · 무제한",
+      "summary": "기본정보 변경·1:1 문의 수정·게시글 복구 무료 무제한 DB 반영 및 마이페이지/게시판/관리자 안내·버튼 갱신 · sw v18",
+      "body": "대표 관리자 전 기능 0 P · 무제한\n\n기본정보 변경·1:1 문의 수정·게시글 복구 무료 무제한 DB 반영 및 마이페이지/게시판/관리자 안내·버튼 갱신 · sw v18\n\n변경 파일: admin.html, board.html, mypage.html, supabase-schema.sql, sw.js",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T14:10:48+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n대표 관리자 전 기능 0 P · 무제한\n기본정보 변경·1:1 문의 수정·게시글 복구 무료 무제한 DB 반영 및 마이페이지/게시판/관리자 안내·버튼 갱신 · sw v18\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html",
+        "board.html",
+        "mypage.html",
+        "supabase-schema.sql",
+        "sw.js"
+      ]
+    },
+    {
+      "short_sha": "a40598d",
+      "sha": "a40598da1a7c644d227f38b53774e028f56bf752",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "새 KPSC 로고·아이콘 전면 교체",
+      "summary": "헤더/푸터 로고·파비콘·PWA 아이콘 4종·og:image(og-logo.png·logo-mark.png·logo.png) + 기존 PWA 설치자 아이콘 갱신(?v=2·manifest/HTML 아이콘 쿼리·sw v17 전체 캐시 정리·skipWaiting/clients.claim·co…",
+      "body": "새 KPSC 로고·아이콘 전면 교체\n\n헤더/푸터 로고·파비콘·PWA 아이콘 4종·og:image(og-logo.png·logo-mark.png·logo.png) + 기존 PWA 설치자 아이콘 갱신(?v=2·manifest/HTML 아이콘 쿼리·sw v17 전체 캐시 정리·skipWaiting/clients.claim·co…\n\n변경 파일: admin.html, board.html, apple-touch-icon.png, icon-192.png, icon-512.png, icon-maskable-512.png, logo-mark.png, logo.png 외 8개",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T14:09:34+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n새 KPSC 로고·아이콘 전면 교체\n헤더/푸터 로고·파비콘·PWA 아이콘 4종·og:image(og-logo.png·logo-mark.png·logo.png) + 기존 PWA 설치자 아이콘 갱신(?v=2·manifest/HTML 아이콘 쿼리·sw v17 전체 캐시 정리·skipWaiting/clients.claim·co…\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html",
+        "board.html",
+        "icons/apple-touch-icon.png",
+        "icons/icon-192.png",
+        "icons/icon-512.png",
+        "icons/icon-maskable-512.png",
+        "icons/logo-mark.png",
+        "icons/logo.png",
+        "icons/og-logo.png",
+        "index.html",
+        "login.html",
+        "manifest.webmanifest"
+      ]
+    },
+    {
+      "short_sha": "dfc7787",
+      "sha": "dfc778786117514f3adb9d6d8552a7860cbe42e1",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "관리자 콘솔 블로그·카페·SNS",
+      "summary": "사이드바 메뉴 라벨 한 줄 표시 + 직접 게시 모달 상단부터 보이게 스크롤 초기화",
+      "body": "관리자 콘솔 블로그·카페·SNS\n\n사이드바 메뉴 라벨 한 줄 표시 + 직접 게시 모달 상단부터 보이게 스크롤 초기화\n\n변경 파일: admin.html",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T14:07:08+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n관리자 콘솔 블로그·카페·SNS\n사이드바 메뉴 라벨 한 줄 표시 + 직접 게시 모달 상단부터 보이게 스크롤 초기화\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html"
+      ]
+    },
+    {
+      "short_sha": "6d92f48",
+      "sha": "6d92f4829f35568e2b1e540a2009360da9e10b49",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "네이버 블로그 RSS 자동 반영 워크플로 추가",
+      "summary": "변경 시 data/naver-blog.json 자동 커밋",
+      "body": "네이버 블로그 RSS 자동 반영 워크플로 추가\n\n변경 시 data/naver-blog.json 자동 커밋\n\n변경 파일: sync-naver-blog.yml",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T14:03:25+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n네이버 블로그 RSS 자동 반영 워크플로 추가\n변경 시 data/naver-blog.json 자동 커밋\n\nhttps://helplus.kr",
+      "files": [
+        ".github/workflows/sync-naver-blog.yml"
+      ]
+    },
+    {
+      "short_sha": "9555db4",
+      "sha": "9555db4fb189edb8ec57bab2ed675838e4a5cfc1",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "블로그·카페·SNS 통합 피드",
+      "summary": "네이버 블로그 RSS 무료 자동 반영(data/naver-blog.json·동기화 스크립트) + 관리자 직접 게시(social_posts) + 카페형 게시판 카테고리(블로그·카페·인스타·카톡채널·페북·스레드) + 앱 아이콘 short_name KPSC홈페이지 · sw v16",
+      "body": "블로그·카페·SNS 통합 피드\n\n네이버 블로그 RSS 무료 자동 반영(data/naver-blog.json·동기화 스크립트) + 관리자 직접 게시(social_posts) + 카페형 게시판 카테고리(블로그·카페·인스타·카톡채널·페북·스레드) + 앱 아이콘 short_name KPSC홈페이지 · sw v16\n\n변경 파일: admin.html, board.html, naver-blog.json, index.html, login.html, manifest.webmanifest, mypage.html, privacy.html 외 3개",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T14:02:32+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n블로그·카페·SNS 통합 피드\n네이버 블로그 RSS 무료 자동 반영(data/naver-blog.json·동기화 스크립트) + 관리자 직접 게시(social_posts) + 카페형 게시판 카테고리(블로그·카페·인스타·카톡채널·페북·스레드) + 앱 아이콘 short_name KPSC홈페이지 · sw v16\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html",
+        "board.html",
+        "data/naver-blog.json",
+        "index.html",
+        "login.html",
+        "manifest.webmanifest",
+        "mypage.html",
+        "privacy.html",
+        "scripts/sync_naver_blog.py",
+        "sw.js",
+        "terms.html"
+      ]
+    },
+    {
+      "short_sha": "0beb98f",
+      "sha": "0beb98f895434f1721f4d6725976406024fdf7c2",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "홈페이지명 KPSC공식통합홈페이지로 통일",
+      "summary": "전 페이지 타이틀·og/twitter·apple 앱명·헤더/푸터 표시명·manifest name/short_name · sw v15",
+      "body": "홈페이지명 KPSC공식통합홈페이지로 통일\n\n전 페이지 타이틀·og/twitter·apple 앱명·헤더/푸터 표시명·manifest name/short_name · sw v15\n\n변경 파일: admin.html, board.html, index.html, login.html, manifest.webmanifest, mypage.html, privacy.html, sw.js 외 1개",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T13:56:11+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n홈페이지명 KPSC공식통합홈페이지로 통일\n전 페이지 타이틀·og/twitter·apple 앱명·헤더/푸터 표시명·manifest name/short_name · sw v15\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html",
+        "board.html",
+        "index.html",
+        "login.html",
+        "manifest.webmanifest",
+        "mypage.html",
+        "privacy.html",
+        "sw.js",
+        "terms.html"
+      ]
+    },
+    {
+      "short_sha": "0f72530",
+      "sha": "0f72530c700a969b45372052e676accc057e52e1",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "대표 관리자 계정 이전",
+      "summary": "kpsclg01024067432@gmail.com → helplus_kr@naver.com (admin.html·board.html·mypage.html·kpsc-config/guard·Edge Functions 4종·schema) · sw v14",
+      "body": "대표 관리자 계정 이전\n\nkpsclg01024067432@gmail.com → helplus_kr@naver.com (admin.html·board.html·mypage.html·kpsc-config/guard·Edge Functions 4종·schema) · sw v14\n\n변경 파일: admin.html, board.html, kpsc-config.js, kpsc-guard.js, mypage.html, supabase-schema.sql, index.ts, index.ts 외 3개",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T13:53:52+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n대표 관리자 계정 이전\nkpsclg01024067432@gmail.com → helplus_kr@naver.com (admin.html·board.html·mypage.html·kpsc-config/guard·Edge Functions 4종·schema) · sw v14\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html",
+        "board.html",
+        "kpsc-config.js",
+        "kpsc-guard.js",
+        "mypage.html",
+        "supabase-schema.sql",
+        "supabase/functions/admin-update-email/index.ts",
+        "supabase/functions/notify-false-report/index.ts",
+        "supabase/functions/notify-member-status/index.ts",
+        "supabase/functions/notify-profile-change/index.ts",
+        "sw.js"
+      ]
+    },
+    {
+      "short_sha": "d12f9ee",
+      "sha": "d12f9ee594c8bd0bfda6b2d28c854de4b0d8ab1d",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "모든 게시판 댓글·답글 기능",
+      "summary": "회원 게시판(grade_board_comments)·고객의 소리(voc_comments parent_id) 트리 렌더·답글·관리자 배지·admin_reply 메일 연동 · 관리자 콘솔 회원 게시판 관리 뷰 추가 · sw v13 · 이메일 아래 발신전용 안내 문구 추가",
+      "body": "모든 게시판 댓글·답글 기능\n\n회원 게시판(grade_board_comments)·고객의 소리(voc_comments parent_id) 트리 렌더·답글·관리자 배지·admin_reply 메일 연동 · 관리자 콘솔 회원 게시판 관리 뷰 추가 · sw v13 · 이메일 아래 발신전용 안내 문구 추가\n\n변경 파일: admin.html, board.html, index.html, sw.js",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T13:38:09+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n모든 게시판 댓글·답글 기능\n회원 게시판(grade_board_comments)·고객의 소리(voc_comments parent_id) 트리 렌더·답글·관리자 배지·admin_reply 메일 연동 · 관리자 콘솔 회원 게시판 관리 뷰 추가 · sw v13 · 이메일 아래 발신전용 안내 문구 추가\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html",
+        "board.html",
+        "index.html",
+        "sw.js"
+      ]
+    },
+    {
+      "short_sha": "4ac4b14",
+      "sha": "4ac4b143026ceed70e5d1160e56967057e093fd3",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "발신전용 안내에 일반 문의 이메일(skytravegroupoffice@naver.com) 추가",
+      "summary": "3개 메일 함수 공통",
+      "body": "발신전용 안내에 일반 문의 이메일(skytravegroupoffice@naver.com) 추가\n\n3개 메일 함수 공통\n\nsupabase/functions/notify-false-report/index.ts\nsupabase/functions/notify-member-status/index.ts\nsupabase/functions/notify-profile-change/index.ts",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T13:19:52+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n발신전용 안내에 일반 문의 이메일(skytravegroupoffice@naver.com) 추가\n3개 메일 함수 공통\n\nhttps://helplus.kr",
+      "files": []
+    },
+    {
+      "short_sha": "7a0df59",
+      "sha": "7a0df5935d9e22c1afe908ef86a495608c7e9066",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "회원가입 승인·등업·등급하락 + 복구보류·1:1문의 보류/답변·게시판 관리자답변 자동 메일(notify-…",
+      "summary": "회원가입 승인·등업·등급하락 + 복구보류·1:1문의 보류/답변·게시판 관리자답변 자동 메일(notify-member-status 7종) + 전 메일 발신전용(From KPSC 발신전용·Reply-To no-reply·강조박스) · notify-false-report 사유 표시 수정 ·…",
+      "body": "회원가입 승인·등업·등급하락 + 복구보류·1:1문의 보류/답변·게시판 관리자답변 자동 메일(notify-…\n\n회원가입 승인·등업·등급하락 + 복구보류·1:1문의 보류/답변·게시판 관리자답변 자동 메일(notify-member-status 7종) + 전 메일 발신전용(From KPSC 발신전용·Reply-To no-reply·강조박스) · notify-false-report 사유 표시 수정 ·…\n\n변경 파일: admin.html, index.html, index.ts, index.ts, index.ts, sw.js",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T13:16:19+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n회원가입 승인·등업·등급하락 + 복구보류·1:1문의 보류/답변·게시판 관리자답변 자동 메일(notify-…\n회원가입 승인·등업·등급하락 + 복구보류·1:1문의 보류/답변·게시판 관리자답변 자동 메일(notify-member-status 7종) + 전 메일 발신전용(From KPSC 발신전용·Reply-To no-reply·강조박스) · notify-false-report 사유 표시 수정 ·…\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html",
+        "index.html",
+        "supabase/functions/notify-false-report/index.ts",
+        "supabase/functions/notify-member-status/index.ts",
+        "supabase/functions/notify-profile-change/index.ts",
+        "sw.js"
+      ]
+    },
+    {
+      "short_sha": "43af0b0",
+      "sha": "43af0b0fde58d26f928b3835781ba49a3d010849",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "징계 해제 시 '징계 이후 조치 사항' 입력·표시 추가 (관리자 모달·회원 화면 3종 박스)",
+      "summary": "징계 해제 시 '징계 이후 조치 사항' 입력·표시 추가 (관리자 모달·회원 화면 3종 박스)",
+      "body": "징계 해제 시 '징계 이후 조치 사항' 입력·표시 추가 (관리자 모달·회원 화면 3종 박스)\n\n- admin.html: disciplinary_cases SELECT·normalize에 follow_up_action 추가, 해제 모달에 '징계 이후 조치 사항' 입력란(#discReleaseFollowUp)과 회원 화면·해제 메일 표시 안내 추가, RPC 호출에 p_follow_up 전달, 해제된 건 목록에 징계 사유/해제 사유/징계 이후 조치 사항(빈 값이면 '별도 조치 사항 없음') 박스 표시, 미리보기 해제됨 예시에 follow_up_action 추가\n- board.html: 해제 모달에 #releaseFollowUp 입력란·안내 추가, submitRelease에 p_follow_up 전달, 징계위원회 목록 해제된 건에 3종 박스 표시, 미리보기 예시 추가\n- mypage.html: 내 징계 내역 해제된 건에 3종 박스 표시(빈 값이면 '별도 조치 사항 없음'), 미리보기 예시 추가\n- supabase-schema.sql: disciplinary_cases.follow_up_action 컬럼과 3-인자 release_disciplinary_case 문서화 갱신\n- sw.js 캐시 kpsc-helplus-v8 → v9\n\n\nadmin.html\nboard.html\nmypage.html\nsupabase-schema.sql\nsw.js",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T11:41:09+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n징계 해제 시 '징계 이후 조치 사항' 입력·표시 추가 (관리자 모달·회원 화면 3종 박스)\n징계 해제 시 '징계 이후 조치 사항' 입력·표시 추가 (관리자 모달·회원 화면 3종 박스)\n\nhttps://helplus.kr",
+      "files": []
+    },
+    {
+      "short_sha": "02c6d93",
+      "sha": "02c6d9396ad7d0d617e54717c046fd101daa710d",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "징계·해제 사유를 본인 화면(마이페이지·게시판)에 라벨 박스로 명확히 표시",
+      "summary": "징계·해제 사유를 본인 화면(마이페이지·게시판)에 라벨 박스로 명확히 표시",
+      "body": "징계·해제 사유를 본인 화면(마이페이지·게시판)에 라벨 박스로 명확히 표시\n\n- mypage.html: 징계 카드에서 '징계 사유'/'해제 사유'를 메타 줄과 분리한 라벨 박스로 표시(해제 사유 없으면 '별도 해제 사유 없음' + 해제 일시), 미리보기에 해제됨 예시 추가\n- board.html: 징계위원회 탭도 동일 라벨 박스로 표시, 해제 모달에 '징계받은 회원 화면과 해제 메일에 함께 표시됩니다' 안내, 미리보기 해제됨 예시·징계위원회 탭 딥링크(?preview=1&tab=disc) 추가\n- admin.html: 징계 내역 목록에 징계 사유/해제 사유 구분 표시, 해제 모달 라벨 '해제 사유 (회원에게 표시 · 해제 메일 안내)' 및 안내 문구, 미리보기에서 해제 모달 확인 가능(확인 버튼 비활성)\n- kpsc-guard.js/login.html: 로그인 정지 안내의 사유 라벨을 '징계 사유'로 명확히\n- sw.js 캐시 버전 kpsc-helplus-v7 → v8\n\n\nadmin.html\nboard.html\nkpsc-guard.js\nlogin.html\nmypage.html\nsw.js",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T11:37:25+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n징계·해제 사유를 본인 화면(마이페이지·게시판)에 라벨 박스로 명확히 표시\n징계·해제 사유를 본인 화면(마이페이지·게시판)에 라벨 박스로 명확히 표시\n\nhttps://helplus.kr",
+      "files": []
+    },
+    {
+      "short_sha": "8b89ef2",
+      "sha": "8b89ef2793c6a881e181e3d83e5b3aa9d1e793c8",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "회원 목록 거절 사유 셀 줄바꿈 표시(말줄임 제거)",
+      "summary": "회원 목록 거절 사유 셀 줄바꿈 표시(말줄임 제거)",
+      "body": "회원 목록 거절 사유 셀 줄바꿈 표시(말줄임 제거)\n\n변경 파일: admin.html",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T11:30:39+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n회원 목록 거절 사유 셀 줄바꿈 표시(말줄임 제거)\n회원 목록 거절 사유 셀 줄바꿈 표시(말줄임 제거)\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html"
+      ]
+    },
+    {
+      "short_sha": "4882593",
+      "sha": "488259336ef170462182c195a11f4d3f2f7d4825",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "가입 거절 사유 신청자 표시·비회원 공지(마스킹) 자동 등록 연동과 징계위원회 해제 버튼 커스텀 모달 수정",
+      "summary": "가입 거절 사유 신청자 표시·비회원 공지(마스킹) 자동 등록 연동과 징계위원회 해제 버튼 커스텀 모달 수정",
+      "body": "가입 거절 사유 신청자 표시·비회원 공지(마스킹) 자동 등록 연동과 징계위원회 해제 버튼 커스텀 모달 수정\n\n- admin.html: member_requests SELECT·normalizeMember에 rejection_reason 추가, 회원 상세 모달에 거절 사유 입력란(#mmRejectReason)과 개인정보 마스킹·비회원 공지 자동 등록 안내 추가, 목록·상세에 거절 사유 표시, 거절 처리를 rpc/reject_member_request 호출로 통일(사유 비어 있으면 입력 유도), 성공 토스트에 마스킹 이름·이메일·공지 등록 안내\n- admin.html: releaseDisciplinaryCase의 window.prompt 제거 → 커스텀 #discReleaseModal(대상 회원·징계번호·사유·선택 메모·오류 표시·처리 중 disabled), p_case_id 숫자형 전달, 해제 실패 시 모달 유지 및 오류 표시\n- login.html: member_requests 조회에 rejection_reason 포함, 거절된 신청자에게 실제 거절 사유 + 비회원 게시판 공지(마스킹) 안내 표시\n- board.html: 해제 모달 p_case_id 숫자형 전달·처리 중 상태·오류 표시 및 모달 유지 보강\n- supabase-schema.sql: rejection_reason 컬럼·reject_member_request 문서화(15-4)\n- sw.js: 캐시 버전 v6 → v7\n\n\nadmin.html\nboard.html\nlogin.html\nsupabase-schema.sql\nsw.js",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T11:28:39+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n가입 거절 사유 신청자 표시·비회원 공지(마스킹) 자동 등록 연동과 징계위원회 해제 버튼 커스텀 모달 수정\n가입 거절 사유 신청자 표시·비회원 공지(마스킹) 자동 등록 연동과 징계위원회 해제 버튼 커스텀 모달 수정\n\nhttps://helplus.kr",
+      "files": []
+    },
+    {
+      "short_sha": "d09670d",
+      "sha": "d09670db9d45a9de40e1c21d5ecd27e921a31d61",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "포인트 적립·차감 모달 간격·입력창 높이를 압축해 징계위원회 등록 사유 도움말까지 한 화면에 표시",
+      "summary": "포인트 적립·차감 모달 간격·입력창 높이를 압축해 징계위원회 등록 사유 도움말까지 한 화면에 표시",
+      "body": "포인트 적립·차감 모달 간격·입력창 높이를 압축해 징계위원회 등록 사유 도움말까지 한 화면에 표시\n\n변경 파일: admin.html",
+      "date": "2027.01.01",
+      "pub_date": "2027-01-01T15:36:35+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n포인트 적립·차감 모달 간격·입력창 높이를 압축해 징계위원회 등록 사유 도움말까지 한 화면에 표시\n포인트 적립·차감 모달 간격·입력창 높이를 압축해 징계위원회 등록 사유 도움말까지 한 화면에 표시\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html"
+      ]
+    },
+    {
+      "short_sha": "340750f",
+      "sha": "340750fa78d3723995ead64ed9abdfb22bca425c",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "포인트 적립·차감 모달의 징계위원회 등록 사유 입력란 높이 조정(도움말 문구까지 한 화면에 보이도록)",
+      "summary": "포인트 적립·차감 모달의 징계위원회 등록 사유 입력란 높이 조정(도움말 문구까지 한 화면에 보이도록)",
+      "body": "포인트 적립·차감 모달의 징계위원회 등록 사유 입력란 높이 조정(도움말 문구까지 한 화면에 보이도록)\n\n변경 파일: admin.html",
+      "date": "2027.01.01",
+      "pub_date": "2027-01-01T15:35:33+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n포인트 적립·차감 모달의 징계위원회 등록 사유 입력란 높이 조정(도움말 문구까지 한 화면에 보이도록)\n포인트 적립·차감 모달의 징계위원회 등록 사유 입력란 높이 조정(도움말 문구까지 한 화면에 보이도록)\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html"
+      ]
+    },
+    {
+      "short_sha": "f51d844",
+      "sha": "f51d8445d7c3b51f581b9c7f756f310d78858e9f",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "대표 관리자 수동 포인트 차감 → 징계위원회 등록 사유 연동",
+      "summary": "admin 적립·차감 모달에 '징계위원회 등록 사유' 입력란(차감 선택 시에만 노출·적립 시 숨김/초기화), p_disciplinary_reason 전달·jsonb 응답(balance_after·disciplinary_case_id) 처리·징계번호 토스트·징계 목록 갱신, 포인트 원장…",
+      "body": "대표 관리자 수동 포인트 차감 → 징계위원회 등록 사유 연동\n\nadmin 적립·차감 모달에 '징계위원회 등록 사유' 입력란(차감 선택 시에만 노출·적립 시 숨김/초기화), p_disciplinary_reason 전달·jsonb 응답(balance_after·disciplinary_case_id) 처리·징계번호 토스트·징계 목록 갱신, 포인트 원장…\n\n변경 파일: admin.html, board.html, mypage.html, supabase-schema.sql",
+      "date": "2027.01.01",
+      "pub_date": "2027-01-01T15:34:03+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n대표 관리자 수동 포인트 차감 → 징계위원회 등록 사유 연동\nadmin 적립·차감 모달에 '징계위원회 등록 사유' 입력란(차감 선택 시에만 노출·적립 시 숨김/초기화), p_disciplinary_reason 전달·jsonb 응답(balance_after·disciplinary_case_id) 처리·징계번호 토스트·징계 목록 갱신, 포인트 원장…\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html",
+        "board.html",
+        "mypage.html",
+        "supabase-schema.sql"
+      ]
+    },
+    {
+      "short_sha": "dea99ba",
+      "sha": "dea99bae87fbbca47be090a180017bb363969dc8",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "1:1 문의 처리 상태 '보류' 추가: admin 상태 필터·상세 드롭다운·보류 칩",
+      "summary": "답변 입력해도 보류 선택 시 보류 유지(답변완료 직접 선택 시에만 답변완료), mypage 보류 배지, supabase-schema 15-3 문서화 및 inquiries_status_check에 '보류' 추가 SQL(라이브 DB 적용 필요",
+      "body": "1:1 문의 처리 상태 '보류' 추가: admin 상태 필터·상세 드롭다운·보류 칩\n\n답변 입력해도 보류 선택 시 보류 유지(답변완료 직접 선택 시에만 답변완료), mypage 보류 배지, supabase-schema 15-3 문서화 및 inquiries_status_check에 '보류' 추가 SQL(라이브 DB 적용 필요\n\n변경 파일: admin.html, mypage.html, supabase-schema.sql",
+      "date": "2027.01.01",
+      "pub_date": "2027-01-01T15:14:06+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n1:1 문의 처리 상태 '보류' 추가: admin 상태 필터·상세 드롭다운·보류 칩\n답변 입력해도 보류 선택 시 보류 유지(답변완료 직접 선택 시에만 답변완료), mypage 보류 배지, supabase-schema 15-3 문서화 및 inquiries_status_check에 '보류' 추가 SQL(라이브 DB 적용 필요\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html",
+        "mypage.html",
+        "supabase-schema.sql"
+      ]
+    },
+    {
+      "short_sha": "367924e",
+      "sha": "367924e32d6f863a7f63cbad52a4d008ab1dac7d",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "1:1 문의 수정 정책 반영: 삭제 불가(관리자만)",
+      "summary": "1회 무료 본인 수정(edit_inquiry_once) · 2회부터 관리자 수정 요청 30 P 차감(request_inquiry_edit) · 대표 관리자 수정 무제한(0 P). mypage 내 1:1 문의 내역에 무료 수정/수정 요청 버튼·모달·edit_count 표시, admin…",
+      "body": "1:1 문의 수정 정책 반영: 삭제 불가(관리자만)\n\n1회 무료 본인 수정(edit_inquiry_once) · 2회부터 관리자 수정 요청 30 P 차감(request_inquiry_edit) · 대표 관리자 수정 무제한(0 P). mypage 내 1:1 문의 내역에 무료 수정/수정 요청 버튼·모달·edit_count 표시, admin…\n\n변경 파일: admin.html, board.html, mypage.html, supabase-schema.sql",
+      "date": "2027.01.01",
+      "pub_date": "2027-01-01T15:05:31+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n1:1 문의 수정 정책 반영: 삭제 불가(관리자만)\n1회 무료 본인 수정(edit_inquiry_once) · 2회부터 관리자 수정 요청 30 P 차감(request_inquiry_edit) · 대표 관리자 수정 무제한(0 P). mypage 내 1:1 문의 내역에 무료 수정/수정 요청 버튼·모달·edit_count 표시, admin…\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html",
+        "board.html",
+        "mypage.html",
+        "supabase-schema.sql"
+      ]
+    },
+    {
+      "short_sha": "a4956de",
+      "sha": "a4956dea9479f8181550be87dcb8845cfe5c2942",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "1:1 문의 답변 빈 상태 문구 중복 제거 (제목과 동일한 문장 반복 삭제)",
+      "summary": "1:1 문의 답변 빈 상태 문구 중복 제거 (제목과 동일한 문장 반복 삭제)",
+      "body": "1:1 문의 답변 빈 상태 문구 중복 제거 (제목과 동일한 문장 반복 삭제)\n\n변경 파일: board.html",
+      "date": "2027.01.01",
+      "pub_date": "2027-01-01T14:59:46+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n1:1 문의 답변 빈 상태 문구 중복 제거 (제목과 동일한 문장 반복 삭제)\n1:1 문의 답변 빈 상태 문구 중복 제거 (제목과 동일한 문장 반복 삭제)\n\nhttps://helplus.kr",
+      "files": [
+        "board.html"
+      ]
+    }
+  ]
+}
