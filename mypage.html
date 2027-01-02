@@ -491,6 +491,14 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
 .my-item-title { font-size: 14px; font-weight: 800; color: #0D2036; word-break: break-word; }
 .my-item-meta { font-size: 12px; color: #6C7E93; line-height: 1.55; word-break: break-word; }
 .my-item-body { font-size: 13px; color: #43556B; background: #F4F7FA; border-radius: 10px; padding: 9px 11px; white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow: auto; }
+/* 징계 사유 · 해제 사유 라벨 박스 */
+.disc-reason-box { border: 1px solid #F2C4BC; border-left: 4px solid #D3543F; border-radius: 11px; background: #FFF7F5; padding: 10px 12px; display: grid; gap: 4px; }
+.disc-reason-box.release { border-color: #B7E0D6; border-left-color: #0E8A76; background: #F1FAF7; }
+.disc-reason-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.02em; color: #B33626; }
+.disc-reason-box.release .disc-reason-label { color: #0A6B5C; }
+.disc-reason-text { margin: 0; font-size: 13.5px; font-weight: 700; color: #3A1B16; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.disc-reason-box.release .disc-reason-text { color: #123B34; }
+.disc-reason-date { font-size: 12px; font-weight: 700; color: #5C7A74; line-height: 1.5; }
 .my-item-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
 .my-item-btn { height: 34px; padding: 0 13px; border-radius: 9px; border: 1px solid #C9D5E2; background: #fff; color: #0D2036; font-size: 12.5px; font-weight: 800; cursor: pointer; }
 .my-item-btn:hover:not(:disabled) { background: #F4F7FA; border-color: #0D2036; }
@@ -1036,7 +1044,8 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   ];
   var PREVIEW_MY_DISC = [
     { id: "demo-case-m1", case_number: "KPSC-D-20270101-0003", member_name: "미리보기 회원", source_table: "member_points", item_id: 904, reason: "허위·장난 정보 반복 작성으로 인한 문제 회원 수동 차감", flags: ["manual_point_deduction"], status: "징계중", suspended_until: null, resolved_at: null, resolve_note: "", created_at: "2027-01-01T15:10:00+09:00" },
-    { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_name: "미리보기 회원", source_table: "voc", item_id: "demo-v1", reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", resolved_at: null, resolve_note: "", created_at: "2027-01-01T12:00:00+09:00" }
+    { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_name: "미리보기 회원", source_table: "voc", item_id: "demo-v1", reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", resolved_at: null, resolve_note: "", created_at: "2027-01-01T12:00:00+09:00" },
+    { id: "demo-case-2", case_number: "KPSC-D-20261227-0002", member_name: "미리보기 회원", source_table: "grade_boards", item_id: "demo-2", reason: "AI·허위성 정보 의심: 광고·유인 스팸 패턴", flags: ["광고·유인 스팸 패턴 — \"오픈채팅 문의\""], status: "해제됨", suspended_until: "2027-01-10T09:00:00+09:00", resolved_at: "2026-12-30T10:20:00+09:00", resolved_by: "kpsclg01024067432@gmail.com", resolve_note: "소명 확인 후 해제 — 정상 문의글로 확인되어 징계를 해제했습니다.", created_at: "2026-12-27T09:00:00+09:00" }
   ];
   var PREVIEW_MY_INQUIRIES = [
     { id: "demo-iq1", type: "기타", message: "홈페이지에 안내된 운영시간이 금요일도 휴무인지 다시 한번 확인 부탁드립니다.", status: "신규", reply: "", replied_at: null, attachments: [], edit_count: 0, created_at: "2027-01-01T11:05:00+09:00" },
@@ -1901,15 +1910,34 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       if (c.source_table) { var ty = document.createElement("span"); ty.className = "my-item-type"; ty.textContent = TABLE_LABELS[c.source_table] || c.source_table; top.appendChild(ty); }
       li.appendChild(top);
       var meta = document.createElement("div"); meta.className = "my-item-meta";
-      var parts = ["등록 " + formatDateTime(c.created_at), "사유: " + (c.reason || "—")];
+      var parts = ["등록 " + formatDateTime(c.created_at)];
       if (c.item_id) parts.push("대상 #" + c.item_id);
       if (c.suspended_until) {
         var g = window.KPSCGuard;
         parts.push("정지 해제 예정 " + ((g && g.formatKst) ? g.formatKst(c.suspended_until) : formatDateTime(c.suspended_until)));
       }
-      if (c.resolved_at) parts.push("해제 " + formatDateTime(c.resolved_at) + (c.resolve_note ? " (" + c.resolve_note + ")" : ""));
       meta.textContent = parts.join(" · ");
       li.appendChild(meta);
+
+      /* 징계 사유 — 메타 줄과 분리한 라벨 박스 */
+      var reasonBox = document.createElement("div"); reasonBox.className = "disc-reason-box";
+      var reasonLabel = document.createElement("span"); reasonLabel.className = "disc-reason-label"; reasonLabel.textContent = "징계 사유";
+      var reasonText = document.createElement("p"); reasonText.className = "disc-reason-text"; reasonText.textContent = String(c.reason || "").trim() || "기록 없음";
+      reasonBox.appendChild(reasonLabel); reasonBox.appendChild(reasonText);
+      li.appendChild(reasonBox);
+
+      /* 해제 사유 — 해제된 건(상태 '해제됨' 또는 해제 일시 있음)이면 항상 표시 */
+      if (c.status === "해제됨" || c.resolved_at) {
+        var relBox = document.createElement("div"); relBox.className = "disc-reason-box release";
+        var relLabel = document.createElement("span"); relLabel.className = "disc-reason-label"; relLabel.textContent = "해제 사유";
+        var relText = document.createElement("p"); relText.className = "disc-reason-text"; relText.textContent = String(c.resolve_note || "").trim() || "별도 해제 사유 없음";
+        relBox.appendChild(relLabel); relBox.appendChild(relText);
+        if (c.resolved_at) {
+          var relDate = document.createElement("span"); relDate.className = "disc-reason-date"; relDate.textContent = "해제 일시 " + formatDateTime(c.resolved_at);
+          relBox.appendChild(relDate);
+        }
+        li.appendChild(relBox);
+      }
       if (Array.isArray(c.flags) && c.flags.length) {
         var fl = document.createElement("div"); fl.className = "my-item-body"; fl.textContent = c.flags.map(myDiscFlagLabel).join(" / "); li.appendChild(fl);
       }

@@ -653,7 +653,7 @@
 
   function loginSuspendedMessage(info) {
     var untilKst = (info && (info.untilKst || formatKst(info.until))) || "";
-    var reason = (info && info.reason) ? " 정지 사유: " + info.reason + "." : "";
+    var reason = (info && info.reason) ? " 징계 사유: " + info.reason + "." : "";
     return "⛔ 허위 정보 작성 감지로 해당 계정은 2주(14일)간 로그인 및 신규 회원가입이 일시 정지 중입니다." +
       reason +
       (untilKst ? " 정지 해제 일시: " + untilKst + "." : "") +

@@ -959,6 +959,14 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .adm-disc-name { font-size: 14px; font-weight: 800; color: var(--navy); }
 .adm-disc-email { font-size: 12.5px; color: var(--ink-2); }
 .adm-disc-meta { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; word-break: break-word; }
+/* 징계 사유 · 해제 사유 라벨 박스 */
+.disc-reason-box { border: 1px solid #F2C4BC; border-left: 4px solid #D3543F; border-radius: 11px; background: #FFF7F5; padding: 10px 12px; display: grid; gap: 4px; }
+.disc-reason-box.release { border-color: #B7E0D6; border-left-color: #0E8A76; background: #F1FAF7; }
+.disc-reason-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.02em; color: #B33626; }
+.disc-reason-box.release .disc-reason-label { color: #0A6B5C; }
+.disc-reason-text { margin: 0; font-size: 13.5px; font-weight: 700; color: #3A1B16; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.disc-reason-box.release .disc-reason-text { color: #123B34; }
+.disc-reason-date { font-size: 12px; font-weight: 700; color: #5C7A74; line-height: 1.5; }
 .adm-disc-body-text { font-size: 13px; color: var(--ink-2); background: var(--mist); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; }
 .adm-disc-flags { margin: 0; padding-left: 18px; font-size: 12.5px; color: #7F1D1D; line-height: 1.55; }
 .adm-disc-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
@@ -2229,9 +2237,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     <div class="modal-body">
       <dl class="detail-grid" id="discReleaseDetail"></dl>
       <div class="field">
-        <label for="discReleaseNote">해제 사유 메모 (선택)</label>
+        <label for="discReleaseNote">해제 사유 (회원에게 표시 · 해제 메일 안내)</label>
         <textarea id="discReleaseNote" rows="3" maxlength="500" placeholder="예: 소명 확인 후 해제"></textarea>
-        <p class="field-hint">이 메모는 회원과 관리자에게 발송되는 해제 메일 본문에 함께 안내됩니다.</p>
+        <p class="field-hint">입력한 해제 사유는 징계받은 회원 화면과 해제 메일 본문에 함께 표시됩니다. 비워 두면 회원 화면에는 ‘별도 해제 사유 없음’으로 표시됩니다.</p>
       </div>
       <p class="field-error" id="discReleaseError" role="alert" hidden></p>
     </div>
@@ -3461,10 +3469,25 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       if (c.source_table) top.appendChild(el("span", "chip chip-draft", discTableLabel(c.source_table) + (c.item_id ? " #" + c.item_id : "")));
       card.appendChild(top);
 
-      var parts = ["등록 " + formatDateTime(c.created_at), "사유: " + (c.reason || "—")];
+      var parts = ["등록 " + formatDateTime(c.created_at)];
       if (c.suspended_until) parts.push("정지 해제 예정 " + formatDateTime(c.suspended_until));
-      if (c.resolved_at) parts.push("해제 " + formatDateTime(c.resolved_at) + (c.resolved_by ? " · " + c.resolved_by : "") + (c.resolve_note ? " · 메모: " + c.resolve_note : ""));
       card.appendChild(el("div", "adm-disc-meta", parts.join("  ·  ")));
+
+      /* 징계 사유 · 해제 사유 — 목록에서도 라벨 박스로 뚜렷하게 구분 */
+      var reasonBox = el("div", "disc-reason-box");
+      reasonBox.appendChild(el("span", "disc-reason-label", "징계 사유"));
+      reasonBox.appendChild(el("p", "disc-reason-text", String(c.reason || "").trim() || "기록 없음"));
+      card.appendChild(reasonBox);
+      if (c.status === "해제됨" || c.resolved_at) {
+        var relBox = el("div", "disc-reason-box release");
+        relBox.appendChild(el("span", "disc-reason-label", "해제 사유"));
+        relBox.appendChild(el("p", "disc-reason-text", String(c.resolve_note || "").trim() || "별도 해제 사유 없음"));
+        var relMeta = [];
+        if (c.resolved_at) relMeta.push("해제 일시 " + formatDateTime(c.resolved_at));
+        if (c.resolved_by) relMeta.push("해제자 " + c.resolved_by);
+        if (relMeta.length) relBox.appendChild(el("span", "disc-reason-date", relMeta.join(" · ")));
+        card.appendChild(relBox);
+      }
 
       if (c.flags && c.flags.length) {
         var ul = el("ul", "adm-disc-flags");
@@ -3478,8 +3501,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         btn.setAttribute("data-dact", "release");
         btn.setAttribute("data-did", String(c.id));
         btn.setAttribute("aria-label", (c.member_name || c.member_email || "회원") + " 징계 해제");
-        btn.disabled = !live;
-        if (!live) btn.title = "미리보기에서는 해제할 수 없습니다.";
+        btn.disabled = false;
+        if (!live) btn.title = "미리보기 — 해제 사유 입력 화면만 확인할 수 있으며 실제 해제는 되지 않습니다.";
         acts.appendChild(btn);
         card.appendChild(acts);
       }
@@ -3566,24 +3589,25 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   /* 징계 해제 — 브라우저 기본 prompt()는 모바일 WebView·PWA standalone에서 차단될 수 있어
      커스텀 HTML 모달(#discReleaseModal)으로 해제 사유 메모를 받고 RPC를 호출합니다. */
   function releaseDisciplinaryCase(c, btn) {
-    if (state.mode !== "live" || !c) return;
+    if (!c) return;
+    var isLive = state.mode === "live";
     var caseNo = discCaseNumber(c);
     var who = c.member_name || c.member_email || "회원";
     state.activeDiscReleaseId = c.id;
-    discReleaseSub.textContent = "‘" + who + "’ 님의 징계를 해제합니다. 다른 징계중인 내역이 없으면 2주 정지도 함께 해제됩니다.";
+    discReleaseSub.textContent = "‘" + who + "’ 님의 징계를 해제합니다. 다른 징계중인 내역이 없으면 2주 정지도 함께 해제됩니다." + (isLive ? "" : " (미리보기 — 실제 해제는 되지 않습니다.)");
     clear(discReleaseDetail);
     discReleaseDetail.appendChild(detailItem("대상 회원", who + (c.member_email ? " (" + c.member_email + ")" : "")));
     discReleaseDetail.appendChild(detailItem("징계번호", caseNo || "—"));
     discReleaseDetail.appendChild(detailItem("징계 사유", c.reason || "—", { plain: true, wide: true }));
     discReleaseNote.value = "";
-    discReleaseNote.disabled = false;
+    discReleaseNote.disabled = !isLive;
     discReleaseError.textContent = "";
     discReleaseError.hidden = true;
     delete discReleaseConfirm.dataset.idleLabel;
-    discReleaseConfirm.disabled = false;
+    discReleaseConfirm.disabled = !isLive;
     discReleaseConfirm.textContent = "해제 확인";
     openModal(discReleaseModal);
-    try { discReleaseNote.focus(); } catch (e) {}
+    if (isLive) { try { discReleaseNote.focus(); } catch (e) {} }
   }
 
   function closeDiscReleaseModal() {

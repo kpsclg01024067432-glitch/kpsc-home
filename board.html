@@ -481,6 +481,16 @@ h1, h2, h3, p { margin: 0; }
 .disc-chip.manual { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
 .disc-meta { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; word-break: break-word; }
 .disc-flags { margin: 0; padding-left: 18px; font-size: 12.5px; color: #7F1D1D; line-height: 1.55; }
+/* 징계 사유 · 해제 사유 라벨 박스 */
+.disc-reason-box { border: 1px solid #F2C4BC; border-left: 4px solid #D3543F; border-radius: 11px; background: #FFF7F5; padding: 10px 12px; display: grid; gap: 4px; }
+.disc-reason-box.release { border-color: #B7E0D6; border-left-color: #0E8A76; background: #F1FAF7; }
+.disc-reason-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.02em; color: #B33626; }
+.disc-reason-box.release .disc-reason-label { color: #0A6B5C; }
+.disc-reason-text { margin: 0; font-size: 13.5px; font-weight: 700; color: #3A1B16; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.disc-reason-box.release .disc-reason-text { color: #123B34; }
+.disc-reason-date { font-size: 12px; font-weight: 700; color: #5C7A74; line-height: 1.5; }
+.release-note-label { display: block; margin: 12px 0 6px; font-size: 13px; font-weight: 800; color: var(--navy); line-height: 1.5; }
+.release-note-hint { margin: 0 0 6px; font-size: 12px; color: #5C6E82; line-height: 1.55; word-break: keep-all; }
 .disc-body { font-size: 13px; color: var(--ink-2); background: var(--mist); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; max-height: 180px; overflow: auto; }
 .disc-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .release-note { font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; }
@@ -786,8 +796,9 @@ h1, h2, h3, p { margin: 0; }
   <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="releaseTitle">
     <h2 class="detail-title" id="releaseTitle" style="font-size:19px">징계를 해제하시겠습니까?</h2>
     <p class="modal-sub" id="releaseText"></p>
-    <p class="release-note">해제 사유 메모(선택) — 회원과 관리자에게 발송되는 해제 메일 본문에 함께 안내됩니다.</p>
-    <textarea id="releaseNote" maxlength="500" rows="3" style="width:100%;border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;font:inherit" placeholder="예: 소명 확인 후 해제"></textarea>
+    <p class="release-note-label" id="releaseNoteLabel">해제 사유 <span style="font-weight:600;color:#5C6E82">(선택)</span></p>
+    <p class="release-note-hint">입력한 해제 사유는 <strong>징계받은 회원 화면과 해제 메일에 함께 표시됩니다.</strong> 비워 두면 회원 화면에는 ‘별도 해제 사유 없음’으로 표시됩니다.</p>
+    <textarea id="releaseNote" maxlength="500" rows="3" aria-labelledby="releaseNoteLabel" style="width:100%;border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;font:inherit" placeholder="예: 소명 확인 후 해제"></textarea>
     <p id="releaseError" role="alert" hidden style="margin:10px 0 0;font-size:13px;font-weight:700;color:#B33626;line-height:1.5"></p>
     <div class="modal-actions">
       <button type="button" class="btn btn-outline" id="releaseCancel">취소</button>
@@ -829,7 +840,9 @@ h1, h2, h3, p { margin: 0; }
     { id: "demo-case-m1", case_number: "KPSC-D-20270101-0003", member_email: "member-c@example.com", member_name: "예시 회원 C", source_table: "member_points", item_id: 904,
       reason: "허위·장난 정보 반복 작성으로 인한 문제 회원 수동 차감", flags: ["manual_point_deduction"], status: "징계중", suspended_until: null, created_at: "2027-01-01T15:10:00+09:00" },
     { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_email: "member-b@example.com", member_name: "예시 회원 B", source_table: "grade_boards", item_id: "demo-2",
-      reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", created_at: "2027-01-01T12:00:00+09:00" }
+      reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", created_at: "2027-01-01T12:00:00+09:00" },
+    { id: "demo-case-2", case_number: "KPSC-D-20261227-0002", member_email: "member-a@example.com", member_name: "예시 회원 A", source_table: "grade_boards", item_id: 55,
+      reason: "AI·허위성 정보 의심: 광고·유인 스팸 패턴", flags: ["광고·유인 스팸 패턴 — \"오픈채팅 문의\""], status: "해제됨", suspended_until: "2027-01-10T09:00:00+09:00", resolved_at: "2026-12-30T10:20:00+09:00", resolved_by: "kpsclg01024067432@gmail.com", resolve_note: "소명 확인 후 해제 — 정상 문의글로 확인되어 징계를 해제했습니다.", created_at: "2026-12-27T09:00:00+09:00" }
   ];
   var GRADE_RANK = { "전체": 0, "비회원": 0, "일반": 1, "우수": 2, "VIP": 3, "VVIP": 4, "VVVIP": 5, "관리자": 6 };
   var CATEGORIES = ["자유", "정보", "질문", "공지"];
@@ -1210,7 +1223,7 @@ h1, h2, h3, p { margin: 0; }
     if (els.bdLoginLink) els.bdLoginLink.hidden = loggedIn || state.preview;
     if (els.bdAdminLink) els.bdAdminLink.hidden = !(state.admin && !state.preview);
     if (els.bdLogoutBtn) els.bdLogoutBtn.hidden = !loggedIn;
-    if (els.discTab) els.discTab.hidden = !loggedIn;
+    if (els.discTab) els.discTab.hidden = !(loggedIn || state.preview);
 
     if (els.gradeGuide) {
       if (state.preview) {
@@ -1744,12 +1757,25 @@ h1, h2, h3, p { margin: 0; }
       var meta = el("div", "disc-meta");
       var parts = [];
       parts.push("등록 " + formatDateTime(c.created_at));
-      parts.push("사유: " + (c.reason || "—"));
       if (c.item_id) parts.push("대상 #" + c.item_id);
       if (c.suspended_until) parts.push("정지 해제 예정 " + formatDiscKst(c.suspended_until));
-      if (c.resolved_at) parts.push("해제 " + formatDateTime(c.resolved_at) + (c.resolve_note ? " (" + c.resolve_note + ")" : ""));
       meta.textContent = parts.join(" · ");
       li.appendChild(meta);
+
+      /* 징계 사유 — 메타 줄과 분리한 라벨 박스 */
+      var reasonBox = el("div", "disc-reason-box");
+      reasonBox.appendChild(el("span", "disc-reason-label", "징계 사유"));
+      reasonBox.appendChild(el("p", "disc-reason-text", String(c.reason || "").trim() || "기록 없음"));
+      li.appendChild(reasonBox);
+
+      /* 해제 사유 — 해제된 건(상태 '해제됨' 또는 해제 일시 있음)이면 항상 표시 */
+      if (c.status === "해제됨" || c.resolved_at) {
+        var relBox = el("div", "disc-reason-box release");
+        relBox.appendChild(el("span", "disc-reason-label", "해제 사유"));
+        relBox.appendChild(el("p", "disc-reason-text", String(c.resolve_note || "").trim() || "별도 해제 사유 없음"));
+        if (c.resolved_at) relBox.appendChild(el("span", "disc-reason-date", "해제 일시 " + formatDateTime(c.resolved_at)));
+        li.appendChild(relBox);
+      }
 
       if (c.flags && c.flags.length) {
         var ul = el("ul", "disc-flags");
@@ -2449,7 +2475,7 @@ h1, h2, h3, p { margin: 0; }
     state.email = "preview@example.com";
     if (els.previewBar) els.previewBar.hidden = false;
     renderIdentity();
-    selectTab(startTab === INQ_TAB ? INQ_TAB : "전체");
+    selectTab(startTab === INQ_TAB || startTab === DISC_TAB ? startTab : "전체");
   }
 
   function boot() {
@@ -2459,8 +2485,10 @@ h1, h2, h3, p { margin: 0; }
     try { params = new URLSearchParams(window.location.search); } catch (e) {}
     var preview = params && params.get("preview") === "1";
     var previewGrade = params ? params.get("grade") : "";
-    /* ?tab=inq (또는 #inq) 딥링크 → 💬 1:1 문의 답변 탭 바로 열기 (누구나 열람 가능) */
-    var requestedTab = (params && params.get("tab") === "inq") || /^#inq/i.test(window.location.hash || "") ? INQ_TAB : "전체";
+    /* ?tab=inq (또는 #inq) 딥링크 → 💬 1:1 문의 답변 탭 바로 열기 (누구나 열람 가능)
+       미리보기에서는 ?tab=disc (또는 #disc) → ⚖️ 징계위원회 탭 바로 열기(읽기 전용) */
+    var requestedTab = (params && params.get("tab") === "inq") || /^#inq/i.test(window.location.hash || "") ? INQ_TAB :
+      (preview && ((params && (params.get("tab") === "disc" || params.get("tab") === "징계위원회")) || /^#disc/i.test(window.location.hash || "")) ? DISC_TAB : "전체");
 
     bindEvents();
 

@@ -1305,7 +1305,7 @@ ul { margin: 0; padding: 0; list-style: none; }
               if (sus && sus.suspended) {
                 logoutToken(existing.access_token);
                 clearSession();
-                showAlert(loginGuard.loginSuspendedMessage(sus));
+                showAlert(loginGuard.loginSuspendedMessage(sus), { guard: true });
                 return;
               }
               return continueExistingSession();
