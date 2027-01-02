@@ -1,9 +1,22 @@
 {
   "source": "site_updates",
   "site": "https://helplus.kr",
-  "generated_at": "2027-01-03T01:36:07+09:00",
+  "generated_at": "2027-01-03T01:48:29+09:00",
   "count": 20,
   "items": [
+    {
+      "short_sha": "0068321",
+      "sha": "006832127fb85e52bc4fe9e5feed5b54d9a1fc61",
+      "category": "공지",
+      "kind": "policy_change",
+      "badge": "약관·방침 개정",
+      "title": "개인정보처리방침 개정 안내",
+      "summary": "KPSC 개인정보처리방침이 개정되었습니다. 개정된 방침 내용을 홈페이지 원문에서 확인해 주세요.",
+      "body": "KPSC공식통합홈페이지의 개인정보처리방침이 개정되었어요.\n\n개정된 내용은 아래 원문에서 바로 확인하실 수 있습니다.\n· 이용약관 원문: https://helplus.kr/terms.html\n· 개인정보처리방침 원문: https://helplus.kr/privacy.html\n\n개정 내용에 대해 궁금한 점이나 바라는 점이 있으면 고객의 소리로 편하게 남겨 주세요.\n· 문의·개선 제안: https://helplus.kr/#voc\n\n앞으로도 더 나은 서비스로 보답하겠습니다. 감사합니다.",
+      "date": "2027.01.03",
+      "pub_date": "2027-01-03T01:48:16+09:00",
+      "sns_text": "📢 KPSC공식통합홈페이지 새 소식\n\n개인정보처리방침 개정 안내\nKPSC 개인정보처리방침이 개정되었습니다. 개정된 방침 내용을 홈페이지 원문에서 확인해 주세요.\n\n· 이용약관 원문: https://helplus.kr/terms.html\n· 개인정보처리방침 원문: https://helplus.kr/privacy.html\n· 문의·개선 제안: https://helplus.kr/#voc\n#KPSC #helpluskr"
+    },
     {
       "short_sha": "ab06d69",
       "sha": "ab06d695b4239ee903ae39cde9efee81d31d98d4",
@@ -250,19 +263,6 @@
       "date": "2027.01.02",
       "pub_date": "2027-01-02T14:54:36+09:00",
       "sns_text": "📢 KPSC공식통합홈페이지 새 소식\n\n마이페이지 위쪽에 🔔 내 알림이 새로 생겼어요\n포인트 소멸 예정, 새 소식, 내 문의 답변, 징계 내역을 한곳에서 확인하세요.\n\n👉 https://helplus.kr\n#KPSC #helpluskr"
-    },
-    {
-      "short_sha": "c46316b",
-      "sha": "c46316b0fddb041d1292e60d2b6f09cee7164a14",
-      "category": "공지",
-      "kind": "site_update",
-      "badge": "업데이트 공지",
-      "title": "징계 안내 메일을 더 알아보기 쉽게 바꿨어요",
-      "summary": "징계 위치를 쉬운 한국어 이름과 번호, 바로가기 링크로 알려 드려요.",
-      "body": "징계 관련 안내 메일에서 징계 위치를 쉬운 한국어 이름과 번호로 보여 드리고, 바로 확인할 수 있는 링크도 함께 넣었어요.\n\n회원님과 관리자 모두 어디에 안내된 내용인지 쉽게 찾아볼 수 있습니다.",
-      "date": "2027.01.02",
-      "pub_date": "2027-01-02T14:53:51+09:00",
-      "sns_text": "📢 KPSC공식통합홈페이지 새 소식\n\n징계 안내 메일을 더 알아보기 쉽게 바꿨어요\n징계 위치를 쉬운 한국어 이름과 번호, 바로가기 링크로 알려 드려요.\n\n👉 https://helplus.kr\n#KPSC #helpluskr"
     }
   ]
 }
