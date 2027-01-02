@@ -2990,6 +2990,49 @@ h1, h2, h3, p { margin: 0; }
     });
   }
 
+
+  /* 관리자(마스터관리자) 게시판 글 등록 시 홈페이지 자동메일 발송 요청
+     - 관리자 계정으로 로그인한 경우에만 동작하고, 일반 회원 글은 메일을 보내지 않습니다. */
+  function sendBoardAdminUpdateMail(created, title, body) {
+    try {
+      if (!created || created.id === undefined || created.id === null) return;
+      var email = String(state.email || "").trim().toLowerCase();
+      var grade = String(state.grade || "");
+      var adminEmails = ["helplus_kr@naver.com"];
+      try {
+        var cfg0 = window.KPSC_BACKEND || {};
+        if (Array.isArray(cfg0.adminEmails)) adminEmails = cfg0.adminEmails.map(function (e) { return String(e).trim().toLowerCase(); });
+      } catch (e) {}
+      var isAdmin = adminEmails.indexOf(email) !== -1 || grade === "관리자" || grade === "마스터관리자";
+      if (!isAdmin || !state.token) return;
+      var cfg = window.KPSC_BACKEND || {};
+      var base = String(cfg.supabaseUrl || "").replace(/\/$/, "");
+      if (!base) return;
+      var payload = {
+        title: String(title || created.title || "관리자 게시판 글"),
+        summary: String(created.summary || title || ""),
+        body: String(body || created.body || ""),
+        sha: "board-" + created.id,
+        shortSha: "board-" + created.id,
+        mailKey: "board-" + created.id + ":" + created.id,
+        isRevision: false,
+        suggestTitle: String(title || created.title || ""),
+        noticeType: "update"
+      };
+      fetch(base + "/functions/v1/send-site-update-email", {
+        method: "POST",
+        headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + state.token, "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        return res.text().catch(function () { return ""; }).then(function (t) {
+          var data = null;
+          try { data = t ? JSON.parse(t) : null; } catch (e) {}
+          if (!res.ok || !data || data.ok === false) console.warn("[board_update_mail] 발송 요청 실패", res.status, data || t);
+          else toast("관리자 게시판 공지로 자동메일 발송을 요청했습니다.");
+        });
+      }).catch(function (err) { console.warn("[board_update_mail] 요청 오류", err); });
+    } catch (e) {}
+  }
   function submitWrite(e) {
     if (e) e.preventDefault();
     if (state.busy) return;
@@ -3120,6 +3163,7 @@ h1, h2, h3, p { margin: 0; }
       closeModal(els.writeModal);
       if (writeAttach) writeAttach.clear();
       var created = Array.isArray(rows) && rows[0] ? rows[0] : null;
+      if (created) sendBoardAdminUpdateMail(created, title, body);
       if (flagChk && flagChk.flagged && created && created.id !== undefined && created.id !== null) {
         applyFlagToItem("grade_boards", created.id, title, body, flagChk, "board.html · 글쓰기");
       } else {

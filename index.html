@@ -3876,9 +3876,89 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       (res[0] || []).forEach(function (r) { seenIds[String(r.id)] = true; });
       var seedExtra = SEED_NOTICES.filter(function (s) { return !seenIds[String(s.id)]; });
       var merged = (res[0] || []).concat(seedExtra).concat(res[1] || []).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; });
-      if (typeof maybeSendUpdateMails === "function") maybeSendUpdateMails(merged);
-      return merged;
+      return mergeAdminNoticeExtras(merged).then(function (withExtras) {
+        if (typeof maybeSendUpdateMails === "function") maybeSendUpdateMails(withExtras);
+        return withExtras;
+      });
     });
+  }
+
+  /* ---------- 관리자 직접 게시 글(소식 피드) + 마스터관리자 게시판 글을 공지사항에 자동 반영 ----------
+     - 소식 피드용으로 직접 올린 글(social_posts)과 회원 게시판에서 관리자가 쓴 글(grade_boards 중
+       마스터관리자 등급 글)이 공지사항 목록과 자동메일에 함께 포함됩니다.
+     - 공개(published) 글만 반영하며, 일반 회원 글은 공지사항에 넣지 않습니다. */
+  function adminNoticeDateLabel(iso) {
+    var raw = String(iso || "");
+    var m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return m[1] + "." + ("0" + m[2]).slice(-2) + "." + ("0" + m[3]).slice(-2);
+    return raw.slice(0, 10).replace(/-/g, ".");
+  }
+  function adminNoticeBodyText(row) {
+    var b = String((row && row.body) || "");
+    return b.replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n\n").replace(/<[^>]+>/g, "").trim();
+  }
+  function mapSocialNoticeRows(rows) {
+    return (rows || []).filter(function (r) {
+      return r && r.published !== false && (r.category === "공지" || r.category === "운영안내");
+    }).map(function (r) {
+      var when = r.published_at || r.created_at || "";
+      return {
+        id: 800000000 + Number(r.id || 0),
+        cat: r.category || "공지",
+        title: r.title || "(제목 없음)",
+        date: adminNoticeDateLabel(when),
+        body: adminNoticeBodyText(r) || String(r.summary || ""),
+        summary: String(r.summary || ""),
+        pub_date: when,
+        isUpdate: true,
+        kind: "admin_direct_post",
+        badge: "직접 게시 공지",
+        short_sha: "soc-" + Number(r.id || 0),
+        author_name: r.author_name || "KPSC",
+        image_url: r.image_url || ""
+      };
+    });
+  }
+  function mapBoardAdminNoticeRows(rows) {
+    return (rows || []).filter(function (r) {
+      if (!r || r.published === false || r.deleted_at || r.is_flagged_hidden) return false;
+      var grade = String(r.author_grade || "");
+      var email = String(r.author_email || "").trim().toLowerCase();
+      return grade === "관리자" || grade === "마스터관리자" || (typeof isAdminEmail === "function" && isAdminEmail(email));
+    }).map(function (r) {
+      var when = r.created_at || "";
+      return {
+        id: 700000000 + Number(r.id || 0),
+        cat: (r.category === "공지" || r.category === "운영안내") ? r.category : "공지",
+        title: r.title || "(제목 없음)",
+        date: adminNoticeDateLabel(when),
+        body: adminNoticeBodyText(r),
+        summary: "",
+        pub_date: when,
+        isUpdate: true,
+        kind: "admin_board_post",
+        badge: "관리자 게시판 공지",
+        short_sha: "board-" + Number(r.id || 0),
+        author_name: r.author_name || "KPSC 관리자",
+        image_url: ""
+      };
+    });
+  }
+  function fetchAdminNoticeExtras() {
+    if (!backendReady()) return Promise.resolve([]);
+    var reqSoc = fetchRestJson("social_posts?select=id,category,title,summary,body,author_name,published,published_at,created_at,image_url&published=eq.true&order=created_at.desc&limit=50").catch(function () { return []; });
+    var reqBoard = fetchRestJson("grade_boards?select=id,category,title,body,author_name,author_email,author_grade,published,deleted_at,is_flagged_hidden,created_at&published=eq.true&deleted_at=is.null&is_flagged_hidden=eq.false&order=created_at.desc&limit=50").catch(function () { return []; });
+    return Promise.all([reqSoc, reqBoard]).then(function (res) {
+      return mapSocialNoticeRows(res[0]).concat(mapBoardAdminNoticeRows(res[1]));
+    }).catch(function () { return []; });
+  }
+  function mergeAdminNoticeExtras(baseRows) {
+    return fetchAdminNoticeExtras().then(function (extras) {
+      var seen = {};
+      (baseRows || []).forEach(function (r) { seen[String(r && r.short_sha || "")] = true; });
+      var fresh = (extras || []).filter(function (r) { return !seen[String(r.short_sha || "")]; });
+      return (baseRows || []).concat(fresh).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; });
+    }).catch(function () { return baseRows || []; });
   }
 
   /* 홈페이지 업데이트 공지(data/updates.json) → 공지사항 목록 항목 (id는 DB 공지와 겹치지 않는 음수가 아닌 큰 번호) */
@@ -3956,8 +4036,10 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       var feedRows = db === undefined ? base : base.concat(SEED_NOTICES.slice());
       if (typeof socRefreshAdminNotices === "function") socRefreshAdminNotices(feedRows);
       var mergedAll = feedRows.concat(SITE_UPDATES).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; });
-      if (typeof maybeSendUpdateMails === "function") maybeSendUpdateMails(mergedAll);
-      return mergedAll;
+      return mergeAdminNoticeExtras(mergedAll).then(function (withExtras) {
+        if (typeof maybeSendUpdateMails === "function") maybeSendUpdateMails(withExtras);
+        return withExtras;
+      });
     });
     var reqVoc = fetchRestJson("voc?select=id,cat,title,author,body,status,reply,replied_at,published,created_at,attachments&published=eq.true&order=created_at.desc,id.desc").catch(function () { return undefined; });
     return Promise.all([reqSite, reqNotices, reqVoc]).then(function (res) {
