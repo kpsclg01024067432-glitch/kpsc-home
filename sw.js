@@ -11,7 +11,7 @@
    ------------------------------------------------------------------ */
 "use strict";
 
-var CACHE_NAME = "kpsc-helplus-v15";
+var CACHE_NAME = "kpsc-helplus-v16";
 var CACHE_PREFIX = "kpsc-helplus-";
 
 /* 오프라인에서도 열 수 있도록 미리 캐시해 두는 공개 정적 파일 (인증 화면 제외) */
@@ -46,7 +46,7 @@ var CACHEABLE_PATHS = [
 ];
 
 /* 절대 캐시하지 않는 경로 (인증·관리·등급별 게시판 화면) */
-var NEVER_CACHE_PATHS = ["/admin.html", "/mypage.html", "/login.html", "/board.html", "/sw.js"];
+var NEVER_CACHE_PATHS = ["/admin.html", "/mypage.html", "/login.html", "/board.html", "/sw.js", "/data/naver-blog.json"];
 
 function isCacheableUrl(url) {
   if (url.origin !== self.location.origin) return false;

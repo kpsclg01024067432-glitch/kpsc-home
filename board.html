@@ -215,6 +215,36 @@ h1, h2, h3, p { margin: 0; }
 .cat-badge[data-cat="정보"] { background: var(--teal-050); color: var(--teal-dark); }
 .cat-badge[data-cat="질문"] { background: #E3EEFB; color: #1B5E9E; }
 .cat-badge[data-cat="공지"] { background: #FDECEA; color: #A33322; }
+.cat-badge[data-cat="블로그"] { background: #E6FAEF; color: #04794A; }
+.cat-badge[data-cat="카페"] { background: #E5F4F1; color: var(--teal-dark); }
+.cat-badge[data-cat="인스타"] { background: #FCE8F3; color: #B1256E; }
+.cat-badge[data-cat="카톡채널"] { background: #FEF3B0; color: #6B5200; }
+.cat-badge[data-cat="페북"] { background: #E7EFFD; color: #1A4FA0; }
+.cat-badge[data-cat="스레드"] { background: #ECECEF; color: #1A1A1A; }
+
+/* ---------- 카페형 카테고리 탭 ---------- */
+.bd-catbar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 12px 16px; margin-bottom: 12px;
+  background: var(--white, #fff); border: 1px solid var(--line, #E1E8F0); border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(13, 32, 54, 0.04);
+}
+.bd-catbar-label {
+  font-size: 12px; font-weight: 800; color: var(--ink-3, #6C7E93); margin-right: 2px; white-space: nowrap;
+}
+.bd-cat-chip {
+  display: inline-flex; align-items: center; height: 34px; padding: 0 13px;
+  border: 1px solid var(--line-strong, #C9D5E2); border-radius: 999px;
+  background: #fff; color: var(--ink-2, #43556B);
+  font-size: 13px; font-weight: 800; white-space: nowrap; cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.bd-cat-chip:hover { color: var(--navy, #0D2036); border-color: var(--navy, #0D2036); }
+.bd-cat-chip[aria-selected="true"] { background: var(--teal, #0E8A76); border-color: var(--teal, #0E8A76); color: #fff; }
+@media (max-width: 640px) {
+  .bd-catbar { padding: 10px 12px; gap: 6px; }
+  .bd-cat-chip { height: 32px; padding: 0 11px; font-size: 12.5px; }
+}
 .board-pill {
   display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 7px;
   border: 1px dashed var(--line-strong); font-size: 11px; font-weight: 700; color: var(--ink-3); white-space: nowrap;
@@ -588,7 +618,7 @@ h1, h2, h3, p { margin: 0; }
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="KPSC공식통합홈페이지">
+<meta name="apple-mobile-web-app-title" content="KPSC홈페이지">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
@@ -664,6 +694,20 @@ h1, h2, h3, p { margin: 0; }
 
   <!-- 게시글 목록 -->
   <section class="bd-panel" id="boardPanel" aria-label="게시글 목록">
+    <div class="bd-catbar" id="bdCatTabs" role="tablist" aria-label="카페 카테고리">
+      <span class="bd-catbar-label">카테고리</span>
+      <button type="button" class="bd-cat-chip" role="tab" aria-selected="true" data-cat="전체">전체</button>
+      <button type="button" class="bd-cat-chip" role="tab" aria-selected="false" data-cat="공지">공지</button>
+      <button type="button" class="bd-cat-chip" role="tab" aria-selected="false" data-cat="자유">자유</button>
+      <button type="button" class="bd-cat-chip" role="tab" aria-selected="false" data-cat="정보">정보</button>
+      <button type="button" class="bd-cat-chip" role="tab" aria-selected="false" data-cat="질문">질문</button>
+      <button type="button" class="bd-cat-chip" role="tab" aria-selected="false" data-cat="블로그">블로그</button>
+      <button type="button" class="bd-cat-chip" role="tab" aria-selected="false" data-cat="카페">카페</button>
+      <button type="button" class="bd-cat-chip" role="tab" aria-selected="false" data-cat="인스타">인스타</button>
+      <button type="button" class="bd-cat-chip" role="tab" aria-selected="false" data-cat="카톡채널">카톡채널</button>
+      <button type="button" class="bd-cat-chip" role="tab" aria-selected="false" data-cat="페북">페북</button>
+      <button type="button" class="bd-cat-chip" role="tab" aria-selected="false" data-cat="스레드">스레드</button>
+    </div>
     <div class="bd-toolbar">
       <div class="bd-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg>
@@ -827,6 +871,12 @@ h1, h2, h3, p { margin: 0; }
           <option value="정보">정보</option>
           <option value="질문">질문</option>
           <option value="공지">공지</option>
+          <option value="블로그">블로그</option>
+          <option value="카페">카페</option>
+          <option value="인스타">인스타</option>
+          <option value="카톡채널">카톡채널</option>
+          <option value="페북">페북</option>
+          <option value="스레드">스레드</option>
         </select>
       </div>
       <div class="field" id="fieldTitle">
@@ -948,7 +998,7 @@ h1, h2, h3, p { margin: 0; }
       reason: "악성·욕설·비방 콘텐츠 의심: 욕설·비방·혐오 표현 — \"욕설 댓글\"", flags: ["욕설·비방·혐오 표현 — \"욕설 댓글\""], status: "해제됨", suspended_until: "2027-01-10T09:00:00+09:00", deducted_points: 6000, points_restored_at: "2026-12-30T10:20:00+09:00", resolved_at: "2026-12-30T10:20:00+09:00", resolved_by: "helplus_kr@naver.com", resolve_note: "소명 확인 후 해제 — 정상 문의글로 확인되어 징계를 해제했습니다.", follow_up_action: "추후 재발 시 재징계 안내 · 차감 포인트 자동 복구 완료 (예시)", created_at: "2026-12-27T09:00:00+09:00" }
   ];
   var GRADE_RANK = { "전체": 0, "비회원": 0, "일반": 1, "우수": 2, "VIP": 3, "VVIP": 4, "VVVIP": 5, "관리자": 6 };
-  var CATEGORIES = ["자유", "정보", "질문", "공지"];
+  var CATEGORIES = ["자유", "정보", "질문", "공지", "블로그", "카페", "인스타", "카톡채널", "페북", "스레드"];
   var ATTACH_ACCEPT = "image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.txt,.zip";
   var ATTACH_TOO_LARGE_MSG = "무료 서버 기본 상한(파일당 50MB)을 초과했습니다";
   var GRADE_GUIDE = {
@@ -986,6 +1036,7 @@ h1, h2, h3, p { margin: 0; }
     token: "", email: "", name: "", admin: false,
     grade: "",            /* "" 이면 비회원 */
     tab: "전체",
+    catFilter: "전체",
     search: "",
     posts: [],            /* 현재 탭에 불러온 게시글 */
     loadedTab: "",
@@ -1102,6 +1153,7 @@ h1, h2, h3, p { margin: 0; }
     bdAdminLink: $("bdAdminLink"), bdLogoutBtn: $("bdLogoutBtn"),
     statusGradeChip: $("statusGradeChip"), gradeGuide: $("gradeGuide"), statusGradeLink: $("statusGradeLink"),
     tabs: $("bdTabs"),
+    catTabs: $("bdCatTabs"),
     boardPanel: $("boardPanel"), lockPanel: $("lockPanel"),
     postSearch: $("postSearch"), listSummary: $("listSummary"),
     writeBtn: $("writeBtn"), writeHint: $("writeHint"),
@@ -1467,6 +1519,7 @@ h1, h2, h3, p { margin: 0; }
   function selectTab(tab, opts) {
     opts = opts || {};
     if (tab !== DISC_TAB && tab !== INQ_TAB && TABS.indexOf(tab) === -1) tab = "전체";
+    if (state.tab !== tab) state.catFilter = "전체";
     state.tab = tab;
     renderTabs();
     if (tab === DISC_TAB) {
@@ -1746,22 +1799,39 @@ h1, h2, h3, p { margin: 0; }
 
   function filteredPosts() {
     var q = state.search.trim().toLowerCase();
-    if (!q) return state.posts;
+    var cat = state.catFilter || "전체";
     return state.posts.filter(function (p) {
+      if (cat !== "전체" && p.category !== cat) return false;
+      if (!q) return true;
       return (p.title + " " + p.body + " " + p.author_name + " " + p.category).toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
+  function renderCatTabs() {
+    if (!els.catTabs) return;
+    var cur = state.catFilter || "전체";
+    Array.prototype.forEach.call(els.catTabs.querySelectorAll(".bd-cat-chip"), function (btn) {
+      btn.setAttribute("aria-selected", btn.getAttribute("data-cat") === cur ? "true" : "false");
     });
   }
 
   function renderPosts() {
     var list = filteredPosts();
     clear(els.postList);
-    els.listSummary.textContent = state.posts.length + "개 중 " + list.length + "개 표시";
+    renderCatTabs();
+    var cat = state.catFilter || "전체";
+    els.listSummary.textContent = state.posts.length + "개 중 " + list.length + "개 표시" + (cat !== "전체" ? " · " + cat : "");
 
     if (!list.length) {
       els.postEmpty.hidden = false;
       if (state.posts.length) {
-        els.postEmptyTitle.textContent = "검색 결과가 없습니다";
-        els.postEmptyText.textContent = "다른 검색어로 다시 찾아보세요.";
+        if (cat !== "전체") {
+          els.postEmptyTitle.textContent = "‘" + cat + "’ 카테고리 게시글이 없습니다";
+          els.postEmptyText.textContent = "다른 카테고리를 선택하거나 ‘전체’로 확인해 보세요.";
+        } else {
+          els.postEmptyTitle.textContent = "검색 결과가 없습니다";
+          els.postEmptyText.textContent = "다른 검색어로 다시 찾아보세요.";
+        }
       } else {
         els.postEmptyTitle.textContent = "아직 등록된 게시글이 없습니다";
         els.postEmptyText.textContent = canWriteHere()
@@ -2736,6 +2806,9 @@ h1, h2, h3, p { margin: 0; }
       ? "· 승인된 회원 이상 작성 가능 · 수정 횟수 무제한"
       : "· " + state.tab + " 회원 이상 작성 가능 · 수정 횟수 무제한";
     els.wfCategory.value = "자유";
+    if (state.catFilter && state.catFilter !== "전체" && CATEGORIES.indexOf(state.catFilter) !== -1) {
+      els.wfCategory.value = state.catFilter;
+    }
     els.wfTitle.value = "";
     els.wfBody.value = "";
     els.fieldTitle.classList.remove("invalid");
@@ -3126,6 +3199,13 @@ h1, h2, h3, p { margin: 0; }
     els.postSearch.addEventListener("input", function () {
       state.search = els.postSearch.value;
       if (!els.boardPanel.hidden) renderPosts();
+    });
+    if (els.catTabs) els.catTabs.addEventListener("click", function (e) {
+      var chip = e.target.closest ? e.target.closest(".bd-cat-chip") : null;
+      if (!chip) return;
+      var cat = chip.getAttribute("data-cat") || "전체";
+      state.catFilter = (cat !== "전체" && CATEGORIES.indexOf(cat) === -1) ? "전체" : cat;
+      renderPosts();
     });
     els.writeBtn.addEventListener("click", openWrite);
     els.listRetryBtn.addEventListener("click", function () { loadPosts(); });

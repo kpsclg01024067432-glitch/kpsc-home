@@ -140,6 +140,26 @@ ul { margin: 0; padding: 0; list-style: none; }
 .cat-badge.is-complain { background: #FDECEA; color: #B33626; }
 .cat-badge.is-etc { background: var(--navy-050); color: var(--navy-700); }
 
+/* ---------- 블로그 · 카페 · SNS 직접 게시 ---------- */
+.src-badge {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 7px;
+  font-size: 11.5px; font-weight: 800; white-space: nowrap;
+  background: var(--navy-050); color: var(--navy-700);
+}
+.src-badge[data-source="naver_blog"] { background: #E6FAEF; color: #04794A; }
+.src-badge[data-source="kakao_channel"] { background: #FEF3B0; color: #6B5200; }
+.src-badge[data-source="instagram"] { background: #FCE8F3; color: #B1256E; }
+.src-badge[data-source="facebook"] { background: #E7EFFD; color: #1A4FA0; }
+.src-badge[data-source="threads"] { background: #ECECEF; color: #1A1A1A; }
+.src-badge[data-source="cafe"] { background: #E5F4F1; color: var(--teal-dark); }
+.src-badge[data-source="direct"] { background: #EAF0F6; color: var(--navy-700); }
+.soc-auto-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.soc-auto-cell { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--mist, #F4F7FA); }
+.soc-auto-cell span { font-size: 12px; font-weight: 700; color: var(--ink-3); }
+.soc-auto-cell strong { font-size: 14px; font-weight: 800; color: var(--ink); word-break: keep-all; }
+.soc-auto-wide { grid-column: 1 / -1; }
+@media (max-width: 640px) { .soc-auto-grid { grid-template-columns: 1fr; } }
+
 /* ============ Gate (로그인 필요) ============ */
 .gate {
   min-height: 100vh; min-height: 100dvh;
@@ -1024,7 +1044,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="KPSC공식통합홈페이지">
+<meta name="apple-mobile-web-app-title" content="KPSC홈페이지">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
@@ -1119,6 +1139,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
           <span class="nav-label">회원 게시판 관리</span>
           <span class="nav-count" id="navBoardCount">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="social">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5"/></svg>
+          <span class="nav-label">블로그 · 카페 · SNS</span>
+          <span class="nav-count" id="navSocialCount">0</span>
         </button>
         <button type="button" class="nav-item" data-view="disciplinary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 21h14"/><path d="M7 7l5-4 5 4"/><path d="M4 8l-2.5 6a3 3 0 0 0 5 0L4 8z"/><path d="M20 8l-2.5 6a3 3 0 0 0 5 0L20 8z"/></svg>
@@ -1434,6 +1459,82 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
             <tbody id="boardAdminBody"></tbody>
           </table>
           <div class="table-empty" id="boardAdminEmpty" hidden>등록된 회원 게시판 게시글이 없습니다.</div>
+        </div>
+      </section>
+
+      <!-- ===== View: 블로그 · 카페 · SNS ===== -->
+      <section class="view" id="view-social" aria-labelledby="socialTitle" hidden>
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">BLOG · CAFE · SNS</p>
+            <h1 id="socialTitle">블로그 · 카페 · SNS</h1>
+            <p class="page-sub">네이버 블로그 새 글은 공개 RSS로 자동 반영되고, 인스타그램·카카오톡 채널·페이스북·스레드·카페 소식은 이곳에서 직접 게시합니다. 게시한 글은 홈페이지 ‘블로그 · 카페 · SNS’ 섹션에 바로 노출됩니다.</p>
+          </div>
+          <div class="page-head-actions">
+            <button type="button" class="btn btn-primary" id="btnNewSocialPost">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              새 글 직접 게시
+            </button>
+          </div>
+        </div>
+
+        <section class="panel" aria-labelledby="socialAutoTitle" style="margin-bottom:18px">
+          <div class="panel-head">
+            <h2 id="socialAutoTitle">네이버 블로그 자동 반영 현황</h2>
+            <a class="row-btn" href="https://blog.naver.com/helplus_kr" target="_blank" rel="noopener noreferrer" style="text-decoration:none">네이버 블로그 열기 ↗</a>
+          </div>
+          <div class="modal-body" style="padding-top:0">
+            <div class="soc-auto-grid">
+              <div class="soc-auto-cell"><span>자동 수집 글</span><strong id="socialAutoCount">—</strong></div>
+              <div class="soc-auto-cell"><span>마지막 자동 반영</span><strong id="socialAutoSynced">—</strong></div>
+              <div class="soc-auto-cell soc-auto-wide"><span>최신 글</span><strong id="socialAutoLatest">—</strong></div>
+            </div>
+            <p class="adm-disc-hint" style="margin:12px 0 0">📡 네이버 블로그는 공개 RSS(rss.blog.naver.com/helplus_kr.xml)를 무료 GitHub Actions가 매시간 확인해 홈페이지 data/naver-blog.json으로 자동 반영합니다. <strong>인스타그램 · 카카오톡 채널 · 페이스북 · 스레드</strong>는 공개 RSS 미지원으로 자동 수집되지 않으므로, 위 [새 글 직접 게시]에서 URL·사진·본문을 직접 등록해 주세요.</p>
+          </div>
+        </section>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg>
+            <input type="search" id="socialSearch" placeholder="직접 게시 글 검색 (제목·내용·URL)" aria-label="직접 게시 글 검색" autocomplete="off">
+          </div>
+          <div class="segmented" role="group" aria-label="게시 상태 필터">
+            <button type="button" data-socstatus="all" aria-pressed="true">전체 <span class="cnt" id="cntSocialAll">0</span></button>
+            <button type="button" data-socstatus="published" aria-pressed="false">게시 <span class="cnt" id="cntSocialPub">0</span></button>
+            <button type="button" data-socstatus="draft" aria-pressed="false">비공개 <span class="cnt" id="cntSocialDraft">0</span></button>
+          </div>
+          <select class="ctl" id="socialSourceFilter" aria-label="출처 필터">
+            <option value="all">전체 출처</option>
+            <option value="naver_blog">네이버 블로그</option>
+            <option value="kakao_channel">카카오톡 채널</option>
+            <option value="instagram">인스타그램</option>
+            <option value="facebook">페이스북</option>
+            <option value="threads">스레드</option>
+            <option value="cafe">카페</option>
+            <option value="direct">직접 게시</option>
+          </select>
+          <span class="result-count" id="socialSummary"></span>
+        </div>
+
+        <div class="table-card">
+          <table class="data" aria-label="직접 게시 소식 목록">
+            <colgroup>
+              <col style="width:70px"><col style="width:140px"><col style="width:90px"><col><col style="width:110px"><col style="width:90px"><col style="width:160px">
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="center" scope="col">번호</th>
+                <th scope="col">출처</th>
+                <th scope="col">분류</th>
+                <th scope="col">제목</th>
+                <th scope="col">게시일</th>
+                <th scope="col">상태</th>
+                <th scope="col" style="text-align:right">관리</th>
+              </tr>
+            </thead>
+            <tbody id="socialBody"></tbody>
+          </table>
+          <div class="table-empty" id="socialEmpty" hidden>직접 게시한 소식이 없습니다. ‘새 글 직접 게시’로 인스타그램·카카오톡 채널·페이스북·스레드·카페 소식을 등록해 보세요.</div>
         </div>
       </section>
 
@@ -2432,6 +2533,98 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 </div>
 
 <!-- ================= Confirm dialog ================= -->
+<div class="modal-backdrop" id="socialModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="socialModalTitle">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">BLOG · CAFE · SNS</p>
+        <h3 id="socialModalTitle">새 글 직접 게시</h3>
+      </div>
+      <button type="button" class="icon-btn" id="socialModalClose" aria-label="소식 창 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form id="socialForm" novalidate>
+      <div class="modal-body">
+        <div class="modal-note" id="socialModalNote" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor"/></svg>
+          <span>읽기 전용 미리보기입니다. Supabase 연결·로그인 후 소식을 직접 게시·수정·삭제할 수 있습니다.</span>
+        </div>
+        <div class="form-grid two">
+          <div class="field">
+            <label for="spSource">출처</label>
+            <select id="spSource">
+              <option value="direct">직접 게시</option>
+              <option value="instagram">인스타그램</option>
+              <option value="kakao_channel">카카오톡 채널</option>
+              <option value="facebook">페이스북</option>
+              <option value="threads">스레드</option>
+              <option value="cafe">카페</option>
+              <option value="naver_blog">네이버 블로그</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="spCategory">분류</label>
+            <select id="spCategory">
+              <option value="카페">카페</option>
+              <option value="블로그">블로그</option>
+              <option value="인스타">인스타</option>
+              <option value="공지">공지</option>
+              <option value="자유">자유</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="spTitle">제목</label>
+          <input type="text" id="spTitle" maxlength="140" placeholder="소식 제목을 입력해 주세요" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="spSummary">요약 (카드에 표시)</label>
+          <textarea id="spSummary" rows="2" maxlength="300" placeholder="카드에 보여 줄 한두 줄 요약을 입력해 주세요."></textarea>
+        </div>
+        <div class="field">
+          <label for="spBody">본문</label>
+          <textarea id="spBody" rows="6" maxlength="5000" placeholder="상세 내용을 입력해 주세요. 줄바꿈은 그대로 표시됩니다."></textarea>
+        </div>
+        <div class="form-grid two">
+          <div class="field">
+            <label for="spUrl">원문 URL</label>
+            <input type="url" id="spUrl" maxlength="500" placeholder="https://... (인스타·카톡·페북·스레드·카페 글 주소)" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="spImage">이미지 URL</label>
+            <input type="url" id="spImage" maxlength="500" placeholder="https://... (대표 사진 주소)" autocomplete="off">
+          </div>
+        </div>
+        <div class="form-grid two">
+          <div class="field">
+            <label for="spAuthor">작성자 표시</label>
+            <input type="text" id="spAuthor" maxlength="40" value="KPSC" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="spDate">게시일</label>
+            <input type="date" id="spDate">
+          </div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-text">
+            <strong>홈페이지에 게시</strong>
+            <span>켜면 홈페이지 ‘블로그 · 카페 · SNS’ 섹션에 바로 노출되고, 끄면 비공개로 보관됩니다.</span>
+          </span>
+          <input type="checkbox" class="switch" id="spPublished" aria-label="홈페이지에 게시" checked>
+        </div>
+        <p class="field-error" id="socialFormError" role="alert" hidden></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger-ghost btn-sm" id="socialDeleteBtn" hidden>삭제</button>
+        <span class="grow"></span>
+        <button type="button" class="btn btn-outline" id="socialCancelBtn">닫기</button>
+        <button type="submit" class="btn btn-primary" id="socialSaveBtn">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="confirmModal" aria-hidden="true">
   <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
     <div class="confirm-body">
@@ -2491,6 +2684,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     inquiries: [],
     voc: [],
     boards: [],
+    socialPosts: [],
+    socialNaver: null,
+    socialLoadError: "",
+    socialSearch: "",
+    socialStatus: "all",
+    socialSource: "all",
+    editingSocialId: null,
     members: [],
     view: "overview",
     noticeSearch: "",
@@ -2579,6 +2779,29 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   /* 고객의 소리 미리보기 데이터 — 실제 고객 의견을 지어내지 않기 위해 비워 둡니다. */
   var PREVIEW_VOC = [];
+
+  /* 블로그 · 카페 · SNS 직접 게시 미리보기 데이터 (모두 예시) */
+  var PREVIEW_SOCIAL_POSTS = [
+    { id: "demo-sp1", source: "instagram", category: "인스타", title: "KPSC 인스타그램 새 소식 (예시)",
+      summary: "인스타그램에 올린 사진과 소식을 관리자가 직접 게시한 예시입니다.", body: "인스타그램 게시물 원문 링크와 사진을 함께 등록한 예시입니다.\n게시한 글은 홈페이지 ‘블로그 · 카페 · SNS’ 섹션에 최신순으로 노출됩니다.",
+      url: "https://www.instagram.com/official.helplus.kr/", image_url: "", author_name: "KPSC", published: true,
+      published_at: "2027-01-02T10:00:00+09:00", created_at: "2027-01-02T10:00:00+09:00", updated_at: null },
+    { id: "demo-sp2", source: "kakao_channel", category: "카페", title: "카카오톡 채널 공지 (예시)",
+      summary: "카카오톡 채널에 안내한 소식을 직접 게시한 예시입니다.", body: "카카오톡 채널 공지 원문 링크를 연결한 예시입니다.",
+      url: "http://pf.kakao.com/_VqFIX", image_url: "", author_name: "KPSC", published: true,
+      published_at: "2027-01-01T15:00:00+09:00", created_at: "2027-01-01T15:00:00+09:00", updated_at: null },
+    { id: "demo-sp3", source: "facebook", category: "자유", title: "페이스북 페이지 소식 (비공개 예시)",
+      summary: "게시를 끄면 홈페이지에 보이지 않고 비공개로 보관됩니다.", body: "비공개 상태 예시입니다.",
+      url: "", image_url: "", author_name: "KPSC", published: false,
+      published_at: "2026-12-30T12:00:00+09:00", created_at: "2026-12-30T12:00:00+09:00", updated_at: null }
+  ];
+  var PREVIEW_SOCIAL_NAVER = {
+    source: "naver_blog", blog_id: "helplus_kr", synced_at: "2027-01-02T13:15:00+09:00", count: 2,
+    items: [
+      { log_no: "224476574140", title: "슬로우 모닝 (예시)", pub_date: "2026-11-14T09:11:56+09:00", summary: "네이버 블로그 RSS 자동 반영 글 예시입니다.", link: "https://blog.naver.com/helplus_kr/224476574140", thumbnail: "" },
+      { log_no: "224471820515", title: "감사 일기 (예시)", pub_date: "2026-11-10T16:36:03+09:00", summary: "네이버 블로그 RSS 자동 반영 글 예시입니다.", link: "https://blog.naver.com/helplus_kr/224471820515", thumbnail: "" }
+    ]
+  };
 
   /* 회원 게시판 미리보기 데이터 — 실제 게시글을 지어내지 않기 위해 예시(placeholder)만 둡니다. */
   var PREVIEW_BOARDS = [
@@ -2685,6 +2908,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var sidebarAccount = $("sidebarAccount"), sidebarEmail = $("sidebarEmail"), sidebarPreview = $("sidebarPreview");
   var navNoticeCount = $("navNoticeCount"), navNewCount = $("navNewCount"), navVocCount = $("navVocCount"), navMemberCount = $("navMemberCount"), navDiscCount = $("navDiscCount");
   var navBoardCount = $("navBoardCount");
+  var navSocialCount = $("navSocialCount");
   var syncedText = $("syncedText");
 
   var statPublished = $("statPublished"), statDraft = $("statDraft"), statNewInq = $("statNewInq"), statTotalInq = $("statTotalInq");
@@ -2693,6 +2917,15 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var recentNotices = $("recentNotices"), recentInquiries = $("recentInquiries");
 
   var btnNewNotice = $("btnNewNotice");
+  var btnNewSocialPost = $("btnNewSocialPost");
+  var socialSearch = $("socialSearch"), socialSourceFilter = $("socialSourceFilter"), socialSummary = $("socialSummary");
+  var socialBody = $("socialBody"), socialEmpty = $("socialEmpty");
+  var cntSocialAll = $("cntSocialAll"), cntSocialPub = $("cntSocialPub"), cntSocialDraft = $("cntSocialDraft");
+  var socialAutoCount = $("socialAutoCount"), socialAutoSynced = $("socialAutoSynced"), socialAutoLatest = $("socialAutoLatest");
+  var socialModal = $("socialModal"), socialModalTitle = $("socialModalTitle"), socialModalNote = $("socialModalNote");
+  var socialModalClose = $("socialModalClose"), socialCancelBtn = $("socialCancelBtn");
+  var socialForm = $("socialForm"), spSource = $("spSource"), spCategory = $("spCategory"), spTitle = $("spTitle"), spSummary = $("spSummary"), spBody = $("spBody"), spUrl = $("spUrl"), spImage = $("spImage"), spAuthor = $("spAuthor"), spDate = $("spDate"), spPublished = $("spPublished");
+  var socialSaveBtn = $("socialSaveBtn"), socialDeleteBtn = $("socialDeleteBtn"), socialFormError = $("socialFormError");
   var noticeSearch = $("noticeSearch"), noticeCatFilter = $("noticeCatFilter"), noticesSummary = $("noticesSummary");
   var noticesBody = $("noticesBody"), noticesEmpty = $("noticesEmpty");
   var cntNoticeAll = $("cntNoticeAll"), cntNoticePub = $("cntNoticePub"), cntNoticeDraft = $("cntNoticeDraft");
@@ -3180,6 +3413,77 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   function reloadVoc() { return loadVoc().then(function () { renderAll(); }); }
   function reloadBoards() { return loadBoards().then(function () { renderAll(); }); }
 
+  /* ---------- 블로그 · 카페 · SNS 직접 게시 ---------- */
+  var SOCIAL_SOURCE_LABELS = {
+    naver_blog: "네이버 블로그",
+    kakao_channel: "카카오톡 채널",
+    instagram: "인스타그램",
+    facebook: "페이스북",
+    threads: "스레드",
+    cafe: "카페",
+    direct: "직접 게시"
+  };
+  var SOCIAL_CATEGORIES = ["블로그", "카페", "인스타", "공지", "자유"];
+  function normalizeSocialPost(r) {
+    r = r || {};
+    var src = SOCIAL_SOURCE_LABELS[r.source] ? r.source : "direct";
+    return {
+      id: r.id,
+      source: src,
+      category: SOCIAL_CATEGORIES.indexOf(String(r.category)) !== -1 ? String(r.category) : "카페",
+      title: r.title || "",
+      summary: r.summary || "",
+      body: r.body || "",
+      url: r.url || "",
+      image_url: r.image_url || "",
+      author_name: r.author_name || "KPSC",
+      published: r.published !== false,
+      published_at: r.published_at || r.created_at || null,
+      created_at: r.created_at || null,
+      updated_at: r.updated_at || null
+    };
+  }
+  function sortSocial() {
+    state.socialPosts.sort(function (a, b) {
+      var ta = new Date(a.published_at || a.created_at || 0).getTime() || 0;
+      var tb = new Date(b.published_at || b.created_at || 0).getTime() || 0;
+      if (ta !== tb) return tb - ta;
+      return Number(b.id) - Number(a.id);
+    });
+  }
+  function loadSocial() {
+    var reqPosts = rest("GET", "social_posts", "select=id,source,category,title,summary,body,url,image_url,author_name,published,published_at,created_at,updated_at&order=published_at.desc,id.desc&limit=200").then(function (rows) {
+      state.socialLoadError = "";
+      state.socialPosts = (rows || []).map(normalizeSocialPost);
+      sortSocial();
+    }).catch(function (err) {
+      /* 테이블이 아직 없거나 일시 오류가 있어도 관리자 콘솔의 다른 화면은 정상 동작하도록 합니다. */
+      state.socialLoadError = errText(err);
+      state.socialPosts = [];
+    });
+    var reqNaver = fetch("data/naver-blog.json", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("naver " + r.status);
+      return r.json();
+    }).catch(function () { return null; });
+    return Promise.all([reqPosts, reqNaver]).then(function (res) {
+      state.socialNaver = res[1];
+    });
+  }
+  function reloadSocial() { return loadSocial().then(function () { renderAll(); }); }
+  function findSocial(id) {
+    for (var i = 0; i < state.socialPosts.length; i++) if (String(state.socialPosts[i].id) === String(id)) return state.socialPosts[i];
+    return null;
+  }
+  function srcBadge(src) {
+    var b = el("span", "src-badge", SOCIAL_SOURCE_LABELS[src] || src || "직접 게시");
+    b.setAttribute("data-source", SOCIAL_SOURCE_LABELS[src] ? src : "direct");
+    return b;
+  }
+  function socialDateKst(iso) {
+    var s = formatDateTime(iso);
+    return s ? s.slice(0, 10) : "";
+  }
+
   function loadDisciplinary() {
     var removedQuery = "select=*&or=%28deleted_at.not.is.null%2Cis_flagged_hidden.eq.true%29&order=created_at.desc&limit=200";
     return Promise.all([
@@ -3345,6 +3649,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
     btnNewNotice.disabled = !live;
     btnNewNotice.title = live ? "" : "미리보기에서는 새 공지를 작성할 수 없습니다. (Supabase 연결 후 활성화)";
+    if (btnNewSocialPost) {
+      btnNewSocialPost.disabled = !live;
+      btnNewSocialPost.title = live ? "" : "미리보기에서는 새 소식을 게시할 수 없습니다. (Supabase 연결 후 활성화)";
+    }
 
     pointsRefillBtn.disabled = !live;
     pointsRefillBtn.title = live ? "이번 달 아직 충전되지 않은 회원만 400,000P로 안전하게 충전합니다." : "미리보기에서는 새로고침할 수 없습니다.";
@@ -3361,6 +3669,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     renderInquiries();
     renderVoc();
     renderBoards();
+    renderSocial();
     renderMembers();
     renderPoints();
     renderDisciplinaryAdmin();
@@ -3374,6 +3683,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     navNewCount.hidden = nw === 0;
     navVocCount.textContent = String(state.voc.length);
     if (navBoardCount) navBoardCount.textContent = String(state.boards.length);
+    if (navSocialCount) {
+      var nvCount = (state.socialNaver && Array.isArray(state.socialNaver.items)) ? state.socialNaver.items.length : 0;
+      navSocialCount.textContent = String(state.socialPosts.length + nvCount);
+    }
     var mp = state.members.filter(function (m) { return m.status === "대기"; }).length;
     navMemberCount.textContent = String(mp);
     navMemberCount.hidden = mp === 0;
@@ -5227,12 +5540,30 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     ["process", "상담 안내"],
     ["faq", "자주 묻는 질문"],
     ["notices", "공지사항"],
+    ["blogcafe", "블로그 · 카페 · SNS"],
     ["voc", "고객의 소리"],
     ["contact", "문의하기"]
   ];
   var SITE_SECTION_LABELS = {};
   SITE_SECTION_DEFS.forEach(function (d) { SITE_SECTION_LABELS[d[0]] = d[1]; });
   var SITE_SECTION_DEFAULT_ORDER = SITE_SECTION_DEFS.map(function (d) { return d[0]; });
+  /* 저장된 섹션 순서에 없는 새 섹션(예: blogcafe)은 기본 순서상 직전 섹션 뒤에 끼워 넣습니다. */
+  function mergeSectionOrder(saved) {
+    var order = [];
+    (Array.isArray(saved) ? saved : []).forEach(function (id) {
+      if (SITE_SECTION_DEFAULT_ORDER.indexOf(id) !== -1 && order.indexOf(id) === -1) order.push(id);
+    });
+    SITE_SECTION_DEFAULT_ORDER.forEach(function (id, idx) {
+      if (order.indexOf(id) !== -1) return;
+      var pos = 0;
+      for (var i = idx - 1; i >= 0; i--) {
+        var p = order.indexOf(SITE_SECTION_DEFAULT_ORDER[i]);
+        if (p !== -1) { pos = p + 1; break; }
+      }
+      order.splice(pos, 0, id);
+    });
+    return order;
+  }
   var SITE_BANNER_THEMES = ["navy", "teal", "amber"];
   var SITE_TOP_BANNER_COLORS = ["#1d4ed8", "#111827", "#b45309", "#047857", "#7c3aed"];
   var SITE_MAX_CUSTOM = 3;
@@ -5339,12 +5670,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         });
       }
       if (Array.isArray(raw.sectionOrder)) {
-        var order = [];
-        raw.sectionOrder.forEach(function (id) {
-          if (SITE_SECTION_DEFAULT_ORDER.indexOf(id) !== -1 && order.indexOf(id) === -1) order.push(id);
-        });
-        SITE_SECTION_DEFAULT_ORDER.forEach(function (id) { if (order.indexOf(id) === -1) order.push(id); });
-        cms.sectionOrder = order;
+        cms.sectionOrder = mergeSectionOrder(raw.sectionOrder);
       }
       if (Array.isArray(raw.customSections)) {
         cms.customSections = raw.customSections.slice(0, SITE_MAX_CUSTOM).map(function (item, idx) {
@@ -5875,10 +6201,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     SITE_SECTION_DEFAULT_ORDER.forEach(function (id) {
       sections[id] = { visible: !s.sections || s.sections[id] !== false };
     });
-    var order = (s.sectionOrder || SITE_SECTION_DEFAULT_ORDER).filter(function (id) {
+    var order = mergeSectionOrder((s.sectionOrder || SITE_SECTION_DEFAULT_ORDER).filter(function (id) {
       return SITE_SECTION_DEFAULT_ORDER.indexOf(id) !== -1;
-    });
-    SITE_SECTION_DEFAULT_ORDER.forEach(function (id) { if (order.indexOf(id) === -1) order.push(id); });
+    }));
     var custom = (s.customSections || []).map(function (item) {
       return {
         id: item.id || makeCustomId(),
@@ -6093,9 +6418,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   /* ---------- View switching ---------- */
   function setView(view) {
-    if (["overview", "members", "points", "notices", "inquiries", "voc", "boards", "disciplinary", "site"].indexOf(view) === -1) view = "overview";
+    if (["overview", "members", "points", "notices", "inquiries", "voc", "boards", "social", "disciplinary", "site"].indexOf(view) === -1) view = "overview";
     state.view = view;
-    ["overview", "members", "points", "notices", "inquiries", "voc", "boards", "disciplinary", "site"].forEach(function (v) {
+    ["overview", "members", "points", "notices", "inquiries", "voc", "boards", "social", "disciplinary", "site"].forEach(function (v) {
       $("view-" + v).hidden = v !== view;
     });
     Array.prototype.forEach.call(document.querySelectorAll(".nav-item"), function (btn) {
@@ -7091,10 +7416,219 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     } else done();
   });
 
+  /* ---------- 블로그 · 카페 · SNS 렌더 · 모달 ---------- */
+  function renderSocial() {
+    if (!socialBody) return;
+    var live = state.mode === "live";
+    var nv = state.socialNaver;
+    var nvItems = nv && Array.isArray(nv.items) ? nv.items : [];
+    if (socialAutoCount) socialAutoCount.textContent = nv ? nvItems.length + "건" : "불러오지 못함";
+    if (socialAutoSynced) socialAutoSynced.textContent = (nv && nv.synced_at) ? formatDateTime(nv.synced_at) + " (KST)" : "—";
+    if (socialAutoLatest) socialAutoLatest.textContent = nvItems.length ? (nvItems[0].title + " · " + String(nvItems[0].pub_date || "").slice(0, 10).replace(/-/g, ".")) : "—";
+
+    var pub = state.socialPosts.filter(function (p) { return p.published; }).length;
+    cntSocialAll.textContent = String(state.socialPosts.length);
+    cntSocialPub.textContent = String(pub);
+    cntSocialDraft.textContent = String(state.socialPosts.length - pub);
+
+    var q = state.socialSearch.trim().toLowerCase();
+    var list = state.socialPosts.filter(function (p) {
+      if (state.socialStatus === "published" && !p.published) return false;
+      if (state.socialStatus === "draft" && p.published) return false;
+      if (state.socialSource !== "all" && p.source !== state.socialSource) return false;
+      if (!q) return true;
+      return (p.title + " " + p.summary + " " + p.body + " " + p.url + " " + p.author_name).toLowerCase().indexOf(q) !== -1;
+    });
+    clear(socialBody);
+    socialSummary.textContent = state.socialPosts.length + "건 중 " + list.length + "건 표시";
+
+    if (!list.length) {
+      socialEmpty.hidden = false;
+      if (state.socialLoadError) socialEmpty.textContent = "social_posts 테이블을 불러오지 못했습니다: " + state.socialLoadError;
+      else if (state.socialPosts.length) socialEmpty.textContent = "조건에 맞는 글이 없습니다. 검색어나 필터를 조정해 보세요.";
+      else socialEmpty.textContent = "직접 게시한 소식이 없습니다. ‘새 글 직접 게시’로 인스타그램·카카오톡 채널·페이스북·스레드·카페 소식을 등록해 보세요.";
+      return;
+    }
+    socialEmpty.hidden = true;
+
+    list.forEach(function (p) {
+      var tr = el("tr");
+      tr.setAttribute("data-id", String(p.id));
+      tr.tabIndex = 0;
+      tr.appendChild(el("td", "center num", String(p.id)));
+
+      var tdSrc = el("td");
+      tdSrc.appendChild(srcBadge(p.source));
+      tr.appendChild(tdSrc);
+
+      var tdCat = el("td");
+      tdCat.appendChild(el("span", "cat-badge " + (p.category === "공지" ? "is-notice" : "is-guide"), p.category));
+      tr.appendChild(tdCat);
+
+      var tdTitle = el("td", "title-cell");
+      var ttl = el("span", "title-ellipsis", p.title);
+      ttl.title = p.title;
+      tdTitle.appendChild(ttl);
+      tr.appendChild(tdTitle);
+
+      tr.appendChild(el("td", "date-cell", socialDateKst(p.published_at) || "—"));
+
+      var tdStatus = el("td");
+      tdStatus.appendChild(el("span", "chip " + (p.published ? "chip-published" : "chip-draft"), p.published ? "게시" : "비공개"));
+      tr.appendChild(tdStatus);
+
+      var tdAct = el("td");
+      var wrap = el("div", "actions-cell");
+      var editBtn = el("button", "row-btn", live ? "수정" : "보기");
+      editBtn.type = "button";
+      editBtn.setAttribute("data-act", "edit");
+      editBtn.setAttribute("aria-label", "소식 " + (live ? "수정" : "보기") + ": " + p.title);
+      if (!live) editBtn.title = "미리보기에서는 읽기 전용으로 표시됩니다.";
+      var delBtn = el("button", "row-btn danger", "삭제");
+      delBtn.type = "button";
+      delBtn.setAttribute("data-act", "delete");
+      delBtn.setAttribute("aria-label", "소식 삭제: " + p.title);
+      delBtn.disabled = !live;
+      if (!live) delBtn.title = "미리보기에서는 삭제할 수 없습니다.";
+      wrap.appendChild(editBtn);
+      wrap.appendChild(delBtn);
+      tdAct.appendChild(wrap);
+      tr.appendChild(tdAct);
+
+      socialBody.appendChild(tr);
+    });
+  }
+
+  function openSocialModal(post) {
+    var live = state.mode === "live";
+    state.editingSocialId = post ? String(post.id) : null;
+    socialModalTitle.textContent = post ? (live ? "소식 수정" : "소식 보기 (읽기 전용)") : "새 글 직접 게시";
+    spSource.value = post ? post.source : "direct";
+    spCategory.value = post ? post.category : "카페";
+    spTitle.value = post ? post.title : "";
+    spSummary.value = post ? post.summary : "";
+    spBody.value = post ? post.body : "";
+    spUrl.value = post ? post.url : "";
+    spImage.value = post ? post.image_url : "";
+    spAuthor.value = post ? (post.author_name || "KPSC") : "KPSC";
+    spDate.value = post && post.published_at ? (socialDateKst(post.published_at) || todayKST()) : todayKST();
+    spPublished.checked = post ? !!post.published : true;
+    [spSource, spCategory, spTitle, spSummary, spBody, spUrl, spImage, spAuthor, spDate, spPublished].forEach(function (f) { f.disabled = !live; });
+    socialModalNote.hidden = live;
+    socialSaveBtn.hidden = false;
+    socialSaveBtn.disabled = !live;
+    socialSaveBtn.textContent = live ? "저장" : "저장 (연결 전)";
+    socialSaveBtn.title = live ? "" : "미리보기에서는 저장할 수 없습니다.";
+    delete socialSaveBtn.dataset.idleLabel;
+    socialDeleteBtn.hidden = !post;
+    socialDeleteBtn.disabled = !live;
+    socialDeleteBtn.title = live ? "" : "미리보기에서는 삭제할 수 없습니다.";
+    socialFormError.hidden = true;
+    socialFormError.textContent = "";
+    openModal(socialModal);
+    if (live) { try { spTitle.focus(); } catch (e) {} }
+    else { try { socialModalClose.focus(); } catch (e) {} }
+  }
+
+  socialForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (state.mode !== "live" || state.busy) return;
+    socialFormError.hidden = true;
+    var payload = {
+      source: SOCIAL_SOURCE_LABELS[spSource.value] ? spSource.value : "direct",
+      category: SOCIAL_CATEGORIES.indexOf(spCategory.value) !== -1 ? spCategory.value : "카페",
+      title: spTitle.value.trim(),
+      summary: spSummary.value.trim(),
+      body: spBody.value.trim(),
+      url: spUrl.value.trim(),
+      image_url: spImage.value.trim(),
+      author_name: spAuthor.value.trim() || "KPSC",
+      published: !!spPublished.checked,
+      published_at: (spDate.value ? spDate.value + "T09:00:00+09:00" : new Date().toISOString())
+    };
+    if (!payload.title) return showFormError(socialFormError, "제목을 입력해 주세요.", spTitle);
+    if (!payload.summary && !payload.body) return showFormError(socialFormError, "요약 또는 본문을 입력해 주세요.", spSummary);
+    if (payload.url && !/^https?:\/\//i.test(payload.url)) return showFormError(socialFormError, "원문 URL은 http:// 또는 https://로 시작해야 합니다.", spUrl);
+    if (payload.image_url && !/^https?:\/\//i.test(payload.image_url)) return showFormError(socialFormError, "이미지 URL은 http:// 또는 https://로 시작해야 합니다.", spImage);
+
+    var editingId = state.editingSocialId;
+    var existing = editingId != null ? findSocial(editingId) : null;
+    if (existing && existing.published_at && socialDateKst(existing.published_at) === spDate.value) {
+      payload.published_at = existing.published_at;
+    }
+    state.busy = true;
+    setBtnBusy(socialSaveBtn, true, "저장 중…");
+    var req = editingId != null
+      ? rest("PATCH", "social_posts", "id=eq." + encodeURIComponent(editingId), payload, "return=representation")
+      : rest("POST", "social_posts", "", payload, "return=representation");
+    req.then(function () {
+      return loadSocial();
+    }).then(function () {
+      state.busy = false;
+      socialSaveBtn.disabled = false;
+      socialSaveBtn.textContent = "저장";
+      delete socialSaveBtn.dataset.idleLabel;
+      closeModal(socialModal);
+      renderAll();
+      toast(editingId != null ? "소식이 수정되었습니다." : "소식이 게시되었습니다.");
+    }).catch(function (err) {
+      state.busy = false;
+      socialSaveBtn.disabled = false;
+      socialSaveBtn.textContent = "저장";
+      delete socialSaveBtn.dataset.idleLabel;
+      showFormError(socialFormError, "저장에 실패했습니다: " + errText(err));
+    });
+  });
+
+  function requestDeleteSocial(p) {
+    if (state.mode !== "live" || !p) return;
+    confirmDialog("소식을 삭제하시겠습니까?", "‘" + p.title + "’ 소식이 목록에서 완전히 삭제되며 복구할 수 없습니다.", "삭제").then(function (ok) {
+      if (!ok) return;
+      rest("DELETE", "social_posts", "id=eq." + encodeURIComponent(p.id)).then(function () {
+        if (String(state.editingSocialId) === String(p.id) && socialModal.classList.contains("open")) closeModal(socialModal);
+        toast("소식이 삭제되었습니다.");
+        return reloadSocial();
+      }).catch(function (err) {
+        toast("삭제에 실패했습니다: " + errText(err));
+      });
+    });
+  }
+
   /* ---------- Event binding ---------- */
   function bindEvents() {
     Array.prototype.forEach.call(document.querySelectorAll(".nav-item"), function (btn) {
       btn.addEventListener("click", function () { setView(btn.getAttribute("data-view")); });
+    });
+
+    /* 블로그 · 카페 · SNS 이벤트 */
+    if (socialSearch) socialSearch.addEventListener("input", function () { state.socialSearch = socialSearch.value; renderSocial(); });
+    if (socialSourceFilter) socialSourceFilter.addEventListener("change", function () { state.socialSource = socialSourceFilter.value; renderSocial(); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-socstatus]"), function (btn) {
+      btn.addEventListener("click", function () {
+        state.socialStatus = btn.getAttribute("data-socstatus");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-socstatus]"), function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+        renderSocial();
+      });
+    });
+    if (btnNewSocialPost) btnNewSocialPost.addEventListener("click", function () { if (state.mode !== "live") return; openSocialModal(null); });
+    if (socialModalClose) socialModalClose.addEventListener("click", function () { closeModal(socialModal); });
+    if (socialCancelBtn) socialCancelBtn.addEventListener("click", function () { closeModal(socialModal); });
+    if (socialModal) socialModal.addEventListener("click", function (e) { if (e.target === socialModal) closeModal(socialModal); });
+    if (socialDeleteBtn) socialDeleteBtn.addEventListener("click", function () {
+      if (state.mode !== "live" || !state.editingSocialId) return;
+      var p = findSocial(state.editingSocialId);
+      if (p) requestDeleteSocial(p);
+    });
+    if (socialBody) socialBody.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest("button[data-act]") : null;
+      if (!btn) return;
+      var tr = btn.closest("tr[data-id]");
+      if (!tr) return;
+      var p = findSocial(tr.getAttribute("data-id"));
+      if (!p) return;
+      var act = btn.getAttribute("data-act");
+      if (act === "edit") openSocialModal(p);
+      else if (act === "delete" && state.mode === "live") requestDeleteSocial(p);
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-goto-view]"), function (btn) {
       btn.addEventListener("click", function () { setView(btn.getAttribute("data-goto-view")); });
@@ -7635,6 +8169,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     state.flaggedLogs = PREVIEW_FLAGGED_LOGS.map(function (r) { return Object.assign({}, r); });
     state.removedItems = PREVIEW_REMOVED.map(function (r) { return Object.assign({}, r); });
     state.site = mergeSiteSettings(PREVIEW_SITE_SETTINGS);
+    state.socialPosts = PREVIEW_SOCIAL_POSTS.map(normalizeSocialPost);
+    sortSocial();
+    state.socialNaver = PREVIEW_SOCIAL_NAVER;
     applyModeUI();
     fillSiteForm();
     renderAll();
@@ -7666,7 +8203,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       saveSession(state.session);
       state.mode = "live";
       applyModeUI();
-      return Promise.all([loadNotices(), loadInquiries(), loadVoc(), loadBoards(), loadMembers(), loadPointsLedger(), loadSiteSettings(), loadDisciplinary()]).then(function () {
+      return Promise.all([loadNotices(), loadInquiries(), loadVoc(), loadBoards(), loadSocial(), loadMembers(), loadPointsLedger(), loadSiteSettings(), loadDisciplinary()]).then(function () {
         state.syncedAt = new Date();
         applyModeUI();
         renderAll();
@@ -7686,7 +8223,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     bindEvents();
 
     var hash = String(window.location.hash || "").replace("#", "");
-    if (hash === "overview" || hash === "members" || hash === "points" || hash === "notices" || hash === "inquiries" || hash === "voc" || hash === "boards" || hash === "disciplinary" || hash === "site") state.view = hash;
+    if (hash === "overview" || hash === "members" || hash === "points" || hash === "notices" || hash === "inquiries" || hash === "voc" || hash === "boards" || hash === "social" || hash === "disciplinary" || hash === "site") state.view = hash;
 
     /* ?preview=1 — 예시 데이터로만 보여 주는 읽기 전용 미리보기 (저장·삭제·등급 변경 불가, 실제 API 호출 없음) */
     if (IS_PREVIEW_REQ) { startPreview(); return; }

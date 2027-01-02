@@ -1336,6 +1336,52 @@ ul { margin: 0; padding: 0; list-style: none; }
 .guard-warning[hidden] { display: none !important; }
 .voc-comment-form .guard-warning { margin: 4px 0 8px; padding: 8px 10px; font-size: 12px; }
 .guard-strong { border: 1px solid #F5B8B0 !important; border-radius: 10px; padding: 10px 12px; background: #FDECEA !important; color: #B33626 !important; font-weight: 800; }
+
+/* ---------- 블로그 · 카페 · SNS 통합 피드 ---------- */
+.soc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.soc-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.soc-link { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; color: var(--navy); font-size: 13px; font-weight: 800; text-decoration: none; white-space: nowrap; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+.soc-link:hover { transform: translateY(-1px); border-color: var(--navy); box-shadow: 0 8px 18px rgba(13, 32, 54, .12); }
+.soc-link-naver { background: #03C75A; border-color: #03C75A; color: #fff; }
+.soc-link-naver:hover { border-color: #03C75A; }
+.soc-link-kakao { background: #FEE500; border-color: #FEE500; color: #191600; }
+.soc-link-kakao:hover { border-color: #FEE500; }
+.soc-link-insta { background: linear-gradient(135deg, #F58529, #DD2A7B 55%, #8134AF); border-color: transparent; color: #fff; }
+.soc-link-insta:hover { border-color: transparent; }
+.soc-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 18px 0 16px; }
+.soc-tabs { flex-wrap: wrap; gap: 6px; }
+.soc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.soc-card { display: flex; flex-direction: column; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: 0 10px 26px rgba(13, 32, 54, .06); cursor: pointer; padding: 0; font: inherit; color: inherit; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.soc-card:hover, .soc-card:focus-visible { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(13, 32, 54, .12); border-color: var(--line-strong); outline: none; }
+.soc-card:focus-visible { box-shadow: 0 0 0 3px rgba(14, 138, 118, .35), 0 16px 34px rgba(13, 32, 54, .12); }
+.soc-thumb { position: relative; aspect-ratio: 16 / 10; background: linear-gradient(135deg, #122B47, #0E8A76); overflow: hidden; }
+.soc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.soc-thumb-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 14px; color: rgba(255, 255, 255, .92); font-size: 15px; font-weight: 900; letter-spacing: .02em; text-align: center; }
+.soc-card-body { display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 18px; flex: 1; }
+.soc-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.soc-badge { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; background: var(--navy-050); color: var(--navy); }
+.soc-badge[data-source="naver_blog"] { background: #E6FAEF; color: #04794A; }
+.soc-badge[data-source="kakao_channel"] { background: #FEF3B0; color: #6B5200; }
+.soc-badge[data-source="instagram"] { background: #FCE8F3; color: #B1256E; }
+.soc-badge[data-source="facebook"] { background: #E7EFFD; color: #1A4FA0; }
+.soc-badge[data-source="threads"] { background: #ECECEF; color: #1A1A1A; }
+.soc-badge[data-source="cafe"] { background: #E5F4F1; color: var(--teal-dark); }
+.soc-badge[data-source="direct"] { background: #EAF0F6; color: var(--navy-700); }
+.soc-date { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.soc-title { margin: 0; font-size: 16px; line-height: 1.42; color: var(--ink); font-weight: 800; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
+.soc-summary { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
+.soc-more { margin-top: auto; padding-top: 4px; font-size: 12.5px; font-weight: 800; color: var(--teal-dark); }
+.soc-loading, .soc-note { margin: 8px 0 0; font-size: 12px; color: var(--ink-3); text-align: center; }
+.soc-loading[hidden], .soc-note[hidden] { display: none !important; }
+.soc-modal-img { width: 100%; max-height: 340px; object-fit: cover; border-radius: 12px; margin-bottom: 14px; display: block; }
+.soc-modal-img[hidden] { display: none !important; }
+.soc-modal-body { white-space: pre-wrap; line-height: 1.75; color: var(--ink-2); font-size: 14.5px; word-break: keep-all; }
+.soc-modal-link { margin-top: 16px; text-decoration: none; }
+.soc-modal-link[hidden] { display: none !important; }
+@media (max-width: 640px) {
+  .soc-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .soc-link { padding: 8px 12px; font-size: 12.5px; }
+}
 </style>
 <noscript>
 <style>
@@ -1349,7 +1395,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="KPSC공식통합홈페이지">
+<meta name="apple-mobile-web-app-title" content="KPSC홈페이지">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
@@ -1386,6 +1432,7 @@ ul { margin: 0; padding: 0; list-style: none; }
       <a href="#travel">KPSC여행사</a>
       <a href="#process">상담 안내</a>
       <a href="#notices">공지사항</a>
+      <a href="#blogcafe">블로그·카페</a>
       <a href="#voc">고객의 소리</a>
       <a href="board.html">회원 게시판</a>
       <a href="#contact">문의하기</a>
@@ -1424,6 +1471,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   <a href="#process">상담 안내 <span>GUIDE</span></a>
   <a href="#faq">자주 묻는 질문 <span>FAQ</span></a>
   <a href="#notices">공지사항 <span>NOTICE</span></a>
+  <a href="#blogcafe">블로그·카페·SNS <span>BLOG · CAFE · SNS</span></a>
   <a href="#voc">고객의 소리 <span>VOC</span></a>
   <a href="board.html">회원 게시판 <span>BOARD</span></a>
   <a href="#contact">문의하기 <span>CONTACT</span></a>
@@ -1918,6 +1966,44 @@ ul { margin: 0; padding: 0; list-style: none; }
     </div>
   </section>
 
+  <!-- ================= 블로그 · 카페 · SNS 통합 피드 ================= -->
+  <section class="band band-mist" id="blogcafe" aria-labelledby="blogcafeTitle">
+    <div class="container">
+      <div class="band-head soc-head reveal">
+        <div>
+          <div class="eyebrow">Blog · Cafe · Social</div>
+          <h2 id="blogcafeTitle">블로그 · 카페 · SNS</h2>
+          <p>KPSC의 네이버 블로그 새 글은 자동으로 반영되고, 카카오톡 채널 · 인스타그램 · 페이스북 · 스레드 · 카페 소식은 대표가 직접 게시합니다. 회원 게시판은 카페처럼 카테고리별로 이용할 수 있습니다.</p>
+        </div>
+        <div class="soc-links">
+          <a class="soc-link soc-link-naver" href="https://blog.naver.com/helplus_kr" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
+          <a class="soc-link soc-link-kakao" href="http://pf.kakao.com/_VqFIX" target="_blank" rel="noopener noreferrer">카카오톡 채널</a>
+          <a class="soc-link soc-link-insta" href="https://www.instagram.com/official.helplus.kr/" target="_blank" rel="noopener noreferrer">인스타그램</a>
+          <a class="soc-link" href="board.html">카페 게시판 →</a>
+        </div>
+      </div>
+
+      <div class="soc-bar reveal">
+        <div class="tabs soc-tabs" role="tablist" aria-label="소식 출처 필터" id="socTabs">
+          <button type="button" class="tab" role="tab" aria-selected="true" data-sfilter="all">전체</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="naver_blog">네이버 블로그</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="kakao_channel">카카오톡 채널</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="instagram">인스타그램</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="facebook">페이스북</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="threads">스레드</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="cafe">카페</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="direct">직접 게시</button>
+        </div>
+        <div class="notice-count" id="socCount" role="status" aria-live="polite">전체 <b>0</b>건</div>
+      </div>
+
+      <div class="soc-loading" id="socLoading" role="status">소식을 불러오는 중…</div>
+      <div class="soc-grid" id="socGrid" aria-live="polite"></div>
+      <div class="notice-empty" id="socEmpty" hidden>아직 등록된 소식이 없습니다.</div>
+      <p class="soc-note">네이버 블로그 공개 RSS 자동 반영 · 마지막 자동 반영 <span id="socSyncedAt">확인 중…</span></p>
+    </div>
+  </section>
+
   <!-- ================= Voice of Customer (고객의 소리) ================= -->
   <section class="band band-white" id="voc">
     <div class="container">
@@ -2276,6 +2362,32 @@ ul { margin: 0; padding: 0; list-style: none; }
         <button type="button" class="btn btn-outline btn-sm" id="modalNext">다음 공지 →</button>
       </div>
       <button type="button" class="btn btn-primary btn-sm" id="modalOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 블로그 · 카페 · SNS 상세 모달 ================= -->
+<div class="modal-backdrop" id="socModal" role="dialog" aria-modal="true" aria-labelledby="socModalTitle">
+  <div class="modal" role="document">
+    <div class="modal-head">
+      <div>
+        <div class="modal-meta">
+          <span class="soc-badge" id="socModalBadge" data-source="direct">직접 게시</span>
+          <span class="modal-date" id="socModalDate"></span>
+        </div>
+        <h3 id="socModalTitle">소식</h3>
+      </div>
+      <button type="button" class="modal-close" id="socModalClose" aria-label="소식 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <img class="soc-modal-img" id="socModalImg" alt="" hidden referrerpolicy="no-referrer">
+      <div class="soc-modal-body" id="socModalBody"></div>
+      <a class="btn btn-primary btn-sm soc-modal-link" id="socModalLink" href="#" target="_blank" rel="noopener noreferrer" hidden>원문 보기 →</a>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-primary btn-sm" id="socModalOk">확인</button>
     </div>
   </div>
 </div>
@@ -2809,7 +2921,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   var SITE_SETTINGS_ID = "home";
   var SITE_SYNC_CHANNEL = "kpsc_site_sync";
   var SITE_SYNC_STORAGE_KEY = "kpsc_site_sync_ts";
-  var SITE_SECTION_IDS = ["about", "services", "travel", "process", "faq", "notices", "voc", "contact"];
+  var SITE_SECTION_IDS = ["about", "services", "travel", "process", "faq", "notices", "blogcafe", "voc", "contact"];
   var BANNER_DISMISS_KEY = "kpsc_announce_dismissed";
   var siteHomeSettings = null;
   var siteCmsSettings = null;
@@ -3030,7 +3142,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     try { return localStorage.getItem(POPUP_HIDE_KEY) === kstTodayKey(); } catch (e) { return false; }
   }
   function otherModalOpenForPopup() {
-    var ids = ["noticeModal", "vocModal", "vocWriteModal", "inquiryModal", "pwaGuideModal"];
+    var ids = ["noticeModal", "socModal", "vocModal", "vocWriteModal", "inquiryModal", "pwaGuideModal"];
     for (var i = 0; i < ids.length; i++) {
       var el2 = document.getElementById(ids[i]);
       if (el2 && el2.classList.contains("open")) return true;
@@ -3164,7 +3276,16 @@ ul { margin: 0; padding: 0; list-style: none; }
         if (SITE_SECTION_IDS.indexOf(id) !== -1 && order.indexOf(id) === -1) order.push(id);
       });
     }
-    SITE_SECTION_IDS.forEach(function (id) { if (order.indexOf(id) === -1) order.push(id); });
+    /* 저장된 순서에 없는 새 섹션은 기본 순서상 직전 섹션 뒤에 끼워 넣습니다 (예: 새 blogcafe 섹션) */
+    SITE_SECTION_IDS.forEach(function (id, idx) {
+      if (order.indexOf(id) !== -1) return;
+      var pos = 0;
+      for (var i = idx - 1; i >= 0; i--) {
+        var p = order.indexOf(SITE_SECTION_IDS[i]);
+        if (p !== -1) { pos = p + 1; break; }
+      }
+      order.splice(pos, 0, id);
+    });
     return {
       banner: normalizeBanner(r.banner),
       topBanner: normalizeTopBanner(r.topBanner),
@@ -3516,10 +3637,14 @@ ul { margin: 0; padding: 0; list-style: none; }
     window.setInterval(function () {
       if (document.visibilityState !== "visible") return;
       syncFromServer();
+      if (typeof loadSocialFeed === "function") loadSocialFeed();
     }, 30000);
-    window.addEventListener("focus", function () { syncFromServer(); });
+    window.addEventListener("focus", function () {
+      syncFromServer();
+      if (typeof loadSocialFeed === "function") loadSocialFeed();
+    });
     document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible") syncFromServer();
+      if (document.visibilityState === "visible") { syncFromServer(); if (typeof loadSocialFeed === "function") loadSocialFeed(); }
     });
     window.addEventListener("storage", function (e) {
       if (e && e.key === SITE_SYNC_STORAGE_KEY) syncFromServer();
@@ -5532,6 +5657,262 @@ ul { margin: 0; padding: 0; list-style: none; }
       guardSource: "index.html #voc · 고객의 소리 댓글 답글"
     });
   });
+  /* ---------- 블로그 · 카페 · SNS 통합 피드 (네이버 블로그 RSS 자동 + 관리자 직접 게시) ---------- */
+  var SOC_LABELS = {
+    naver_blog: "네이버 블로그",
+    kakao_channel: "카카오톡 채널",
+    instagram: "인스타그램",
+    facebook: "페이스북",
+    threads: "스레드",
+    cafe: "카페",
+    direct: "직접 게시"
+  };
+  var SOC = [];
+  var socFilter = "all";
+  var socLoaded = false;
+  var socLastSig = "";
+  var socGridEl = document.getElementById("socGrid");
+  var socCountEl = document.getElementById("socCount");
+  var socEmptyEl = document.getElementById("socEmpty");
+  var socLoadingEl = document.getElementById("socLoading");
+  var socSyncedEl = document.getElementById("socSyncedAt");
+  var socTabEls = document.querySelectorAll("#socTabs [data-sfilter]");
+  var socModalEl = document.getElementById("socModal");
+  var socModalBadge = document.getElementById("socModalBadge");
+  var socModalDate = document.getElementById("socModalDate");
+  var socModalTitle = document.getElementById("socModalTitle");
+  var socModalImg = document.getElementById("socModalImg");
+  var socModalBody = document.getElementById("socModalBody");
+  var socModalLink = document.getElementById("socModalLink");
+  var socLastFocus = null;
+
+  function socHttpUrl(u) {
+    var s = String(u || "").trim();
+    return /^https?:\/\//i.test(s) ? s : "";
+  }
+  function socDateLabel(iso) {
+    var d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return "";
+    try {
+      var p = {};
+      new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+      return p.year + "." + p.month + "." + p.day;
+    } catch (e) { return d.toISOString().slice(0, 10).replace(/-/g, "."); }
+  }
+  function socDateTimeLabel(iso) {
+    var d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return "";
+    try {
+      var p = {};
+      new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+      return p.year + ". " + p.month + ". " + p.day + ". " + p.hour + ":" + p.minute + " (KST)";
+    } catch (e) { return d.toISOString().slice(0, 16).replace("T", " "); }
+  }
+  function socSourceOf(item) {
+    return SOC_LABELS[item.source] ? item.source : "direct";
+  }
+  function socMapNaver(data) {
+    var items = (data && Array.isArray(data.items)) ? data.items : [];
+    return items.map(function (it) {
+      return {
+        key: "naver-" + (it.log_no || it.link || it.title),
+        source: "naver_blog",
+        category: it.category || "블로그",
+        title: it.title || "(제목 없음)",
+        summary: it.summary || "",
+        body: it.summary || "",
+        url: socHttpUrl(it.link),
+        image_url: socHttpUrl(it.thumbnail),
+        author_name: "KPSC",
+        published_at: it.pub_date || ""
+      };
+    });
+  }
+  function socMapPosts(rows) {
+    return (rows || []).map(function (r) {
+      return {
+        key: "post-" + r.id,
+        source: socSourceOf(r),
+        category: r.category || "카페",
+        title: r.title || "(제목 없음)",
+        summary: r.summary || "",
+        body: r.body || r.summary || "",
+        url: socHttpUrl(r.url),
+        image_url: socHttpUrl(r.image_url),
+        author_name: r.author_name || "KPSC",
+        published_at: r.published_at || r.created_at || ""
+      };
+    });
+  }
+  function socSort(a, b) {
+    var ta = Date.parse(a.published_at) || 0, tb = Date.parse(b.published_at) || 0;
+    return tb - ta;
+  }
+  function renderSocial() {
+    if (!socGridEl) return;
+    var list = SOC.filter(function (it) { return socFilter === "all" || it.source === socFilter; });
+    socGridEl.textContent = "";
+    if (socCountEl) socCountEl.innerHTML = "전체 <b>" + list.length + "</b>건";
+    if (!list.length) {
+      if (socEmptyEl) socEmptyEl.hidden = false;
+      return;
+    }
+    if (socEmptyEl) socEmptyEl.hidden = true;
+    list.forEach(function (it) {
+      var src = socSourceOf(it);
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "soc-card";
+      card.setAttribute("data-source", src);
+      card.setAttribute("aria-label", (SOC_LABELS[src] || src) + " 소식: " + it.title + " 상세 보기");
+
+      var thumb = document.createElement("div");
+      thumb.className = "soc-thumb";
+      if (it.image_url) {
+        var img = document.createElement("img");
+        img.src = it.image_url;
+        img.alt = "";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("error", function () {
+          if (img.parentNode) img.parentNode.removeChild(img);
+          var ph = document.createElement("span");
+          ph.className = "soc-thumb-ph";
+          ph.textContent = SOC_LABELS[src] || "KPSC";
+          thumb.appendChild(ph);
+        });
+        thumb.appendChild(img);
+      } else {
+        var ph2 = document.createElement("span");
+        ph2.className = "soc-thumb-ph";
+        ph2.textContent = SOC_LABELS[src] || "KPSC";
+        thumb.appendChild(ph2);
+      }
+      card.appendChild(thumb);
+
+      var body = document.createElement("div");
+      body.className = "soc-card-body";
+      var top = document.createElement("div");
+      top.className = "soc-card-top";
+      var badge = document.createElement("span");
+      badge.className = "soc-badge";
+      badge.setAttribute("data-source", src);
+      badge.textContent = SOC_LABELS[src] || src;
+      top.appendChild(badge);
+      var date = document.createElement("span");
+      date.className = "soc-date";
+      date.textContent = socDateLabel(it.published_at);
+      top.appendChild(date);
+      body.appendChild(top);
+
+      var h3 = document.createElement("h3");
+      h3.className = "soc-title";
+      h3.textContent = it.title;
+      body.appendChild(h3);
+
+      if (it.summary) {
+        var p = document.createElement("p");
+        p.className = "soc-summary";
+        p.textContent = it.summary;
+        body.appendChild(p);
+      }
+
+      var more = document.createElement("span");
+      more.className = "soc-more";
+      more.textContent = it.url ? "자세히 · 원문 보기 →" : "자세히 보기 →";
+      body.appendChild(more);
+
+      card.appendChild(body);
+      card.addEventListener("click", function () { openSocModal(it, card); });
+      socGridEl.appendChild(card);
+    });
+  }
+  function openSocModal(it, trigger) {
+    if (!socModalEl) return;
+    socLastFocus = trigger || document.activeElement;
+    var src = socSourceOf(it);
+    socModalBadge.textContent = SOC_LABELS[src] || src;
+    socModalBadge.setAttribute("data-source", src);
+    socModalDate.textContent = socDateLabel(it.published_at) + (it.author_name ? " · " + it.author_name : "");
+    socModalTitle.textContent = it.title;
+    if (it.image_url) {
+      socModalImg.src = it.image_url;
+      socModalImg.hidden = false;
+      socModalImg.onerror = function () { socModalImg.hidden = true; socModalImg.removeAttribute("src"); };
+    } else {
+      socModalImg.hidden = true;
+      socModalImg.removeAttribute("src");
+    }
+    socModalBody.textContent = (it.body || it.summary || "내용이 없습니다.").trim();
+    if (it.url) {
+      socModalLink.href = it.url;
+      socModalLink.hidden = false;
+    } else {
+      socModalLink.hidden = true;
+      socModalLink.setAttribute("href", "#");
+    }
+    socModalEl.classList.add("open");
+    document.body.style.overflow = "hidden";
+    try { document.getElementById("socModalClose").focus(); } catch (e) {}
+  }
+  function closeSocModal() {
+    if (!socModalEl) return;
+    socModalEl.classList.remove("open");
+    if (!document.querySelector(".modal-backdrop.open")) document.body.style.overflow = "";
+    if (socLastFocus && typeof socLastFocus.focus === "function") { try { socLastFocus.focus(); } catch (e) {} }
+  }
+  function socApplyData(naverData, postRows) {
+    var merged = socMapNaver(naverData).concat(socMapPosts(postRows)).sort(socSort);
+    var synced = naverData && naverData.synced_at ? naverData.synced_at : "";
+    if (socSyncedEl && synced) socSyncedEl.textContent = socDateTimeLabel(synced);
+    var sig = JSON.stringify(merged);
+    if (sig === socLastSig && socLoaded) return false;
+    socLastSig = sig;
+    SOC = merged;
+    socLoaded = true;
+    renderSocial();
+    return true;
+  }
+  function loadSocialFeed() {
+    if (!socGridEl) return Promise.resolve();
+    if (socLoadingEl && !socLoaded) socLoadingEl.hidden = false;
+    var reqNaver = fetch("data/naver-blog.json", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("naver " + r.status);
+      return r.json();
+    }).catch(function () { return null; });
+    var reqPosts = backendReady()
+      ? fetchRestJson("social_posts?select=id,source,category,title,summary,body,url,image_url,author_name,published_at,created_at&published=eq.true&order=published_at.desc&limit=100").catch(function () { return null; })
+      : Promise.resolve(null);
+    return Promise.all([reqNaver, reqPosts]).then(function (res) {
+      if (socLoadingEl) socLoadingEl.hidden = true;
+      var naverData = res[0];
+      var posts = res[1];
+      if (naverData === null && posts === null) {
+        if (!socLoaded) {
+          if (socEmptyEl) { socEmptyEl.textContent = "소식을 불러오지 못했습니다. 잠시 후 새로고침해 주세요."; socEmptyEl.hidden = false; }
+        }
+        return;
+      }
+      socApplyData(naverData, posts || []);
+    }).catch(function () {
+      if (socLoadingEl) socLoadingEl.hidden = true;
+    });
+  }
+  Array.prototype.forEach.call(socTabEls, function (btn) {
+    btn.addEventListener("click", function () {
+      socFilter = btn.getAttribute("data-sfilter") || "all";
+      Array.prototype.forEach.call(socTabEls, function (b) { b.setAttribute("aria-selected", b === btn ? "true" : "false"); });
+      renderSocial();
+    });
+  });
+  if (socModalEl) {
+    document.getElementById("socModalClose").addEventListener("click", closeSocModal);
+    document.getElementById("socModalOk").addEventListener("click", closeSocModal);
+    socModalEl.addEventListener("click", function (e) { if (e.target === socModalEl) closeSocModal(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && socModalEl.classList.contains("open")) closeSocModal(); });
+  }
+  loadSocialFeed();
+
   loadVoc();
 
   /* ---------- Footer: 패밀리 사이트 (링크 목록은 kpsc-config.js 의 familySites 배열) ---------- */
