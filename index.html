@@ -2049,6 +2049,21 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       .process-quick strong { display:block; font-size:17px; color:var(--ink); margin-bottom:5px; word-break:keep-all; }
       .process-quick span { display:block; font-size:13.5px; line-height:1.55; color:var(--ink-2); word-break:keep-all; }
       @media (max-width:760px){ .process-quick{ grid-template-columns:1fr; } }
+      .process-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:28px; align-items:start; max-width:1120px; margin:34px auto 0; }
+      .process-split-notices { min-width:0; }
+      .process-split-notices h3 { font-size:20px; color:var(--ink); margin:4px 0 8px; }
+      .process-split-notices .sub { font-size:14.5px; line-height:1.65; color:var(--ink-2); margin:0 0 16px; word-break:keep-all; }
+      .process-split-guide { min-width:0; }
+      .process-split-guide .process-detail, .process-split-guide .process-quick { max-width:none; }
+      .process-split-guide .fee-card { margin-top:18px; }
+      @media (max-width:960px){ .process-split{ grid-template-columns:1fr; } }
+      .process-mini-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+      .process-mini-list li { background:#fff; border:1px solid #E1EBF3; border-radius:14px; padding:12px 14px; }
+      .process-mini-list button { width:100%; background:none; border:0; padding:0; text-align:left; cursor:pointer; font:inherit; color:inherit; }
+      .process-mini-list .mini-meta { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:5px; }
+      .process-mini-list .mini-title { display:block; font-size:14.5px; font-weight:700; line-height:1.5; color:var(--ink); word-break:keep-all; }
+      .process-mini-list .mini-date { font-size:12.5px; color:var(--ink-3); }
+      .process-mini-empty { background:#fff; border:1px dashed #CBDCEA; border-radius:14px; padding:18px 14px; text-align:center; font-size:14px; color:var(--ink-2); }
     </style>
     <div class="container">
       <div class="band-head reveal">
@@ -2057,6 +2072,17 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         <p>처음 문의하시는 분도 순서대로 따라오시면 됩니다. 문의 접수부터 진행, 끝난 뒤 관리까지 모든 단계는 운영진이 직접 확인하고 챙깁니다.</p>
       </div>
 
+      <div class="process-split">
+      <aside class="process-split-notices reveal" aria-labelledby="processNoticesTitle">
+        <div class="eyebrow">공지사항</div>
+        <h3 id="processNoticesTitle">공지사항</h3>
+        <p class="sub">KPSC의 주요 안내와 최근 업데이트 소식을 왼쪽에서 바로 확인하세요. 항목을 누르면 상세 내용을 볼 수 있습니다.</p>
+        <button type="button" class="btn btn-primary btn-sm" id="processNoticeWriteBtn" hidden>＋ 공지 글쓰기 (관리자)</button>
+        <ul class="process-mini-list" id="processNoticeList"></ul>
+        <div class="process-mini-empty" id="processNoticeEmpty" hidden>아직 표시할 공지사항이 없습니다.</div>
+        <p style="margin:14px 0 0;"><a href="#notices" style="font-weight:700;color:var(--teal-dark);">공지사항 전체 보기 →</a></p>
+      </aside>
+      <div class="process-split-guide">
       <div class="steps">
         <article class="step reveal" style="--d:0">
           <div class="step-num">01</div>
@@ -2112,6 +2138,8 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
             <p>단체·기업 제휴, 상품·서비스 맞춤 상담 등은 내용 확인 후 비용을 먼저 안내드리고, 동의하신 경우에만 유료로 진행합니다. 안내드린 기준 외에 추가 요금은 없습니다.</p>
           </div>
         </div>
+      </div>
+      </div>
       </div>
     </div>
   </section>
@@ -5131,6 +5159,8 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
   var noticeSearch = document.getElementById("noticeSearch");
   var noticeSearchClear = document.getElementById("noticeSearchClear");
   var tabs = Array.prototype.slice.call(document.querySelectorAll("#notices .tab"));
+  var processNoticeList = document.getElementById("processNoticeList");
+  var processNoticeEmpty = document.getElementById("processNoticeEmpty");
   var modal = document.getElementById("noticeModal");
   var modalBox = document.getElementById("modalBox");
   var modalCat = document.getElementById("modalCat");
@@ -5258,6 +5288,53 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     }
     renderCountPill(visibleNotices.length, q);
     noticeSearchClear.hidden = q.length === 0;
+    renderProcessNotices();
+  }
+
+  /* 이용 절차 및 상담 안내 왼쪽 2분할 박스: 최근 공지 6건을 같은 상세보기로 엽니다. */
+  function renderProcessNotices() {
+    if (!processNoticeList) return;
+    var q = noticeSearch ? noticeSearch.value.trim() : "";
+    var ql = q.toLowerCase();
+    var list = getVisibleNotices().slice(0, 6);
+    processNoticeList.textContent = "";
+    list.forEach(function (n) {
+      var li = document.createElement("li");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.id = String(n.id);
+      btn.setAttribute("aria-label", n.title + " 상세 보기");
+      var meta = document.createElement("span");
+      meta.className = "mini-meta";
+      var badge = document.createElement("span");
+      badge.className = n.isUpdate ? (n.kind === "policy_change" ? "badge badge-policy" : "badge badge-update") : badgeClass(n.cat);
+      badge.textContent = n.isUpdate ? (n.badge || "업데이트 공지") : n.cat;
+      var date = document.createElement("span");
+      date.className = "mini-date";
+      date.textContent = n.date;
+      meta.appendChild(badge);
+      meta.appendChild(date);
+      var title = document.createElement("span");
+      title.className = "mini-title";
+      appendHighlighted(title, n.title, ql);
+      var arrow = document.createElement("span");
+      arrow.className = "row-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = " →";
+      title.appendChild(arrow);
+      btn.appendChild(meta);
+      btn.appendChild(title);
+      li.appendChild(btn);
+      processNoticeList.appendChild(li);
+    });
+    if (processNoticeEmpty) processNoticeEmpty.hidden = list.length !== 0;
+  }
+
+  if (processNoticeList) {
+    processNoticeList.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-id]");
+      if (btn) openNotice(btn.dataset.id);
+    });
   }
 
   function findNoticeIndex(id) {
@@ -5568,6 +5645,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
   /* ---------- 관리자 전용 공지 글쓰기 (관리자페이지 없이 홈페이지에서 바로 게시 + 자동메일) ---------- */
   var noticeWriteBtn = document.getElementById("noticeWriteBtn");
   var noticeAdminNote = document.getElementById("noticeAdminNote");
+  var processNoticeWriteBtn = document.getElementById("processNoticeWriteBtn");
   var noticeWriteModal = document.getElementById("noticeWriteModal");
   var noticeWriteForm = document.getElementById("noticeWriteForm");
   var nwTitle = document.getElementById("nwTitle");
@@ -5590,6 +5668,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     var admin = !!noticeAdminSessionNow();
     if (noticeWriteBtn) noticeWriteBtn.hidden = !admin;
     if (noticeAdminNote) noticeAdminNote.hidden = !admin;
+    if (processNoticeWriteBtn) processNoticeWriteBtn.hidden = !admin;
   }
   function noticeTodayLabel() {
     try {
@@ -5794,6 +5873,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
   }
 
   if (noticeWriteBtn) noticeWriteBtn.addEventListener("click", openNoticeWrite);
+  if (processNoticeWriteBtn) processNoticeWriteBtn.addEventListener("click", openNoticeWrite);
   var nwCloseBtn = document.getElementById("noticeWriteClose");
   if (nwCloseBtn) nwCloseBtn.addEventListener("click", closeNoticeWrite);
   if (noticeWriteModal) noticeWriteModal.addEventListener("click", function (e) { if (e.target === noticeWriteModal) closeNoticeWrite(); });
