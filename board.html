@@ -788,6 +788,7 @@ h1, h2, h3, p { margin: 0; }
     <p class="modal-sub" id="releaseText"></p>
     <p class="release-note">해제 사유 메모(선택) — 회원과 관리자에게 발송되는 해제 메일 본문에 함께 안내됩니다.</p>
     <textarea id="releaseNote" maxlength="500" rows="3" style="width:100%;border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;font:inherit" placeholder="예: 소명 확인 후 해제"></textarea>
+    <p id="releaseError" role="alert" hidden style="margin:10px 0 0;font-size:13px;font-weight:700;color:#B33626;line-height:1.5"></p>
     <div class="modal-actions">
       <button type="button" class="btn btn-outline" id="releaseCancel">취소</button>
       <button type="button" class="btn btn-danger" id="releaseConfirm">해제 및 메일 발송</button>
@@ -960,7 +961,7 @@ h1, h2, h3, p { margin: 0; }
     disciplinaryPanel: $("disciplinaryPanel"), discSummary: $("discSummary"), discReloadBtn: $("discReloadBtn"),
     discError: $("discError"), discErrorText: $("discErrorText"), discLoading: $("discLoading"), discList: $("discList"),
     discEmpty: $("discEmpty"), discEmptyText: $("discEmptyText"), discNote: $("discNote"),
-    releaseModal: $("releaseModal"), releaseText: $("releaseText"), releaseNote: $("releaseNote"),
+    releaseModal: $("releaseModal"), releaseText: $("releaseText"), releaseNote: $("releaseNote"), releaseError: $("releaseError"),
     releaseCancel: $("releaseCancel"), releaseConfirm: $("releaseConfirm"),
     discTab: document.querySelector(".bd-tab-disc"),
     inquiryPanel: $("inquiryPanel"), inqSummary: $("inqSummary"), inqReloadBtn: $("inqReloadBtn"),
@@ -1774,26 +1775,37 @@ h1, h2, h3, p { margin: 0; }
     state.releaseCaseNumber = discCaseNumber(c);
     els.releaseText.textContent = "‘" + (c.member_name || c.member_email || "회원") + "’님의 징계" + (state.releaseCaseNumber ? "(징계번호 " + state.releaseCaseNumber + " · " + (c.reason || "사유 없음") + ")" : "(" + (c.reason || "사유 없음") + ")") + "를 해제합니다. 다른 징계중인 내역이 없으면 정지도 함께 해제됩니다.";
     els.releaseNote.value = "";
+    if (els.releaseError) { els.releaseError.textContent = ""; els.releaseError.hidden = true; }
+    els.releaseNote.disabled = false;
+    els.releaseConfirm.disabled = false;
+    els.releaseConfirm.textContent = "해제 및 메일 발송";
     openModal(els.releaseModal);
     try { els.releaseNote.focus(); } catch (e) {}
   }
 
   function submitRelease() {
     var id = state.releaseCaseId;
-    if (!id || state.preview || state.busy) return;
+    if (id === null || id === undefined || id === "" || state.preview || state.busy) return;
+    var pid = Number(id);
+    if (!isFinite(pid)) pid = id;
     state.busy = true;
     els.releaseConfirm.disabled = true;
+    els.releaseConfirm.textContent = "해제 중…";
+    els.releaseNote.disabled = true;
+    if (els.releaseError) { els.releaseError.textContent = ""; els.releaseError.hidden = true; }
     var note = els.releaseNote.value.trim().slice(0, 500);
     fetch(base + "/rest/v1/rpc/release_disciplinary_case", {
       method: "POST",
       headers: { apikey: anonKey, Authorization: "Bearer " + state.token, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ p_case_id: id, p_note: note })
+      body: JSON.stringify({ p_case_id: pid, p_note: note })
     }).then(function (r) {
       if (!r.ok) return readErrorFromResponse(r);
       return r.json().catch(function () { return {}; });
     }).then(function (res) {
       state.busy = false;
       els.releaseConfirm.disabled = false;
+      els.releaseConfirm.textContent = "해제 및 메일 발송";
+      els.releaseNote.disabled = false;
       closeModal(els.releaseModal);
       try {
         var g = window.KPSCGuard;
@@ -1810,8 +1822,11 @@ h1, h2, h3, p { margin: 0; }
     }).catch(function (err) {
       state.busy = false;
       els.releaseConfirm.disabled = false;
-      closeModal(els.releaseModal);
-      toast("징계 해제에 실패했습니다: " + errMessage(err));
+      els.releaseConfirm.textContent = "해제 및 메일 발송";
+      els.releaseNote.disabled = false;
+      var msg = "징계 해제에 실패했습니다: " + errMessage(err);
+      if (els.releaseError) { els.releaseError.textContent = msg; els.releaseError.hidden = false; }
+      toast(msg);
     });
   }
 
@@ -2396,9 +2411,9 @@ h1, h2, h3, p { margin: 0; }
         if (item) openReleaseModal(item);
       });
     }
-    if (els.releaseCancel) els.releaseCancel.addEventListener("click", function () { state.releaseCaseId = null; closeModal(els.releaseModal); });
+    if (els.releaseCancel) els.releaseCancel.addEventListener("click", function () { if (state.busy) return; state.releaseCaseId = null; closeModal(els.releaseModal); });
     if (els.releaseConfirm) els.releaseConfirm.addEventListener("click", submitRelease);
-    if (els.releaseModal) els.releaseModal.addEventListener("click", function (e) { if (e.target === els.releaseModal) { state.releaseCaseId = null; closeModal(els.releaseModal); } });
+    if (els.releaseModal) els.releaseModal.addEventListener("click", function (e) { if (state.busy) return; if (e.target === els.releaseModal) { state.releaseCaseId = null; closeModal(els.releaseModal); } });
 
     els.writeModalClose.addEventListener("click", function () { if (!state.busy) closeModal(els.writeModal); });
     els.writeCancelBtn.addEventListener("click", function () { if (!state.busy) closeModal(els.writeModal); });
@@ -2419,7 +2434,7 @@ h1, h2, h3, p { margin: 0; }
 
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
-      if (els.releaseModal && !els.releaseModal.hidden) { state.releaseCaseId = null; closeModal(els.releaseModal); return; }
+      if (els.releaseModal && !els.releaseModal.hidden) { if (state.busy) return; state.releaseCaseId = null; closeModal(els.releaseModal); return; }
       if (!els.confirmModal.hidden) { state.confirmAction = null; closeModal(els.confirmModal); return; }
       if (!els.postModal.hidden) { closeModal(els.postModal); return; }
       if (!els.writeModal.hidden && !state.busy) { closeModal(els.writeModal); return; }

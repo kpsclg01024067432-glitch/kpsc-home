@@ -264,6 +264,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   font-size: 14px; line-height: 1.55; font-weight: 700; color: #A33322;
 }
 .form-alert svg { width: 19px; height: 19px; flex: none; margin-top: 1px; }
+#formAlertText { white-space: pre-line; overflow-wrap: anywhere; }
 
 .login-card form { margin-top: 20px; display: grid; gap: 15px; }
 .field { display: grid; gap: 8px; }
@@ -976,7 +977,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   /* ---------- 관리자 승인제 helpers ---------- */
   function fetchMemberRecord(email, accessToken) {
     var g = startGuard(AUTH_TIMEOUT_MS);
-    return guardedFetch(g, base + "/rest/v1/member_requests?select=status,name&email=eq." +
+    return guardedFetch(g, base + "/rest/v1/member_requests?select=status,name,rejection_reason&email=eq." +
       encodeURIComponent(String(email || "").trim().toLowerCase()) + "&order=id.desc&limit=1", {
       headers: { apikey: anonKey, Authorization: "Bearer " + accessToken, Accept: "application/json" }
     }).then(function (r) {
@@ -987,10 +988,18 @@ ul { margin: 0; padding: 0; list-style: none; }
         var rec = rows[0] || {};
         return {
           status: rec.status ? String(rec.status) : "",
-          name: rec.name ? String(rec.name) : ""
+          name: rec.name ? String(rec.name) : "",
+          rejection_reason: rec.rejection_reason ? String(rec.rejection_reason) : ""
         };
       });
     }).catch(function () { stopGuard(g); return null; });
+  }
+  /* 거절된 가입 신청자에게 보여 줄 안내 — 실제 거절 사유 + 비회원 게시판 공지(마스킹) 안내 */
+  function rejectedMemberMessage(rec) {
+    var reason = rec && rec.rejection_reason ? String(rec.rejection_reason).trim() : "";
+    if (!reason) return "가입 승인이 거절되었습니다. 문의: helplus_kr@naver.com";
+    return "가입 승인이 거절되었습니다.\n\n· 거절 사유: " + reason +
+      "\n· 같은 내용은 이름·이메일을 가린 뒤 비회원 게시판 공지에도 안내됩니다.\n· 문의: helplus_kr@naver.com";
   }
   function updateStoredSessionName(accessToken, name) {
     if (!accessToken || !name) return;
@@ -1191,7 +1200,7 @@ ul { margin: 0; padding: 0; list-style: none; }
           }
           /* 승인 전(대기·거절·신청 없음·확인 실패): 세션을 저장하지 않고 즉시 폐기 */
           logoutToken(hToken);
-          if (rec && rec.status === "거절") showAlert("가입 승인이 거절되었습니다. 문의: helplus_kr@naver.com");
+          if (rec && rec.status === "거절") showAlert(rejectedMemberMessage(rec));
           else if (rec === null) showAlert("가입 승인 상태를 확인하지 못했습니다. 잠시 후 로그인 탭에서 다시 시도해 주세요.");
           else showAlert("관리자 승인 대기 중입니다. 승인 완료 후 로그인할 수 있어요.");
         });
@@ -1284,7 +1293,7 @@ ul { margin: 0; padding: 0; list-style: none; }
               }
               logoutToken(existing.access_token);
               clearSession();
-              if (rec && rec.status === "거절") showAlert("가입 승인이 거절되었습니다. 문의: helplus_kr@naver.com");
+              if (rec && rec.status === "거절") showAlert(rejectedMemberMessage(rec));
               else if (rec === null) showAlert("가입 승인 상태를 확인하지 못했습니다. 잠시 후 다시 로그인해 주세요.");
               else showAlert("관리자 승인 대기 중입니다. 승인 완료 후 로그인할 수 있어요.");
             });
@@ -1884,7 +1893,7 @@ ul { margin: 0; padding: 0; list-style: none; }
               return;
             }
             if (rec === null) { rejectLogin("가입 승인 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요."); return; }
-            if (rec.status === "거절") { rejectLogin("가입 승인이 거절되었습니다. 문의: helplus_kr@naver.com"); return; }
+            if (rec.status === "거절") { rejectLogin(rejectedMemberMessage(rec)); return; }
             rejectLogin("관리자 승인 대기 중입니다. 승인 완료 후 로그인할 수 있어요.");
           } catch (ex2) {
             setLoading(false);

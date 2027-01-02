@@ -354,6 +354,7 @@ create table if not exists public.member_requests (
 
 -- 이미 만들어진 테이블에도 회원 등급 컬럼을 추가 (재실행 안전) · 기본값은 '일반'
 alter table public.member_requests add column if not exists grade text not null default '일반';
+alter table public.member_requests add column if not exists rejection_reason text not null default '';
 alter table public.member_requests drop constraint if exists member_requests_grade_check;
 alter table public.member_requests add constraint member_requests_grade_check
   check (grade in ('비회원', '일반', '우수', 'VIP', 'VVIP', 'VVVIP', '관리자'));
@@ -1531,6 +1532,33 @@ grant execute on function public.flag_content_item(text,bigint,text,jsonb) to an
 --       · 적용할 SQL(라이브 DB에 아직 미적용 — 적용해야 ‘보류’ 저장이 됩니다):
 --           alter table public.inquiries drop constraint if exists inquiries_status_check;
 --           alter table public.inquiries add constraint inquiries_status_check check (status in ('신규', '확인중', '보류', '답변완료'));
+
+-- 15-4) 가입 승인 거절 사유 — 신청자 본인 표시 + 비회원 게시판 공지 자동 등록 (2027-01-02 · 라이브 DB 적용 완료)
+--       · member_requests.rejection_reason text not null default ''
+--           - 대표 관리자가 가입 신청을 '거절'할 때 입력한 거절 사유를 저장 (신청자 본인에게 표시)
+--       · public.reject_member_request(p_id bigint, p_reason text, p_memo text default null) returns jsonb
+--           - 대표 관리자(kpsclg01024067432@gmail.com) 전용 · 그 외 호출은 42501 예외
+--           - p_reason 필수 · 비어 있으면 P0001 예외 (거절 사유 없이 거절 불가)
+--           - 이름 마스킹: 3자 이상 '홍*동' · 2자 '김*' · 1자 '*'
+--           - 이메일 마스킹: 로컬 앞 2자만 남기고 'ab***@도메인'
+--           - member_requests 행을 status='거절', rejection_reason=v_reason, memo(전달 시 업데이트),
+--             reviewed_at=now(), updated_at=now() 로 수정
+--           - public.grade_boards 에 min_grade='비회원', category='공지', published=true,
+--             제목 '[가입 승인 거절 안내] ' || 마스킹된 이름 || ' (' || 마스킹된 이메일 || ')'
+--             본문: 개인정보 마스킹 안내 + 거절 사유 + 문의 helplus_kr@naver.com 으로 공지 자동 등록
+--           - 반환: { ok, member_id, rejection_reason, board_id, masked_name, masked_email }
+--           - grant execute on function public.reject_member_request(bigint, text, text) to authenticated;
+--       · 화면 연결
+--           - admin.html: member_requests SELECT 에 rejection_reason 포함 · 회원 상세 모달 #mmRejectReason 거절 사유 입력란
+--               · [거절] 시 사유가 비어 있으면 입력을 유도하고, 반드시 rpc/reject_member_request 로 호출
+--               · 성공 토스트에 마스킹된 이름·이메일과 비회원 게시판 공지 자동 등록 안내
+--               · 목록·상세에 거절 사유 표시
+--           - login.html: fetchMemberRecord SELECT 에 rejection_reason 포함 · 거절된 신청자에게 실제 거절 사유 +
+--               비회원 게시판 공지(개인정보 마스킹) 안내 표시 (사유가 비어 있으면 기존 기본 안내)
+--           - board.html: 비회원 게시판(min_grade='비회원') '공지' 글은 공개 읽기 정책(grade_boards_read)으로 그대로 노출
+--       · 적용할 SQL(라이브 DB 적용 완료 — 재실행 불필요):
+--           alter table public.member_requests add column if not exists rejection_reason text not null default '';
+--           -- + public.reject_member_request(bigint, text, text) 생성 및 authenticated 실행 권한 부여
 
 -- ----------------------------------------------------------------------------
 -- 연결 확인용 (참고)

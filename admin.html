@@ -113,6 +113,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .chip-reply-done::before { background: #6FE3C8; }
 .chip-reply-wait { background: #F1F4F8; color: #6C7E93; border: 1px dashed #C3D0DE; }
 .chip-rejected { background: #FDECEA; color: #B33626; }
+.member-reject-reason { display: block; margin-top: 4px; max-width: 230px; font-size: 12px; font-weight: 700; color: #A33322; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chip-suspended { margin-left: 6px; background: #FDECEA; color: #B33626; border: 1px solid #F2C4BC; }
 .chip[data-grade="일반"] { background: var(--teal-050); color: var(--teal-dark); }
 .chip[data-grade="우수"] { background: #E3EEFB; color: #1B5E9E; }
@@ -2088,7 +2089,12 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       <dl class="detail-grid" id="memberDetail"></dl>
       <div class="field">
         <label for="mmMemo">관리자 메모</label>
-        <textarea id="mmMemo" rows="3" placeholder="승인·거절 사유 등 내부 메모 (회원에게 노출되지 않습니다)"></textarea>
+        <textarea id="mmMemo" rows="3" placeholder="관리자 내부 메모 (회원에게 노출되지 않습니다)"></textarea>
+      </div>
+      <div class="field">
+        <label for="mmRejectReason">가입 거절 사유 <span class="req">*</span></label>
+        <textarea id="mmRejectReason" rows="3" maxlength="500" placeholder="예: 가입 신청 정보의 실명·연락처 확인이 되지 않습니다." aria-describedby="mmRejectReasonHint"></textarea>
+        <p class="field-hint" id="mmRejectReasonHint">[거절] 처리 시 이 사유가 <strong>신청자 본인 화면에 표시</strong>되며, 이름·이메일은 마스킹(예: 홍*동 · ab***@도메인)한 뒤 <strong>비회원 게시판 공지</strong>로도 자동 등록됩니다. (거절 처리를 하려면 사유를 반드시 입력해야 합니다.)</p>
       </div>
       <div class="field">
         <label>승인 상태 변경</label>
@@ -2207,6 +2213,36 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   </div>
 </div>
 
+<!-- ================= 징계 해제 확인 modal ================= -->
+<div class="modal-backdrop" id="discReleaseModal" aria-hidden="true">
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="discReleaseTitle">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">DISCIPLINARY RELEASE</p>
+        <h3 id="discReleaseTitle">징계를 해제하시겠습니까?</h3>
+        <p class="modal-sub" id="discReleaseSub"></p>
+      </div>
+      <button type="button" class="icon-btn" id="discReleaseClose" aria-label="징계 해제 창 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <dl class="detail-grid" id="discReleaseDetail"></dl>
+      <div class="field">
+        <label for="discReleaseNote">해제 사유 메모 (선택)</label>
+        <textarea id="discReleaseNote" rows="3" maxlength="500" placeholder="예: 소명 확인 후 해제"></textarea>
+        <p class="field-hint">이 메모는 회원과 관리자에게 발송되는 해제 메일 본문에 함께 안내됩니다.</p>
+      </div>
+      <p class="field-error" id="discReleaseError" role="alert" hidden></p>
+    </div>
+    <div class="modal-foot">
+      <span class="grow"></span>
+      <button type="button" class="btn btn-outline" id="discReleaseCancel">취소</button>
+      <button type="button" class="btn btn-primary" id="discReleaseConfirm">해제 확인</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= Confirm dialog ================= -->
 <div class="modal-backdrop" id="confirmModal" aria-hidden="true">
   <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
@@ -2291,6 +2327,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     activeInquiryId: null,
     activeVocId: null,
     activeMemberId: null,
+    activeDiscReleaseId: null,
     busy: false,
     discCases: [],
     flaggedLogs: [],
@@ -2389,6 +2426,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   /* 회원 가입 신청 미리보기 데이터 — 실제 회원 개인정보를 지어내지 않기 위해 예시(placeholder)만 둡니다.
      등급 컬럼(비회원·일반·우수·VIP·VVIP·VVVIP)과 대표 관리자 고정 배지를 확인하기 위한 화면용 예시입니다. */
   var PREVIEW_MEMBERS = [
+    { id: "demo-m0", name: "예시 신청자", email: "applicant@example.com", status: "거절", grade: "일반", memo: "", rejection_reason: "가입 신청 정보의 실명·연락처 확인이 되지 않습니다.", points: 0, points_refill_month: "",
+      created_at: "2027-01-02T10:15:00+09:00", reviewed_at: "2027-01-02T10:40:00+09:00", updated_at: "2027-01-02T10:40:00+09:00" },
     { id: "demo-m8", name: "예시 회원 G", email: "member-g@example.com", status: "승인", grade: "VVVIP", memo: "", points: 400000, points_refill_month: "2027-01",
       created_at: "2026-12-28T14:10:00+09:00", reviewed_at: "2026-12-28T14:40:00+09:00", updated_at: "2026-12-31T10:34:00+09:00" },
     { id: "demo-m7", name: "예시 회원 F", email: "member-f@example.com", status: "승인", grade: "VVIP", memo: "", points: 400000, points_refill_month: "2027-01",
@@ -2470,7 +2509,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var cntMemberAll = $("cntMemberAll"), cntMemberPending = $("cntMemberPending"), cntMemberApproved = $("cntMemberApproved"), cntMemberRejected = $("cntMemberRejected");
   var memberModal = $("memberModal"), memberModalTitle = $("memberModalTitle"), memberModalSub = $("memberModalSub"), memberModalNote = $("memberModalNote");
   var memberModalClose = $("memberModalClose"), memberCancelBtn = $("memberCancelBtn");
-  var memberDetail = $("memberDetail"), mmMemo = $("mmMemo"), memberStatusActions = $("memberStatusActions");
+  var memberDetail = $("memberDetail"), mmMemo = $("mmMemo"), mmRejectReason = $("mmRejectReason"), memberStatusActions = $("memberStatusActions");
   var memberSaveBtn = $("memberSaveBtn"), memberDeleteBtn = $("memberDeleteBtn"), memberFormError = $("memberFormError");
 
   var pointsRefillBtn = $("pointsRefillBtn"), pointsSearch = $("pointsSearch"), pointsMemberSummary = $("pointsMemberSummary");
@@ -2503,6 +2542,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var flaggedLogList = $("flaggedLogList"), flaggedLogEmpty = $("flaggedLogEmpty"), flaggedLogsSummary = $("flaggedLogsSummary");
   var cntRemovedAll = $("cntRemovedAll"), cntRemovedBoard = $("cntRemovedBoard"), cntRemovedVoc = $("cntRemovedVoc"), cntRemovedComment = $("cntRemovedComment");
   var removedList = $("removedList"), removedEmpty = $("removedEmpty");
+  var discReleaseModal = $("discReleaseModal"), discReleaseSub = $("discReleaseSub"), discReleaseDetail = $("discReleaseDetail");
+  var discReleaseNote = $("discReleaseNote"), discReleaseError = $("discReleaseError");
+  var discReleaseClose = $("discReleaseClose"), discReleaseCancel = $("discReleaseCancel"), discReleaseConfirm = $("discReleaseConfirm");
 
   /* ---------- Small helpers ---------- */
   function el(tag, cls, text) {
@@ -2765,6 +2807,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       email: r.email || "",
       name: r.name || "",
       memo: r.memo || "",
+      rejection_reason: r.rejection_reason ? String(r.rejection_reason) : "",
       status: r.status || "대기",
       grade: g,
       points: pts,
@@ -2937,7 +2980,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   }
   function reloadDisciplinary() { return loadDisciplinary().then(function () { renderAll(); }); }
   function loadMembers() {
-    return rest("GET", "member_requests", "select=id,created_at,email,name,memo,status,grade,points,points_refill_month,suspended_until,suspension_reason,reviewed_at,updated_at&order=created_at.desc,id.desc").then(function (rows) {
+    return rest("GET", "member_requests", "select=id,created_at,email,name,memo,status,rejection_reason,grade,points,points_refill_month,suspended_until,suspension_reason,reviewed_at,updated_at&order=created_at.desc,id.desc").then(function (rows) {
       state.members = (rows || []).map(normalizeMember);
       sortMembers();
     });
@@ -3520,14 +3563,56 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     });
   }
 
-  function releaseDisciplinaryCase(c) {
+  /* 징계 해제 — 브라우저 기본 prompt()는 모바일 WebView·PWA standalone에서 차단될 수 있어
+     커스텀 HTML 모달(#discReleaseModal)으로 해제 사유 메모를 받고 RPC를 호출합니다. */
+  function releaseDisciplinaryCase(c, btn) {
     if (state.mode !== "live" || !c) return;
     var caseNo = discCaseNumber(c);
-    var note = "";
-    try { note = window.prompt("‘" + (c.member_name || c.member_email || "회원") + "’님 징계" + (caseNo ? "(징계번호 " + caseNo + ")" : "") + " 해제 사유 메모(선택). 해제 메일 본문에 함께 안내됩니다.", ""); } catch (e) { note = ""; }
-    if (note === null) return;
-    note = String(note || "").trim().slice(0, 500);
-    rest("POST", "rpc/release_disciplinary_case", "", { p_case_id: c.id, p_note: note }).then(function (res) {
+    var who = c.member_name || c.member_email || "회원";
+    state.activeDiscReleaseId = c.id;
+    discReleaseSub.textContent = "‘" + who + "’ 님의 징계를 해제합니다. 다른 징계중인 내역이 없으면 2주 정지도 함께 해제됩니다.";
+    clear(discReleaseDetail);
+    discReleaseDetail.appendChild(detailItem("대상 회원", who + (c.member_email ? " (" + c.member_email + ")" : "")));
+    discReleaseDetail.appendChild(detailItem("징계번호", caseNo || "—"));
+    discReleaseDetail.appendChild(detailItem("징계 사유", c.reason || "—", { plain: true, wide: true }));
+    discReleaseNote.value = "";
+    discReleaseNote.disabled = false;
+    discReleaseError.textContent = "";
+    discReleaseError.hidden = true;
+    delete discReleaseConfirm.dataset.idleLabel;
+    discReleaseConfirm.disabled = false;
+    discReleaseConfirm.textContent = "해제 확인";
+    openModal(discReleaseModal);
+    try { discReleaseNote.focus(); } catch (e) {}
+  }
+
+  function closeDiscReleaseModal() {
+    if (state.busy) return;
+    state.activeDiscReleaseId = null;
+    closeModal(discReleaseModal);
+  }
+
+  function submitDiscRelease() {
+    if (state.mode !== "live" || state.busy || state.activeDiscReleaseId === null || state.activeDiscReleaseId === undefined) return;
+    var c = null;
+    for (var i = 0; i < state.discCases.length; i++) {
+      if (String(state.discCases[i].id) === String(state.activeDiscReleaseId)) c = state.discCases[i];
+    }
+    if (!c) {
+      discReleaseError.textContent = "대상 징계 내역을 찾을 수 없습니다. 목록을 새로고침한 뒤 다시 시도해 주세요.";
+      discReleaseError.hidden = false;
+      return;
+    }
+    var caseNo = discCaseNumber(c);
+    var note = String(discReleaseNote.value || "").trim().slice(0, 500);
+    var pid = Number(c.id);
+    if (!isFinite(pid)) pid = c.id;
+    state.busy = true;
+    discReleaseNote.disabled = true;
+    discReleaseError.textContent = "";
+    discReleaseError.hidden = true;
+    setMemberBtnBusy(discReleaseConfirm, true, "해제 중…");
+    rest("POST", "rpc/release_disciplinary_case", "", { p_case_id: pid, p_note: note }).then(function (res) {
       var data = res || {};
       var relCaseId = (data.case_id !== undefined && data.case_id !== null) ? data.case_id : c.id;
       var relCaseNumber = data.case_number || caseNo || discCaseNumber({ case_number: c.case_number, id: relCaseId, created_at: c.created_at });
@@ -3539,10 +3624,22 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           keepalive: true
         }).catch(function () {});
       } catch (e) {}
+      state.busy = false;
+      state.activeDiscReleaseId = null;
+      delete discReleaseConfirm.dataset.idleLabel;
+      discReleaseConfirm.disabled = false;
+      discReleaseConfirm.textContent = "해제 확인";
+      closeModal(discReleaseModal);
       toast("징계" + (relCaseNumber ? "(" + relCaseNumber + ")" : "") + "가 해제되었습니다. 회원·관리자 해제 메일 발송을 요청했습니다.");
       return Promise.all([loadDisciplinary(), loadMembers()]).then(function () { renderAll(); });
     }).catch(function (err) {
-      toast("징계 해제에 실패했습니다: " + errText(err));
+      state.busy = false;
+      setMemberBtnBusy(discReleaseConfirm, false);
+      discReleaseNote.disabled = false;
+      var msg = "징계 해제에 실패했습니다: " + errText(err);
+      discReleaseError.textContent = msg;
+      discReleaseError.hidden = false;
+      toast(msg);
     });
   }
 
@@ -3657,6 +3754,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       var tdStatus = el("td");
       tdStatus.appendChild(memberChip(m.status));
       if (isMemberSuspended(m)) tdStatus.appendChild(memberSuspendedChip(m));
+      if (m.status === "거절" && m.rejection_reason) {
+        var rr = el("span", "member-reject-reason", "거절 사유: " + m.rejection_reason);
+        rr.title = "거절 사유: " + m.rejection_reason;
+        tdStatus.appendChild(rr);
+      }
       tr.appendChild(tdStatus);
 
       /* 등급 컬럼: 대표 관리자 계정은 '관리자' 고정 배지,
@@ -4045,6 +4147,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   function applyMemberStatus(member, status, memo, btn, fromModal) {
     if (state.mode !== "live" || state.busy) return;
+    if (status === "거절") { rejectMemberRequest(member, mmRejectReason.value, memo, btn, fromModal); return; }
     state.busy = true;
     setMemberBtnBusy(btn, true, "처리 중…");
     rest("PATCH", "member_requests", "id=eq." + encodeURIComponent(member.id), memberStatusPayload(status, memo), "return=representation").then(function () {
@@ -4059,6 +4162,49 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       state.busy = false;
       setMemberBtnBusy(btn, false);
       var msg = "상태 변경에 실패했습니다: " + errText(err);
+      if (memberModal.classList.contains("open")) showMemberError(msg);
+      else toast(msg);
+    });
+  }
+
+  /* 가입 승인 거절 — 대표 관리자 전용 RPC reject_member_request(p_id, p_reason, p_memo).
+     · 거절 사유는 필수이며 신청자 본인 화면에 표시됩니다.
+     · 서버가 이름·이메일을 마스킹해 비회원 게시판 공지(grade_boards · 비회원 · 공지)로 자동 등록합니다. */
+  function rejectMemberRequest(member, reason, memo, btn, fromModal) {
+    if (state.mode !== "live" || state.busy || !member) return;
+    var cleanReason = String(reason || "").trim().slice(0, 500);
+    if (!cleanReason) {
+      var needMsg = "가입 거절 사유를 입력해 주세요. 거절 사유는 신청자 본인 화면에 표시되며, 이름·이메일은 마스킹되어 비회원 게시판 공지로도 자동 등록됩니다.";
+      if (memberModal.classList.contains("open") && String(state.activeMemberId) === String(member.id)) {
+        showMemberError(needMsg);
+        try { mmRejectReason.focus(); } catch (e) {}
+      } else {
+        openMemberModal(member, { focusReject: true });
+      }
+      return;
+    }
+    var cleanMemo = (memo === undefined || memo === null) ? (mmMemo.value || "").trim() : String(memo).trim();
+    var pid = Number(member.id);
+    if (!isFinite(pid)) pid = member.id;
+    state.busy = true;
+    setMemberBtnBusy(btn, true, "처리 중…");
+    rest("POST", "rpc/reject_member_request", "", { p_id: pid, p_reason: cleanReason, p_memo: cleanMemo.slice(0, 500) }).then(function (res) {
+      return loadMembers().then(function () { return res || {}; });
+    }).then(function (res) {
+      state.busy = false;
+      setMemberBtnBusy(btn, false);
+      if (memberModal.classList.contains("open")) closeModal(memberModal);
+      renderAll();
+      var mn = res.masked_name || member.name || "신청자";
+      var me = res.masked_email || member.email || "";
+      var boardNote = (res.board_id !== undefined && res.board_id !== null)
+        ? "비회원 게시판 공지에 자동 등록되었습니다."
+        : "비회원 게시판 공지 등록 결과를 서버 응답에서 확인하지 못했습니다.";
+      toast("가입을 거절했습니다. " + mn + (me ? " (" + me + ")" : "") + " 님에게 거절 사유가 표시되며, " + boardNote);
+    }).catch(function (err) {
+      state.busy = false;
+      setMemberBtnBusy(btn, false);
+      var msg = "가입 거절 처리에 실패했습니다: " + errText(err);
       if (memberModal.classList.contains("open")) showMemberError(msg);
       else toast(msg);
     });
@@ -4107,6 +4253,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     memberDetail.appendChild(detailItem("이름 / 닉네임", m.name));
     memberDetail.appendChild(detailItem("이메일", m.email));
     memberDetail.appendChild(detailItem("가입 상태", m.status || "대기"));
+    if (m.status === "거절") {
+      memberDetail.appendChild(detailItem("거절 사유 (신청자·비회원 공지 노출)", m.rejection_reason || "—", { plain: true, wide: true }));
+    }
     memberDetail.appendChild(detailItem("회원 등급", isAdminEmail(m.email) ? "관리자 (고정)" : (m.grade || "일반")));
     memberDetail.appendChild(detailItem("이용 정지", isMemberSuspended(m)
       ? "정지 중 · " + formatDateTime(m.suspended_until) + " 해제" + (m.suspension_reason ? " (" + m.suspension_reason + ")" : "")
@@ -4117,7 +4266,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     memberDetail.appendChild(detailItem("최근 수정", m.updated_at ? formatDateTime(m.updated_at) : "—", { plain: true }));
   }
 
-  function openMemberModal(member) {
+  function openMemberModal(member, opts) {
+    opts = opts || {};
     var live = state.mode === "live";
     state.activeMemberId = String(member.id);
     memberModalTitle.textContent = member.name ? member.name + " 님의 가입 신청" : "회원 가입 신청";
@@ -4125,6 +4275,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     fillMemberDetail(member);
     mmMemo.value = member.memo || "";
     mmMemo.disabled = !live;
+    mmRejectReason.value = member.rejection_reason || "";
+    mmRejectReason.disabled = !live;
     memberModalNote.hidden = live;
     memberSaveBtn.disabled = !live;
     delete memberSaveBtn.dataset.idleLabel;
@@ -4137,7 +4289,12 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     });
     showMemberError("");
     openModal(memberModal);
-    try { (live ? mmMemo : memberModalClose).focus(); } catch (e) {}
+    if (opts.focusReject && live) {
+      try { mmRejectReason.focus(); } catch (e) {}
+      showMemberError("가입을 거절하려면 아래 ‘가입 거절 사유’를 입력한 뒤 [거절] 버튼을 눌러 주세요.");
+    } else {
+      try { (live ? mmMemo : memberModalClose).focus(); } catch (e) {}
+    }
   }
 
   /* ---------- 이메일(ID) 즉시 변경 (Edge Function: admin-update-email) ---------- */  var EMAIL_CHANGE_TYPE = "이메일(ID) 변경 요청";
@@ -5899,6 +6056,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       for (var i = 0; i < state.discCases.length; i++) if (String(state.discCases[i].id) === String(id)) item = state.discCases[i];
       if (item) releaseDisciplinaryCase(item);
     });
+    discReleaseClose.addEventListener("click", closeDiscReleaseModal);
+    discReleaseCancel.addEventListener("click", closeDiscReleaseModal);
+    discReleaseConfirm.addEventListener("click", submitDiscRelease);
+    discReleaseModal.addEventListener("click", function (e) { if (e.target === discReleaseModal) closeDiscReleaseModal(); });
+    discReleaseNote.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submitDiscRelease(); }
+    });
     if (removedList) removedList.addEventListener("click", function (e) {
       var btn = e.target.closest ? e.target.closest("button[data-ract]") : null;
       if (!btn) return;
@@ -6067,7 +6231,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         if (act === "email") { if (state.mode === "live") openEmailModal(item.email, null); return; }
         if (act === "detail" || state.mode !== "live") { openMemberModal(item); return; }
         if (act === "delete") { requestDeleteMember(item); return; }
-        if (act === "승인" || act === "거절" || act === "대기") applyMemberStatus(item, act, undefined, btn, false);
+        if (act === "거절") { openMemberModal(item, { focusReject: true }); return; }
+        if (act === "승인" || act === "대기") applyMemberStatus(item, act, undefined, btn, false);
         return;
       }
       var tr = e.target.closest("tr[data-id]");
@@ -6123,8 +6288,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       if (!btn || state.mode !== "live") return;
       var m = findMember(state.activeMemberId);
       if (!m) return;
-      applyMemberStatus(m, btn.getAttribute("data-mstatus"), mmMemo.value.trim(), btn, true);
+      var st = btn.getAttribute("data-mstatus");
+      if (st === "거절") { rejectMemberRequest(m, mmRejectReason.value, mmMemo.value.trim(), btn, true); return; }
+      applyMemberStatus(m, st, mmMemo.value.trim(), btn, true);
     });
+    mmRejectReason.addEventListener("input", function () { showMemberError(""); });
     memberSaveBtn.addEventListener("click", function () {
       if (state.mode !== "live" || !state.activeMemberId) return;
       var m = findMember(state.activeMemberId);
@@ -6280,6 +6448,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
+      if (discReleaseModal.classList.contains("open")) { e.preventDefault(); closeDiscReleaseModal(); return; }
       if (confirmModal.classList.contains("open")) { e.preventDefault(); settleConfirm(false); return; }
       if (pointsModal.classList.contains("open")) { e.preventDefault(); closeModal(pointsModal); return; }
       if (emailModal.classList.contains("open")) { e.preventDefault(); closeModal(emailModal); return; }
