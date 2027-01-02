@@ -3930,10 +3930,26 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         var noticesEl = document.getElementById("notices");
         if (noticesEl && !noticesInserted) { desired.push(noticesEl); noticesInserted = true; }
       }
-      if (id === "notices") { noticesInserted = true; return; }
+      if (id === "notices") {
+        /* 원래 순서 위치에서는 건너뛰지만, services보다 앞에 있으면 그 위치에 넣고
+           services 앞에 아직 넣지 못했으면 notices 위치에 넣어 항상 목록에 포함시킵니다. */
+        if (!noticesInserted) { desired.push(el); noticesInserted = true; }
+        return;
+      }
       desired.push(el);
     });
     if (customWrap && !customInserted) desired.push(customWrap);
+    /* 어떤 이유로든 공지사항이 목록에 없으면 services 바로 앞에 강제로 넣습니다. */
+    if (!noticesInserted) {
+      var noticesFallback = document.getElementById("notices");
+      var servicesFallback = document.getElementById("services");
+      if (noticesFallback) {
+        var sIdx = desired.indexOf(servicesFallback);
+        if (sIdx >= 0) desired.splice(sIdx, 0, noticesFallback);
+        else desired.push(noticesFallback);
+        noticesInserted = true;
+      }
+    }
     desired.forEach(function (el) { mainEl.appendChild(el); });
     updateNavVisibility(vis);
     refreshScrollSpy();
