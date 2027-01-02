@@ -711,7 +711,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     </div>
     <ul class="alert-list" id="alertPriorityList" aria-label="중요 알림" hidden></ul>
     <div id="alertNewsBox" hidden>
-      <div class="alert-group-title">홈페이지 소식 · 업데이트 · 점검 · 공지</div>
+      <div class="alert-group-title">홈페이지 소식 · 업데이트 · 점검 · 공지 (업데이트는 자동메일로도 발송)</div>
       <ul class="alert-list" id="alertNewsList"></ul>
     </div>
     <div id="alertAccountBox" hidden>
@@ -943,6 +943,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     </div>
     <div class="alert-modal-body" id="alertNoticeBody"></div>
     <a class="alert-modal-link" id="alertNoticeLink" href="https://helplus.kr/#blogcafe" target="_blank" rel="noopener noreferrer">블로그 · 카페 · SNS에서 보기 →</a>
+    <a class="alert-modal-link" id="alertNoticeSuggestLink" href="https://helplus.kr/?suggest=" target="_blank" rel="noopener noreferrer" hidden>💡 이 소식에 대한 의견 보내기 →</a>
     <div class="modal-actions">
       <button type="button" class="btn btn-primary" id="alertNoticeOk">확인</button>
     </div>
@@ -1171,6 +1172,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     alertEmpty: $("alertEmpty"), alertReadInfo: $("alertReadInfo"),
     alertNoticeModal: $("alertNoticeModal"), alertNoticeBadge: $("alertNoticeBadge"), alertNoticeDate: $("alertNoticeDate"),
     alertNoticeTitle: $("alertNoticeTitle"), alertNoticeBody: $("alertNoticeBody"), alertNoticeLink: $("alertNoticeLink"),
+    alertNoticeSuggestLink: $("alertNoticeSuggestLink"),
     alertNoticeClose: $("alertNoticeClose"), alertNoticeOk: $("alertNoticeOk"),
     myEditModal: $("myEditModal"), myEditForm: $("myEditForm"), myEditTitle: $("myEditTitle"), myEditSub: $("myEditSub"),
     myEditClose: $("myEditClose"), myEditCancel: $("myEditCancel"), myEditSave: $("myEditSave"), myEditError: $("myEditError"),
@@ -1463,6 +1465,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     if (els.alertNoticeTitle) els.alertNoticeTitle.textContent = it.title || "공지사항";
     if (els.alertNoticeBody) els.alertNoticeBody.textContent = it.body || it.desc || "내용이 없습니다.";
     if (els.alertNoticeLink) els.alertNoticeLink.href = it.href || ALERTS_HOMEPAGE_LINK;
+    if (els.alertNoticeSuggestLink) { var _sugT = String(it.title || ""); if (_sugT && it.group === "news") { els.alertNoticeSuggestLink.href = "https://helplus.kr/?suggest=" + encodeURIComponent(_sugT) + "#voc"; els.alertNoticeSuggestLink.hidden = false; } else { els.alertNoticeSuggestLink.hidden = true; } }
     els.alertNoticeModal.hidden = false;
     document.body.style.overflow = "hidden";
     try { els.alertNoticeOk && els.alertNoticeOk.focus(); } catch (e) {}
@@ -1588,7 +1591,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
           id: "al-upd-" + String(u.short_sha || i),
           group: "news", badge: "업데이트", badgeClass: "update",
           title: title,
-          desc: (summary && summary !== title) ? alertSnippet(summary, 70) : "홈페이지가 업데이트되었습니다. 클릭하면 상세 내용을 확인할 수 있습니다.",
+          desc: (summary && summary !== title) ? alertSnippet(summary, 70) : "홈페이지가 업데이트되었습니다. 클릭하면 상세 내용을 확인할 수 있습니다. 업데이트 내용은 회원 자동메일로도 보내 드립니다.",
           body: String(u.body || summary || title),
           dateLabel: alertKstDateLabel(u.date || u.pub_date),
           ts: alertParseTime(u.pub_date || u.date),

@@ -1475,6 +1475,8 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
 .hc-detail-copy { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .hc-detail-copy[hidden] { display: none !important; }
 .hc-detail-origin { font-size: 12px; color: var(--ink-3); text-decoration: underline; }
+.modal-detail-suggest { margin-top:16px; padding:14px 16px; border-radius:12px; background:var(--teal-050,#E5F4F1); border:1px solid #B9E3DB; display:flex; align-items:center; gap:10px 12px; flex-wrap:wrap; }
+.modal-detail-suggest .hc-detail-suggest-note { font-size:12.5px; font-weight:600; color:var(--teal-dark,#0A6B5C); line-height:1.55; word-break:keep-all; }
 .hc-detail-suggest { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--teal-050); border: 1px solid #B9E3DB; display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; }
 .hc-detail-suggest[hidden] { display: none !important; }
 .hc-detail-suggest .btn { flex: none; }
@@ -2666,6 +2668,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
               <option value="블로그">블로그</option>
               <option value="인스타">인스타</option>
               <option value="공지">공지</option>
+              <option value="운영안내">운영안내</option>
               <option value="자유">자유</option>
             </select>
           </div>
@@ -3851,7 +3854,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
   function loadNotices() {
     var reqUpdates = fetch("data/updates.json", { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("updates " + r.status); return r.json(); })
-      .then(function (d) { SITE_UPDATES = mapUpdateNoticeRows(d); return SITE_UPDATES; })
+      .then(function (d) { SITE_UPDATES = mapUpdateNoticeRows(d); if (typeof maybeSendUpdateMails === "function") maybeSendUpdateMails(SITE_UPDATES); return SITE_UPDATES; })
       .catch(function () { return SITE_UPDATES; });
     if (!backendReady()) {
       return reqUpdates.then(function (upd) {
@@ -3940,6 +3943,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       var db = nr[0];
       if (db === undefined && nr[1] === null) return undefined;
       if (nr[1] !== null) SITE_UPDATES = mapUpdateNoticeRows(nr[1]);
+      if (nr[1] !== null && typeof maybeSendUpdateMails === "function") maybeSendUpdateMails(SITE_UPDATES);
       if (db !== undefined && typeof socRefreshAdminNotices === "function") socRefreshAdminNotices(db);
       var base = db === undefined ? SEED_NOTICES.slice() : mapNoticeRows(db);
       return base.concat(SITE_UPDATES).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; });
@@ -5150,6 +5154,25 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         });
         detailBody.appendChild(linksBox);
       }
+      /* 각 공지마다 개선 제안·고객의견 연결 (업데이트 공지·관리자 공지 모두) */
+      var sugBox = document.createElement("div");
+      sugBox.className = "modal-detail-suggest";
+      var sugBtn = document.createElement("button");
+      sugBtn.type = "button";
+      sugBtn.className = "btn btn-teal btn-sm";
+      sugBtn.textContent = "\uD83D\uDCA1 이 공지 개선 제안하기";
+      sugBtn.addEventListener("click", function () {
+        var sugTitle = n.title || "";
+        try { closeNotice(); } catch (e) {}
+        if (typeof applyVocSuggestion === "function") applyVocSuggestion(sugTitle);
+        else window.location.hash = "voc";
+      });
+      var sugNote = document.createElement("span");
+      sugNote.className = "hc-detail-suggest-note";
+      sugNote.textContent = "이 공지에 바라는 점을 고객의 소리로 남겨 주세요. 제목이 자동으로 채워집니다.";
+      sugBox.appendChild(sugBtn);
+      sugBox.appendChild(sugNote);
+      detailBody.appendChild(sugBox);
     }
     if (guideEl) {
       guideEl.textContent = "";
@@ -5348,6 +5371,100 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       })
       .catch(function () { return 0; });
   }
+
+  /* 업데이트 자동메일: 새 홈페이지 업데이트가 들어오면 관리자 로그인으로 한 번만 발송 */
+  var UPDATE_MAIL_SENT_KEY = "kpsc_update_mail_sent_v1";
+  var updateMailSending = {};
+  function updateMailSentSet() {
+    try {
+      var raw = localStorage.getItem(UPDATE_MAIL_SENT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (e) { return new Set(); }
+  }
+  function updateMailContentKey(item) {
+    var sha = String((item && item.short_sha) || (item && item.shortSha) || "").trim();
+    var seed = [sha, String((item && item.title) || ""), String((item && item.summary) || ""), String((item && item.body) || "")].join("|");
+    var h = 5381;
+    for (var i = 0; i < seed.length; i++) { h = ((h << 5) + h + seed.charCodeAt(i)) >>> 0; }
+    return sha + ":" + h.toString(36);
+  }
+  function updateMailMarkSent(sha) {
+    if (!sha) return;
+    try {
+      var set = updateMailSentSet();
+      set.add(sha);
+      var arr = Array.from(set).slice(-100);
+      localStorage.setItem(UPDATE_MAIL_SENT_KEY, JSON.stringify(arr));
+    } catch (e) {}
+  }
+  function sendUpdateMailIfNew(item) {
+    try {
+      if (!item) return;
+      var sha = String(item.short_sha || item.shortSha || "").trim();
+      var mailKey = updateMailContentKey(item);
+      if (!sha) sha = mailKey;
+      if (updateMailSending[mailKey]) return;
+      var sent = updateMailSentSet();
+      if (sent.has(mailKey)) return;
+      var sess = null;
+      try {
+        var rawSess = sessionStorage.getItem("kpsc_admin_session") || localStorage.getItem("kpsc_admin_session");
+        sess = rawSess ? JSON.parse(rawSess) : null;
+      } catch (e) {}
+      if (!sess || !sess.access_token || !isAdminEmail(sess.email)) return;
+      if (!backendReady()) return;
+      updateMailSending[mailKey] = true;
+      var cfg = window.KPSC_BACKEND || {};
+      var base = String(cfg.supabaseUrl || "").replace(/\/$/, "");
+      var payload = {
+        title: String(item.title || "홈페이지 업데이트"),
+        summary: String(item.summary || item.body || item.title || ""),
+        body: String(item.body || item.summary || ""),
+        sha: String(item.sha || sha),
+        shortSha: sha,
+        mailKey: mailKey,
+        isRevision: !!item.isRevision,
+        suggestTitle: String(item.title || ""),
+        noticeType: "update"
+      };
+      fetch(base + "/functions/v1/send-site-update-email", {
+        method: "POST",
+        headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + sess.access_token, "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        return res.text().catch(function () { return ""; }).then(function (t) {
+          var data = null;
+          try { data = t ? JSON.parse(t) : null; } catch (e) {}
+          if (res.ok && data && data.ok !== false) {
+            updateMailMarkSent(mailKey);
+          } else {
+            console.warn("[update_mail] 발송 요청 실패", mailKey, res.status, data || t);
+          }
+        });
+      }).catch(function (err) {
+        console.warn("[update_mail] 요청 오류", err);
+      }).then(function () {
+        delete updateMailSending[mailKey];
+      });
+    } catch (e) {}
+  }
+  function maybeSendUpdateMails(list) {
+    try {
+      var arr = list || [];
+      var sent = updateMailSentSet();
+      var fresh = [];
+      arr.forEach(function (it) {
+        var sha = String((it && it.short_sha) || (it && it.shortSha) || "").trim();
+        if ((sha || (it && (it.title || it.body))) && !sent.has(updateMailContentKey(it))) fresh.push(it);
+      });
+      if (!fresh.length) return;
+      /* 관리자 직접 공지·업데이트를 모두 포함하되, 한꺼번에 여러 통 가지 않게 가장 최신 1건만 메일로 보내고 나머지는 이미 본 것으로 표시 */
+      fresh.slice(1).forEach(function (it) { updateMailMarkSent(updateMailContentKey(it)); });
+      sendUpdateMailIfNew(fresh[0]);
+    } catch (e) {}
+  }
+
   if (noticeWriteBtn) noticeWriteBtn.addEventListener("click", openNoticeWrite);
   var nwCloseBtn = document.getElementById("noticeWriteClose");
   if (nwCloseBtn) nwCloseBtn.addEventListener("click", closeNoticeWrite);
@@ -6407,7 +6524,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     youtube: "유튜브",
     direct: "직접 게시"
   };
-  var SOC_CATEGORIES = ["블로그", "카페", "인스타", "공지", "자유"];
+  var SOC_CATEGORIES = ["블로그", "카페", "인스타", "공지", "운영안내", "자유"];
   var SOC_YT_META = null;
   var SOC = [];
   var SOC_UPDATES = [];
@@ -6972,7 +7089,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       hcDetailOrigin.hidden = true;
       hcDetailOrigin.setAttribute("href", "#");
     }
-    if (hcDetailSuggestWrap) hcDetailSuggestWrap.hidden = !(it.isUpdate && it.kind !== "admin_notice");
+    if (hcDetailSuggestWrap) hcDetailSuggestWrap.hidden = !it.isUpdate;
 
     var sess = readAuthSession();
     var loggedIn = !!(sess && sess.access_token);
@@ -7586,6 +7703,15 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         closeSocialCompose();
         socLastSig = "";
         if (socAdminNoteEl) socAdminNoteEl.textContent = editingId ? "소식이 수정되었습니다." : "소식이 게시되었습니다. 홈페이지에 바로 반영됩니다.";
+        try {
+          var changed = !editingId;
+          if (editingId && existing) {
+            changed = String(existing.title || "") !== title || String(existing.summary || "") !== summary || String(existing.body || "") !== body || String(existing.category || "") !== cat || !existing.published;
+          }
+          if (changed && payload.published) {
+            sendUpdateMailIfNew({ short_sha: editingId ? ("soc-" + editingId) : "", title: title, summary: summary || body, body: body || summary, isRevision: !!editingId });
+          }
+        } catch (e) {}
         return loadSocialFeed();
       }).catch(function (err) {
         socBusy = false;

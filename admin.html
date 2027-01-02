@@ -2144,10 +2144,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         </div>
         <div class="toggle-row">
           <span class="toggle-text">
-            <strong>회원에게 새 공지 메일 발송</strong>
-            <span>켜면 처음 게시되는 순간(신규 등록 또는 임시저장→게시 전환)에 공지사항과 자동 업데이트에도 반영되고, 승인 회원 전체에게 자동 메일을 보냅니다. 수정 저장 시에는 보내지 않습니다.</span>
+            <strong>회원에게 공지 메일 발송</strong>
+            <span>켜면 처음 게시될 때뿐 아니라, 고쳐서 다시 저장할 때도 바뀐 제목·내용으로 승인 회원 전체에게 자동 메일을 보냅니다. 내용이 그대로면 메일은 가지 않습니다.</span>
           </span>
-          <input type="checkbox" class="switch" id="nfMailMembers" aria-label="회원에게 새 공지 메일 발송">
+          <input type="checkbox" class="switch" id="nfMailMembers" aria-label="회원에게 공지 메일 발송">
         </div>
         <p class="field-error" id="noticeFormError" role="alert" hidden></p>
       </div>
@@ -2594,6 +2594,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
               <option value="블로그">블로그</option>
               <option value="인스타">인스타</option>
               <option value="공지">공지</option>
+              <option value="운영안내">운영안내</option>
               <option value="자유">자유</option>
             </select>
           </div>
@@ -6494,7 +6495,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     nfTitle.value = notice ? notice.title : "";
     nfBody.value = notice ? notice.body : "";
     nfPublished.checked = notice ? !!notice.published : true;
-    if (nfMailMembers) nfMailMembers.checked = notice ? false : true;
+    if (nfMailMembers) nfMailMembers.checked = true;
 
     setNoticeFieldsDisabled(!live);
     noticeModalNote.hidden = live;
@@ -6542,7 +6543,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     var editingId = state.editingNoticeId;
     var prevNoticeForMail = editingId != null ? findNotice(editingId) : null;
     var wasPublishedForMail = prevNoticeForMail ? !!prevNoticeForMail.published : false;
-    var wantNoticeMail = !!(nfMailMembers && nfMailMembers.checked);
+    var isRevisionNotice = editingId != null && !!prevNoticeForMail;
+    var noticeChangedForMail = !isRevisionNotice || String(prevNoticeForMail.title || "") !== payload.title || String(prevNoticeForMail.body || "") !== payload.body || String(prevNoticeForMail.cat || "") !== payload.cat || !wasPublishedForMail;
+    var wantNoticeMail = !!(nfMailMembers && nfMailMembers.checked && noticeChangedForMail);
     state.busy = true;
     setBtnBusy(noticeSaveBtn, true, "저장 중…");
 
@@ -6560,7 +6563,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       closeModal(noticeModal);
       renderAll();
       var mailNote = "";
-      if (wantNoticeMail && payload.published && !wasPublishedForMail) {
+      if (wantNoticeMail && payload.published) {
         var noticeMailSentCount = 0;
         var approvedMembers = state.members || [];
         for (var nmi = 0; nmi < approvedMembers.length; nmi++) {
@@ -6579,7 +6582,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           })) noticeMailSentCount++;
         }
         mailNote = noticeMailSentCount > 0
-          ? " 승인 회원 " + noticeMailSentCount + "명에게 새 공지 메일 발송을 요청했습니다."
+          ? " 승인 회원 " + noticeMailSentCount + "명에게 " + (isRevisionNotice ? "수정된 내용으로" : "새 공지") + " 메일 발송을 요청했습니다."
           : " 발송할 승인 회원이 없어 회원 메일은 보내지 않았습니다.";
       }
       toast((editingId != null ? "공지사항이 수정되었습니다." : "공지사항이 등록되었습니다.") + mailNote);
@@ -7649,7 +7652,34 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       delete socialSaveBtn.dataset.idleLabel;
       closeModal(socialModal);
       renderAll();
-      toast(editingId != null ? "소식이 수정되었습니다." : "소식이 게시되었습니다.");
+      var socialMailNote = "";
+      try {
+        var socialChanged = !existing;
+        if (existing) {
+          socialChanged = String(existing.title || "") !== payload.title || String(existing.summary || "") !== payload.summary || String(existing.body || "") !== payload.body || String(existing.category || "") !== payload.category || !existing.published;
+        }
+        if (socialChanged && payload.published) {
+          var socialMailSentCount = 0;
+          var socialMembers = state.members || [];
+          for (var smi = 0; smi < socialMembers.length; smi++) {
+            var sm = socialMembers[smi];
+            if (!sm || sm.status !== "승인" || !isValidEmailValue(sm.email)) continue;
+            if (isAdminEmail(sm.email)) continue;
+            if (notifyMemberStatus({
+              action: "notice_new",
+              email: sm.email,
+              name: sm.name || "",
+              title: payload.title,
+              cat: payload.category,
+              date: (spDate.value || todayKST()),
+              body: payload.body || payload.summary,
+              link: "https://helplus.kr/#blogcafe"
+            })) socialMailSentCount++;
+          }
+          if (socialMailSentCount > 0) socialMailNote = " 승인 회원 " + socialMailSentCount + "명에게 " + (editingId != null ? "수정된 내용으로" : "새 소식") + " 메일 발송을 요청했습니다.";
+        }
+      } catch (e) {}
+      toast((editingId != null ? "소식이 수정되었습니다." : "소식이 게시되었습니다.") + socialMailNote);
     }).catch(function (err) {
       state.busy = false;
       socialSaveBtn.disabled = false;
