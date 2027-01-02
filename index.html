@@ -3417,7 +3417,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
   var SITE_SETTINGS_ID = "home";
   var SITE_SYNC_CHANNEL = "kpsc_site_sync";
   var SITE_SYNC_STORAGE_KEY = "kpsc_site_sync_ts";
-  var SITE_SECTION_IDS = ["about", "services", "travel", "process", "faq", "notices", "blogcafe", "voc", "contact"];
+  var SITE_SECTION_IDS = ["about", "notices", "services", "travel", "process", "faq", "blogcafe", "voc", "contact"];
   var BANNER_DISMISS_KEY = "kpsc_announce_dismissed";
   var siteHomeSettings = null;
   var siteCmsSettings = null;
@@ -3911,6 +3911,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     if (heroEl) desired.push(heroEl);
     if (factsEl) desired.push(factsEl);
     var customInserted = false;
+    var noticesInserted = false;
     cms.sectionOrder.forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
@@ -3924,6 +3925,12 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         var greetingEl = document.getElementById("greeting");
         if (greetingEl) desired.push(greetingEl);
       }
+      /* 공지사항은 저장된 섹션 순서와 무관하게 운영 서비스(services) 바로 위에 고정합니다. */
+      if (id === "services") {
+        var noticesEl = document.getElementById("notices");
+        if (noticesEl && !noticesInserted) { desired.push(noticesEl); noticesInserted = true; }
+      }
+      if (id === "notices") { noticesInserted = true; return; }
       desired.push(el);
     });
     if (customWrap && !customInserted) desired.push(customWrap);
