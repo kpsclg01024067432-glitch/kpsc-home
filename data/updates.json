@@ -1,9 +1,22 @@
 {
   "source": "site_updates",
   "site": "https://helplus.kr",
-  "generated_at": "2027-01-02T15:21:41+09:00",
+  "generated_at": "2027-01-02T15:45:59+09:00",
   "count": 20,
   "items": [
+    {
+      "short_sha": "8dfb15c",
+      "sha": "8dfb15c7f77ecff81dd2f0a8b40090fd5ae256c4",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "KPSC 유튜브 채널 패밀리사이트·통합 피드·무료 자동 수집 연동",
+      "summary": "KPSC 유튜브 채널 패밀리사이트·통합 피드·무료 자동 수집 연동",
+      "body": "홈페이지에 새로운 변화가 생겼어요.\n\nKPSC 유튜브 채널 패밀리사이트·통합 피드·무료 자동 수집 연동\n\n자세한 내용은 홈페이지에서 확인해 주세요.",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T15:45:37+09:00",
+      "sns_text": "📢 KPSC공식통합홈페이지 새 소식\n\nKPSC 유튜브 채널 패밀리사이트·통합 피드·무료 자동 수집 연동\nKPSC 유튜브 채널 패밀리사이트·통합 피드·무료 자동 수집 연동\n\n👉 https://helplus.kr\n#KPSC #helpluskr"
+    },
     {
       "short_sha": "b753b20",
       "sha": "b753b20d62b73085d8c18388d873043706c6f3a1",
@@ -250,19 +263,6 @@
       "date": "2027.01.02",
       "pub_date": "2027-01-02T11:28:39+09:00",
       "sns_text": "📢 KPSC공식통합홈페이지 새 소식\n\n회원가입이 거절되면 사유를 바로 알려 드려요\n거절 사유를 신청자에게 보여 드리고, 개인정보를 가린 공지도 비회원 게시판에 올라갑니다.\n\n👉 https://helplus.kr\n#KPSC #helpluskr"
-    },
-    {
-      "short_sha": "dea99ba",
-      "sha": "dea99bae87fbbca47be090a180017bb363969dc8",
-      "category": "공지",
-      "kind": "site_update",
-      "badge": "업데이트 공지",
-      "title": "1:1 문의에 '보류' 상태가 생겼어요",
-      "summary": "확인이 더 필요할 때 문의가 '보류'로 표시될 수 있어요.",
-      "body": "1:1 문의 처리 상태에 '보류'가 새로 생겼어요.\n\n관리자가 확인에 시간이 더 필요할 때 '보류'로 바꿀 수 있고, 이때는 답변을 적어 두어도 '보류' 상태가 유지됩니다. 마이페이지의 내 문의 내역에서도 '보류' 표시를 확인할 수 있어요.",
-      "date": "2027.01.01",
-      "pub_date": "2027-01-01T15:14:06+09:00",
-      "sns_text": "📢 KPSC공식통합홈페이지 새 소식\n\n1:1 문의에 '보류' 상태가 생겼어요\n확인이 더 필요할 때 문의가 '보류'로 표시될 수 있어요.\n\n👉 https://helplus.kr\n#KPSC #helpluskr"
     }
   ]
 }
