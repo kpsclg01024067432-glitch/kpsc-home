@@ -3077,35 +3077,35 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
   /* 내장 공지 시드 (enabled:false일 때 사용) */
   var SEED_NOTICES = [
     {
-      id: 5,
+      id: 5, short_sha: "seed-5", isSeedNotice: true,
       cat: "공지",
       title: "KPSC 공식 홈페이지 리뉴얼 오픈 안내",
       date: "2026-12-31",
       body: "종합서비스운영브랜드 KPSC의 공식 홈페이지를 새롭게 열었습니다.\n\n새 홈페이지에서는 브랜드 소개, 운영 서비스, KPSC여행사, 이용 절차 및 상담 안내, 공지사항, 1:1 문의를 한곳에서 확인하실 수 있습니다.\n\n앞으로도 대표가 직접 1:1로 상담하고 운영하며, 사전 안내 없는 추가 요금 없는 투명한 서비스로 보답하겠습니다.\n\n이용 문의: 4534q@kakao.com · KPSC브랜드톡(http://pf.kakao.com/_VqFIX)"
     },
     {
-      id: 4,
+      id: 4, short_sha: "seed-4", isSeedNotice: true,
       cat: "운영안내",
       title: "KPSC여행사 자체 여행 브랜드 운영 안내",
       date: "2026-12-30",
       body: "KPSC여행사는 KPSC가 직접 운영하는 자체 여행 브랜드입니다.\n\n가족·소그룹·단체를 대상으로 국내·해외 여행 일정을 문의자가 원하는 방향과 KPSC여행사의 제안으로 맞춤 설계하며, 숙소·이동 동선·일정표를 통합 안내합니다. 단, 결제 및 여행 일정 경비는 신청자 본인 부담이며 신청자 예산에 맞게 선택하여 드립니다.\n\n여행 상담은 KPSC브랜드톡(http://pf.kakao.com/_VqFIX) 또는 홈페이지 문의하기를 통해 접수하실 수 있습니다."
     },
     {
-      id: 3,
+      id: 3, short_sha: "seed-3", isSeedNotice: true,
       cat: "운영안내",
       title: "용인에너지협동조합 조합원 참여 안내",
       date: "2026-12-24",
       body: "KPSC는 용인에너지협동조합 조합원으로 참여하고 있습니다.\n\n지역 주민과 함께 지속가능한 에너지 전환과 사회적경제 가치를 실천하는 활동에 동참하고 있습니다.\n\n협동조합에 대한 자세한 안내는 용인에너지협동조합 홈페이지(https://yonginenergy.mixon.io/)에서 확인하실 수 있습니다."
     },
     {
-      id: 2,
+      id: 2, short_sha: "seed-2", isSeedNotice: true,
       cat: "운영안내",
       title: "운영시간 및 1:1 상담 안내",
       date: "2026-12-22",
       body: "KPSC의 운영 시간은 월 ~ 토 09:00–18:00이며, 금요일과 공휴일은 휴무입니다.\n\n모든 상담은 대표가 직접 1:1로 진행합니다. 운영 시간 외 접수된 문의는 다음 운영 시간에 순차적으로 안내드립니다.\n\n상담 채널: 카카오톡 채널 KPSC브랜드톡(http://pf.kakao.com/_VqFIX) · 이메일 4534q@kakao.com"
     },
     {
-      id: 1,
+      id: 1, short_sha: "seed-1", isSeedNotice: true,
       cat: "공지",
       title: "상담 비용 및 사전 안내 원칙 안내",
       date: "2026-12-19",
@@ -3847,7 +3847,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
 
   function mapNoticeRows(rows) {
     return (rows || []).map(function (row) {
-      return { id: Number(row.id), cat: row.cat, title: row.title, date: row.date, body: row.body, summary: "", isUpdate: false, kind: "admin_notice", badge: "관리자 공지" };
+      return { id: Number(row.id), cat: row.cat, title: row.title, date: row.date, body: row.body, summary: "", isUpdate: false, kind: "admin_notice", badge: "관리자 공지", short_sha: "notice-" + Number(row.id) };
     });
   }
 
@@ -3860,6 +3860,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       return reqUpdates.then(function (upd) {
         var seed = SEED_NOTICES.slice().concat(upd || []).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; });
         lastSyncSig.notices = JSON.stringify(seed);
+        if (typeof maybeSendUpdateMails === "function") maybeSendUpdateMails(seed);
         return seed;
       });
     }
@@ -3870,7 +3871,13 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       return SEED_NOTICES.slice();
     });
     return Promise.all([reqDb, reqUpdates]).then(function (res) {
-      return res[0].concat(res[1] || []).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; });
+      /* 전에 직접 게시한 공지(SEED_NOTICES)도 항상 포함 (DB에 같은 id가 있으면 DB 공지 우선) */
+      var seenIds = {};
+      (res[0] || []).forEach(function (r) { seenIds[String(r.id)] = true; });
+      var seedExtra = SEED_NOTICES.filter(function (s) { return !seenIds[String(s.id)]; });
+      var merged = (res[0] || []).concat(seedExtra).concat(res[1] || []).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; });
+      if (typeof maybeSendUpdateMails === "function") maybeSendUpdateMails(merged);
+      return merged;
     });
   }
 
@@ -3944,9 +3951,13 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       if (db === undefined && nr[1] === null) return undefined;
       if (nr[1] !== null) SITE_UPDATES = mapUpdateNoticeRows(nr[1]);
       if (nr[1] !== null && typeof maybeSendUpdateMails === "function") maybeSendUpdateMails(SITE_UPDATES);
-      if (db !== undefined && typeof socRefreshAdminNotices === "function") socRefreshAdminNotices(db);
       var base = db === undefined ? SEED_NOTICES.slice() : mapNoticeRows(db);
-      return base.concat(SITE_UPDATES).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; });
+      /* 전에 직접 게시한 공지(SEED_NOTICES)도 자동 업데이트 피드와 자동메일에 포함 */
+      var feedRows = db === undefined ? base : base.concat(SEED_NOTICES.slice());
+      if (typeof socRefreshAdminNotices === "function") socRefreshAdminNotices(feedRows);
+      var mergedAll = feedRows.concat(SITE_UPDATES).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; });
+      if (typeof maybeSendUpdateMails === "function") maybeSendUpdateMails(mergedAll);
+      return mergedAll;
     });
     var reqVoc = fetchRestJson("voc?select=id,cat,title,author,body,status,reply,replied_at,published,created_at,attachments&published=eq.true&order=created_at.desc,id.desc").catch(function () { return undefined; });
     return Promise.all([reqSite, reqNotices, reqVoc]).then(function (res) {
@@ -6711,7 +6722,8 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         published_at: r.published_at || r.created_at || "",
         published: r.published !== false,
         managed: true,
-        isUpdate: false
+        isUpdate: false,
+        short_sha: "soc-" + r.id
       };
     });
   }
@@ -6737,6 +6749,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         isUpdate: true,
         kind: u.kind || "site_update",
         badge: u.badge || "업데이트 공지",
+        short_sha: sha,
         sns_text: u.sns_text || ""
       };
     });
@@ -6762,9 +6775,10 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
   function socMapAdminNotices(rows) {
     return (rows || []).map(function (r) {
       var id = Number(r.id);
+      var isSeed = !!r.isSeedNotice;
       return {
-        key: "admin_notice:" + id,
-        postKey: "admin_notice:" + id,
+        key: (isSeed ? "seed_notice:" : "admin_notice:") + id,
+        postKey: (isSeed ? "seed_notice:" : "admin_notice:") + id,
         dbId: id,
         source: "direct",
         category: r.cat || "공지",
@@ -6781,6 +6795,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         isUpdate: true,
         kind: "admin_notice",
         badge: "관리자 공지",
+        short_sha: r.short_sha || (isSeed ? "seed-" + id : "notice-" + id),
         sns_text: ""
       };
     });
@@ -7482,11 +7497,28 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
   /* ---------- 데이터 로드 ---------- */
   function socApplyData(naverData, postRows, updData, ytData, noticeRows) {
     if (updData) SOC_UPDATES = socMapUpdates(updData);
-    if (Array.isArray(noticeRows)) SOC_ADMIN_NOTICES = socMapAdminNotices(noticeRows);
+    /* 전에 직접 게시한 공지(SEED_NOTICES)까지 자동 업데이트 피드에 포함 (DB 공지와 id 중복 제거) */
+    var noticeSeen = {};
+    (Array.isArray(noticeRows) ? noticeRows : []).forEach(function (r) { noticeSeen[String(r.id)] = true; });
+    var seedForFeed = (typeof SEED_NOTICES !== "undefined" ? SEED_NOTICES : []).filter(function (s) { return !noticeSeen[String(s.id)]; });
+    SOC_ADMIN_NOTICES = socMapAdminNotices((Array.isArray(noticeRows) ? noticeRows : []).concat(seedForFeed));
     var merged = socMapNaver(naverData).concat(socMapPosts(postRows)).concat(socMapYoutube(ytData)).concat(SOC_UPDATES).concat(SOC_ADMIN_NOTICES).sort(socSort);
     SOC_YT_META = ytData ? { count: (Array.isArray(ytData.items) ? ytData.items.length : 0), synced_at: ytData.synced_at || "" } : null;
     var synced = [naverData && naverData.synced_at, ytData && ytData.synced_at].filter(function (x) { return !!x; }).sort().pop() || "";
     if (socSyncedEl && synced) socSyncedEl.textContent = socDateTimeLabel(synced);
+    /* 직접 쓴 소식 글(social_posts)과 관리자 공지·업데이트를 자동메일 대상에 포함 (가장 최신 1건만 발송) */
+    try {
+      if (typeof maybeSendUpdateMails === "function") {
+        var mailItems = [];
+        merged.forEach(function (it) {
+          if (it && it.short_sha && it.published !== false) {
+            mailItems.push({ short_sha: it.short_sha, title: it.title || "", summary: it.summary || it.body || "", body: it.body || it.summary || "", date: it.published_at || "", published_at: it.published_at || "" });
+          }
+        });
+        mailItems.sort(function (a, b) { return String(b.published_at || b.date).localeCompare(String(a.published_at || a.date)); });
+        if (mailItems.length) maybeSendUpdateMails(mailItems);
+      }
+    } catch (e) {}
     var sig = JSON.stringify(merged) + "|" + socCountsSig + "|" + (socAdminSession() ? "admin" : "guest");
     if (sig === socLastSig && socLoaded) { handleSocDeepLink(); return false; }
     socLastSig = sig;

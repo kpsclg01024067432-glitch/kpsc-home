@@ -11,7 +11,7 @@
    ------------------------------------------------------------------ */
 "use strict";
 
-var CACHE_NAME = "kpsc-helplus-v33";
+var CACHE_NAME = "kpsc-helplus-v34";
 var CACHE_PREFIX = "kpsc-helplus-";
 
 /* 오프라인에서도 열 수 있도록 미리 캐시해 두는 공개 정적 파일 (인증 화면 제외) */
