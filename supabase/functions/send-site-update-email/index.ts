@@ -6,16 +6,20 @@ import { createClient } from "npm:@supabase/supabase-js@2";
  * ------------------------------------------------------------------------------
  *   POST /functions/v1/send-site-update-email
  *   Authorization: Bearer <대표 관리자 access_token>
- *   { title: string, summary: string, body?: string, sha?: string, dryRun?: boolean, testEmail?: string }
+ *   { title: string, summary: string, body?: string, sha?: string, dryRun?: boolean, testEmail?: string,
+ *     noticeType?: 'update' | 'maintenance_start' | 'maintenance_end', window?: string }
  *
  * · 대표 관리자(helplus_kr@naver.com) JWT 로만 호출할 수 있습니다. (그 외 401/403)
  * · public.member_requests 에서 status='승인'인 회원을 조회합니다.
  *   (대표 관리자 계정 helplus_kr@naver.com 은 발송 목록에서 제외)
  * · testEmail 지정 시 해당 주소 1건에만 테스트 발송합니다.
  * · dryRun:true → 대상자 수·제목·본문 미리보기만 반환하고 발송 0건.
- * · dryRun:false → 회원별 개별 발송 (제목: [KPSC 발신전용] 홈페이지 업데이트 공지: {title}).
- * · 본문에 https://helplus.kr/#blogcafe 링크 + 발신전용 주황 강조 박스 +
- *   4534q@kakao.com / skytravegroupoffice@naver.com 구분 안내를 포함합니다.
+ * · dryRun:false → 회원별 개별 발송.
+ * · noticeType (기본 'update'):
+ *     'update'            → [KPSC 발신전용] 홈페이지 업데이트 공지: {title} (https://helplus.kr/#blogcafe)
+ *     'maintenance_start' → [KPSC 발신전용] 홈페이지 점검 안내: {title} (점검 일시 = window 또는 summary, 영향 범위 = body)
+ *     'maintenance_end'   → [KPSC 발신전용] 홈페이지 점검 완료 안내: {title} (정상 이용 가능 + 주요 변경 사항)
+ * · 모든 본문에 발신전용 주황 강조 박스 + 4534q@kakao.com / skytravegroupoffice@naver.com 구분 안내를 포함합니다.
  * · 순수 Deno TLS SMTP(smtp.naver.com:465, AUTH LOGIN), NAVER_SMTP_PASS 재사용.
  * · Verify JWT: ON (기본) — 관리자 JWT 검증은 함수 코드에서도 수행합니다.
  */
@@ -349,16 +353,27 @@ function esc(value: string): string {
   return escapeHtml(value);
 }
 
+type NoticeType = "update" | "maintenance_start" | "maintenance_end";
+const VALID_NOTICE_TYPES: NoticeType[] = ["update", "maintenance_start", "maintenance_end"];
+
 type SiteUpdateParams = {
   name: string;
   title: string;
   summary: string;
   body: string;
   sha: string;
+  window: string;
+  noticeType: NoticeType;
   now: Date;
 };
 
 function buildSiteUpdateContent(p: SiteUpdateParams): MailContent {
+  if (p.noticeType === "maintenance_start") return buildMaintenanceStartContent(p);
+  if (p.noticeType === "maintenance_end") return buildMaintenanceEndContent(p);
+  return buildUpdateContent(p);
+}
+
+function buildUpdateContent(p: SiteUpdateParams): MailContent {
   const subject = `[KPSC 발신전용] 홈페이지 업데이트 공지: ${p.title}`;
   const when = kstDisplay(p.now);
 
@@ -418,6 +433,135 @@ function buildSiteUpdateContent(p: SiteUpdateParams): MailContent {
       header: "홈페이지 업데이트 공지",
       body,
       footer: "이 메일은 helplus.kr 홈페이지 업데이트 공지로 자동 발송되었습니다.",
+    }),
+  };
+}
+
+function buildMaintenanceStartContent(p: SiteUpdateParams): MailContent {
+  const subject = `[KPSC 발신전용] 홈페이지 점검 안내: ${p.title}`;
+  const when = kstDisplay(p.now);
+  const windowText = p.window || p.summary;
+  const impactText = p.body || "홈페이지 접속 및 일부 기능 이용이 점검 시간 동안 일시적으로 제한될 수 있습니다.";
+  const shaRow = p.sha
+    ? `<tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">반영 커밋</td><td style="padding:6px 0;font-size:13px;font-weight:700;word-break:break-all;">${esc(p.sha)}</td></tr>`
+    : "";
+
+  const textLines: string[] = [
+    subject,
+    "",
+    `${p.name ? p.name + " 님, " : ""}안녕하세요. KPSC 입니다.`,
+    "KPSC공식통합홈페이지(helplus.kr) 정기 점검을 아래와 같이 진행할 예정입니다.",
+    "",
+    `· 제목: ${p.title}`,
+    `· 점검 일시: ${windowText}`,
+    `· 영향 범위: ${impactText}`,
+    `· 공지 일시: ${when}`,
+    "",
+    "점검 시간 동안 홈페이지 접속 및 일부 기능 이용이 일시적으로 제한될 수 있습니다.",
+    "점검 완료 후 홈페이지 및 이메일로 다시 안내드리겠습니다.",
+    "",
+    `홈페이지: ${HOME_URL}`,
+    "",
+    "※ 이 메일은 helplus.kr 홈페이지 점검 안내로 자동 발송되었습니다.",
+  ];
+
+  const body = `
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">${esc(p.name ? p.name + " 님, " : "")}안녕하세요. <strong>KPSC</strong> 입니다.<br>KPSC공식통합홈페이지(helplus.kr) 정기 점검을 아래와 같이 진행할 예정입니다.</p>
+    <div style="margin:0 0 18px;padding:16px 18px;background:#fff7ed;border:1px solid #fed7aa;border-left:4px solid #f97316;border-radius:10px;">
+      <div style="font-size:12px;font-weight:700;color:#c2410c;letter-spacing:.5px;">홈페이지 점검 안내</div>
+      <div style="margin-top:6px;font-size:18px;font-weight:800;color:#0f2b5b;line-height:1.45;word-break:break-word;">${esc(p.title)}</div>
+      <div style="margin-top:8px;font-size:14px;color:#374151;line-height:1.65;word-break:break-word;">점검 일시: <strong>${esc(windowText)}</strong></div>
+    </div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">점검 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;white-space:pre-wrap;">${esc(windowText)}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">영향 범위</td><td style="padding:6px 0;font-size:13px;font-weight:700;white-space:pre-wrap;word-break:break-word;">${esc(impactText)}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">공지 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(when)}</td></tr>
+      ${shaRow}
+    </table>
+    <div style="margin:0 0 18px;padding:12px 14px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;font-size:13px;color:#475569;line-height:1.65;">
+      점검 시간 동안 홈페이지 접속 및 일부 기능 이용이 일시적으로 제한될 수 있습니다.<br>
+      <strong>점검 완료 후 홈페이지 및 이메일로 다시 안내드리겠습니다.</strong>
+    </div>
+    <div style="margin-top:22px;text-align:center;">
+      <a href="${HOME_URL}" style="display:inline-block;padding:12px 22px;background:#0f2b5b;color:#ffffff;text-decoration:none;border-radius:10px;font-size:14px;font-weight:700;">홈페이지 바로가기</a>
+      <div style="margin-top:8px;font-size:12px;color:#6b7280;">${esc(HOME_URL)}</div>
+    </div>`;
+
+  return {
+    subject,
+    text: withNoreplyText(textLines),
+    html: htmlShell({
+      title: subject,
+      header: "홈페이지 점검 안내",
+      body,
+      footer: "이 메일은 helplus.kr 홈페이지 점검 안내로 자동 발송되었습니다.",
+    }),
+  };
+}
+
+function buildMaintenanceEndContent(p: SiteUpdateParams): MailContent {
+  const subject = `[KPSC 발신전용] 홈페이지 점검 완료 안내: ${p.title}`;
+  const when = kstDisplay(p.now);
+  const shaRow = p.sha
+    ? `<tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">반영 커밋</td><td style="padding:6px 0;font-size:13px;font-weight:700;word-break:break-all;">${esc(p.sha)}</td></tr>`
+    : "";
+  const windowHtmlRow = p.window
+    ? `<tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">점검 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;white-space:pre-wrap;">${esc(p.window)}</td></tr>`
+    : "";
+
+  const textLines: string[] = [
+    subject,
+    "",
+    `${p.name ? p.name + " 님, " : ""}안녕하세요. KPSC 입니다.`,
+    "KPSC공식통합홈페이지(helplus.kr) 점검이 완료되어 정상적으로 이용 가능합니다.",
+    "",
+    `· 제목: ${p.title}`,
+    `· 요약: ${p.summary}`,
+    `· 공지 일시: ${when}`,
+  ];
+  if (p.window) textLines.push(`· 점검 일시: ${p.window}`);
+  if (p.body) textLines.push("", "[주요 변경 사항]", p.body);
+  if (p.sha) textLines.push("", `· 반영 커밋: ${p.sha}`);
+  textLines.push(
+    "",
+    `홈페이지: ${HOME_URL}`,
+    "",
+    "※ 이 메일은 helplus.kr 홈페이지 점검 완료 안내로 자동 발송되었습니다.",
+  );
+
+  const changesHtml = p.body
+    ? `<div style="margin:0 0 18px;padding:14px 16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;">
+      <div style="font-size:13px;font-weight:800;color:#166534;margin-bottom:8px;">주요 변경 사항</div>
+      <div style="font-size:14px;line-height:1.75;color:#14532d;white-space:pre-wrap;word-break:break-word;">${esc(p.body)}</div>
+    </div>`
+    : "";
+
+  const body = `
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">${esc(p.name ? p.name + " 님, " : "")}안녕하세요. <strong>KPSC</strong> 입니다.<br>KPSC공식통합홈페이지(helplus.kr) 점검이 완료되어 <strong>정상적으로 이용 가능</strong>합니다.</p>
+    <div style="margin:0 0 18px;padding:16px 18px;background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid #16a34a;border-radius:10px;">
+      <div style="font-size:12px;font-weight:700;color:#166534;letter-spacing:.5px;">점검 완료 · 정상 이용 가능</div>
+      <div style="margin-top:6px;font-size:18px;font-weight:800;color:#0f2b5b;line-height:1.45;word-break:break-word;">${esc(p.title)}</div>
+      <div style="margin-top:8px;font-size:14px;color:#374151;line-height:1.65;white-space:pre-wrap;word-break:break-word;">${esc(p.summary)}</div>
+    </div>
+    ${changesHtml}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">공지 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(when)}</td></tr>
+      ${windowHtmlRow}
+      ${shaRow}
+    </table>
+    <div style="margin-top:22px;text-align:center;">
+      <a href="${HOME_URL}" style="display:inline-block;padding:12px 22px;background:#0f2b5b;color:#ffffff;text-decoration:none;border-radius:10px;font-size:14px;font-weight:700;">홈페이지 바로가기</a>
+      <div style="margin-top:8px;font-size:12px;color:#6b7280;">${esc(HOME_URL)}</div>
+    </div>`;
+
+  return {
+    subject,
+    text: withNoreplyText(textLines),
+    html: htmlShell({
+      title: subject,
+      header: "홈페이지 점검 완료 안내",
+      body,
+      footer: "이 메일은 helplus.kr 홈페이지 점검 완료 안내로 자동 발송되었습니다.",
     }),
   };
 }
@@ -518,12 +662,20 @@ Deno.serve(async (req: Request) => {
   }
   const dryRun = body.dryRun === true;
 
+  const noticeTypeRaw = cleanText(body.noticeType, 30) || "update";
+  if (!VALID_NOTICE_TYPES.includes(noticeTypeRaw as NoticeType)) {
+    return json({ ok: false, error: "noticeType 은 update | maintenance_start | maintenance_end 중 하나여야 합니다." }, 400);
+  }
+  const noticeType = noticeTypeRaw as NoticeType;
   const title = cleanText(body.title, 150);
   const summary = cleanMultiline(body.summary, 600);
   const updateBody = cleanMultiline(body.body, 4000);
   const sha = cleanText(body.sha, 64);
+  const windowText = cleanText(body.window, 200);
   if (!title) return json({ ok: false, error: "제목(title)이 필요합니다." }, 400);
-  if (!summary) return json({ ok: false, error: "요약(summary)가 필요합니다." }, 400);
+  if (!summary && !(noticeType === "maintenance_start" && windowText)) {
+    return json({ ok: false, error: "요약(summary)가 필요합니다." }, 400);
+  }
 
   let testEmail = "";
   if (body.testEmail !== undefined && body.testEmail !== null && body.testEmail !== "") {
@@ -571,12 +723,15 @@ Deno.serve(async (req: Request) => {
       summary,
       body: updateBody,
       sha,
+      window: windowText,
+      noticeType,
       now,
     });
     return json({
       ok: true,
       dryRun: true,
       count: recipients.length,
+      noticeType,
       testEmail: testEmail || undefined,
       subject: preview.subject,
       preview: {
@@ -600,7 +755,17 @@ Deno.serve(async (req: Request) => {
   }
 
   // 6) 개별 발송
-  const subject = `[KPSC 발신전용] 홈페이지 업데이트 공지: ${title}`;
+  const subjectContent = buildSiteUpdateContent({
+    name: "",
+    title,
+    summary,
+    body: updateBody,
+    sha,
+    window: windowText,
+    noticeType,
+    now,
+  });
+  const subject = subjectContent.subject;
   let sent = 0;
   let failed = 0;
   const results: Array<{ email: string; ok: boolean; error?: string }> = [];
@@ -611,6 +776,8 @@ Deno.serve(async (req: Request) => {
       summary,
       body: updateBody,
       sha,
+      window: windowText,
+      noticeType,
       now,
     });
     const messageText = buildMimeMessage({

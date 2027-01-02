@@ -45,6 +45,56 @@
     var r3 = await fetch(base + "send-site-update-email", { method: "POST", headers: headers, body: JSON.stringify({ title: "테스트 업데이트 제목", summary: "테스트 요약입니다.", dryRun: true, testEmail: "kpsclg01024067432@gmail.com" }) });
     var d3 = await r3.json();
     res.updateTestEmail = { status: r3.status, ok: d3.ok, dryRun: d3.dryRun, count: d3.count, testEmail: d3.testEmail, subject: d3.subject };
+    var r4 = await fetch(base + "send-site-update-email", { method: "POST", headers: headers, body: JSON.stringify({ noticeType: "maintenance_start", title: "홈페이지 정기 점검 안내", summary: "2027-01-03 02:00~04:00 (KST)", body: "홈페이지 접속 및 게시판 이용이 일시적으로 제한될 수 있습니다.", window: "2027-01-03 02:00~04:00 (KST)", dryRun: true }) });
+    var d4 = await r4.json();
+    var t4 = (d4.preview && d4.preview.text) || "";
+    var h4 = (d4.preview && d4.preview.html) || "";
+    res.maintenanceStart = {
+      status: r4.status, ok: d4.ok, dryRun: d4.dryRun, count: d4.count, noticeType: d4.noticeType, subject: d4.subject,
+      subjectOk: d4.subject === "[KPSC 발신전용] 홈페이지 점검 안내: 홈페이지 정기 점검 안내",
+      hasWindow: t4.indexOf("점검 일시: 2027-01-03 02:00~04:00 (KST)") >= 0,
+      hasImpact: t4.indexOf("영향 범위") >= 0 && t4.indexOf("게시판 이용이 일시적으로 제한") >= 0,
+      hasReannounce: t4.indexOf("점검 완료 후 홈페이지 및 이메일로 다시 안내드리겠습니다") >= 0,
+      hasHomeLink: t4.indexOf("https://helplus.kr") >= 0 && h4.indexOf("https://helplus.kr") >= 0,
+      hasContacts: t4.indexOf("4534q@kakao.com") >= 0 && t4.indexOf("skytravegroupoffice@naver.com") >= 0 && t4.indexOf("http://pf.kakao.com/_VqFIX") >= 0,
+      orangeBox: h4.indexOf("#fff7ed") >= 0 && h4.indexOf("#f97316") >= 0,
+      previewText: t4.slice(0, 900)
+    };
+    var r5 = await fetch(base + "send-site-update-email", { method: "POST", headers: headers, body: JSON.stringify({ noticeType: "maintenance_end", title: "홈페이지 정기 점검 완료", summary: "점검이 완료되어 정상적으로 이용 가능합니다.", body: "게시판 속도 개선 및 모바일 화면 최적화", window: "2027-01-03 02:00~04:00 (KST)", dryRun: true }) });
+    var d5 = await r5.json();
+    var t5 = (d5.preview && d5.preview.text) || "";
+    var h5 = (d5.preview && d5.preview.html) || "";
+    res.maintenanceEnd = {
+      status: r5.status, ok: d5.ok, dryRun: d5.dryRun, count: d5.count, noticeType: d5.noticeType, subject: d5.subject,
+      subjectOk: d5.subject === "[KPSC 발신전용] 홈페이지 점검 완료 안내: 홈페이지 정기 점검 완료",
+      hasNormalUse: t5.indexOf("정상적으로 이용 가능") >= 0,
+      hasChanges: t5.indexOf("주요 변경 사항") >= 0 && t5.indexOf("게시판 속도 개선") >= 0,
+      hasWindow: t5.indexOf("점검 일시: 2027-01-03 02:00~04:00 (KST)") >= 0,
+      hasHomeLink: t5.indexOf("https://helplus.kr") >= 0 && h5.indexOf("https://helplus.kr") >= 0,
+      hasContacts: t5.indexOf("4534q@kakao.com") >= 0 && t5.indexOf("skytravegroupoffice@naver.com") >= 0 && t5.indexOf("http://pf.kakao.com/_VqFIX") >= 0,
+      orangeBox: h5.indexOf("#fff7ed") >= 0 && h5.indexOf("#f97316") >= 0,
+      previewText: t5.slice(0, 900)
+    };
+    var r6 = await fetch(base + "send-site-update-email", { method: "POST", headers: headers, body: JSON.stringify({ noticeType: "bogus", title: "x", summary: "y", dryRun: true }) });
+    var d6 = await r6.json();
+    res.badNoticeType = { status: r6.status, error: d6.error };
+    if (location.search.indexOf("send=1") >= 0) {
+      var TEST = "kpsclg01024067432+test01@gmail.com";
+      res.realSends = {};
+      var s1 = await fetch(base + "send-point-expiry-email", { method: "POST", headers: headers, body: JSON.stringify({ targetEmail: TEST, dryRun: false }) });
+      var ds1 = await s1.json();
+      res.realSends.pointExpiry = { status: s1.status, ok: ds1.ok, dryRun: ds1.dryRun, count: ds1.count, sent: ds1.sent, failed: ds1.failed, results: ds1.results };
+      var titles = [
+        { key: "update", body: { noticeType: "update", title: "[테스트] 홈페이지 업데이트 공지 자동 메일", summary: "홈페이지 업데이트 공지 테스트 발송입니다.", body: "이 메일은 테스트 계정으로 발송된 업데이트 공지 테스트입니다.", sha: "523ed7a", testEmail: TEST, dryRun: false } },
+        { key: "maintenanceStart", body: { noticeType: "maintenance_start", title: "[테스트] 홈페이지 점검 예정 안내", summary: "2027-01-03 02:00~04:00 (KST)", window: "2027-01-03 02:00~04:00 (KST)", body: "홈페이지 접속 및 게시판 이용이 일시적으로 제한될 수 있습니다.", testEmail: TEST, dryRun: false } },
+        { key: "maintenanceEnd", body: { noticeType: "maintenance_end", title: "[테스트] 홈페이지 점검 완료 안내", summary: "점검이 완료되어 정상적으로 이용 가능합니다.", window: "2027-01-03 02:00~04:00 (KST)", body: "게시판 속도 개선 및 모바일 화면 최적화", testEmail: TEST, dryRun: false } }
+      ];
+      for (var i = 0; i < titles.length; i++) {
+        var rr = await fetch(base + "send-site-update-email", { method: "POST", headers: headers, body: JSON.stringify(titles[i].body) });
+        var dd = await rr.json();
+        res.realSends[titles[i].key] = { status: rr.status, ok: dd.ok, dryRun: dd.dryRun, count: dd.count, sent: dd.sent, failed: dd.failed, subject: dd.subject, testEmail: dd.testEmail, results: dd.results };
+      }
+    }
     document.title = "DONE";
     out.textContent = JSON.stringify(res, null, 2);
   } catch (e) {
