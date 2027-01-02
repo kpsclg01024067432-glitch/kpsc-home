@@ -1367,7 +1367,8 @@ revoke execute on function public.record_flagged_content(text,bigint,text,text,t
 --       · status='해제됨', resolved_at=now(), resolved_by=v_adm, resolve_note=p_note, follow_up_action=p_follow_up 저장.
 --       · deducted_points > 0 이고 points_restored_at is null 이면 member_requests.points += deducted_points 자동 복구 +
 --         member_points 에 '[징계 해제 포인트 자동 복구] ...' 원장 기록 + points_restored_at = now() 저장.
---       · 남은 '징계중' 건이 0건이면 member_requests.suspended_until = null, suspension_reason = null 자동 해제.
+--       · 남은 '징계중' 건이 0건이면 member_requests.suspended_until = null, suspension_reason = '' 자동 해제.
+--         (suspension_reason 은 text not null default '' 이므로 null 을 넣지 않습니다 — 2027-01-02 수정)
 --       · 반환: { ok, case_id, email, name, reason, note, follow_up_action, restored_points, balance_after }
 create or replace function public.release_disciplinary_case(p_case_id bigint, p_note text default '', p_follow_up text default '')
 returns jsonb language plpgsql security definer set search_path = public as $$
@@ -1404,7 +1405,8 @@ begin
   end if;
   select count(*) into v_rem from public.disciplinary_cases where lower(member_email) = lower(v_row.member_email) and status = '징계중';
   if v_rem = 0 and v_row.member_email <> '' then
-    update public.member_requests set suspended_until = null, suspension_reason = null where lower(email) = lower(v_row.member_email);
+    /* suspension_reason 은 text not null default '' 이므로 null 대신 '' 로 초기화합니다. (2027-01-02 버그 수정) */
+    update public.member_requests set suspended_until = null, suspension_reason = '' where lower(email) = lower(v_row.member_email);
   end if;
   return jsonb_build_object('ok',true,'case_id',p_case_id,'email',v_row.member_email,'name',v_row.member_name,'reason',v_row.reason,'note',coalesce(p_note,''),'follow_up_action',coalesce(p_follow_up,''),'restored_points',v_restored,'balance_after',v_bal);
 end; $$;
@@ -1415,7 +1417,10 @@ create or replace function public.guard_member_item_update() returns trigger lan
 declare
   v_email text := lower(coalesce(auth.jwt()->>'email',''));
   v_old jsonb := to_jsonb(OLD); v_new jsonb := to_jsonb(NEW);
-  v_keys text[] := array['deleted_at','deleted_by','delete_count','restore_count','is_flagged_hidden','flagged_reason','flagged_at','author_email','published'];
+  v_keys text[] := array['deleted_at','deleted_by','delete_count','restore_count','is_flagged_hidden','flagged_reason','flagged_at','author_email','published',
+    /* 2027-01-02 복구 요청(40 P)·관리자 보류(절반 자동 복구) 보호 컬럼 */
+    'restore_requested_at','restore_request_note','restore_request_fee','restore_request_status',
+    'restore_hold_reason','restore_hold_at','restore_hold_by','restore_refunded_points','restore_half_refunded_at'];
   v_k text;
 begin
   if v_email = 'kpsclg01024067432@gmail.com' then return NEW; end if;
@@ -1494,16 +1499,19 @@ end; $$;
 grant execute on function public.soft_delete_item(text,bigint) to authenticated;
 
 -- 14-9) 복구 RPC — 회원은 글마다 1회(delete_count<=1 · restore_count=0 · 본인 삭제), 관리자는 항상 가능
+--       2027-01-02 보강: 회원 무료 복구 시 요청/보류 필드 초기화 · 관리자 복구 시 restore_count + 1 및
+--       요청 상태 정리(restore_requested_at 이 있으면 '복구됨', 없으면 '') · 보류 사유/일시/처리자 초기화
+--       (restore_refunded_points · restore_half_refunded_at 은 보류 시 절반 복구 이력으로 유지)
 create or replace function public.restore_deleted_item(p_table text, p_id bigint)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   v_email text := lower(coalesce(auth.jwt()->>'email',''));
   v_admin boolean := (v_email = 'kpsclg01024067432@gmail.com');
-  v_row record; v_rest int;
+  v_row record; v_rest int; v_status text;
 begin
   if v_email = '' then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
   if p_table not in ('voc','voc_comments','grade_boards') then raise exception '지원하지 않는 게시판입니다.' using errcode = 'P0001'; end if;
-  execute format('select id, author_email, deleted_at, deleted_by, delete_count, restore_count, is_flagged_hidden from public.%I where id = $1 for update', p_table) into v_row using p_id;
+  execute format('select id, author_email, deleted_at, deleted_by, delete_count, restore_count, is_flagged_hidden, restore_requested_at from public.%I where id = $1 for update', p_table) into v_row using p_id;
   if not found then raise exception '항목을 찾을 수 없습니다.' using errcode = 'P0001'; end if;
   if v_row.deleted_at is null then return jsonb_build_object('ok',true,'already_active',true,'restored_by','none'); end if;
   if not v_admin then
@@ -1513,11 +1521,13 @@ begin
       raise exception '무료 복구(1회)를 초과했습니다. 관리자만 복구할 수 있습니다.' using errcode = 'P0001';
     end if;
     v_rest := coalesce(v_row.restore_count,0) + 1;
-    execute format('update public.%I set deleted_at = null, deleted_by = null, restore_count = $1 where id = $2', p_table) using v_rest, p_id;
+    execute format('update public.%I set deleted_at = null, deleted_by = null, restore_count = $1, restore_requested_at = null, restore_request_note = $2, restore_request_fee = 0, restore_request_status = $3, restore_hold_reason = $4, restore_hold_at = null, restore_hold_by = $5, restore_refunded_points = 0, restore_half_refunded_at = null where id = $6', p_table) using v_rest, '', '', '', '', p_id;
     return jsonb_build_object('ok',true,'restored_by','self','restore_count',v_rest,'message','무료 복구 1회가 사용되었습니다.');
   end if;
-  execute format('update public.%I set deleted_at = null, deleted_by = null where id = $1', p_table) using p_id;
-  return jsonb_build_object('ok',true,'restored_by','admin','restore_count',coalesce(v_row.restore_count,0),'message','관리자가 복구했습니다.');
+  v_rest := coalesce(v_row.restore_count,0) + 1;
+  v_status := case when v_row.restore_requested_at is not null then '복구됨' else '' end;
+  execute format('update public.%I set deleted_at = null, deleted_by = null, restore_count = $1, restore_request_status = $2, restore_hold_reason = $3, restore_hold_at = null, restore_hold_by = $4 where id = $5', p_table) using v_rest, v_status, '', '', p_id;
+  return jsonb_build_object('ok',true,'restored_by','admin','restore_count',v_rest,'restore_request_status',v_status,'message', case when v_status = '복구됨' then '관리자가 복구했습니다. (복구 요청 건 처리 완료)' else '관리자가 복구했습니다.' end);
 end; $$;
 grant execute on function public.restore_deleted_item(text,bigint) to authenticated;
 
@@ -1684,6 +1694,160 @@ grant execute on function public.flag_content_item(text,bigint,text,jsonb) to an
 --       · 적용할 SQL(라이브 DB 적용 완료 — 재실행 불필요):
 --           alter table public.member_requests add column if not exists rejection_reason text not null default '';
 --           -- + public.reject_member_request(bigint, text, text) 생성 및 authenticated 실행 권한 부여
+
+-- ----------------------------------------------------------------------------
+-- 16) 게시글 복구 요청(40 P) · 관리자 보류(차감 포인트 절반 20 P 자동 복구) · 관리자 [보류] 버튼
+--     2027-01-02 적용(운영 DB 적용 완료 — 재실행 안전) · 대상: grade_boards · voc · voc_comments
+--     · 회원은 삭제한 글을 글마다 1회 무료 복구할 수 있고(restore_deleted_item),
+--       2회부터(delete_count > 1 또는 restore_count >= 1)는 40 P를 차감하고 관리자에게 복구를 요청(request_item_restore)합니다.
+--     · 대표 관리자는 admin.html '삭제 · 숨김 콘텐츠 복구'에서 [복구](restore_deleted_item) 또는
+--       [보류](hold_restore_request)를 선택할 수 있습니다.
+--     · [보류] 시 신청 시 차감됐던 포인트의 절반(40 P → 20 P)이 회원에게 자동 복구되며,
+--       같은 건을 다시 보류(사유 수정)해도 절반 복구는 1건당 1회만 적용됩니다(restore_half_refunded_at 기준).
+--     · 보류된 건은 회원 화면(board.html · mypage.html)에 '복구 보류' 배지 + 보류 사유 박스 +
+--       '보류 시 절반(20 P) 자동 복구 완료' 안내가 표시됩니다.
+-- ----------------------------------------------------------------------------
+
+-- 16-1) 추가 컬럼 (운영 DB 적용 완료 · 재실행 안전)
+alter table public.voc add column if not exists restore_requested_at timestamptz,
+  add column if not exists restore_request_note text not null default '',
+  add column if not exists restore_request_fee integer not null default 0,
+  add column if not exists restore_request_status text not null default '',
+  add column if not exists restore_hold_reason text not null default '',
+  add column if not exists restore_hold_at timestamptz,
+  add column if not exists restore_hold_by text not null default '',
+  add column if not exists restore_refunded_points integer not null default 0,
+  add column if not exists restore_half_refunded_at timestamptz;
+alter table public.voc_comments add column if not exists restore_requested_at timestamptz,
+  add column if not exists restore_request_note text not null default '',
+  add column if not exists restore_request_fee integer not null default 0,
+  add column if not exists restore_request_status text not null default '',
+  add column if not exists restore_hold_reason text not null default '',
+  add column if not exists restore_hold_at timestamptz,
+  add column if not exists restore_hold_by text not null default '',
+  add column if not exists restore_refunded_points integer not null default 0,
+  add column if not exists restore_half_refunded_at timestamptz;
+alter table public.grade_boards add column if not exists restore_requested_at timestamptz,
+  add column if not exists restore_request_note text not null default '',
+  add column if not exists restore_request_fee integer not null default 0,
+  add column if not exists restore_request_status text not null default '',
+  add column if not exists restore_hold_reason text not null default '',
+  add column if not exists restore_hold_at timestamptz,
+  add column if not exists restore_hold_by text not null default '',
+  add column if not exists restore_refunded_points integer not null default 0,
+  add column if not exists restore_half_refunded_at timestamptz;
+
+-- 16-2) restore_request_status 허용값 체크 — '' / '요청됨' / '보류' / '복구됨'
+alter table public.voc drop constraint if exists voc_restore_request_status_check;
+alter table public.voc add constraint voc_restore_request_status_check
+  check (restore_request_status in ('', '요청됨', '보류', '복구됨'));
+alter table public.voc_comments drop constraint if exists voc_comments_restore_request_status_check;
+alter table public.voc_comments add constraint voc_comments_restore_request_status_check
+  check (restore_request_status in ('', '요청됨', '보류', '복구됨'));
+alter table public.grade_boards drop constraint if exists grade_boards_restore_request_status_check;
+alter table public.grade_boards add constraint grade_boards_restore_request_status_check
+  check (restore_request_status in ('', '요청됨', '보류', '복구됨'));
+
+-- 16-3) 회원 복구 요청 RPC — 2회째부터 40 P 차감 후 관리자에게 복구 요청
+--       · 로그인한 본인(lower(author_email) = 로그인 이메일)만 호출 가능 (그 외 42501)
+--       · 삭제된 항목(deleted_at is not null) · is_flagged_hidden 이면 거부
+--       · 무료 복구 가능 상태(delete_count <= 1 and restore_count = 0)이면 차감 없이 무료 복구를 안내(ok:false, free_available:true)
+--       · 이미 '요청됨' 또는 '보류'면 중복 차감 없이 already_requested:true 반환
+--       · member_requests.points < 40 이면 P0001 '포인트가 부족합니다. (필요: 40 P)'
+--       · 40 P 차감 + member_points 원장(delta -40, reason '[복구 요청] ' || 게시판명 || ' #' || id, admin_email '', actor_email 회원)
+--       · restore_requested_at = now(), restore_request_note = 사유, restore_request_fee = 40, restore_request_status = '요청됨'
+--       · 새 요청 시 restore_refunded_points = 0, restore_half_refunded_at = null 로 초기화(건당 1회 절반 복구 자격)
+--       · 반환: { ok, table, id, fee: 40, charged: 40, balance_after, restore_requested_at, restore_request_status: '요청됨', restore_request_note, message }
+create or replace function public.request_item_restore(p_table text, p_id bigint, p_reason text default '')
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_email text := lower(coalesce(auth.jwt()->>'email',''));
+  v_row record; v_label text; v_cur integer; v_bal integer;
+  v_fee constant integer := 40;
+  v_reason text := coalesce(nullif(btrim(coalesce(p_reason,'')),''), '');
+  v_now timestamptz := now();
+begin
+  if v_email = '' then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if p_table not in ('voc','voc_comments','grade_boards') then raise exception '지원하지 않는 게시판입니다.' using errcode = 'P0001'; end if;
+  v_label := case p_table when 'voc' then '고객의 소리' when 'voc_comments' then '댓글' else '게시판 글' end;
+  execute format('select id, author_email, deleted_at, delete_count, restore_count, is_flagged_hidden, restore_request_status from public.%I where id = $1 for update', p_table) into v_row using p_id;
+  if not found then raise exception '항목을 찾을 수 없습니다.' using errcode = 'P0001'; end if;
+  if lower(coalesce(v_row.author_email,'')) <> v_email then raise exception '본인이 작성한 내용만 복구 요청할 수 있습니다.' using errcode = '42501'; end if;
+  if coalesce(v_row.is_flagged_hidden,false) then raise exception 'AI·허위성 정보로 감지된 내용은 복구 요청할 수 없습니다.' using errcode = 'P0001'; end if;
+  if v_row.deleted_at is null then raise exception '삭제된 항목만 복구 요청할 수 있습니다.' using errcode = 'P0001'; end if;
+  if coalesce(v_row.delete_count,0) <= 1 and coalesce(v_row.restore_count,0) = 0 then
+    return jsonb_build_object('ok', false, 'free_available', true, 'charged', 0, 'table', p_table, 'id', p_id,
+      'message', '무료 복구 1회가 남아 있어 포인트 차감 없이 [무료 복구 (1회)]로 복구할 수 있습니다.');
+  end if;
+  if coalesce(v_row.restore_request_status,'') in ('요청됨','보류') then
+    return jsonb_build_object('ok', true, 'already_requested', true, 'charged', 0, 'table', p_table, 'id', p_id,
+      'restore_request_status', v_row.restore_request_status,
+      'message', case when v_row.restore_request_status = '보류' then '이미 관리자가 보류한 복구 요청입니다. (중복 차감 없음)' else '이미 복구 요청이 접수되어 관리자 확인 중입니다. (중복 차감 없음)' end);
+  end if;
+  select points into v_cur from public.member_requests where lower(email) = v_email for update;
+  if not found then raise exception '회원 정보를 찾을 수 없습니다.' using errcode = 'P0001'; end if;
+  if coalesce(v_cur,0) < v_fee then raise exception '포인트가 부족합니다. (필요: 40 P)' using errcode = 'P0001'; end if;
+  v_bal := coalesce(v_cur,0) - v_fee;
+  update public.member_requests set points = v_bal where lower(email) = v_email;
+  insert into public.member_points(member_email, delta, balance_after, reason, admin_email, actor_email)
+  values (v_email, -v_fee, v_bal, '[복구 요청] ' || v_label || ' #' || p_id, '', v_email);
+  execute format('update public.%I set restore_requested_at = now(), restore_request_note = $1, restore_request_fee = $2, restore_request_status = $3, restore_hold_reason = $4, restore_hold_at = null, restore_hold_by = $5, restore_refunded_points = 0, restore_half_refunded_at = null where id = $6', p_table)
+    using v_reason, v_fee, '요청됨', '', '', p_id;
+  return jsonb_build_object('ok', true, 'table', p_table, 'id', p_id, 'fee', v_fee, 'charged', v_fee, 'balance_after', v_bal,
+    'restore_requested_at', v_now, 'restore_request_status', '요청됨', 'restore_request_note', v_reason,
+    'message', '관리자에게 복구 요청을 접수했습니다. ' || v_fee || ' P가 차감되었습니다.');
+end; $$;
+grant execute on function public.request_item_restore(text,bigint,text) to authenticated;
+
+-- 16-4) 관리자 복구 요청 보류 RPC — 대표 관리자 전용 (42501)
+--       · 대표 관리자가 [보류]를 누르면 restore_request_status = '보류', restore_hold_reason/at/by 저장
+--       · restore_request_fee > 0 이고 아직 절반 복구되지 않았으면(restore_half_refunded_at is null and restore_refunded_points = 0)
+--         → v_refund := floor(restore_request_fee / 2.0)::int (40 P → 20 P) 를 작성자 member_requests.points 에 자동 복구
+--         → member_points 원장 INSERT (delta +v_refund, reason '[복구 요청 보류 50% 자동 복구] ' || 게시판명 || ' #' || id, admin_email/actor_email = 대표 관리자)
+--         → restore_refunded_points = v_refund, restore_half_refunded_at = now() 기록
+--       · 이미 절반 복구된 건을 다시 보류(사유 수정)해도 중복 복구하지 않음(already_refunded:true)
+--       · 반환: { ok, table, id, restore_request_status: '보류', restore_hold_reason, refunded_points, balance_after, already_refunded }
+create or replace function public.hold_restore_request(p_table text, p_id bigint, p_reason text default '')
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_email text := lower(coalesce(auth.jwt()->>'email',''));
+  v_row record; v_label text; v_cur integer; v_refund integer := 0; v_bal integer := null;
+  v_author text; v_already boolean := false; v_half_refunded boolean := false;
+  v_reason text := btrim(coalesce(p_reason,''));
+begin
+  if v_email <> 'kpsclg01024067432@gmail.com' then raise exception '대표 관리자만 복구 요청을 보류할 수 있습니다.' using errcode = '42501'; end if;
+  if p_table not in ('voc','voc_comments','grade_boards') then raise exception '지원하지 않는 게시판입니다.' using errcode = 'P0001'; end if;
+  v_label := case p_table when 'voc' then '고객의 소리' when 'voc_comments' then '댓글' else '게시판 글' end;
+  execute format('select id, author_email, deleted_at, restore_request_fee, restore_request_status, restore_refunded_points, restore_half_refunded_at from public.%I where id = $1 for update', p_table) into v_row using p_id;
+  if not found then raise exception '항목을 찾을 수 없습니다.' using errcode = 'P0001'; end if;
+  if v_row.deleted_at is null then raise exception '삭제된 항목만 보류할 수 있습니다.' using errcode = 'P0001'; end if;
+  v_half_refunded := (v_row.restore_half_refunded_at is not null) or (coalesce(v_row.restore_refunded_points,0) > 0);
+  if coalesce(v_row.restore_request_fee,0) > 0 and not v_half_refunded then
+    v_refund := floor(coalesce(v_row.restore_request_fee,0) / 2.0)::int;
+    v_author := lower(coalesce(v_row.author_email,''));
+    if v_refund > 0 and v_author <> '' then
+      select points into v_cur from public.member_requests where lower(email) = v_author for update;
+      if found then
+        v_bal := coalesce(v_cur,0) + v_refund;
+        update public.member_requests set points = v_bal where lower(email) = v_author;
+        insert into public.member_points(member_email, delta, balance_after, reason, admin_email, actor_email)
+        values (v_author, v_refund, v_bal, '[복구 요청 보류 50% 자동 복구] ' || v_label || ' #' || p_id, v_email, v_email);
+        execute format('update public.%I set restore_refunded_points = $1, restore_half_refunded_at = now() where id = $2', p_table) using v_refund, p_id;
+      else
+        v_refund := 0;
+      end if;
+    else
+      v_refund := 0;
+    end if;
+  elsif v_half_refunded then
+    v_already := true;
+  end if;
+  execute format('update public.%I set restore_request_status = $1, restore_hold_reason = $2, restore_hold_at = now(), restore_hold_by = $3 where id = $4', p_table)
+    using '보류', v_reason, v_email, p_id;
+  return jsonb_build_object('ok', true, 'table', p_table, 'id', p_id, 'restore_request_status', '보류', 'restore_hold_reason', v_reason,
+    'refunded_points', v_refund, 'balance_after', v_bal, 'already_refunded', v_already);
+end; $$;
+grant execute on function public.hold_restore_request(text,bigint,text) to authenticated;
 
 -- ----------------------------------------------------------------------------
 -- 연결 확인용 (참고)

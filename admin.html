@@ -108,6 +108,14 @@ ul { margin: 0; padding: 0; list-style: none; }
 .chip-new { background: #FFF1E3; color: #A9560B; }
 .chip-checking { background: #E8F0FE; color: #2456A6; }
 .chip-hold { background: #EEF1F5; color: #55667A; }
+/* 복구 요청(40 P) 오렌지 배지 · 복구 보류 회색 배지 (2027-01-02 추가) */
+.chip-req { background: #FFE8CC; color: #9A4A00; border: 1px solid #F5C88F; }
+.chip-restore-hold { background: #EEF1F5; color: #475569; border: 1px solid #CBD5E1; }
+.adm-hold-policy { margin: 0 0 12px; padding: 10px 12px; border: 1px solid #F5C88F; border-radius: 10px; background: #FFF7ED; color: #8A3B0C; font-size: 12.5px; font-weight: 700; line-height: 1.6; word-break: keep-all; }
+.adm-restore-note { border: 1px solid #E2E8F0; border-left: 4px solid #64748B; border-radius: 10px; background: #F8FAFC; padding: 9px 12px; font-size: 12.5px; color: #334155; line-height: 1.6; display: grid; gap: 3px; word-break: break-word; }
+.adm-restore-note.req { border-color: #F5C88F; border-left-color: #D97706; background: #FFFBF3; color: #7C3A0A; }
+.adm-restore-note b { font-weight: 800; color: #0F172A; }
+.adm-restore-note.req b { color: #7C2D12; }
 .chip-done { background: var(--teal-050); color: var(--teal-dark); }
 .chip-reply-done { background: var(--navy); color: #fff; }
 .chip-reply-done::before { background: #6FE3C8; }
@@ -1388,7 +1396,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <div class="stat-card">
             <div class="stat-top"><span class="stat-label">삭제·숨김 콘텐츠</span></div>
             <p class="stat-value" id="statRemovedCount">0</p>
-            <p class="stat-foot">복구·숨김 해제 가능</p>
+            <p class="stat-foot">복구·보류·숨김 해제 관리</p>
           </div>
         </div>
 
@@ -1429,7 +1437,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
             </div>
           </div>
           <div class="adm-disc-body">
-            <p class="adm-disc-hint">회원 무료 복구 1회를 초과했거나 관리자가 삭제한 글은 여기서만 복구할 수 있습니다. 징계로 숨김 처리된 글은 [숨김 해제]로 다시 공개할 수 있습니다.</p>
+            <p class="adm-disc-hint">회원은 삭제한 글을 글마다 <strong>1회 무료 복구</strong>할 수 있고, 2회부터는 <strong>40 P를 차감</strong>하고 관리자에게 복구를 요청할 수 있습니다. 관리자는 <strong>[복구]</strong>로 바로 복구하거나 <strong>[보류]</strong>로 미룰 수 있으며, <strong>[보류] 시 신청 시 차감된 포인트의 절반(40 P → +20 P)이 회원에게 자동 복구</strong>됩니다. 징계로 숨김 처리된 글은 [숨김 해제]로 다시 공개할 수 있습니다.</p>
             <div class="adm-disc-list" id="removedList"></div>
             <div class="table-empty" id="removedEmpty" hidden>삭제·숨김 콘텐츠가 없습니다.</div>
           </div>
@@ -2269,6 +2277,37 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   </div>
 </div>
 
+<!-- ================= 복구 요청 보류 modal ================= -->
+<div class="modal-backdrop" id="removedHoldModal" aria-hidden="true">
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="removedHoldTitle">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">RESTORE HOLD</p>
+        <h3 id="removedHoldTitle">복구 요청을 보류하시겠습니까?</h3>
+        <p class="modal-sub" id="removedHoldSub"></p>
+      </div>
+      <button type="button" class="icon-btn" id="removedHoldClose" aria-label="보류 창 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="adm-hold-policy" id="removedHoldPolicy">보류 시 신청 차감 포인트의 절반(40 P → +20 P)이 회원에게 자동 복구됩니다. 절반 자동 복구는 1건당 1회만 적용되며, 이미 보류된 건의 사유를 수정해도 중복 복구되지 않습니다.</p>
+      <dl class="detail-grid" id="removedHoldDetail"></dl>
+      <div class="field">
+        <label for="removedHoldReason">보류 사유 (회원에게 표시)</label>
+        <textarea id="removedHoldReason" rows="3" maxlength="500" placeholder="예: 원문 확인이 필요해 보류합니다."></textarea>
+        <p class="field-hint">입력한 보류 사유는 회원의 마이페이지·게시판 화면에 ‘복구 보류’ 배지와 함께 표시됩니다.</p>
+      </div>
+      <p class="field-error" id="removedHoldError" role="alert" hidden></p>
+    </div>
+    <div class="modal-foot">
+      <span class="grow"></span>
+      <button type="button" class="btn btn-outline" id="removedHoldCancel">취소</button>
+      <button type="button" class="btn btn-primary" id="removedHoldConfirm">보류 확인</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= Confirm dialog ================= -->
 <div class="modal-backdrop" id="confirmModal" aria-hidden="true">
   <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
@@ -2354,6 +2393,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     activeVocId: null,
     activeMemberId: null,
     activeDiscReleaseId: null,
+    activeRemovedHoldId: null,
+    pmAuto3000: false,
+    pmUserAmount: "",
+    pmDiscComposing: false,
     busy: false,
     discCases: [],
     flaggedLogs: [],
@@ -2447,7 +2490,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     { id: "demo-log-1", source_table: "voc", item_id: 101, author_name: "예시 회원 B", author_email: "member-b@example.com", title: "여행 상담 100% 보장", body: "상담만 받으면 여행 경비 100% 보장입니다.", reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], created_at: "2027-01-01T12:00:00+09:00" }
   ];
   var PREVIEW_REMOVED = [
-    { table: "grade_boards", id: "demo-gb-1", title: "공항 픽업 후기 (예시)", body: "픽업이 친절했습니다.", author: "예시 회원 A", author_email: "member-a@example.com", created_at: "2026-12-30T14:05:00+09:00", deleted_at: "2026-12-31T08:00:00+09:00", deleted_by: "member-a@example.com", delete_count: 2, restore_count: 1, is_flagged_hidden: false, flagged_reason: "" },
+    { table: "grade_boards", id: "demo-gb-1", title: "공항 픽업 후기 (예시)", body: "픽업이 친절했습니다.", author: "예시 회원 A", author_email: "member-a@example.com", created_at: "2026-12-30T14:05:00+09:00", deleted_at: "2026-12-31T08:00:00+09:00", deleted_by: "member-a@example.com", delete_count: 2, restore_count: 1, is_flagged_hidden: false, flagged_reason: "",
+      restore_requested_at: "2027-01-01T09:10:00+09:00", restore_request_note: "실수로 삭제한 후기를 다시 올리고 싶습니다. (예시)", restore_request_fee: 40, restore_request_status: "요청됨", restore_hold_reason: "", restore_hold_at: null, restore_hold_by: "", restore_refunded_points: 0, restore_half_refunded_at: null },
+    { table: "voc", id: "demo-voc-1", title: "여행 상담 후기 (예시)", body: "상담이 친절했습니다. 내용을 정정해 다시 남기고 싶습니다.", author: "예시 회원 C", author_email: "member-c@example.com", created_at: "2026-12-29T09:30:00+09:00", deleted_at: "2026-12-30T10:00:00+09:00", deleted_by: "member-c@example.com", delete_count: 2, restore_count: 1, is_flagged_hidden: false, flagged_reason: "",
+      restore_requested_at: "2027-01-01T13:20:00+09:00", restore_request_note: "상담 후기 내용을 정정해 다시 남기고 싶습니다. (예시)", restore_request_fee: 40, restore_request_status: "보류", restore_hold_reason: "원문 확인이 필요해 보류합니다. (예시)", restore_hold_at: "2027-01-02T10:00:00+09:00", restore_hold_by: "kpsclg01024067432@gmail.com", restore_refunded_points: 20, restore_half_refunded_at: "2027-01-02T10:00:00+09:00" },
     { table: "voc_comments", id: "demo-cmt-1", title: "댓글: 정말 도움이 되었습니다", body: "정말 도움이 되었습니다.", author: "예시 회원 B", author_email: "member-b@example.com", created_at: "2026-12-30T11:00:00+09:00", deleted_at: null, deleted_by: "", delete_count: 0, restore_count: 0, is_flagged_hidden: true, flagged_reason: "AI·허위성 정보 의심: 동일 문자 12회 이상 반복" }
   ];
 
@@ -2574,6 +2620,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var discReleaseModal = $("discReleaseModal"), discReleaseSub = $("discReleaseSub"), discReleaseDetail = $("discReleaseDetail");
   var discReleaseNote = $("discReleaseNote"), discReleaseFollowUp = $("discReleaseFollowUp"), discReleaseError = $("discReleaseError");
   var discReleaseClose = $("discReleaseClose"), discReleaseCancel = $("discReleaseCancel"), discReleaseConfirm = $("discReleaseConfirm");
+  var removedHoldModal = $("removedHoldModal"), removedHoldSub = $("removedHoldSub"), removedHoldDetail = $("removedHoldDetail");
+  var removedHoldReason = $("removedHoldReason"), removedHoldError = $("removedHoldError");
+  var removedHoldClose = $("removedHoldClose"), removedHoldCancel = $("removedHoldCancel"), removedHoldConfirm = $("removedHoldConfirm");
 
   /* ---------- Small helpers ---------- */
   function el(tag, cls, text) {
@@ -2998,7 +3047,17 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
             delete_count: Number(r.delete_count) || 0,
             restore_count: Number(r.restore_count) || 0,
             is_flagged_hidden: r.is_flagged_hidden === true,
-            flagged_reason: String(r.flagged_reason || "")
+            flagged_reason: String(r.flagged_reason || ""),
+            /* 복구 요청(40 P) · 관리자 보류(절반 자동 복구) — 2027-01-02 */
+            restore_requested_at: r.restore_requested_at || null,
+            restore_request_note: String(r.restore_request_note || ""),
+            restore_request_fee: Number(r.restore_request_fee) || 0,
+            restore_request_status: String(r.restore_request_status || ""),
+            restore_hold_reason: String(r.restore_hold_reason || ""),
+            restore_hold_at: r.restore_hold_at || null,
+            restore_hold_by: String(r.restore_hold_by || ""),
+            restore_refunded_points: Number(r.restore_refunded_points) || 0,
+            restore_half_refunded_at: r.restore_half_refunded_at || null
           });
         });
       });
@@ -3650,11 +3709,28 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       top.appendChild(el("span", "chip chip-draft", discTableLabel(it.table) + " #" + it.id));
       if (it.deleted_at) top.appendChild(el("span", "chip chip-new", "삭제됨"));
       if (it.is_flagged_hidden) top.appendChild(el("span", "chip chip-rejected", "숨김 · 징계"));
+      var rStatus = String(it.restore_request_status || "");
+      if (rStatus === "요청됨") top.appendChild(el("span", "chip chip-req", "복구 요청됨 (40 P)"));
+      if (rStatus === "보류") top.appendChild(el("span", "chip chip-restore-hold", "복구 보류"));
+      if (rStatus === "복구됨") top.appendChild(el("span", "chip chip-done", "복구 요청 처리됨"));
       card.appendChild(top);
       var metaParts = ["작성자 " + (it.author || "—") + (it.author_email ? " (" + it.author_email + ")" : ""), "작성 " + formatDateTime(it.created_at)];
       if (it.deleted_at) metaParts.push("삭제 " + formatDateTime(it.deleted_at) + (it.deleted_by ? " · " + it.deleted_by : "") + " · 삭제 " + it.delete_count + "회 · 복구 " + it.restore_count + "회");
       if (it.is_flagged_hidden) metaParts.push("숨김 사유: " + (it.flagged_reason || "AI·허위성 정보 의심"));
       card.appendChild(el("div", "adm-disc-meta", metaParts.join("  ·  ")));
+      if (rStatus === "요청됨" || rStatus === "보류" || it.restore_requested_at) {
+        var rNote = el("div", "adm-restore-note" + (rStatus === "요청됨" ? " req" : ""));
+        rNote.appendChild(el("b", "", "복구 요청 " + (it.restore_requested_at ? formatDateTime(it.restore_requested_at) : "—") + " · 차감 " + (it.restore_request_fee || 40) + " P"));
+        rNote.appendChild(el("span", "", "요청 사유: " + (it.restore_request_note || "입력 없음")));
+        if (rStatus === "보류") {
+          rNote.appendChild(el("span", "", "보류 사유: " + (it.restore_hold_reason || "입력 없음")));
+          rNote.appendChild(el("span", "", "보류 처리: " + (it.restore_hold_at ? formatDateTime(it.restore_hold_at) : "—") + (it.restore_hold_by ? " · " + it.restore_hold_by : "")));
+        }
+        if (it.restore_refunded_points > 0) {
+          rNote.appendChild(el("span", "", "보류 시 절반 자동 복구 완료: +" + formatPointNumber(it.restore_refunded_points) + " P (" + (it.restore_half_refunded_at ? formatDateTime(it.restore_half_refunded_at) : "—") + ")"));
+        }
+        card.appendChild(rNote);
+      }
       if (it.body) card.appendChild(el("div", "adm-disc-body-text", it.body));
       var acts = el("div", "adm-disc-actions");
       if (it.deleted_at) {
@@ -3666,6 +3742,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         rb.disabled = !live;
         if (!live) rb.title = "미리보기에서는 복구할 수 없습니다.";
         acts.appendChild(rb);
+        var hb = el("button", "row-btn", "보류");
+        hb.type = "button";
+        hb.setAttribute("data-ract", "hold");
+        hb.setAttribute("data-rtable", it.table);
+        hb.setAttribute("data-rid", String(it.id));
+        hb.title = "복구 요청을 보류합니다. 보류 시 신청 차감 포인트의 절반(40 P → +20 P)이 회원에게 자동 복구됩니다.";
+        acts.appendChild(hb);
       }
       if (it.is_flagged_hidden) {
         var ub = el("button", "row-btn", "숨김 해제");
@@ -3785,6 +3868,95 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       var msg = "징계 해제에 실패했습니다: " + errText(err);
       discReleaseError.textContent = msg;
       discReleaseError.hidden = false;
+      toast(msg);
+    });
+  }
+
+  /* ---------- 복구 요청 보류 — 커스텀 모달(#removedHoldModal) · hold_restore_request RPC ----------
+     보류 시 신청 차감 포인트의 절반(40 P → +20 P)이 회원에게 자동 복구됩니다(1건당 1회, 중복 복구 없음). */
+  function openRemovedHoldModal(item) {
+    if (!item || !removedHoldModal) return;
+    var isLive = state.mode === "live";
+    state.activeRemovedHoldId = { table: item.table, id: String(item.id) };
+    removedHoldSub.textContent = "‘" + (item.title || "콘텐츠") + "’ 복구 요청을 보류합니다." + (isLive ? "" : " (미리보기 — 실제 보류는 되지 않습니다.)");
+    clear(removedHoldDetail);
+    removedHoldDetail.appendChild(detailItem("콘텐츠", item.title || "(제목 없음)", { plain: true, wide: true }));
+    removedHoldDetail.appendChild(detailItem("게시판", discTableLabel(item.table) + " #" + item.id));
+    removedHoldDetail.appendChild(detailItem("작성자", (item.author || "—") + (item.author_email ? " (" + item.author_email + ")" : ""), { plain: true, wide: true }));
+    removedHoldDetail.appendChild(detailItem("복구 요청", item.restore_requested_at ? (formatDateTime(item.restore_requested_at) + " · 차감 " + (Number(item.restore_request_fee) || 0) + " P") : "복구 요청 없음", { plain: true, wide: true }));
+    removedHoldDetail.appendChild(detailItem("요청 사유", item.restore_request_note || "입력 없음", { plain: true, wide: true }));
+    var fee = Number(item.restore_request_fee) || 0;
+    var refunded = Number(item.restore_refunded_points) || 0;
+    var refundLine;
+    if (refunded > 0 || item.restore_half_refunded_at) {
+      refundLine = "이미 +" + formatPointNumber(refunded) + " P 복구 완료" + (item.restore_half_refunded_at ? " (" + formatDateTime(item.restore_half_refunded_at) + ")" : "") + " — 다시 보류해도 중복 복구되지 않습니다.";
+    } else if (fee > 0) {
+      refundLine = "보류 확인 시 +" + formatPointNumber(Math.floor(fee / 2)) + " P 자동 복구 (" + fee + " P의 절반)";
+    } else {
+      refundLine = "절반 자동 복구 없음 (차감 포인트 없음)";
+    }
+    removedHoldDetail.appendChild(detailItem("절반 자동 복구", refundLine, { plain: true, wide: true }));
+    removedHoldReason.value = item.restore_hold_reason || "";
+    removedHoldError.textContent = "";
+    removedHoldError.hidden = true;
+    delete removedHoldConfirm.dataset.idleLabel;
+    removedHoldConfirm.disabled = !isLive;
+    removedHoldConfirm.textContent = "보류 확인";
+    openModal(removedHoldModal);
+    try { removedHoldReason.focus(); } catch (e) {}
+  }
+
+  function closeRemovedHoldModal() {
+    if (state.busy) return;
+    state.activeRemovedHoldId = null;
+    closeModal(removedHoldModal);
+  }
+
+  function submitRemovedHold() {
+    if (state.mode !== "live" || state.busy || !state.activeRemovedHoldId) return;
+    var target = state.activeRemovedHoldId;
+    var item = null;
+    for (var i = 0; i < state.removedItems.length; i++) {
+      if (state.removedItems[i].table === target.table && String(state.removedItems[i].id) === String(target.id)) item = state.removedItems[i];
+    }
+    if (!item) {
+      removedHoldError.textContent = "대상 콘텐츠를 찾을 수 없습니다. 목록을 새로고침한 뒤 다시 시도해 주세요.";
+      removedHoldError.hidden = false;
+      return;
+    }
+    var reason = String(removedHoldReason.value || "").trim().slice(0, 500);
+    var pid = Number(item.id);
+    if (!isFinite(pid)) pid = item.id;
+    state.busy = true;
+    removedHoldReason.disabled = true;
+    removedHoldError.textContent = "";
+    removedHoldError.hidden = true;
+    setMemberBtnBusy(removedHoldConfirm, true, "보류 처리 중…");
+    rest("POST", "rpc/hold_restore_request", "", { p_table: item.table, p_id: pid, p_reason: reason }).then(function (res) {
+      var data = res || {};
+      var refunded = Number(data.refunded_points) || 0;
+      var bal = (data.balance_after !== null && data.balance_after !== undefined) ? Number(data.balance_after) : null;
+      var already = data.already_refunded === true;
+      state.busy = false;
+      state.activeRemovedHoldId = null;
+      delete removedHoldConfirm.dataset.idleLabel;
+      removedHoldConfirm.disabled = false;
+      removedHoldConfirm.textContent = "보류 확인";
+      removedHoldReason.disabled = false;
+      closeModal(removedHoldModal);
+      var refundMsg = refunded > 0
+        ? " 신청 차감 포인트의 절반 +" + formatPointNumber(refunded) + " P 자동 복구" + (bal !== null && isFinite(bal) ? " · 회원 잔액 " + formatPointNumber(bal) + " P" : "") + "."
+        : (already ? " (절반 자동 복구는 이미 완료되어 중복 복구되지 않았습니다.)" : " (차감 포인트가 없어 절반 자동 복구는 없습니다.)");
+      toast("‘" + (item.title || "콘텐츠") + "’ 복구 요청을 보류했습니다." + refundMsg);
+      return reloadDisciplinary();
+    }).catch(function (err) {
+      state.busy = false;
+      removedHoldReason.disabled = false;
+      setMemberBtnBusy(removedHoldConfirm, false);
+      removedHoldConfirm.textContent = "보류 확인";
+      var msg = "보류 처리에 실패했습니다: " + errText(err);
+      removedHoldError.textContent = msg;
+      removedHoldError.hidden = false;
       toast(msg);
     });
   }
@@ -4130,13 +4302,26 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     ptDiscReasonField.hidden = !isSub;
     ptDiscReason.disabled = !isSub;
     /* 수동 징계: 등록 사유를 입력하면 차감 금액을 자동으로 3,000 P 로 고정합니다.
-       단, 사유에 '테스트'가 들으면 예외(입력 금액 그대로 · 2주 정지 미적용)입니다.
-       (읽기 전용 미리보기에서도 입력해 안내 문구·자동 금액을 확인할 수 있고, 실행 버튼만 비활성입니다.) */
+       단, 사유에 '테스트'가 들면 예외(입력 금액 그대로 · 2주 정지 미적용)입니다.
+       (읽기 전용 미리보기에서도 입력해 안내 문구·자동 금액을 확인할 수 있고, 실행 버튼만 비활성입니다.)
+       ※ 한글 IME 조합 중간값('테', '테스' …) 때문에 3,000 P로 덮어쓰고 '테스트 예외'로 바뀐 뒤에도
+          3000 이 남는 버그 수정(2027-01-02): 조합 중에는 자동 금액을 적용하지 않고,
+          자동으로 채운 3,000 P는 사용자가 입력했던 금액(state.pmUserAmount)으로 되돌립니다. */
     var discOn = isSub && String(ptDiscReason.value || "").trim() !== "";
     var discTestExempt = discOn && discIsTestExemptInput(ptDiscReason.value);
-    if (discOn && !discTestExempt) pmAmount.value = "3000";
-    Array.prototype.forEach.call(pointsModal.querySelectorAll("[data-pquick]"), function (b) { b.disabled = (discOn && !discTestExempt); });
-    pmAmount.disabled = (discOn && !discTestExempt);
+    var force3000 = discOn && !discTestExempt && !state.pmDiscComposing;
+    if (force3000) {
+      if (!state.pmAuto3000) {
+        state.pmUserAmount = pmAmount.value;
+        state.pmAuto3000 = true;
+      }
+      pmAmount.value = "3000";
+    } else if (state.pmAuto3000 && (!discOn || discTestExempt || state.pmDiscComposing)) {
+      pmAmount.value = state.pmUserAmount || "";
+      state.pmAuto3000 = false;
+    }
+    Array.prototype.forEach.call(pointsModal.querySelectorAll("[data-pquick]"), function (b) { b.disabled = force3000; });
+    pmAmount.disabled = force3000;
     pmAmount.title = discOn ? (discTestExempt ? "테스트 예외: 입력한 금액 그대로 차감됩니다 (2주 정지 미적용)." : "징계위원회 등록 사유를 입력하면 3,000 P로 자동 적용됩니다.") : "";
     if (ptDiscRule) ptDiscRule.style.background = discOn ? (discTestExempt ? "#E0F2FE" : "#FEF3C7") : "#FFFBEB";
     pointsSubmitBtn.disabled = !live;
@@ -4149,7 +4334,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     pointsTargetEmail.title = m.email;
     pointsTargetBalance.textContent = formatPointsP(m.points);
 
-    var amount = (discOn && !discTestExempt) ? 3000 : parsePointInput(pmAmount.value);
+    var amount = force3000 ? 3000 : parsePointInput(pmAmount.value);
     pmAfterHint.classList.remove("is-error");
     if (!amount) {
       pmAfterHint.textContent = discOn ? "차감 금액을 입력해 주세요 (테스트 예외 — 입력 금액 그대로 적용 · 2주 정지 미적용)." : "처리 후 잔액: —";
@@ -4167,6 +4352,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     var live = state.mode === "live";
     state.pointsTargetId = String(member.id);
     state.pmMode = "add";
+    state.pmAuto3000 = false;
+    state.pmUserAmount = "";
+    state.pmDiscComposing = false;
     pmAmount.value = "";
     pmReason.value = "";
     ptDiscReason.value = "";
@@ -6244,6 +6432,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     discReleaseClose.addEventListener("click", closeDiscReleaseModal);
     discReleaseCancel.addEventListener("click", closeDiscReleaseModal);
     discReleaseConfirm.addEventListener("click", submitDiscRelease);
+    removedHoldClose.addEventListener("click", closeRemovedHoldModal);
+    removedHoldCancel.addEventListener("click", closeRemovedHoldModal);
+    removedHoldConfirm.addEventListener("click", submitRemovedHold);
+    removedHoldModal.addEventListener("click", function (e) { if (e.target === removedHoldModal) closeRemovedHoldModal(); });
+    removedHoldReason.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submitRemovedHold(); }
+    });
     discReleaseModal.addEventListener("click", function (e) { if (e.target === discReleaseModal) closeDiscReleaseModal(); });
     discReleaseNote.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submitDiscRelease(); }
@@ -6262,9 +6457,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       }
       if (!item) return;
       if (btn.getAttribute("data-ract") === "restore") {
-        confirmDialog("콘텐츠를 복구하시겠습니까?", "‘" + (item.title || "콘텐츠") + "’을(를) 복구하면 다시 회원들에게 공개됩니다.", "복구").then(function (ok) {
+        confirmDialog("콘텐츠를 복구하시겠습니까?", "‘" + (item.title || "콘텐츠") + "’을(를) 복구하면 다시 회원들에게 공개됩니다." + (item.restore_requested_at ? " 복구 요청(40 P) 건은 ‘복구 요청 처리됨’으로 정리됩니다." : ""), "복구").then(function (ok) {
           if (ok) restoreRemovedItem(item);
         });
+      } else if (btn.getAttribute("data-ract") === "hold") {
+        openRemovedHoldModal(item);
       } else {
         unhideRemovedItem(item);
       }
@@ -6530,15 +6727,25 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       var q = (e.target && e.target.closest) ? e.target.closest("button[data-pquick]") : null;
       if (!q || state.mode !== "live") return;
       pmAmount.value = q.getAttribute("data-pquick");
+      state.pmUserAmount = pmAmount.value;
       showPointsError("");
       updatePointsModalUI();
     });
     pmAmount.addEventListener("input", function () {
+      state.pmUserAmount = pmAmount.value;
       showPointsError("");
       updatePointsModalUI();
     });
     ptDiscReason.addEventListener("input", function () {
       showPointsError("");
+      updatePointsModalUI();
+    });
+    /* 한글 IME 조합 중에는 자동 3,000 P 적용을 멈추고, 조합이 끝나면 다시 판정합니다. */
+    ptDiscReason.addEventListener("compositionstart", function () {
+      state.pmDiscComposing = true;
+    });
+    ptDiscReason.addEventListener("compositionend", function () {
+      state.pmDiscComposing = false;
       updatePointsModalUI();
     });
 
@@ -6641,6 +6848,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
       if (discReleaseModal.classList.contains("open")) { e.preventDefault(); closeDiscReleaseModal(); return; }
+      if (removedHoldModal.classList.contains("open")) { e.preventDefault(); closeRemovedHoldModal(); return; }
       if (confirmModal.classList.contains("open")) { e.preventDefault(); settleConfirm(false); return; }
       if (pointsModal.classList.contains("open")) { e.preventDefault(); closeModal(pointsModal); return; }
       if (emailModal.classList.contains("open")) { e.preventDefault(); closeModal(emailModal); return; }

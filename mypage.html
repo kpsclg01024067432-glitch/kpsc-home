@@ -486,6 +486,16 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
 .my-item-status.active { background: #E5F4F1; color: #0A6B5C; }
 .my-item-status.deleted { background: #FFF4E5; color: #A9560B; }
 .my-item-status.flagged { background: #FDECEA; color: #B33626; }
+/* 복구 요청(40 P) · 관리자 보류(절반 자동 복구) 배지·박스 (2027-01-02) */
+.my-item-status.req { background: #FFE8CC; color: #9A4A00; border: 1px solid #F5C88F; }
+.my-item-status.hold { background: #EEF1F5; color: #475569; border: 1px solid #CBD5E1; }
+.my-restore-box { border: 1px solid #F5C88F; border-left: 4px solid #D97706; border-radius: 11px; background: #FFFBF3; padding: 10px 12px; display: grid; gap: 4px; color: #7C3A0A; font-size: 12.5px; line-height: 1.6; word-break: break-word; }
+.my-restore-box.hold { border-color: #CBD5E1; border-left-color: #64748B; background: #F8FAFC; color: #334155; }
+.my-restore-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.02em; }
+.my-restore-text { margin: 0; font-size: 13.5px; font-weight: 700; white-space: pre-wrap; }
+.my-restore-sub { font-size: 12px; font-weight: 700; color: #64748B; }
+.my-restore-refund { font-size: 12.5px; font-weight: 800; color: #0A6B5C; }
+.my-restore-policy { margin: 0 0 10px; padding: 10px 12px; border: 1px solid #F5C88F; border-radius: 10px; background: #FFF7ED; color: #8A3B0C; font-size: 12.5px; font-weight: 700; line-height: 1.6; word-break: keep-all; }
 .my-item-case { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: #EEF2FF; color: #3730A3; border: 1px solid #D7DDFB; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
 .my-item-manual { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
 .my-item-auto { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: #EEF2FF; color: #3730A3; border: 1px solid #D7DDFB; }
@@ -701,7 +711,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     <div class="card-head">
       <div>
         <h2 id="myContentTitle">내 글 · 댓글 관리</h2>
-        <p class="card-sub">게시판 글·고객의 소리·댓글은 횟수 제한 없이 수정할 수 있습니다. 삭제하면 글마다 무료 복구 1회가 가능하며, 이후에는 관리자만 복구할 수 있습니다. AI·허위성 정보로 감지된 글은 수정·삭제할 수 없고 숨김·징계위원회 자동 등록됩니다. (AI 감지는 문구·패턴 기반으로 100% 판별은 아닙니다.)</p>
+        <p class="card-sub">게시판 글·고객의 소리·댓글은 횟수 제한 없이 수정할 수 있습니다. 삭제하면 글마다 무료 복구 1회가 가능하며, 2회부터는 40 P를 차감하고 관리자에게 복구를 요청할 수 있습니다. (관리자 보류 시 신청 시 차감된 포인트의 절반 20 P 자동 복구) AI·허위성 정보로 감지된 글은 수정·삭제할 수 없고 숨김·징계위원회 자동 등록됩니다. (AI 감지는 문구·패턴 기반으로 100% 판별은 아닙니다.)</p>
       </div>
       <button type="button" class="btn-request" id="myContentReload">새로고침</button>
     </div>
@@ -924,6 +934,34 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   </div>
 </div>
 
+<!-- ================= 삭제한 글 복구 요청(40 P 차감) 모달 ================= -->
+<div class="modal-backdrop" id="restoreReqModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="restoreReqTitle" aria-describedby="restoreReqSub">
+    <div class="modal-head">
+      <div>
+        <h2 id="restoreReqTitle">관리자에게 복구 요청 (40 P 차감)</h2>
+        <p class="modal-sub" id="restoreReqSub"></p>
+      </div>
+      <button type="button" class="modal-close" id="restoreReqClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form class="modal-form" id="restoreReqForm" novalidate>
+      <p class="my-restore-policy" id="restoreReqNotice" role="note">2회부터는 직접 복구할 수 없습니다. 복구를 요청하면 <strong>40 P가 자동 차감</strong>되고, 관리자가 확인 후 [복구] 또는 [보류]로 처리합니다. <strong>보류 시 신청 시 차감된 포인트의 절반(20 P)이 자동 복구</strong>됩니다.</p>
+      <div class="field" id="restoreReqReasonField">
+        <label for="restoreReqReason" id="restoreReqReasonLabel">복구 요청 사유 <small>(선택)</small></label>
+        <textarea id="restoreReqReason" rows="3" maxlength="500" placeholder="예: 실수로 삭제한 글을 다시 올리고 싶습니다."></textarea>
+        <p class="field-hint">입력한 사유는 관리자 화면에 표시됩니다.</p>
+      </div>
+      <p class="notice notice-error" id="restoreReqError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="restoreReqCancel">취소</button>
+        <button type="submit" class="btn btn-primary" id="restoreReqSubmit">40 P 차감 후 복구 요청</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="kpsc-config.js"></script>
@@ -1013,6 +1051,9 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     inqEditTypeField: $("inqEditTypeField"), inqEditType: $("inqEditType"),
     inqEditMessageLabel: $("inqEditMessageLabel"), inqEditMessage: $("inqEditMessage"),
     inqEditReasonField: $("inqEditReasonField"), inqEditReason: $("inqEditReason"), inqEditError: $("inqEditError"),
+    restoreReqModal: $("restoreReqModal"), restoreReqForm: $("restoreReqForm"), restoreReqTitle: $("restoreReqTitle"), restoreReqSub: $("restoreReqSub"),
+    restoreReqNotice: $("restoreReqNotice"), restoreReqReasonLabel: $("restoreReqReasonLabel"), restoreReqReason: $("restoreReqReason"),
+    restoreReqError: $("restoreReqError"), restoreReqClose: $("restoreReqClose"), restoreReqCancel: $("restoreReqCancel"), restoreReqSubmit: $("restoreReqSubmit"),
     toast: $("toast")
   };
 
@@ -1044,13 +1085,16 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     busyItem: false,
     editTarget: null,
     inqEditTarget: null,
-    inqEditMode: "edit"
+    inqEditMode: "edit",
+    restoreReqTarget: null
   };
   var TABLE_LABELS = { grade_boards: "게시판 글", voc: "고객의 소리", voc_comments: "댓글", member_points: "수동 포인트 차감" };
   var PREVIEW_MY_ITEMS = [
-    { table: "grade_boards", id: "demo-gb1", title: "푸꾸옥 여행 준비물 체크리스트 공유", body: "여권 사본, 유심, 상비약을 챙겼습니다.", category: "정보", min_grade: "전체", created_at: "2026-12-31T17:40:00+09:00", deleted_at: null, deleted_by: "", delete_count: 1, restore_count: 0, is_flagged_hidden: false, flagged_reason: "" },
-    { table: "voc_comments", id: "demo-c1", title: "댓글: 정말 도움이 되었습니다", body: "정말 도움이 되었습니다. 감사합니다!", created_at: "2026-12-30T11:00:00+09:00", deleted_at: "2026-12-30T12:00:00+09:00", deleted_by: "preview@example.com", delete_count: 1, restore_count: 0, is_flagged_hidden: false, flagged_reason: "" },
-    { table: "voc", id: "demo-v1", title: "여행 상담 친절했습니다", body: "상담이 친절했습니다.", category: "칭찬", created_at: "2026-12-29T09:30:00+09:00", deleted_at: null, deleted_by: "", delete_count: 0, restore_count: 0, is_flagged_hidden: true, flagged_reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현" }
+    { table: "grade_boards", id: "demo-gb1", title: "푸꾸옥 여행 준비물 체크리스트 공유", body: "여권 사본, 유심, 상비약을 챙겼습니다.", category: "정보", min_grade: "전체", created_at: "2026-12-31T17:40:00+09:00", deleted_at: null, deleted_by: "", delete_count: 1, restore_count: 0, is_flagged_hidden: false, flagged_reason: "", restore_requested_at: null, restore_request_note: "", restore_request_fee: 0, restore_request_status: "", restore_hold_reason: "", restore_hold_at: null, restore_hold_by: "", restore_refunded_points: 0, restore_half_refunded_at: null },
+    { table: "grade_boards", id: "demo-gb2", title: "설 연휴 상담 일정 질문 (예시 · 40 P 복구 요청 가능)", body: "두 번째 삭제라 40 P를 차감하고 관리자에게 복구를 요청할 수 있습니다. (예시)", category: "질문", min_grade: "일반", created_at: "2026-12-30T10:15:00+09:00", deleted_at: "2026-12-31T19:05:00+09:00", deleted_by: "preview@example.com", delete_count: 2, restore_count: 1, is_flagged_hidden: false, flagged_reason: "", restore_requested_at: null, restore_request_note: "", restore_request_fee: 0, restore_request_status: "", restore_hold_reason: "", restore_hold_at: null, restore_hold_by: "", restore_refunded_points: 0, restore_half_refunded_at: null },
+    { table: "voc", id: "demo-v2", title: "여행 상담 후기 (예시 · 복구 요청됨)", body: "관리자에게 복구 요청을 접수한 글입니다. (예시)", category: "칭찬", created_at: "2026-12-28T14:00:00+09:00", deleted_at: "2026-12-29T16:30:00+09:00", deleted_by: "preview@example.com", delete_count: 2, restore_count: 1, is_flagged_hidden: false, flagged_reason: "", restore_requested_at: "2027-01-01T09:30:00+09:00", restore_request_note: "상담 후기 내용을 정정해 다시 남기고 싶습니다. (예시)", restore_request_fee: 40, restore_request_status: "요청됨", restore_hold_reason: "", restore_hold_at: null, restore_hold_by: "", restore_refunded_points: 0, restore_half_refunded_at: null },
+    { table: "voc_comments", id: "demo-c1", title: "댓글: 정말 도움이 되었습니다 — 복구 보류 (예시)", body: "정말 도움이 되었습니다. 감사합니다! (관리자 보류 예시)", created_at: "2026-12-30T11:00:00+09:00", deleted_at: "2026-12-30T12:00:00+09:00", deleted_by: "preview@example.com", delete_count: 2, restore_count: 1, is_flagged_hidden: false, flagged_reason: "", restore_requested_at: "2026-12-31T16:00:00+09:00", restore_request_note: "댓글을 다시 남기고 싶습니다. (예시)", restore_request_fee: 40, restore_request_status: "보류", restore_hold_reason: "원문 확인이 필요해 보류합니다. (예시)", restore_hold_at: "2027-01-02T10:00:00+09:00", restore_hold_by: "kpsclg01024067432@gmail.com", restore_refunded_points: 20, restore_half_refunded_at: "2027-01-02T10:00:00+09:00" },
+    { table: "voc", id: "demo-v1", title: "여행 상담 친절했습니다", body: "상담이 친절했습니다.", category: "칭찬", created_at: "2026-12-29T09:30:00+09:00", deleted_at: null, deleted_by: "", delete_count: 0, restore_count: 0, is_flagged_hidden: true, flagged_reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", restore_requested_at: null, restore_request_note: "", restore_request_fee: 0, restore_request_status: "", restore_hold_reason: "", restore_hold_at: null, restore_hold_by: "", restore_refunded_points: 0, restore_half_refunded_at: null }
   ];
   var PREVIEW_MY_DISC = [
     { id: "demo-case-t1", case_number: "KPSC-D-20270102-0004", member_name: "미리보기 회원", source_table: "member_points", item_id: 905, reason: "테스트 계정 점검용 수동 차감 (테스트 예외)", flags: ["manual_point_deduction", "test_exempt"], status: "징계중", suspended_until: null, resolved_at: null, resolve_note: "", deducted_points: 1000, points_restored_at: null, created_at: "2027-01-02T09:30:00+09:00" },
@@ -1801,7 +1845,16 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       delete_count: Number(r.delete_count) || 0,
       restore_count: Number(r.restore_count) || 0,
       is_flagged_hidden: r.is_flagged_hidden === true,
-      flagged_reason: String(r.flagged_reason || "")
+      flagged_reason: String(r.flagged_reason || ""),
+      restore_requested_at: r.restore_requested_at || null,
+      restore_request_note: String(r.restore_request_note || ""),
+      restore_request_fee: Number(r.restore_request_fee) || 0,
+      restore_request_status: String(r.restore_request_status || ""),
+      restore_hold_reason: String(r.restore_hold_reason || ""),
+      restore_hold_at: r.restore_hold_at || null,
+      restore_hold_by: String(r.restore_hold_by || ""),
+      restore_refunded_points: Number(r.restore_refunded_points) || 0,
+      restore_half_refunded_at: r.restore_half_refunded_at || null
     };
   }
 
@@ -1811,9 +1864,10 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     els.myContentStatus.classList.remove("is-error");
     els.myContentStatus.textContent = "내 글과 댓글을 불러오고 있습니다…";
     var em = encodeURIComponent(String(state.email).trim().toLowerCase());
-    var gbUrl = base + "/rest/v1/grade_boards?select=id,min_grade,category,title,body,author_name,created_at,updated_at,deleted_at,deleted_by,delete_count,restore_count,is_flagged_hidden,flagged_reason&author_email=eq." + em + "&order=created_at.desc&limit=100";
-    var vocUrl = base + "/rest/v1/voc?select=id,cat,title,body,author,created_at,updated_at,deleted_at,deleted_by,delete_count,restore_count,is_flagged_hidden,flagged_reason&author_email=eq." + em + "&order=created_at.desc&limit=100";
-    var cmtUrl = base + "/rest/v1/voc_comments?select=id,voc_id,author,body,created_at,deleted_at,deleted_by,delete_count,restore_count,is_flagged_hidden,flagged_reason&author_email=eq." + em + "&order=created_at.desc&limit=100";
+    var restoreCols = ",restore_requested_at,restore_request_note,restore_request_fee,restore_request_status,restore_hold_reason,restore_hold_at,restore_hold_by,restore_refunded_points,restore_half_refunded_at";
+    var gbUrl = base + "/rest/v1/grade_boards?select=id,min_grade,category,title,body,author_name,created_at,updated_at,deleted_at,deleted_by,delete_count,restore_count,is_flagged_hidden,flagged_reason" + restoreCols + "&author_email=eq." + em + "&order=created_at.desc&limit=100";
+    var vocUrl = base + "/rest/v1/voc?select=id,cat,title,body,author,created_at,updated_at,deleted_at,deleted_by,delete_count,restore_count,is_flagged_hidden,flagged_reason" + restoreCols + "&author_email=eq." + em + "&order=created_at.desc&limit=100";
+    var cmtUrl = base + "/rest/v1/voc_comments?select=id,voc_id,author,body,created_at,deleted_at,deleted_by,delete_count,restore_count,is_flagged_hidden,flagged_reason" + restoreCols + "&author_email=eq." + em + "&order=created_at.desc&limit=100";
     var discUrl = base + "/rest/v1/disciplinary_cases?select=*&order=created_at.desc&limit=50";
     var safe = function (url) { return myFetch(url).catch(function () { return []; }); };
     return Promise.all([safe(gbUrl), safe(vocUrl), safe(cmtUrl), safe(discUrl)]).then(function (res) {
@@ -1851,6 +1905,12 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       else if (item.deleted_at) { status.classList.add("deleted"); status.textContent = "삭제됨"; }
       else { status.classList.add("active"); status.textContent = "공개"; }
       top.appendChild(status);
+      var rStatusTop = String(item.restore_request_status || "");
+      if (!item.is_flagged_hidden && item.deleted_at && rStatusTop === "요청됨") {
+        var reqChip = document.createElement("span"); reqChip.className = "my-item-status req"; reqChip.textContent = "복구 요청됨 (40 P)"; top.appendChild(reqChip);
+      } else if (!item.is_flagged_hidden && item.deleted_at && rStatusTop === "보류") {
+        var holdChip = document.createElement("span"); holdChip.className = "my-item-status hold"; holdChip.textContent = "복구 보류"; top.appendChild(holdChip);
+      }
       if (item.min_grade) { var gb = document.createElement("span"); gb.className = "my-item-meta"; gb.textContent = item.min_grade + " 게시판"; top.appendChild(gb); }
       if (item.category) { var cb = document.createElement("span"); cb.className = "my-item-meta"; cb.textContent = item.category; top.appendChild(cb); }
       li.appendChild(top);
@@ -1858,10 +1918,34 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       var meta = document.createElement("div"); meta.className = "my-item-meta";
       var parts = ["작성 " + formatDateTime(item.created_at)];
       if (item.deleted_at) parts.push("삭제 " + formatDateTime(item.deleted_at) + " · 삭제 " + item.delete_count + "회 · 복구 " + item.restore_count + "회");
+      if (item.restore_requested_at && (item.restore_request_status === "요청됨" || item.restore_request_status === "보류")) {
+        parts.push("복구 요청 " + formatDateTime(item.restore_requested_at) + " · " + (item.restore_request_fee || 40) + " P 차감");
+      }
       if (item.is_flagged_hidden) parts.push("사유: " + (item.flagged_reason || "AI·허위성 정보 의심"));
       meta.textContent = parts.join(" · ");
       li.appendChild(meta);
       var b = document.createElement("div"); b.className = "my-item-body"; b.textContent = item.body || ""; li.appendChild(b);
+      /* 복구 요청(40 P) · 관리자 보류(절반 자동 복구) 안내 박스 */
+      var rStatus = String(item.restore_request_status || "");
+      if (!item.is_flagged_hidden && item.deleted_at && rStatus === "요청됨") {
+        var rBox = document.createElement("div"); rBox.className = "my-restore-box";
+        var rLabel = document.createElement("span"); rLabel.className = "my-restore-label"; rLabel.textContent = "복구 요청됨 (40 P 차감 · 관리자 확인 중)"; rBox.appendChild(rLabel);
+        var rText = document.createElement("p"); rText.className = "my-restore-text"; rText.textContent = "요청 사유: " + (item.restore_request_note || "입력 없음"); rBox.appendChild(rText);
+        li.appendChild(rBox);
+      } else if (!item.is_flagged_hidden && item.deleted_at && rStatus === "보류") {
+        var hBox = document.createElement("div"); hBox.className = "my-restore-box hold";
+        var hLabel = document.createElement("span"); hLabel.className = "my-restore-label"; hLabel.textContent = "복구 보류"; hBox.appendChild(hLabel);
+        var hText = document.createElement("p"); hText.className = "my-restore-text"; hText.textContent = "보류 사유: " + (item.restore_hold_reason || "별도 보류 사유 없음"); hBox.appendChild(hText);
+        if (item.restore_hold_at) {
+          var hDate = document.createElement("span"); hDate.className = "my-restore-sub"; hDate.textContent = "보류 처리 " + formatDateTime(item.restore_hold_at); hBox.appendChild(hDate);
+        }
+        if (item.restore_refunded_points > 0) {
+          var hRef = document.createElement("span"); hRef.className = "my-restore-refund"; hRef.textContent = "보류 시 절반(" + item.restore_refunded_points + " P) 자동 복구 완료" + (item.restore_half_refunded_at ? " · " + formatDateTime(item.restore_half_refunded_at) : ""); hBox.appendChild(hRef);
+        } else {
+          var hNo = document.createElement("span"); hNo.className = "my-restore-sub"; hNo.textContent = "보류 시 절반 자동 복구 없음 (차감 포인트 없음)"; hBox.appendChild(hNo);
+        }
+        li.appendChild(hBox);
+      }
       var acts = document.createElement("div"); acts.className = "my-item-actions";
       if (!item.is_flagged_hidden) {
         if (!item.deleted_at) {
@@ -1874,12 +1958,31 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
         } else {
           var sameOwner = String(item.deleted_by || "").trim().toLowerCase() === String(state.email || "").trim().toLowerCase();
           var canRestore = sameOwner && item.delete_count <= 1 && item.restore_count === 0;
-          var resBtn = document.createElement("button"); resBtn.type = "button"; resBtn.className = "my-item-btn" + (canRestore ? " primary" : "");
-          resBtn.textContent = canRestore ? "무료 복구 (1회)" : "관리자만 복구 가능";
-          resBtn.disabled = !canRestore || state.preview || state.busyItem;
-          if (!canRestore) resBtn.title = "무료 복구(1회)를 초과하여 관리자만 복구할 수 있습니다.";
-          resBtn.addEventListener("click", function () { restoreMyItem(item); });
-          acts.appendChild(resBtn);
+          if (canRestore) {
+            var resBtn = document.createElement("button"); resBtn.type = "button"; resBtn.className = "my-item-btn primary";
+            resBtn.textContent = "무료 복구 (1회)";
+            resBtn.disabled = state.preview || state.busyItem;
+            resBtn.title = "삭제한 글은 글마다 1회 무료 복구할 수 있습니다.";
+            resBtn.addEventListener("click", function () { restoreMyItem(item); });
+            acts.appendChild(resBtn);
+          } else if (rStatus === "요청됨") {
+            var waitBtn = document.createElement("button"); waitBtn.type = "button"; waitBtn.className = "my-item-btn";
+            waitBtn.textContent = "관리자 확인 중"; waitBtn.disabled = true;
+            waitBtn.title = "복구 요청이 접수되어 관리자 확인 중입니다. (40 P 차감 완료)";
+            acts.appendChild(waitBtn);
+          } else if (rStatus === "보류") {
+            var holdBtn = document.createElement("button"); holdBtn.type = "button"; holdBtn.className = "my-item-btn";
+            holdBtn.textContent = "관리자 보류 중"; holdBtn.disabled = true;
+            holdBtn.title = "관리자가 복구 요청을 보류했습니다. 보류 시 절반(20 P)이 자동 복구되었습니다.";
+            acts.appendChild(holdBtn);
+          } else {
+            var reqBtn = document.createElement("button"); reqBtn.type = "button"; reqBtn.className = "my-item-btn primary";
+            reqBtn.textContent = "관리자에게 복구 요청 (40 P)";
+            reqBtn.disabled = state.preview || state.busyItem;
+            reqBtn.title = "2회부터는 40 P를 차감하고 관리자에게 복구를 요청할 수 있습니다. (보류 시 절반 20 P 자동 복구)";
+            reqBtn.addEventListener("click", function () { openRestoreReqModal(item); });
+            acts.appendChild(reqBtn);
+          }
         }
       } else {
         var note = document.createElement("span"); note.className = "my-item-meta"; note.textContent = "AI·허위성 정보로 감지된 내용은 수정·삭제할 수 없습니다.";
@@ -2112,7 +2215,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   function deleteMyItem(item) {
     if (state.preview || state.busyItem) return;
     var label = TABLE_LABELS[item.table] || "글";
-    if (!window.confirm("‘" + (item.title || label) + "’ " + label + "을 삭제하시겠습니까?\n삭제 후 회원 무료 복구 1회가 가능하며, 이후에는 관리자만 복구할 수 있습니다.")) return;
+    if (!window.confirm("‘" + (item.title || label) + "’ " + label + "을 삭제하시겠습니까?\n삭제 후 회원 무료 복구 1회가 가능하며, 2회부터는 40 P를 차감하고 관리자에게 복구를 요청할 수 있습니다. (관리자 보류 시 절반 20 P 자동 복구)")) return;
     state.busyItem = true;
     renderMyContent();
     myFetch(base + "/rest/v1/rpc/soft_delete_item", {
@@ -2126,6 +2229,63 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       state.busyItem = false;
       renderMyContent();
       toast("삭제에 실패했습니다: " + (err && err.message ? err.message : "알 수 없는 오류"));
+    });
+  }
+
+  /* ---------- 삭제한 글 복구 요청(40 P) · 관리자 보류(절반 20 P 자동 복구) ---------- */
+  var RESTORE_REQ_FEE = 40;
+  function restoreReqSubmitLabel() { return RESTORE_REQ_FEE + " P 차감 후 복구 요청"; }
+  function openRestoreReqModal(item) {
+    if (!item || !els.restoreReqModal) return;
+    state.restoreReqTarget = item;
+    els.restoreReqTitle.textContent = "관리자에게 복구 요청 (" + RESTORE_REQ_FEE + " P 차감)";
+    els.restoreReqSub.textContent = "‘" + (item.title || TABLE_LABELS[item.table] || "글") + "’ 복구를 관리자에게 요청합니다." + (state.preview ? " (미리보기 — 실제 요청·차감은 되지 않습니다.)" : "");
+    els.restoreReqReason.value = "";
+    els.restoreReqError.hidden = true;
+    els.restoreReqError.textContent = "";
+    els.restoreReqSubmit.disabled = !!state.preview || !!state.busyItem;
+    els.restoreReqSubmit.textContent = restoreReqSubmitLabel();
+    els.restoreReqModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    try { els.restoreReqReason.focus(); } catch (e) {}
+  }
+  function closeRestoreReqModal() {
+    if (!els.restoreReqModal || els.restoreReqModal.hidden) return;
+    els.restoreReqModal.hidden = true;
+    document.body.style.overflow = "";
+    state.restoreReqTarget = null;
+  }
+  function submitRestoreReq(e) {
+    if (e) e.preventDefault();
+    var item = state.restoreReqTarget;
+    if (!item || state.busyItem) return;
+    if (state.preview) { closeRestoreReqModal(); toast("미리보기에서는 실제 요청·차감되지 않습니다."); return; }
+    state.busyItem = true;
+    setBtnBusy(els.restoreReqSubmit, true, restoreReqSubmitLabel(), "요청 중…");
+    els.restoreReqError.hidden = true;
+    els.restoreReqError.textContent = "";
+    var reason = String(els.restoreReqReason.value || "").trim().slice(0, 500);
+    myFetch(base + "/rest/v1/rpc/request_item_restore", {
+      method: "POST",
+      body: JSON.stringify({ p_table: item.table, p_id: item.id, p_reason: reason })
+    }).then(function (res) {
+      state.busyItem = false;
+      setBtnBusy(els.restoreReqSubmit, false, restoreReqSubmitLabel());
+      closeRestoreReqModal();
+      if (res && res.free_available) { toast(res.message || "무료 복구 1회가 남아 있습니다."); loadMyContent(); return; }
+      if (res && res.already_requested) { toast(res.message || "이미 복구 요청이 접수되어 있습니다."); loadMyContent(); return; }
+      var bal = (res && res.balance_after !== null && res.balance_after !== undefined) ? Number(res.balance_after) : null;
+      if (bal !== null && isFinite(bal)) { state.points = bal; renderPoints(); }
+      toast("관리자에게 복구 요청을 접수했습니다. " + RESTORE_REQ_FEE + " P 차감" + (bal !== null && isFinite(bal) ? " · 잔액 " + fmtPoints(bal) + " P" : ""));
+      loadMyContent();
+      loadPointsData();
+    }).catch(function (err) {
+      state.busyItem = false;
+      setBtnBusy(els.restoreReqSubmit, false, restoreReqSubmitLabel());
+      var m = (err && err.message) ? String(err.message) : "알 수 없는 오류";
+      els.restoreReqError.textContent = "복구 요청에 실패했습니다: " + m;
+      els.restoreReqError.hidden = false;
+      if (/포인트가 부족|회원 정보를 찾을 수 없/.test(m)) { loadPointsData(); loadMyContent(); }
     });
   }
 
@@ -3084,6 +3244,13 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   if (els.inqEditModal) els.inqEditModal.addEventListener("click", function (e) { if (e.target === els.inqEditModal) closeInqEditModal(); });
   document.addEventListener("keydown", function (e) {
     if ((e.key === "Escape" || e.key === "Esc") && els.inqEditModal && !els.inqEditModal.hidden) closeInqEditModal();
+  });
+  if (els.restoreReqForm) els.restoreReqForm.addEventListener("submit", submitRestoreReq);
+  if (els.restoreReqClose) els.restoreReqClose.addEventListener("click", closeRestoreReqModal);
+  if (els.restoreReqCancel) els.restoreReqCancel.addEventListener("click", closeRestoreReqModal);
+  if (els.restoreReqModal) els.restoreReqModal.addEventListener("click", function (e) { if (e.target === els.restoreReqModal) closeRestoreReqModal(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Escape" || e.key === "Esc") && els.restoreReqModal && !els.restoreReqModal.hidden) closeRestoreReqModal();
   });
   els.logoutBtn.addEventListener("click", function () {
     var token = state.token;
