@@ -19,7 +19,7 @@
        loginSuspendedMessage(info)     로그인·회원가입 차단 안내 문구
        isAdminEmail(email)             대표 관리자 계정 여부
 
-   · 대표 관리자 계정(kpsclg01024067432@gmail.com)은 항상 통과합니다.
+   · 대표 관리자 계정(helplus_kr@naver.com)은 항상 통과합니다.
    · 정상적인 한국 이름(김철수 등)·일반 문의가 오탐되지 않도록 보수적으로
      설계했습니다. (애매한 입력은 통과, 명백한 장난·허위만 감지)
    ===================================================================== */
@@ -28,7 +28,7 @@
 
   var WARNING_TEXT = "⚠️ 허위 정보 작성 시 관리자에게 자동 통보되며, 해당 계정은 2주(14일)간 로그인 및 신규 회원가입이 일시 정지됩니다.";
   var SUSPENSION_DAYS = 14;
-  var DEFAULT_ADMIN_EMAILS = ["kpsclg01024067432@gmail.com"];
+  var DEFAULT_ADMIN_EMAILS = ["helplus_kr@naver.com"];
   var CONTACT_EMAIL = "helplus_kr@naver.com";
 
   /* 명백한 일회용·허위 이메일 도메인 */

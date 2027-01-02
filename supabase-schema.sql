@@ -15,7 +15,7 @@
 --   · anon key 는 공개되어도 안전한 키입니다 (아래 RLS 정책으로 보호).
 --   · service_role key 는 절대 브라우저(kpsc-config.js)에 넣지 마세요.
 --   · 일반 회원(authenticated)은 공개 읽기·의견 작성만 가능하고, 관리자 테이블 조회·수정·삭제는
---     auth.jwt() 의 email 이 대표 관리자 이메일(kpsclg01024067432@gmail.com)과 같을 때만 허용됩니다.
+--     auth.jwt() 의 email 이 대표 관리자 이메일(helplus_kr@naver.com)과 같을 때만 허용됩니다.
 --     같은 이메일은 kpsc-config.js 의 adminEmails 배열에도 들어 있습니다.
 -- ============================================================================
 
@@ -131,8 +131,8 @@ create policy "notices_admin_all"
   on public.notices
   for all
   to authenticated
-  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
-  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com');
 
 -- 3-2) inquiries -------------------------------------------------------------
 -- 공개(anon 포함): 문의 접수(INSERT)만 가능
@@ -152,8 +152,8 @@ create policy "inquiries_admin_all"
   on public.inquiries
   for all
   to authenticated
-  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
-  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com');
 
 -- 회원 본인 문의 읽기(SELECT): 로그인한 회원(authenticated)은 자신의 이메일이
 --   author_email 또는 contact 와 (대소문자 구분 없이) 일치하는 행만 조회할 수 있습니다.
@@ -278,8 +278,8 @@ create policy "voc_admin_all"
   on public.voc
   for all
   to authenticated
-  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
-  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com');
 
 -- ----------------------------------------------------------------------------
 -- 7) 고객의 소리 댓글 (voc_comments) — 누구나 로그인 없이 읽기·작성
@@ -322,8 +322,8 @@ create policy "voc_comments_admin_all"
   on public.voc_comments
   for all
   to authenticated
-  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
-  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com');
 
 -- ----------------------------------------------------------------------------
 -- 8) voc / voc_comments 권한 보강
@@ -396,8 +396,8 @@ create policy "member_requests_admin_all"
   on public.member_requests
   for all
   to authenticated
-  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
-  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com');
 
 grant select, insert on public.member_requests to anon, authenticated;
 grant update, delete on public.member_requests to authenticated;
@@ -441,7 +441,7 @@ security definer
 set search_path = public
 as $$
   select case
-    when lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com' then '관리자'
+    when lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com' then '관리자'
     else coalesce((
       select mr.grade
       from public.member_requests mr
@@ -528,8 +528,8 @@ create policy "grade_boards_admin_all"
   on public.grade_boards
   for all
   to authenticated
-  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
-  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com');
 
 grant select, insert, update, delete on public.grade_boards to authenticated;
 grant select on public.grade_boards to anon;
@@ -562,8 +562,8 @@ create policy "site_settings_admin_all"
   on public.site_settings
   for all
   to authenticated
-  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
-  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com');
 
 grant select on public.site_settings to anon, authenticated;
 grant insert, update, delete on public.site_settings to authenticated;
@@ -621,7 +621,7 @@ grant insert, update, delete on public.site_settings to authenticated;
 -- create policy "uploads_admin_delete"
 --   on storage.objects for delete
 --   to authenticated
---   using (bucket_id = 'uploads' and lower(auth.jwt() ->> 'email') = 'kpsclg01024067432@gmail.com');
+--   using (bucket_id = 'uploads' and lower(auth.jwt() ->> 'email') = 'helplus_kr@naver.com');
 
 -- ----------------------------------------------------------------------------
 -- 12) 이메일(ID) 변경 요청 월 5회 무료 + 초과 시 40,000P 자동 차감 (대표 관리자 무제한)
@@ -632,7 +632,7 @@ grant insert, update, delete on public.site_settings to authenticated;
 --   · 아래 RPC 는 로그인 사용자가 이번 달(KST) 접수한 '이메일(ID) 변경 요청' 건수를 반환합니다.
 --     (mypage.html 이 POST /rest/v1/rpc/count_my_email_change_requests_this_month 로 호출)
 --   · 아래 트리거는 먼저 refill_all_member_points_monthly() 를 호출해 매월 1일 충전을 보장하고,
---     대표 관리자(kpsclg01024067432@gmail.com)는 무제한·무료로 허용합니다.
+--     대표 관리자(helplus_kr@naver.com)는 무제한·무료로 허용합니다.
 --     그 외 회원은 이번 달(KST) 5회까지 무료이며, 6회째부터 1회당 40,000P 를 자동 차감합니다.
 --     보유 포인트가 40,000P 미만이면 P0001 예외(한국어 안내)로 차단합니다.
 --     무료 5회 초과 접수는 mypage.html 에서 먼저 '추가 변경 요청 (40,000P 차감)' 으로 안내합니다.
@@ -675,7 +675,7 @@ begin
   end if;
   /* 매월 1일 충전을 먼저 보장 (이번 달 미충전 회원만 400,000P로 충전) */
   perform public.refill_all_member_points_monthly();
-  if lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com' then
+  if lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com' then
     return new;
   end if;
   v_email := lower(coalesce(nullif(new.contact, ''), auth.jwt() ->> 'email', ''));
@@ -793,8 +793,8 @@ create policy "member_points_admin_all"
   on public.member_points
   for all
   to authenticated
-  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
-  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com');
 
 drop policy if exists "member_points_own_read" on public.member_points;
 create policy "member_points_own_read"
@@ -882,7 +882,7 @@ declare
   v_case_at timestamptz := null;
   v_pt_id bigint;
 begin
-  if v_em <> 'kpsclg01024067432@gmail.com' then
+  if v_em <> 'helplus_kr@naver.com' then
     raise exception '대표 관리자만 포인트를 적립/차감할 수 있습니다.'
       using errcode = '42501';
   end if;
@@ -1041,7 +1041,7 @@ begin
   end if;
 
   /* 대표 관리자는 무료 — 차감하지 않고 현재 잔액만 반환 */
-  if v_email = 'kpsclg01024067432@gmail.com' or v_count = 0 then
+  if v_email = 'helplus_kr@naver.com' or v_count = 0 then
     return v_points;
   end if;
 
@@ -1105,7 +1105,7 @@ create policy "false_report_admin_read"
   on public.false_report_logs
   for select
   to authenticated
-  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com');
 
 grant select on public.false_report_logs to authenticated;
 grant usage, select on sequence public.false_report_logs_id_seq to authenticated;
@@ -1124,7 +1124,7 @@ declare
   v_reason text;
 begin
   v_email := lower(trim(coalesce(p_email, '')));
-  if v_email = '' or v_email = 'kpsclg01024067432@gmail.com' then
+  if v_email = '' or v_email = 'helplus_kr@naver.com' then
     return jsonb_build_object('suspended', false);
   end if;
   select max(suspended_until) into v_until
@@ -1166,7 +1166,7 @@ declare
   v_flag_text text := '';
 begin
   v_email := lower(trim(coalesce(p_email, '')));
-  if v_email = 'kpsclg01024067432@gmail.com' then
+  if v_email = 'helplus_kr@naver.com' then
     return jsonb_build_object('suspended', false);
   end if;
   v_until := now() + interval '14 days';
@@ -1259,7 +1259,7 @@ alter table public.flagged_content_logs enable row level security;
 drop policy if exists "flagged_content_admin_read" on public.flagged_content_logs;
 create policy "flagged_content_admin_read" on public.flagged_content_logs
   for select to authenticated
-  using (lower(coalesce(auth.jwt()->>'email','')) = 'kpsclg01024067432@gmail.com');
+  using (lower(coalesce(auth.jwt()->>'email','')) = 'helplus_kr@naver.com');
 grant select on public.flagged_content_logs to authenticated;
 
 -- 14-3) 징계위원회 (disciplinary_cases) — 관리자 전체 / 회원은 본인 내역만 SELECT
@@ -1292,8 +1292,8 @@ alter table public.disciplinary_cases enable row level security;
 drop policy if exists "disciplinary_admin_all" on public.disciplinary_cases;
 create policy "disciplinary_admin_all" on public.disciplinary_cases
   for all to authenticated
-  using (lower(coalesce(auth.jwt()->>'email','')) = 'kpsclg01024067432@gmail.com')
-  with check (lower(coalesce(auth.jwt()->>'email','')) = 'kpsclg01024067432@gmail.com');
+  using (lower(coalesce(auth.jwt()->>'email','')) = 'helplus_kr@naver.com')
+  with check (lower(coalesce(auth.jwt()->>'email','')) = 'helplus_kr@naver.com');
 drop policy if exists "disciplinary_own_read" on public.disciplinary_cases;
 create policy "disciplinary_own_read" on public.disciplinary_cases
   for select to authenticated
@@ -1325,7 +1325,7 @@ declare
   v_deduct integer := 0;
   v_bal integer := 0;
 begin
-  if v_em = 'kpsclg01024067432@gmail.com' then return jsonb_build_object('ok',true,'skipped',true); end if;
+  if v_em = 'helplus_kr@naver.com' then return jsonb_build_object('ok',true,'skipped',true); end if;
   v_hay := v_reason || ' ' || coalesce(v_flags::text,'');
   if coalesce(p_source_table,'') in ('voc','voc_comments','grade_boards')
      and v_hay ~* '(악성|욕설|비방|협박|혐오|모욕|악플|malicious|abuse)' then
@@ -1379,7 +1379,7 @@ declare
   v_restored integer := 0;
   v_bal integer := null;
 begin
-  if v_adm <> 'kpsclg01024067432@gmail.com' then raise exception '대표 관리자만 해제할 수 있습니다.' using errcode = '42501'; end if;
+  if v_adm <> 'helplus_kr@naver.com' then raise exception '대표 관리자만 해제할 수 있습니다.' using errcode = '42501'; end if;
   select * into v_row from public.disciplinary_cases where id = p_case_id for update;
   if not found then raise exception '징계 내역을 찾을 수 없습니다.'; end if;
   if v_row.status = '해제됨' then
@@ -1423,7 +1423,7 @@ declare
     'restore_hold_reason','restore_hold_at','restore_hold_by','restore_refunded_points','restore_half_refunded_at'];
   v_k text;
 begin
-  if v_email = 'kpsclg01024067432@gmail.com' then return NEW; end if;
+  if v_email = 'helplus_kr@naver.com' then return NEW; end if;
   if current_user <> 'authenticated' then return NEW; end if; /* security definer RPC 내부는 통과 */
   if coalesce(OLD.is_flagged_hidden,false) then
     raise exception 'AI·허위성 정보로 감지된 내용은 회원이 수정하거나 삭제할 수 없습니다.' using errcode = 'P0001';
@@ -1507,7 +1507,7 @@ create or replace function public.restore_deleted_item(p_table text, p_id bigint
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   v_email text := lower(coalesce(auth.jwt()->>'email',''));
-  v_admin boolean := (v_email = 'kpsclg01024067432@gmail.com');
+  v_admin boolean := (v_email = 'helplus_kr@naver.com');
   v_row record; v_rest int; v_status text;
 begin
   if v_email = '' then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
@@ -1538,7 +1538,7 @@ create or replace function public.flag_content_item(p_table text, p_item_id bigi
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   v_email text := lower(coalesce(auth.jwt()->>'email',''));
-  v_admin boolean := (v_email = 'kpsclg01024067432@gmail.com');
+  v_admin boolean := (v_email = 'helplus_kr@naver.com');
   v_row record; v_reason text := coalesce(nullif(btrim(coalesce(p_reason,'')),''),'AI·허위성 정보 의심');
   v_res jsonb; v_name text; v_author_email text; v_title text; v_body text;
 begin
@@ -1600,7 +1600,7 @@ grant execute on function public.flag_content_item(text,bigint,text,jsonb) to an
 --       - 삭제 : 작성자(회원) 불가 · 대표 관리자만 가능 (회원은 SELECT 전용 RLS inquiries_own_read)
 --       - 수정 1회차 : 작성자 본인이 무료 수정 1회 (edit_count 0 → 1)
 --       - 수정 2회차부터 : 작성자 직접 수정 불가 → ‘관리자에게 수정 요청 (30 P 차감)’ 버튼(30 P 자동 차감)
---       - 대표 관리자(kpsclg01024067432@gmail.com) : 수정 무제한 (0 P 차감 · 횟수 제한 없음)
+--       - 대표 관리자(helplus_kr@naver.com) : 수정 무제한 (0 P 차감 · 횟수 제한 없음)
 --       - 포인트 : 매월 1일 400,000 P 자동 충전 · 말일 잔여 포인트 이월 없이 자동 소멸(말일 3일 전 배너 + 매월 28일 09:00 정기 알림)
 --     - mypage.html ‘내 1:1 문의 내역’ 카드 안내 :
 --       ‘삭제 불가 · 1회 무료 수정 가능 · 2회부터 관리자 수정 요청 (30 P 차감) · 대표 관리자는 수정 무제한 (0 P) · 매월 1일 충전/말일 소멸’
@@ -1613,7 +1613,7 @@ grant execute on function public.flag_content_item(text,bigint,text,jsonb) to an
 --         내부용 유형(‘기본정보 변경 알림’, ‘허위 작성 자동 감지’, ‘이메일 변경 요청’)은 제외.
 --       · 반환 컬럼: id, type, message, reply, status, replied_at, created_at, author_name, contact, is_mine
 --       · 개인정보 보호는 RPC(DB) 안에서 강제 — 화면은 받은 값만 그대로 표시합니다:
---           - contact : 대표 관리자(kpsclg01024067432@gmail.com)와 문의자 본인(is_mine = true)에게만 값이 내려가고,
+--           - contact : 대표 관리자(helplus_kr@naver.com)와 문의자 본인(is_mine = true)에게만 값이 내려가고,
 --                       그 외에는 null (연락처가 아예 전송되지 않음)
 --           - author_name : 대표 관리자·문의자 본인 외에는 마스킹(예: 홍*동, 김*)되어 내려감
 --           - is_mine : 요청자 토큰의 이메일이 그 문의의 author_email(또는 contact 이메일)과 같을 때 true
@@ -1673,7 +1673,7 @@ grant execute on function public.flag_content_item(text,bigint,text,jsonb) to an
 --       · member_requests.rejection_reason text not null default ''
 --           - 대표 관리자가 가입 신청을 '거절'할 때 입력한 거절 사유를 저장 (신청자 본인에게 표시)
 --       · public.reject_member_request(p_id bigint, p_reason text, p_memo text default null) returns jsonb
---           - 대표 관리자(kpsclg01024067432@gmail.com) 전용 · 그 외 호출은 42501 예외
+--           - 대표 관리자(helplus_kr@naver.com) 전용 · 그 외 호출은 42501 예외
 --           - p_reason 필수 · 비어 있으면 P0001 예외 (거절 사유 없이 거절 불가)
 --           - 이름 마스킹: 3자 이상 '홍*동' · 2자 '김*' · 1자 '*'
 --           - 이메일 마스킹: 로컬 앞 2자만 남기고 'ab***@도메인'
@@ -1816,7 +1816,7 @@ declare
   v_author text; v_already boolean := false; v_half_refunded boolean := false;
   v_reason text := btrim(coalesce(p_reason,''));
 begin
-  if v_email <> 'kpsclg01024067432@gmail.com' then raise exception '대표 관리자만 복구 요청을 보류할 수 있습니다.' using errcode = '42501'; end if;
+  if v_email <> 'helplus_kr@naver.com' then raise exception '대표 관리자만 복구 요청을 보류할 수 있습니다.' using errcode = '42501'; end if;
   if p_table not in ('voc','voc_comments','grade_boards') then raise exception '지원하지 않는 게시판입니다.' using errcode = 'P0001'; end if;
   v_label := case p_table when 'voc' then '고객의 소리' when 'voc_comments' then '댓글' else '게시판 글' end;
   execute format('select id, author_email, deleted_at, restore_request_fee, restore_request_status, restore_refunded_points, restore_half_refunded_at from public.%I where id = $1 for update', p_table) into v_row using p_id;
@@ -1902,7 +1902,7 @@ security definer
 set search_path = public
 as $$
 begin
-  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'kpsclg01024067432@gmail.com' then
+  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'helplus_kr@naver.com' then
     if tg_op = 'INSERT' then
       new.is_admin_reply := false;
     elsif tg_op = 'UPDATE' then
@@ -1962,7 +1962,7 @@ create policy "grade_board_comments_read"
   for select
   to public
   using (
-    lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com'
+    lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com'
     or (
       published = true
       and deleted_at is null
@@ -2031,8 +2031,8 @@ create policy "grade_board_comments_admin_all"
   on public.grade_board_comments
   for all
   to authenticated
-  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
-  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'helplus_kr@naver.com');
 
 -- 17-7) 권한
 grant select on public.grade_board_comments to anon;

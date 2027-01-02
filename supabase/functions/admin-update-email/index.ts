@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const ADMIN_EMAILS = ["kpsclg01024067432@gmail.com"];
+const ADMIN_EMAILS = ["helplus_kr@naver.com"];
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "https://helplus.kr",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",

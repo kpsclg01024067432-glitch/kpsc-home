@@ -26,7 +26,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
  * · 비로그인 폼(회원가입/문의/게시판)에서도 호출할 수 있도록 JWT 로그인 검증 없이
  *   동작합니다. 대신 입력값 길이를 엄격히 제한하고, 같은 IP/이메일의 남용을
  *   메모리 기반 rate limit 으로 막습니다. (Edge Function 은 verify_jwt=false 로 배포)
- * · 대표 관리자 계정(kpsclg01024067432@gmail.com)은 발송하지 않습니다.
+ * · 대표 관리자 계정(helplus_kr@naver.com)은 발송하지 않습니다.
  * · 메일 1 → 관리자(ADMIN_NOTIFY_EMAIL || helplus_kr@naver.com)
  *     제목(action=register): [KPSC] 허위·AI 의심 콘텐츠 감지 · 징계위원회 등록 알림
  *     제목(action=release): [KPSC] 징계위원회 해제 처리 알림
@@ -41,7 +41,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
  *   NAVER_SMTP_PASS 가 없으면 503 { ok: false, error: "SMTP secret not configured" } 를 반환합니다.
  */
 
-const ADMIN_EMAILS = ["kpsclg01024067432@gmail.com"];
+const ADMIN_EMAILS = ["helplus_kr@naver.com"];
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "https://helplus.kr",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",

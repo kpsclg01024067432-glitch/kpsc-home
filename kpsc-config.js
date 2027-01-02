@@ -37,7 +37,7 @@
     /* 관리자 이메일 목록 — 여기에 있는 이메일로 로그인했을 때만 admin.html 콘솔과
        "관리자" 링크가 열립니다. 일반 방문자는 회원가입·로그인 후 index.html 로 이동합니다.
        (DB 쪽에서도 supabase-schema.sql 의 *_admin_all RLS 정책이 같은 이메일만 허용합니다.) */
-    adminEmails: ["kpsclg01024067432@gmail.com"],
+    adminEmails: ["helplus_kr@naver.com"],
 
     /* 패밀리 사이트 (index.html 푸터 "패밀리 사이트" 패널) — 새 블로그·SNS 링크는
        아래 배열에 한 줄만 추가하면 홈페이지에 바로 반영됩니다.

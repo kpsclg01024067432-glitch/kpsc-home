@@ -21,7 +21,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
  *   NAVER_SMTP_PASS 가 없으면 503 { ok: false, error: "SMTP secret not configured" } 를 반환합니다.
  */
 
-const ADMIN_EMAILS = ["kpsclg01024067432@gmail.com"];
+const ADMIN_EMAILS = ["helplus_kr@naver.com"];
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "https://helplus.kr",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",

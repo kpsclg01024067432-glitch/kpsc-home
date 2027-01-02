@@ -2567,7 +2567,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       author_email: "yujin.choi@example.com",
       source: "helplus.kr", status: "답변완료", memo: "12/29 전화 상담 완료. 1/2 출발 견적 카카오톡 전달.",
       reply: "안녕하세요, KPSC입니다.\n문의해 주신 제주도 2박 3일 일정은 아이 둘을 동반할 수 있는 가족형 숙소로 2곳을 추천드립니다.\n· A 리조트 (키즈 풀 운영)\n· B 호텔 (패밀리룸 · 조식 포함)\n1월 2일 출발 기준 견적은 KPSC브랜드톡으로 정리해 전달드리겠습니다. 감사합니다.",
-      replied_at: "2026-12-30T10:15:00+09:00", replied_by: "kpsclg01024067432@gmail.com", created_at: "2026-12-29T14:22:00+09:00" },
+      replied_at: "2026-12-30T10:15:00+09:00", replied_by: "helplus_kr@naver.com", created_at: "2026-12-29T14:22:00+09:00" },
     { id: "demo-5", name: "정다은", contact: "daeun.jung@example.com", type: "기타",
       message: "홈페이지 공지사항에 안내된 운영시간이 공휴일에만 휴무인지, 금요일도 휴무인지 다시 한번 확인 부탁드립니다.",
       author_email: "daeun.jung@example.com",
@@ -2584,7 +2584,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var PREVIEW_BOARDS = [
     { id: "demo-b1", min_grade: "전체", category: "공지", title: "KPSC 회원등급별 게시판이 열렸습니다",
       body: "회원 등급별로 열람하고 글을 작성할 수 있는 게시판이 새로 열렸습니다.\n게시글에는 사진과 파일을 개수·용량 제한 없이 첨부할 수 있습니다. (예시)",
-      author_name: "KPSC 관리자", author_email: "kpsclg01024067432@gmail.com", author_grade: "관리자", attachments: [], published: true,
+      author_name: "KPSC 관리자", author_email: "helplus_kr@naver.com", author_grade: "관리자", attachments: [], published: true,
       created_at: "2027-01-01T10:10:00+09:00", updated_at: null },
     { id: "demo-b2", min_grade: "일반", category: "질문", title: "공항 픽업은 어떻게 신청하나요?",
       body: "다음 주에 다낭으로 가는데 공항 픽업 신청 방법이 궁금합니다. (예시)",
@@ -2594,7 +2594,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var PREVIEW_BOARD_COMMENTS = {
     "demo-b1": [
       { id: "demo-bc1", post_id: "demo-b1", parent_id: null, author_name: "예시 회원 A", author_email: "member-a@example.com", body: "회원등급별 게시판이 열려서 편리합니다.", is_admin_reply: false, published: true, created_at: "2027-01-01T11:20:00+09:00" },
-      { id: "demo-bc2", post_id: "demo-b1", parent_id: "demo-bc1", author_name: "KPSC 관리자", author_email: "kpsclg01024067432@gmail.com", body: "이용해 주셔서 감사합니다. 궁금한 점은 언제든 남겨 주세요.", is_admin_reply: true, published: true, created_at: "2027-01-01T12:05:00+09:00" },
+      { id: "demo-bc2", post_id: "demo-b1", parent_id: "demo-bc1", author_name: "KPSC 관리자", author_email: "helplus_kr@naver.com", body: "이용해 주셔서 감사합니다. 궁금한 점은 언제든 남겨 주세요.", is_admin_reply: true, published: true, created_at: "2027-01-01T12:05:00+09:00" },
       { id: "demo-bc3", post_id: "demo-b1", parent_id: null, author_name: "예시 회원 B", author_email: "member-b@example.com", body: "우수 회원 게시판 정보도 기대됩니다!", is_admin_reply: false, published: true, created_at: "2027-01-01T13:10:00+09:00" }
     ]
   };
@@ -2629,7 +2629,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_email: "member-b@example.com", member_name: "예시 회원 B", source_table: "voc", item_id: 101,
       reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", deducted_points: 5000, points_restored_at: null, created_at: "2027-01-01T12:00:00+09:00" },
     { id: "demo-case-2", case_number: "KPSC-D-20261227-0002", member_email: "member-a@example.com", member_name: "예시 회원 A", source_table: "voc_comments", item_id: 55,
-      reason: "악성·욕설·비방 콘텐츠 의심: 욕설·비방·혐오 표현 — \"욕설 댓글\"", flags: ["욕설·비방·혐오 표현 — \"욕설 댓글\""], status: "해제됨", suspended_until: "2027-01-10T09:00:00+09:00", deducted_points: 6000, points_restored_at: "2026-12-30T10:20:00+09:00", created_at: "2026-12-27T09:00:00+09:00", resolved_at: "2026-12-30T10:20:00+09:00", resolved_by: "kpsclg01024067432@gmail.com", resolve_note: "소명 확인 후 해제 (예시)", follow_up_action: "추후 재발 시 재징계 안내 · 차감 포인트 자동 복구 완료 (예시)" }
+      reason: "악성·욕설·비방 콘텐츠 의심: 욕설·비방·혐오 표현 — \"욕설 댓글\"", flags: ["욕설·비방·혐오 표현 — \"욕설 댓글\""], status: "해제됨", suspended_until: "2027-01-10T09:00:00+09:00", deducted_points: 6000, points_restored_at: "2026-12-30T10:20:00+09:00", created_at: "2026-12-27T09:00:00+09:00", resolved_at: "2026-12-30T10:20:00+09:00", resolved_by: "helplus_kr@naver.com", resolve_note: "소명 확인 후 해제 (예시)", follow_up_action: "추후 재발 시 재징계 안내 · 차감 포인트 자동 복구 완료 (예시)" }
   ];
   var PREVIEW_FLAGGED_LOGS = [
     { id: "demo-log-1", source_table: "voc", item_id: 101, author_name: "예시 회원 B", author_email: "member-b@example.com", title: "여행 상담 100% 보장", body: "상담만 받으면 여행 경비 100% 보장입니다.", reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], created_at: "2027-01-01T12:00:00+09:00" }
@@ -2638,7 +2638,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     { table: "grade_boards", id: "demo-gb-1", title: "공항 픽업 후기 (예시)", body: "픽업이 친절했습니다.", author: "예시 회원 A", author_email: "member-a@example.com", created_at: "2026-12-30T14:05:00+09:00", deleted_at: "2026-12-31T08:00:00+09:00", deleted_by: "member-a@example.com", delete_count: 2, restore_count: 1, is_flagged_hidden: false, flagged_reason: "",
       restore_requested_at: "2027-01-01T09:10:00+09:00", restore_request_note: "실수로 삭제한 후기를 다시 올리고 싶습니다. (예시)", restore_request_fee: 40, restore_request_status: "요청됨", restore_hold_reason: "", restore_hold_at: null, restore_hold_by: "", restore_refunded_points: 0, restore_half_refunded_at: null },
     { table: "voc", id: "demo-voc-1", title: "여행 상담 후기 (예시)", body: "상담이 친절했습니다. 내용을 정정해 다시 남기고 싶습니다.", author: "예시 회원 C", author_email: "member-c@example.com", created_at: "2026-12-29T09:30:00+09:00", deleted_at: "2026-12-30T10:00:00+09:00", deleted_by: "member-c@example.com", delete_count: 2, restore_count: 1, is_flagged_hidden: false, flagged_reason: "",
-      restore_requested_at: "2027-01-01T13:20:00+09:00", restore_request_note: "상담 후기 내용을 정정해 다시 남기고 싶습니다. (예시)", restore_request_fee: 40, restore_request_status: "보류", restore_hold_reason: "원문 확인이 필요해 보류합니다. (예시)", restore_hold_at: "2027-01-02T10:00:00+09:00", restore_hold_by: "kpsclg01024067432@gmail.com", restore_refunded_points: 20, restore_half_refunded_at: "2027-01-02T10:00:00+09:00" },
+      restore_requested_at: "2027-01-01T13:20:00+09:00", restore_request_note: "상담 후기 내용을 정정해 다시 남기고 싶습니다. (예시)", restore_request_fee: 40, restore_request_status: "보류", restore_hold_reason: "원문 확인이 필요해 보류합니다. (예시)", restore_hold_at: "2027-01-02T10:00:00+09:00", restore_hold_by: "helplus_kr@naver.com", restore_refunded_points: 20, restore_half_refunded_at: "2027-01-02T10:00:00+09:00" },
     { table: "voc_comments", id: "demo-cmt-1", title: "댓글: 정말 도움이 되었습니다", body: "정말 도움이 되었습니다.", author: "예시 회원 B", author_email: "member-b@example.com", created_at: "2026-12-30T11:00:00+09:00", deleted_at: null, deleted_by: "", delete_count: 0, restore_count: 0, is_flagged_hidden: true, flagged_reason: "AI·허위성 정보 의심: 동일 문자 12회 이상 반복" }
   ];
 
@@ -2653,7 +2653,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       created_at: "2026-12-28T16:20:00+09:00", reviewed_at: "2026-12-28T17:00:00+09:00", updated_at: "2026-12-31T10:33:00+09:00" },
     { id: "demo-m6", name: "예시 회원 E", email: "member-e@example.com", status: "승인", grade: "비회원", memo: "", points: 400000, points_refill_month: "2027-01",
       created_at: "2026-12-31T17:10:00+09:00", reviewed_at: "2026-12-31T17:40:00+09:00", updated_at: "2026-12-31T17:40:00+09:00" },
-    { id: "demo-m5", name: "대표 관리자", email: "kpsclg01024067432@gmail.com", status: "승인", grade: "관리자", memo: "대표 관리자 계정 (관리자 등급 고정)", points: 400000, points_refill_month: "2027-01",
+    { id: "demo-m5", name: "대표 관리자", email: "helplus_kr@naver.com", status: "승인", grade: "관리자", memo: "대표 관리자 계정 (관리자 등급 고정)", points: 400000, points_refill_month: "2027-01",
       created_at: "2026-12-31T09:00:00+09:00", reviewed_at: "2026-12-31T09:00:00+09:00", updated_at: "2026-12-31T09:00:00+09:00" },
     { id: "demo-m4", name: "예시 회원 A", email: "member-a@example.com", status: "승인", grade: "일반", memo: "", points: 450000, points_refill_month: "2027-01",
       created_at: "2026-12-31T15:20:00+09:00", reviewed_at: "2026-12-31T16:05:00+09:00", updated_at: "2026-12-31T16:05:00+09:00" },
@@ -2667,8 +2667,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   /* 포인트 원장 미리보기 데이터 — 실제 회원의 거래를 지어내지 않기 위해 예시(placeholder)만 둡니다. */
   var PREVIEW_POINTS_LEDGER = [
-    { id: "demo-p5", member_email: "member-c@example.com", delta: -3000, balance_after: 397000, reason: "[수동 징계 차감] 허위·장난 정보 반복 작성 (징계위원회 등록)", actor_email: "kpsclg01024067432@gmail.com", created_at: "2027-01-01T15:10:00+09:00" },
-    { id: "demo-p4", member_email: "member-a@example.com", delta: 50000, balance_after: 450000, reason: "우수 회원 승격 감사 적립 (예시)", admin_email: "kpsclg01024067432@gmail.com", created_at: "2027-01-01T00:10:00+09:00" },
+    { id: "demo-p5", member_email: "member-c@example.com", delta: -3000, balance_after: 397000, reason: "[수동 징계 차감] 허위·장난 정보 반복 작성 (징계위원회 등록)", actor_email: "helplus_kr@naver.com", created_at: "2027-01-01T15:10:00+09:00" },
+    { id: "demo-p4", member_email: "member-a@example.com", delta: 50000, balance_after: 450000, reason: "우수 회원 승격 감사 적립 (예시)", admin_email: "helplus_kr@naver.com", created_at: "2027-01-01T00:10:00+09:00" },
     { id: "demo-p3b", member_email: "member-c@example.com", delta: -125000, balance_after: 0, reason: "매월 말일 포인트 자동 소멸 — 이월 없음 (예시)", admin_email: "system", created_at: "2026-12-31T23:59:00+09:00" },
     { id: "demo-p3", member_email: "member-b@example.com", delta: -40000, balance_after: 360000, reason: "이메일(ID) 변경 요청 6회차 40,000P 자동 차감 (예시)", admin_email: "system", created_at: "2026-12-31T14:20:00+09:00" },
     { id: "demo-p2", member_email: "member-b@example.com", delta: 400000, balance_after: 400000, reason: "매월 1일 기본 포인트 400,000P 자동 충전 (예시)", admin_email: "system", created_at: "2026-12-01T00:00:00+09:00" },

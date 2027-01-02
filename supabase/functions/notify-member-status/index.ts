@@ -11,7 +11,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
  *   Authorization: Bearer <대표 관리자 access_token>
  *   { action, email, name, ... }
  *
- * · 요청자 JWT 를 Supabase Auth 로 검증하고, 대표 관리자(kpsclg01024067432@gmail.com)만
+ * · 요청자 JWT 를 Supabase Auth 로 검증하고, 대표 관리자(helplus_kr@naver.com)만
  *   호출할 수 있습니다. (그 외 403)
  * · 메일은 입력받은 회원 이메일(email)로 발송합니다.
  *
@@ -44,7 +44,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
  * · verify_jwt 정책은 notify-profile-change 와 동일하게 유지합니다(기본 Verify JWT ON).
  */
 
-const ADMIN_EMAILS = ["kpsclg01024067432@gmail.com"];
+const ADMIN_EMAILS = ["helplus_kr@naver.com"];
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "https://helplus.kr",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
