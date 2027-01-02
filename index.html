@@ -3919,6 +3919,11 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         desired.push(customWrap);
         customInserted = true;
       }
+      /* 운영진 인사말은 섹션 순서 설정과 무관하게 KPSC 소개(about) 바로 위에 고정합니다. */
+      if (id === "about") {
+        var greetingEl = document.getElementById("greeting");
+        if (greetingEl) desired.push(greetingEl);
+      }
       desired.push(el);
     });
     if (customWrap && !customInserted) desired.push(customWrap);
