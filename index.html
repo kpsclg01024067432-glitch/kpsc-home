@@ -871,6 +871,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 @keyframes modalBodyIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .modal-foot { padding: 0 32px 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .modal-nav { display: flex; gap: 8px; }
+.notice-admin-note { margin-top: 10px; font-size: 13.5px; line-height: 1.6; color: var(--teal-dark, #0F766E); font-weight: 700; }
+.notice-write-form .form-row { margin-bottom: 0; }
+.notice-write-check { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 18px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: #F8FAFC; font-size: 14px; line-height: 1.6; color: var(--ink-2); cursor: pointer; }
+.notice-write-check input { margin-top: 3px; flex: none; }
+.notice-write-check strong { color: var(--navy, #0D2036); }
+.notice-write-error { display: none; margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: #FDF1EF; border: 1px solid #F2C4BC; color: #B33626; font-size: 14px; font-weight: 700; line-height: 1.6; }
+.notice-write-error.show { display: block; }
 #modalBody { white-space: normal; }
 .modal-detail-summary { margin: 0 0 18px; padding: 16px 18px; border: 1px solid var(--line); border-left: 4px solid var(--teal-dark, #0F766E); border-radius: 12px; background: #F8FAFC; }
 .modal-detail-summary-label { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--teal-dark, #0F766E); margin-bottom: 6px; }
@@ -2028,6 +2035,8 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         <div class="eyebrow">Notice</div>
         <h2>공지사항</h2>
         <p>KPSC의 주요 안내와 운영 소식을 확인하세요. 각 항목을 누르면 상세 내용을 볼 수 있습니다.</p>
+        <button type="button" class="btn btn-primary btn-sm" id="noticeWriteBtn" hidden>＋ 공지 글쓰기 (관리자)</button>
+        <p class="notice-admin-note" id="noticeAdminNote" hidden>관리자 로그인 중입니다. 여기서 바로 공지를 게시하면 홈페이지 공지사항에 즉시 반영되고 승인 회원에게 자동메일이 발송됩니다.</p>
       </div>
 
       <div class="notice-bar reveal">
@@ -2470,6 +2479,59 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         <button type="button" class="btn btn-outline btn-sm" id="modalNext">다음 공지 →</button>
       </div>
       <button type="button" class="btn btn-primary btn-sm" id="modalOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 관리자 공지 글쓰기 모달 (관리자 전용) ================= -->
+<div class="modal-backdrop" id="noticeWriteModal" role="dialog" aria-modal="true" aria-labelledby="noticeWriteTitle">
+  <div class="modal" role="document" id="noticeWriteBox">
+    <div class="modal-head">
+      <div>
+        <div class="modal-meta">
+          <span class="badge badge-notice">관리자 전용</span>
+          <span class="modal-date" id="noticeWriteWho"></span>
+        </div>
+        <h3 id="noticeWriteTitle">공지 글쓰기</h3>
+      </div>
+      <button type="button" class="modal-close" id="noticeWriteClose" aria-label="공지 글쓰기 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="noticeWriteForm" class="notice-write-form" novalidate>
+        <div class="notice-write-error" id="noticeWriteError" role="alert"></div>
+        <div class="field">
+          <label for="nwTitle">제목 <span class="req">*</span></label>
+          <input type="text" id="nwTitle" placeholder="공지 제목을 입력하세요" maxlength="120" autocomplete="off">
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="nwCat">구분</label>
+            <select id="nwCat">
+              <option value="공지">공지</option>
+              <option value="운영안내">운영안내</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="nwDate">등록일</label>
+            <input type="text" id="nwDate" inputmode="numeric" placeholder="2027.01.02">
+          </div>
+        </div>
+        <div class="field">
+          <label for="nwBody">내용 <span class="req">*</span></label>
+          <textarea id="nwBody" placeholder="공지 내용을 입력하세요. 줄바꿈을 넣으면 상세보기에서 문단으로 보기 쉽게 표시됩니다."></textarea>
+        </div>
+        <label class="notice-write-check" for="nwMail">
+          <input type="checkbox" id="nwMail" checked>
+          <span><strong>게시 후 승인 회원에게 자동메일 발송</strong><br>게시하면 홈페이지 공지사항에 바로 반영되고, 승인 회원 전원에게 새 공지 메일이 자동 발송됩니다.</span>
+        </label>
+        <label class="notice-write-check" for="nwPublished">
+          <input type="checkbox" id="nwPublished" checked>
+          <span><strong>지금 바로 게시</strong><br>끄면 임시저장 상태로 저장되어 홈페이지에 표시되지 않습니다.</span>
+        </label>
+        <button type="submit" class="btn btn-primary form-submit" id="nwSubmit">공지 게시하기</button>
+      </form>
     </div>
   </div>
 </div>
@@ -5038,6 +5100,166 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     lastSyncSig.notices = JSON.stringify(list);
     renderNotices();
   });
+
+  /* ---------- 관리자 전용 공지 글쓰기 (관리자페이지 없이 홈페이지에서 바로 게시 + 자동메일) ---------- */
+  var noticeWriteBtn = document.getElementById("noticeWriteBtn");
+  var noticeAdminNote = document.getElementById("noticeAdminNote");
+  var noticeWriteModal = document.getElementById("noticeWriteModal");
+  var noticeWriteForm = document.getElementById("noticeWriteForm");
+  var nwTitle = document.getElementById("nwTitle");
+  var nwCat = document.getElementById("nwCat");
+  var nwDate = document.getElementById("nwDate");
+  var nwBody = document.getElementById("nwBody");
+  var nwMail = document.getElementById("nwMail");
+  var nwPublished = document.getElementById("nwPublished");
+  var nwSubmit = document.getElementById("nwSubmit");
+  var nwError = document.getElementById("noticeWriteError");
+  var nwWho = document.getElementById("noticeWriteWho");
+  var nwBusy = false;
+  var nwLastFocus = null;
+
+  function noticeAdminSessionNow() {
+    var sess = readAuthSession();
+    return (sess && sess.access_token && isAdminEmail(sess.email)) ? sess : null;
+  }
+  function refreshNoticeWriteBtn() {
+    var admin = !!noticeAdminSessionNow();
+    if (noticeWriteBtn) noticeWriteBtn.hidden = !admin;
+    if (noticeAdminNote) noticeAdminNote.hidden = !admin;
+  }
+  function noticeTodayLabel() {
+    try {
+      var p = {};
+      new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+      return p.year + "." + p.month + "." + p.day;
+    } catch (e) { return ""; }
+  }
+  function showNoticeWriteError(msg) {
+    if (!nwError) return;
+    nwError.textContent = msg || "";
+    nwError.classList.toggle("show", !!msg);
+  }
+  function openNoticeWrite() {
+    var admin = noticeAdminSessionNow();
+    if (!admin) { showSiteToastMessage("공지 글쓰기는 관리자 로그인 후 이용할 수 있습니다."); return; }
+    nwLastFocus = document.activeElement;
+    if (nwTitle) nwTitle.value = "";
+    if (nwBody) nwBody.value = "";
+    if (nwCat) nwCat.value = "공지";
+    if (nwDate) nwDate.value = noticeTodayLabel();
+    if (nwMail) nwMail.checked = true;
+    if (nwPublished) nwPublished.checked = true;
+    showNoticeWriteError("");
+    if (nwWho) nwWho.textContent = String(admin.email || "");
+    if (noticeWriteModal) noticeWriteModal.classList.add("open");
+    document.body.style.overflow = "hidden";
+    try { if (nwTitle) nwTitle.focus(); } catch (e) {}
+  }
+  function closeNoticeWrite() {
+    if (noticeWriteModal) noticeWriteModal.classList.remove("open");
+    if (!document.querySelector(".modal-backdrop.open")) document.body.style.overflow = "";
+    if (nwLastFocus && typeof nwLastFocus.focus === "function") { try { nwLastFocus.focus(); } catch (e) {} }
+  }
+  function noticeWriteAuthHeaders(token) {
+    var cfg = window.KPSC_BACKEND || {};
+    return { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + token, Accept: "application/json", "Content-Type": "application/json", Prefer: "return=representation" };
+  }
+  function notifyNoticeMailToMembers(token, payload) {
+    if (!backendReady() || !token) return Promise.resolve(0);
+    var cfg = window.KPSC_BACKEND || {};
+    var base = String(cfg.supabaseUrl || "").replace(/\/$/, "");
+    var q = "member_requests?select=email,name,status&status=eq." + encodeURIComponent("승인");
+    return fetch(base + "/rest/v1/" + q, { headers: noticeWriteAuthHeaders(token), cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("members " + r.status); return r.json(); })
+      .then(function (rows) {
+        var sent = 0;
+        (rows || []).forEach(function (m) {
+          var em = String((m && m.email) || "").trim();
+          if (!em || em.indexOf("@") < 1) return;
+          if (isAdminEmail(em)) return;
+          var body = { action: "notice_new", email: em, name: String((m && m.name) || ""), title: payload.title, cat: payload.cat, date: payload.date, body: payload.body, link: "https://helplus.kr/#notices" };
+          fetch(base + "/functions/v1/notify-member-status", {
+            method: "POST",
+            headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify(body)
+          }).then(function (res) {
+            return res.text().catch(function () { return ""; }).then(function (t) {
+              var data = null;
+              try { data = t ? JSON.parse(t) : null; } catch (e) {}
+              if (!res.ok || !data || data.ok !== true) console.warn("[notice_new] 발송 요청 실패", em, res.status, data || t);
+            });
+          }).catch(function (err) { console.warn("[notice_new] 요청 오류", em, err); });
+          sent++;
+        });
+        return sent;
+      })
+      .catch(function () { return 0; });
+  }
+  if (noticeWriteBtn) noticeWriteBtn.addEventListener("click", openNoticeWrite);
+  var nwCloseBtn = document.getElementById("noticeWriteClose");
+  if (nwCloseBtn) nwCloseBtn.addEventListener("click", closeNoticeWrite);
+  if (noticeWriteModal) noticeWriteModal.addEventListener("click", function (e) { if (e.target === noticeWriteModal) closeNoticeWrite(); });
+  if (noticeWriteForm) noticeWriteForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (nwBusy) return;
+    var admin = noticeAdminSessionNow();
+    if (!admin) { showNoticeWriteError("관리자 로그인이 필요합니다. 로그인 후 다시 시도해 주세요."); return; }
+    if (!backendReady()) { showNoticeWriteError("서버 설정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."); return; }
+    var title = String((nwTitle && nwTitle.value) || "").trim();
+    var body = String((nwBody && nwBody.value) || "").trim();
+    if (!title) { showNoticeWriteError("제목을 입력해 주세요."); if (nwTitle) nwTitle.focus(); return; }
+    if (!body) { showNoticeWriteError("내용을 입력해 주세요."); if (nwBody) nwBody.focus(); return; }
+    var payload = {
+      cat: String((nwCat && nwCat.value) || "공지"),
+      title: title,
+      date: String((nwDate && nwDate.value) || "").trim() || noticeTodayLabel(),
+      body: body,
+      published: !!(nwPublished && nwPublished.checked)
+    };
+    var wantMail = !!(nwMail && nwMail.checked) && payload.published;
+    nwBusy = true;
+    showNoticeWriteError("");
+    if (nwSubmit) { nwSubmit.disabled = true; nwSubmit.textContent = "게시 중…"; }
+    var token = String(admin.access_token || "");
+    fetch(restUrl("notices"), { method: "POST", headers: noticeWriteAuthHeaders(token), body: JSON.stringify(payload) })
+      .then(function (r) {
+        return r.text().catch(function () { return ""; }).then(function (t) {
+          if (!r.ok) {
+            var msg = t || ("HTTP " + r.status);
+            try { var j = JSON.parse(t); if (j && (j.message || j.error)) msg = j.message || j.error; } catch (e) {}
+            throw new Error(msg);
+          }
+          return t;
+        });
+      })
+      .then(function () {
+        if (!wantMail) return 0;
+        return notifyNoticeMailToMembers(token, payload);
+      })
+      .then(function (mailCount) {
+        nwBusy = false;
+        if (nwSubmit) { nwSubmit.disabled = false; nwSubmit.textContent = "공지 게시하기"; }
+        closeNoticeWrite();
+        return loadNotices().then(function (list) {
+          NOTICES = list;
+          lastSyncSig.notices = JSON.stringify(list);
+          currentFilter = "전체";
+          tabs.forEach(function (t) { t.setAttribute("aria-selected", t.dataset.filter === "전체" ? "true" : "false"); });
+          renderNotices();
+          scrollToSectionNow("notices");
+          var msg = payload.published ? "공지가 게시되었습니다." : "공지가 임시저장되었습니다.";
+          if (wantMail) msg += mailCount > 0 ? " 승인 회원 " + mailCount + "명에게 자동메일 발송을 요청했습니다." : " 발송할 승인 회원이 없어 자동메일은 보내지 않았습니다.";
+          showSiteToastMessage(msg);
+        });
+      })
+      .catch(function (err) {
+        nwBusy = false;
+        if (nwSubmit) { nwSubmit.disabled = false; nwSubmit.textContent = "공지 게시하기"; }
+        showNoticeWriteError("게시하지 못했습니다: " + (err && err.message ? err.message : err) + " (관리자 권한과 로그인 상태를 확인해 주세요.)");
+      });
+  });
+  refreshNoticeWriteBtn();
+  window.setInterval(refreshNoticeWriteBtn, 3000);
 
   /* ---------- Voice of Customer (고객의 소리): 누구나 읽기·작성 가능 (로그인 없음) ---------- */
   var VOC_CATS = ["칭찬", "제안", "불편", "기타"];
@@ -8261,6 +8483,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
   window.KPSC_HOME_REINIT = function () {
     if (siteSettingsLoaded) applySiteSettings(lastSiteSettingsRaw);
     renderNotices();
+    refreshNoticeWriteBtn();
     if (vocLoaded) renderVoc();
     renderAuthUI();
     refreshScrollSpy();
