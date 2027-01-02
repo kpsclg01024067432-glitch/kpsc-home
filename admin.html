@@ -3444,7 +3444,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     return isManualPointDeduct(c.reason);
   }
   function discFlagLabel(f) {
-    return String(f) === "manual_point_deduction" ? "수동 포인트 차감 (대표 관리자 직접 차감)" : String(f);
+    if (String(f) === "manual_point_deduction") return "수동 포인트 차감 (대표 관리자 직접 차감)";
+    if (String(f) === "test_exempt") return "테스트 예외 (2주 정지 미적용 · 3,000 P 강제 차감 제외)";
+    return String(f);
   }
   function discTableLabel(t) {
     return t === "grade_boards" ? "게시판 글" : t === "voc" ? "고객의 소리" : t === "voc_comments" ? "댓글" : t === "member_points" ? "수동 포인트 차감" : (t || "기타");
@@ -3507,12 +3509,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   function discSuspensionText(c) {
     if (isTestExemptCase(c)) return "테스트 예외 적용 — 2주 정지 미적용";
     var active = String((c && c.status) || "징계중") === "징계중";
-    if (c && c.suspended_until) {
-      return active
-        ? ("정지중 · 2주 계정·신규가입 정지 해제 예정 " + discKst(c.suspended_until))
-        : ("정지 해제됨 (2주 정지 예정일 " + discKst(c.suspended_until) + ")");
-    }
-    return active ? "정지중 (2주 계정·신규가입 정지)" : "정지 해제됨";
+    if (active && c && c.suspended_until) return "정지중 · 해제 예정 " + discKst(c.suspended_until);
+    return active ? "정지중" : "정지 해제됨";
   }
 
   function renderDisciplinaryAdmin() {
@@ -3556,7 +3554,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       card.appendChild(top);
 
       var parts = ["등록 " + formatDateTime(c.created_at)];
-      parts.push(discSuspensionText(c));
+      parts.push("2주 정지: " + discSuspensionText(c));
       card.appendChild(el("div", "adm-disc-meta", parts.join("  ·  ")));
 
       /* 징계 사유 · 해제 사유 — 목록에서도 라벨 박스로 뚜렷하게 구분 */

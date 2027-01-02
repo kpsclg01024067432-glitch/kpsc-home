@@ -1725,12 +1725,8 @@ h1, h2, h3, p { margin: 0; }
   function discSuspensionText(c) {
     if (isTestExemptCase(c)) return "테스트 예외 적용 — 2주 정지 미적용";
     var active = String((c && c.status) || "징계중") === "징계중";
-    if (c && c.suspended_until) {
-      return active
-        ? ("정지중 · 2주 계정·신규가입 정지 해제 예정 " + discKst(c.suspended_until))
-        : ("정지 해제됨 (2주 정지 예정일 " + discKst(c.suspended_until) + ")");
-    }
-    return active ? "정지중 (2주 계정·신규가입 정지)" : "정지 해제됨";
+    if (active && c && c.suspended_until) return "정지중 · 해제 예정 " + discKst(c.suspended_until);
+    return active ? "정지중" : "정지 해제됨";
   }
   function formatDiscKst(iso) {
     if (!iso) return "";
@@ -1750,7 +1746,9 @@ h1, h2, h3, p { margin: 0; }
     return /^\s*\[수동 차감\]/.test(String(c.reason || ""));
   }
   function discFlagLabel(f) {
-    return String(f) === "manual_point_deduction" ? "수동 포인트 차감 (대표 관리자 직접 차감)" : String(f);
+    if (String(f) === "manual_point_deduction") return "수동 포인트 차감 (대표 관리자 직접 차감)";
+    if (String(f) === "test_exempt") return "테스트 예외 (2주 정지 미적용 · 3,000 P 강제 차감 제외)";
+    return String(f);
   }
 
   function loadDisciplinary() {
@@ -1833,7 +1831,7 @@ h1, h2, h3, p { margin: 0; }
       var parts = [];
       parts.push("등록 " + formatDateTime(c.created_at));
       if (c.item_id) parts.push("대상 #" + c.item_id);
-      parts.push(discSuspensionText(c));
+      parts.push("2주 정지: " + discSuspensionText(c));
       meta.textContent = parts.join(" · ");
       li.appendChild(meta);
 
