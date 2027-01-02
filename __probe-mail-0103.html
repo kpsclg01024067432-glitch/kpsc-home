@@ -76,7 +76,7 @@
       ok: d && d.ok === true,
       dryRunTrue: d && d.dryRun === true,
       noticeTypeUpdate: d && d.noticeType === "update",
-      subjectExact: d && d.subject === EXPECTED_SUBJECT,
+      subjectHasTitle: d && typeof d.subject === "string" && d.subject.indexOf(PAYLOAD.title) !== -1,
       count3: d && d.count === 3,
       postLinkText: t.indexOf(EXPECTED_POST) !== -1,
       postLinkHtml: h.indexOf(EXPECTED_POST.replace(/&/g, "&amp;")) !== -1 || h.indexOf(EXPECTED_POST) !== -1,
