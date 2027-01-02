@@ -333,6 +333,43 @@ h1, h2, h3, p { margin: 0; }
 .att-file-name { font-size: 13.5px; font-weight: 700; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .att-file-size { font-size: 12px; color: var(--ink-3); }
 
+/* 상세 모달 — 댓글 · 답글 */
+.comment-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.comment-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.comment-head strong { font-size: 15.5px; font-weight: 800; color: var(--navy); }
+.comment-head strong span { color: var(--teal-dark); font-variant-numeric: tabular-nums; }
+.comment-hint { font-size: 12.5px; color: var(--ink-3); }
+.comment-list { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
+.comment-item { padding: 11px 13px; background: var(--mist); border: 1px solid var(--line); border-radius: 11px; }
+.comment-replies { list-style: none; margin: 8px 0 0; padding: 0 0 0 14px; display: grid; gap: 8px; border-left: 2px solid var(--line-strong); }
+.comment-reply { background: #fff; }
+.comment-meta { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.comment-author { font-size: 13.5px; font-weight: 800; color: var(--navy); }
+.admin-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.02em; }
+.comment-date { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.comment-body { font-size: 14px; line-height: 1.7; color: var(--ink-2); white-space: pre-wrap; word-break: break-word; }
+.comment-edited { display: inline-block; margin-left: 4px; font-size: 11.5px; color: var(--ink-3); }
+.comment-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+.comment-action-btn { border: 1px solid var(--line-strong); background: #fff; color: var(--ink-2); border-radius: 8px; padding: 4px 9px; font-size: 12px; font-weight: 700; line-height: 1.3; cursor: pointer; }
+.comment-action-btn:hover { border-color: var(--teal); color: var(--teal-dark); background: var(--teal-050); }
+.comment-action-btn.danger:hover { border-color: #B33626; color: #B33626; background: #FDF2F0; }
+.comment-reply-form, .comment-edit-form { margin-top: 8px; display: grid; gap: 6px; }
+.comment-reply-form textarea, .comment-edit-form textarea { width: 100%; border: 1px solid var(--line-strong); border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 13.5px; min-height: 64px; resize: vertical; }
+.comment-form { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line-strong); display: grid; gap: 8px; }
+.comment-form-who { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.comment-form textarea { width: 100%; border: 1px solid var(--line-strong); border-radius: 10px; padding: 9px 11px; font: inherit; font-size: 14px; min-height: 70px; resize: vertical; }
+.comment-form-foot, .comment-inline-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.comment-inline-foot { justify-content: flex-end; }
+.comment-count-label { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.comment-submit-btn { border: 1px solid var(--navy); background: var(--navy); color: #fff; border-radius: 9px; padding: 7px 14px; font-size: 13px; font-weight: 800; }
+.comment-submit-btn:hover:not(:disabled) { background: var(--navy-700); }
+.comment-submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.comment-cancel-btn { border: 1px solid var(--line-strong); background: #fff; color: var(--ink-2); border-radius: 9px; padding: 7px 12px; font-size: 13px; font-weight: 700; }
+.comment-empty, .comment-loading { padding: 10px 2px; font-size: 13px; color: var(--ink-3); text-align: center; }
+.comment-error { font-size: 12.5px; font-weight: 700; color: #B33626; line-height: 1.5; }
+.comment-login-note, .comment-preview-note { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--mist); border: 1px solid var(--line); font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+.comment-login-note a { color: var(--teal-dark); font-weight: 800; }
+
 /* ============ Forms ============ */
 .write-board-note {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -737,6 +774,30 @@ h1, h2, h3, p { margin: 0; }
     </div>
     <div class="detail-body" id="postModalBody"></div>
     <div class="detail-attachments" id="postModalAttachments" hidden></div>
+
+    <!-- 댓글 · 답글 -->
+    <div class="comment-section" id="postComments">
+      <div class="comment-head">
+        <strong>댓글 <span id="postCommentCount">0</span></strong>
+        <span class="comment-hint">댓글·답글은 승인된 회원 이상 작성할 수 있습니다.</span>
+      </div>
+      <ul class="comment-list" id="postCommentList" aria-live="polite"></ul>
+      <p class="comment-empty" id="postCommentEmpty" hidden>아직 댓글이 없습니다. 첫 번째 댓글을 남겨 보세요.</p>
+      <p class="comment-loading" id="postCommentLoading" hidden>댓글을 불러오는 중…</p>
+      <p class="comment-error" id="postCommentLoadError" role="alert" hidden></p>
+      <form class="comment-form" id="postCommentForm" novalidate hidden>
+        <span class="comment-form-who" id="postCommentWho"></span>
+        <textarea id="postCommentBody" maxlength="1000" placeholder="댓글을 입력해 주세요. (최대 1000자)" aria-label="댓글 내용"></textarea>
+        <p class="comment-error" id="postCommentError" role="alert" hidden></p>
+        <div class="comment-form-foot">
+          <span class="comment-count-label" id="postCommentCountLabel">0 / 1000</span>
+          <button type="submit" class="comment-submit-btn" id="postCommentSubmit">댓글 등록</button>
+        </div>
+      </form>
+      <p class="comment-login-note" id="postCommentLoginNote" hidden>댓글·답글은 로그인한 승인된 회원 이상 작성할 수 있습니다. <a href="login.html?next=board.html">로그인</a> 후 이용해 주세요.</p>
+      <p class="comment-preview-note" id="postCommentPreviewNote" hidden>미리보기에서는 예시 댓글만 표시됩니다. 실제 댓글·답글 등록은 로그인 후 이용할 수 있습니다.</p>
+    </div>
+
     <div class="modal-actions">
       <button type="button" class="btn btn-outline" id="postEditBtn" hidden>수정</button>
       <button type="button" class="btn btn-danger" id="postDeleteBtn" hidden>삭제</button>
@@ -940,7 +1001,13 @@ h1, h2, h3, p { margin: 0; }
     releaseCaseId: null,
     restoreReqTarget: null,
     inquiries: [],
-    inqLoaded: false
+    inqLoaded: false,
+    activePost: null,
+    comments: [],
+    commentReqId: 0,
+    commentBusy: false,
+    commentReplyTo: null,
+    commentEditId: null
   };
 
   /* ---------- 미리보기(예시) 데이터 ---------- */
@@ -1010,6 +1077,24 @@ h1, h2, h3, p { margin: 0; }
       attachments: [], created_at: "2026-12-27T09:15:00+09:00" }
   ];
 
+  /* 미리보기(예시) 댓글·답글 — 게시글 id별. 관리자 답글(is_admin_reply)과 들여쓰기 답글을 함께 보여 줍니다. */
+  var PREVIEW_COMMENTS = {
+    "demo-1": [
+      { id: "demo-c1", post_id: "demo-1", parent_id: null, author_name: "예시 회원 A", author_email: "member-a@example.com",
+        body: "회원등급별 게시판이 열려서 편리합니다. 일반 게시판 글도 잘 보고 있어요!", is_admin_reply: false,
+        created_at: "2027-01-01T11:20:00+09:00", updated_at: null },
+      { id: "demo-c2", post_id: "demo-1", parent_id: "demo-c1", author_name: "KPSC 관리자", author_email: "kpsclg01024067432@gmail.com",
+        body: "이용해 주셔서 감사합니다. 궁금한 점은 언제든 댓글이나 새 글로 남겨 주세요.", is_admin_reply: true,
+        created_at: "2027-01-01T12:05:00+09:00", updated_at: null },
+      { id: "demo-c3", post_id: "demo-1", parent_id: null, author_name: "예시 회원 B", author_email: "member-b@example.com",
+        body: "우수 회원 게시판의 겨울 여행 할인 정보도 기대하고 있습니다!", is_admin_reply: false,
+        created_at: "2027-01-01T13:10:00+09:00", updated_at: null },
+      { id: "demo-c4", post_id: "demo-1", parent_id: "demo-c3", author_name: "예시 회원 C", author_email: "member-c@example.com",
+        body: "저도 같은 정보 기다리고 있어요.", is_admin_reply: false,
+        created_at: "2027-01-01T13:40:00+09:00", updated_at: null }
+    ]
+  };
+
   var els = {
     previewBar: $("previewBar"),
     bdUser: $("bdUser"), myGradeBadge: $("myGradeBadge"),
@@ -1028,6 +1113,11 @@ h1, h2, h3, p { margin: 0; }
     postModalCat: $("postModalCat"), postModalBoard: $("postModalBoard"), postModalTitle: $("postModalTitle"),
     postModalAuthor: $("postModalAuthor"), postModalGrade: $("postModalGrade"), postModalDate: $("postModalDate"),
     postModalBody: $("postModalBody"), postModalAttachments: $("postModalAttachments"), postDeleteBtn: $("postDeleteBtn"), postEditBtn: $("postEditBtn"),
+    postCommentCount: $("postCommentCount"), postCommentList: $("postCommentList"), postCommentEmpty: $("postCommentEmpty"),
+    postCommentLoading: $("postCommentLoading"), postCommentLoadError: $("postCommentLoadError"),
+    postCommentForm: $("postCommentForm"), postCommentWho: $("postCommentWho"), postCommentBody: $("postCommentBody"),
+    postCommentError: $("postCommentError"), postCommentSubmit: $("postCommentSubmit"), postCommentCountLabel: $("postCommentCountLabel"),
+    postCommentLoginNote: $("postCommentLoginNote"), postCommentPreviewNote: $("postCommentPreviewNote"),
     deletedPanel: $("deletedPanel"), deletedList: $("deletedList"),
     disciplinaryPanel: $("disciplinaryPanel"), discSummary: $("discSummary"), discReloadBtn: $("discReloadBtn"),
     discError: $("discError"), discErrorText: $("discErrorText"), discLoading: $("discLoading"), discList: $("discList"),
@@ -1735,6 +1825,7 @@ h1, h2, h3, p { margin: 0; }
 
   function openPost(p) {
     state.activePostId = p.id;
+    state.activePost = p;
     els.postModalCat.textContent = p.category;
     els.postModalCat.setAttribute("data-cat", p.category);
     els.postModalBoard.textContent = p.min_grade + " 게시판";
@@ -1744,6 +1835,8 @@ h1, h2, h3, p { margin: 0; }
     els.postModalDate.textContent = formatDateTime(p.created_at);
     els.postModalBody.textContent = p.body;
     renderAttachmentsInto(els.postModalAttachments, p.attachments, { head: "첨부 사진 · 파일" });
+    setupPostCommentUI();
+    loadPostComments(p.id);
     var ed = canEditPost(p);
     if (els.postEditBtn) {
       els.postEditBtn.hidden = !ed;
@@ -1792,6 +1885,381 @@ h1, h2, h3, p { margin: 0; }
       els.confirmOk.disabled = false;
       closeModal(els.confirmModal);
       toast("게시글 삭제에 실패했습니다: " + errMessage(err) + " — 잠시 후 다시 시도해 주세요.");
+    });
+  }
+
+  /* =====================================================================
+     게시글 댓글 · 답글 (grade_board_comments)
+     ===================================================================== */
+  function normalizeComment(r) {
+    r = r || {};
+    var pid = r.parent_id;
+    if (pid === "" || pid === undefined) pid = null;
+    return {
+      id: r.id,
+      post_id: r.post_id,
+      parent_id: pid === null ? null : pid,
+      author_name: String(r.author_name || "회원"),
+      author_email: String(r.author_email || ""),
+      body: String(r.body || ""),
+      is_admin_reply: r.is_admin_reply === true,
+      created_at: r.created_at || null,
+      updated_at: r.updated_at || null
+    };
+  }
+  function canComment() {
+    if (state.preview || !state.token) return false;
+    return state.admin || myRank() >= 1;
+  }
+  function canManageComment(c) {
+    if (state.preview || !state.email) return false;
+    if (state.admin) return true;
+    if (!c.author_email) return false;
+    return state.email.trim().toLowerCase() === c.author_email.trim().toLowerCase();
+  }
+  function findComment(id) {
+    for (var i = 0; i < state.comments.length; i++) if (String(state.comments[i].id) === String(id)) return state.comments[i];
+    return null;
+  }
+  function updateCommentCountLabel() {
+    if (els.postCommentCountLabel && els.postCommentBody) els.postCommentCountLabel.textContent = els.postCommentBody.value.length + " / 1000";
+  }
+  function setupPostCommentUI() {
+    var ok = canComment();
+    if (els.postCommentForm) els.postCommentForm.hidden = !ok;
+    if (els.postCommentLoginNote) els.postCommentLoginNote.hidden = !(!state.preview && !ok);
+    if (els.postCommentPreviewNote) els.postCommentPreviewNote.hidden = !state.preview;
+    if (els.postCommentWho) {
+      var whoName = state.name || (state.admin ? "관리자" : (state.email ? state.email.split("@")[0] : ""));
+      els.postCommentWho.textContent = "작성자: " + whoName + (state.admin ? " (대표 관리자 · 관리자 배지 표시)" : "");
+    }
+    if (els.postCommentError) { els.postCommentError.hidden = true; els.postCommentError.textContent = ""; }
+    if (els.postCommentBody && ok) { els.postCommentBody.value = ""; updateCommentCountLabel(); }
+  }
+  function loadPostComments(postId) {
+    var reqId = ++state.commentReqId;
+    state.commentReplyTo = null;
+    state.commentEditId = null;
+    if (els.postCommentLoadError) els.postCommentLoadError.hidden = true;
+    if (els.postCommentLoading) els.postCommentLoading.hidden = true;
+    if (els.postCommentEmpty) els.postCommentEmpty.hidden = true;
+    clear(els.postCommentList);
+    if (els.postCommentCount) els.postCommentCount.textContent = "0";
+
+    if (state.preview) {
+      var demo = (PREVIEW_COMMENTS[String(postId)] || []).map(normalizeComment);
+      state.comments = demo;
+      renderPostComments(demo);
+      return;
+    }
+    if (!backendReady) {
+      state.comments = [];
+      if (els.postCommentLoadError) { els.postCommentLoadError.textContent = "지금은 댓글을 불러올 수 없습니다."; els.postCommentLoadError.hidden = false; }
+      return;
+    }
+    if (els.postCommentLoading) els.postCommentLoading.hidden = false;
+    var url = base + "/rest/v1/grade_board_comments?select=id,post_id,parent_id,author_name,author_email,body,is_admin_reply,created_at,updated_at&post_id=eq." +
+      encodeURIComponent(postId) + "&published=eq.true&deleted_at=is.null&is_flagged_hidden=eq.false&order=created_at.asc,id.asc";
+    fetch(url, {
+      headers: { apikey: anonKey, Authorization: authHeader(), Accept: "application/json" }
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (rows) {
+      if (reqId !== state.commentReqId) return;
+      var list = (Array.isArray(rows) ? rows : []).map(normalizeComment);
+      state.comments = list;
+      if (els.postCommentLoading) els.postCommentLoading.hidden = true;
+      renderPostComments(list);
+    }).catch(function (err) {
+      if (reqId !== state.commentReqId) return;
+      state.comments = [];
+      if (els.postCommentLoading) els.postCommentLoading.hidden = true;
+      if (els.postCommentLoadError) {
+        els.postCommentLoadError.textContent = "댓글을 불러오지 못했습니다: " + errMessage(err) + " — 잠시 후 다시 시도해 주세요.";
+        els.postCommentLoadError.hidden = false;
+      }
+    });
+  }
+  function renderPostComments(list) {
+    list = list || [];
+    clear(els.postCommentList);
+    if (els.postCommentCount) els.postCommentCount.textContent = String(list.length);
+    if (els.postCommentEmpty) els.postCommentEmpty.hidden = list.length !== 0;
+    if (!list.length) return;
+
+    var map = {};
+    list.forEach(function (c) { map[String(c.id)] = c; });
+    var children = {};
+    var tops = [];
+    list.forEach(function (c) {
+      var pid = c.parent_id === null ? null : String(c.parent_id);
+      if (pid && map[pid] && pid !== String(c.id)) {
+        if (!children[pid]) children[pid] = [];
+        children[pid].push(c);
+      } else {
+        tops.push(c);
+      }
+    });
+
+    function buildItem(c, depth, visited) {
+      visited = visited || {};
+      var li = el("li", "comment-item" + (depth > 0 ? " comment-reply" : ""));
+      li.setAttribute("data-cid", String(c.id));
+      var meta = el("div", "comment-meta");
+      meta.appendChild(el("strong", "comment-author", c.author_name || "회원"));
+      if (c.is_admin_reply) meta.appendChild(el("span", "admin-badge", "관리자"));
+      meta.appendChild(el("span", "comment-date", formatDateTime(c.created_at)));
+      li.appendChild(meta);
+
+      var editing = !state.preview && state.commentEditId !== null && String(state.commentEditId) === String(c.id);
+      if (editing) {
+        var eform = el("form", "comment-edit-form");
+        eform.setAttribute("data-edit-cid", String(c.id));
+        var eta = document.createElement("textarea");
+        eta.maxLength = 1000;
+        eta.value = c.body;
+        eta.setAttribute("aria-label", "댓글 수정 내용");
+        eform.appendChild(eta);
+        var eerr = el("p", "comment-error", "");
+        eerr.hidden = true;
+        eform.appendChild(eerr);
+        var efoot = el("div", "comment-inline-foot");
+        var ecancel = el("button", "comment-cancel-btn", "취소");
+        ecancel.type = "button";
+        ecancel.setAttribute("data-edit-cancel", "1");
+        var esave = el("button", "comment-submit-btn", "수정 저장");
+        esave.type = "submit";
+        efoot.appendChild(ecancel);
+        efoot.appendChild(esave);
+        eform.appendChild(efoot);
+        li.appendChild(eform);
+      } else {
+        var bodyEl = el("p", "comment-body", c.body || "");
+        if (c.updated_at && c.created_at && String(c.updated_at) !== String(c.created_at)) {
+          bodyEl.appendChild(el("span", "comment-edited", "(수정됨)"));
+        }
+        li.appendChild(bodyEl);
+
+        var acts = el("div", "comment-actions");
+        var replyBtn = el("button", "comment-action-btn", "답글");
+        replyBtn.type = "button";
+        replyBtn.setAttribute("data-cact", "reply");
+        replyBtn.setAttribute("data-cid", String(c.id));
+        acts.appendChild(replyBtn);
+        if (canManageComment(c)) {
+          var editBtn = el("button", "comment-action-btn", "수정");
+          editBtn.type = "button";
+          editBtn.setAttribute("data-cact", "edit");
+          editBtn.setAttribute("data-cid", String(c.id));
+          acts.appendChild(editBtn);
+          var delBtn = el("button", "comment-action-btn danger", "삭제");
+          delBtn.type = "button";
+          delBtn.setAttribute("data-cact", "delete");
+          delBtn.setAttribute("data-cid", String(c.id));
+          acts.appendChild(delBtn);
+        }
+        li.appendChild(acts);
+      }
+
+      if (!state.preview && state.commentReplyTo !== null && String(state.commentReplyTo) === String(c.id)) {
+        var rform = el("form", "comment-reply-form");
+        rform.setAttribute("data-reply-parent", String(c.id));
+        rform.appendChild(el("span", "comment-form-who", (state.admin ? "관리자 답글" : "답글") + " 작성 · " + (state.name || (state.admin ? "관리자" : state.email.split("@")[0]))));
+        var rta = document.createElement("textarea");
+        rta.maxLength = 1000;
+        rta.placeholder = (c.author_name || "회원") + " 님에게 답글을 입력해 주세요.";
+        rta.setAttribute("aria-label", "답글 내용");
+        rform.appendChild(rta);
+        var rerr = el("p", "comment-error", "");
+        rerr.hidden = true;
+        rform.appendChild(rerr);
+        var rfoot = el("div", "comment-inline-foot");
+        var rcancel = el("button", "comment-cancel-btn", "취소");
+        rcancel.type = "button";
+        rcancel.setAttribute("data-reply-cancel", "1");
+        var rsave = el("button", "comment-submit-btn", state.admin ? "관리자 답글 등록" : "답글 등록");
+        rsave.type = "submit";
+        rfoot.appendChild(rcancel);
+        rfoot.appendChild(rsave);
+        rform.appendChild(rfoot);
+        li.appendChild(rform);
+      }
+
+      var kids = children[String(c.id)] || [];
+      if (kids.length && depth < 4) {
+        var ul = el("ul", "comment-replies");
+        kids.forEach(function (k) {
+          if (visited[String(k.id)]) return;
+          visited[String(k.id)] = true;
+          ul.appendChild(buildItem(k, depth + 1, visited));
+        });
+        li.appendChild(ul);
+      }
+      return li;
+    }
+
+    tops.forEach(function (c) {
+      var visited = {};
+      visited[String(c.id)] = true;
+      els.postCommentList.appendChild(buildItem(c, 0, visited));
+    });
+  }
+  /* 대표 관리자 댓글·답글 등록 직후 원글/원댓글 작성자에게 admin_reply 메일 발송 요청 (비차단) */
+  function notifyBoardAdminReply(parentId, text) {
+    try {
+      if (!state.admin || state.preview || !state.token) return;
+      var post = state.activePost;
+      if (!post) return;
+      var myEmail = String(state.email || "").trim().toLowerCase();
+      var recipients = [];
+      function addTarget(email, name) {
+        var to = String(email || "").trim();
+        if (!to) return;
+        if (to.toLowerCase() === myEmail || isAdminEmail(to)) return;
+        for (var i = 0; i < recipients.length; i++) if (recipients[i].email.toLowerCase() === to.toLowerCase()) return;
+        recipients.push({ email: to, name: name || "" });
+      }
+      var isReply = parentId !== null && parentId !== undefined;
+      if (isReply) {
+        var parent = findComment(parentId);
+        if (parent) addTarget(parent.author_email, parent.author_name);
+        if (!recipients.length) addTarget(post.author_email, post.author_name);
+      } else {
+        addTarget(post.author_email, post.author_name);
+      }
+      recipients.forEach(function (t) {
+        fetch(base + "/functions/v1/notify-member-status", {
+          method: "POST",
+          headers: { apikey: anonKey, Authorization: "Bearer " + state.token, "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            action: "admin_reply",
+            email: t.email,
+            name: t.name,
+            table: isReply ? "grade_board_comments" : "grade_boards",
+            boardLabel: isReply ? "회원 게시판 댓글" : "회원 게시판",
+            title: post.title || "",
+            reply: String(text || ""),
+            link: "https://helplus.kr/board.html"
+          })
+        }).catch(function (err) { console.warn("[notify-member-status] admin_reply 요청 오류", err); });
+      });
+    } catch (e) { console.warn("[notify-member-status] admin_reply 예외", e); }
+  }
+  function submitNewComment(parentId, body, errorEl, submitBtn) {
+    if (!errorEl) return;
+    errorEl.hidden = true;
+    errorEl.textContent = "";
+    errorEl.classList.remove("guard-strong");
+    var text = String(body || "").trim();
+    if (!text) { errorEl.textContent = "댓글 내용을 입력해 주세요."; errorEl.hidden = false; return; }
+    if (text.length > 1000) { errorEl.textContent = "댓글은 최대 1000자까지 입력할 수 있습니다."; errorEl.hidden = false; return; }
+    if (state.preview) { toast("미리보기에서는 댓글·답글을 등록할 수 없습니다."); return; }
+    if (!canComment()) { toast("댓글·답글은 로그인한 승인된 회원 이상 작성할 수 있습니다."); return; }
+    if (!state.activePost || state.activePostId === null || state.activePostId === undefined) return;
+    if (state.commentBusy) return;
+    var guard = window.KPSCGuard;
+    if (guard && typeof guard.checkFalseSubmission === "function") {
+      var chk = guard.checkFalseSubmission({ name: state.name || "", email: state.email || "", text: text });
+      if (chk && chk.suspicious) {
+        errorEl.textContent = guard.WARNING_TEXT + " 허위 정보 작성이 감지되어 댓글 등록이 중단되었습니다.";
+        errorEl.classList.add("guard-strong");
+        errorEl.hidden = false;
+        guard.handleFalseSubmission({
+          email: state.email || "",
+          source: parentId === null || parentId === undefined ? "board.html · 게시글 댓글" : "board.html · 게시글 답글",
+          flags: chk.flags,
+          summary: chk.summary
+        }).then(function (info) {
+          errorEl.textContent = guard.suspensionMessage(info, "댓글 등록");
+          errorEl.classList.add("guard-strong");
+          errorEl.hidden = false;
+        }, function () {});
+        return;
+      }
+    }
+    state.commentBusy = true;
+    if (submitBtn) submitBtn.disabled = true;
+    var isReply = parentId !== null && parentId !== undefined;
+    var payload = {
+      post_id: state.activePostId,
+      parent_id: isReply ? parentId : null,
+      author_name: state.admin ? (state.name || "관리자") : (state.name || state.email.split("@")[0]),
+      author_email: state.email,
+      body: text,
+      is_admin_reply: !!state.admin,
+      published: true
+    };
+    fetch(base + "/rest/v1/grade_board_comments", {
+      method: "POST",
+      headers: { apikey: anonKey, Authorization: "Bearer " + state.token, "Content-Type": "application/json", Accept: "application/json", Prefer: "return=representation" },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) return readErrorFromResponse(r);
+      return r.json().catch(function () { return null; });
+    }).then(function () {
+      state.commentBusy = false;
+      if (submitBtn) submitBtn.disabled = false;
+      if (state.admin) notifyBoardAdminReply(isReply ? parentId : null, text);
+      toast(isReply ? "답글이 등록되었습니다." : "댓글이 등록되었습니다.");
+      state.commentReplyTo = null;
+      if (els.postCommentBody) { els.postCommentBody.value = ""; }
+      updateCommentCountLabel();
+      loadPostComments(state.activePostId);
+    }).catch(function (err) {
+      state.commentBusy = false;
+      if (submitBtn) submitBtn.disabled = false;
+      errorEl.textContent = "댓글 등록에 실패했습니다: " + errMessage(err) + " — 잠시 후 다시 시도해 주세요.";
+      errorEl.hidden = false;
+    });
+  }
+  function saveCommentEdit(cid, body, errorEl, btn) {
+    var c = findComment(cid);
+    if (!c || !errorEl) return;
+    errorEl.hidden = true;
+    errorEl.textContent = "";
+    var text = String(body || "").trim();
+    if (!text) { errorEl.textContent = "댓글 내용을 입력해 주세요."; errorEl.hidden = false; return; }
+    if (text.length > 1000) { errorEl.textContent = "댓글은 최대 1000자까지 입력할 수 있습니다."; errorEl.hidden = false; return; }
+    if (!canManageComment(c)) { toast("본인 댓글만 수정할 수 있습니다."); return; }
+    if (state.commentBusy) return;
+    state.commentBusy = true;
+    if (btn) btn.disabled = true;
+    fetch(base + "/rest/v1/grade_board_comments?id=eq." + encodeURIComponent(cid), {
+      method: "PATCH",
+      headers: { apikey: anonKey, Authorization: "Bearer " + state.token, "Content-Type": "application/json", Accept: "application/json", Prefer: "return=representation" },
+      body: JSON.stringify({ body: text, updated_at: new Date().toISOString() })
+    }).then(function (r) {
+      if (!r.ok) return readErrorFromResponse(r);
+      return r.json().catch(function () { return null; });
+    }).then(function () {
+      state.commentBusy = false;
+      if (btn) btn.disabled = false;
+      state.commentEditId = null;
+      toast("댓글이 수정되었습니다.");
+      loadPostComments(state.activePostId);
+    }).catch(function (err) {
+      state.commentBusy = false;
+      if (btn) btn.disabled = false;
+      errorEl.textContent = "댓글 수정에 실패했습니다: " + errMessage(err) + " — 잠시 후 다시 시도해 주세요.";
+      errorEl.hidden = false;
+    });
+  }
+  function deleteComment(c) {
+    if (!c || state.commentBusy) return;
+    if (!canManageComment(c)) { toast("본인 댓글만 삭제할 수 있습니다."); return; }
+    state.commentBusy = true;
+    fetch(base + "/rest/v1/grade_board_comments?id=eq." + encodeURIComponent(c.id), {
+      method: "DELETE",
+      headers: { apikey: anonKey, Authorization: "Bearer " + state.token, Accept: "application/json" }
+    }).then(function (r) {
+      if (!r.ok) return readErrorFromResponse(r);
+      state.commentBusy = false;
+      toast("댓글이 삭제되었습니다.");
+      loadPostComments(state.activePostId);
+    }).catch(function (err) {
+      state.commentBusy = false;
+      toast("댓글 삭제에 실패했습니다: " + errMessage(err) + " — 잠시 후 다시 시도해 주세요.");
     });
   }
 
@@ -2678,6 +3146,81 @@ h1, h2, h3, p { margin: 0; }
         for (var i = 0; i < state.posts.length; i++) if (String(state.posts[i].id) === String(state.activePostId)) post = state.posts[i];
         if (!post) return;
         openEditPost(post);
+      });
+    }
+    /* ----- 게시글 댓글·답글 ----- */
+    if (els.postCommentBody) els.postCommentBody.addEventListener("input", updateCommentCountLabel);
+    if (els.postCommentForm) {
+      els.postCommentForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!els.postCommentBody) return;
+        submitNewComment(null, els.postCommentBody.value, els.postCommentError, els.postCommentSubmit);
+      });
+    }
+    if (els.postCommentList) {
+      els.postCommentList.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest("button[data-cact], button[data-reply-cancel], button[data-edit-cancel]") : null;
+        if (!btn) return;
+        if (btn.hasAttribute("data-reply-cancel")) { state.commentReplyTo = null; renderPostComments(state.comments); return; }
+        if (btn.hasAttribute("data-edit-cancel")) { state.commentEditId = null; renderPostComments(state.comments); return; }
+        var act = btn.getAttribute("data-cact");
+        var cid = btn.getAttribute("data-cid");
+        var c = findComment(cid);
+        if (!c) return;
+        if (act === "reply") {
+          if (state.preview) { toast("미리보기에서는 답글을 등록할 수 없습니다."); return; }
+          if (!canComment()) { toast("답글은 로그인한 승인된 회원 이상 작성할 수 있습니다."); return; }
+          state.commentReplyTo = String(state.commentReplyTo) === String(cid) ? null : cid;
+          state.commentEditId = null;
+          renderPostComments(state.comments);
+          if (state.commentReplyTo !== null) {
+            var ta = els.postCommentList.querySelector('form[data-reply-parent="' + String(cid) + '"] textarea');
+            if (ta) { try { ta.focus(); } catch (e2) {} }
+          }
+          return;
+        }
+        if (state.preview) return;
+        if (act === "edit") {
+          if (!canManageComment(c)) { toast("본인 댓글만 수정할 수 있습니다."); return; }
+          state.commentEditId = cid;
+          state.commentReplyTo = null;
+          renderPostComments(state.comments);
+          var eta = els.postCommentList.querySelector('form[data-edit-cid="' + String(cid) + '"] textarea');
+          if (eta) { try { eta.focus(); } catch (e3) {} }
+          return;
+        }
+        if (act === "delete") {
+          if (!canManageComment(c)) { toast("본인 댓글만 삭제할 수 있습니다."); return; }
+          var hasChild = state.comments.some(function (x) { return x.parent_id !== null && String(x.parent_id) === String(cid); });
+          var snippet = String(c.body || "");
+          askConfirm(
+            "댓글을 삭제하시겠습니까?",
+            "‘" + snippet.slice(0, 40) + (snippet.length > 40 ? "…" : "") + "’ 댓글" + (hasChild ? "과 답글" : "") + "이 완전히 삭제되며 복구할 수 없습니다.",
+            "삭제",
+            function () { closeModal(els.confirmModal); deleteComment(c); }
+          );
+        }
+      });
+      els.postCommentList.addEventListener("submit", function (e) {
+        var form = e.target;
+        if (!form || !form.classList) return;
+        if (form.classList.contains("comment-reply-form")) {
+          e.preventDefault();
+          var parent = form.getAttribute("data-reply-parent");
+          var ta = form.querySelector("textarea");
+          var err = form.querySelector(".comment-error");
+          var btn = form.querySelector(".comment-submit-btn");
+          submitNewComment(parent, ta ? ta.value : "", err, btn);
+          return;
+        }
+        if (form.classList.contains("comment-edit-form")) {
+          e.preventDefault();
+          var cid = form.getAttribute("data-edit-cid");
+          var ta2 = form.querySelector("textarea");
+          var err2 = form.querySelector(".comment-error");
+          var btn2 = form.querySelector(".comment-submit-btn");
+          saveCommentEdit(cid, ta2 ? ta2.value : "", err2, btn2);
+        }
       });
     }
     if (els.discReloadBtn) els.discReloadBtn.addEventListener("click", function () { loadDisciplinary(); });

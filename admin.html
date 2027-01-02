@@ -781,6 +781,25 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .voc-admin-comment-top .spacer { flex: 1; }
 .voc-admin-comment-body { font-size: 13.5px; line-height: 1.65; color: var(--ink-2); white-space: pre-wrap; word-break: break-word; }
 .voc-admin-comment-item.is-hidden .voc-admin-comment-body { color: var(--ink-3); }
+.voc-admin-badge { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em; }
+.voc-admin-comment-item.is-reply { margin-left: 22px; background: #F8FAFD; border-left: 3px solid var(--line-strong); }
+.voc-admin-comment-item.is-reply.is-hidden { background: #F4F5F7; }
+.voc-admin-comment-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.adm-reply-form { display: grid; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.adm-reply-form label { font-size: 12.5px; font-weight: 800; color: var(--navy); }
+.adm-reply-form label span { font-size: 11.5px; font-weight: 600; color: var(--ink-3); }
+.adm-reply-form textarea { width: 100%; border: 1px solid var(--line-strong); border-radius: 9px; padding: 8px 10px; font: inherit; font-size: 13px; min-height: 60px; resize: vertical; }
+.adm-reply-foot { display: flex; align-items: center; gap: 8px; }
+.adm-reply-foot .spacer { flex: 1; }
+.voc-admin-inline-form { margin-top: 8px; display: grid; gap: 6px; background: #fff; border: 1px dashed var(--line-strong); border-radius: 10px; padding: 9px 10px; }
+.voc-admin-inline-form textarea { width: 100%; border: 1px solid var(--line-strong); border-radius: 9px; padding: 7px 9px; font: inherit; font-size: 12.5px; min-height: 54px; resize: vertical; }
+.voc-admin-inline-form .adm-reply-foot { justify-content: flex-end; }
+.col-b-id { width: 58px; }
+.col-b-grade { width: 72px; }
+.col-b-cat { width: 70px; }
+.col-b-author { width: 110px; }
+.col-b-date { width: 128px; }
+.col-b-actions { width: 86px; }
 
 /* Confirm dialog */
 .confirm-body { padding: 26px 26px 10px; }
@@ -889,6 +908,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   .col-v-cat { width: 56px; }
   .col-v-status { width: 66px; }
   .col-v-actions { width: 96px; }
+
+  /* member boards: hide 번호·게시판·작성자·작성일 columns (col + cells) */
+  .col-b-id, .col-b-grade, .col-b-author, .col-b-date { display: none; }
+  #view-boards .data th:nth-child(1), #view-boards .data td:nth-child(1),
+  #view-boards .data th:nth-child(2), #view-boards .data td:nth-child(2),
+  #view-boards .data th:nth-child(5), #view-boards .data td:nth-child(5),
+  #view-boards .data th:nth-child(6), #view-boards .data td:nth-child(6) { display: none; }
 
   /* members: hide 포인트·신청일·처리일 columns (col + cells) */
   .col-m-points, .col-m-date, .col-m-date2 { display: none; }
@@ -1088,6 +1114,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5l14-5.5v14l-14-5.5z"/><path d="M7.5 13.5v3.7a2 2 0 0 0 4 0v-2.3"/><path d="M19.5 9.5a3 3 0 0 1 0 5"/></svg>
           <span class="nav-label">고객의 소리 관리</span>
           <span class="nav-count" id="navVocCount">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="boards">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+          <span class="nav-label">회원 게시판 관리</span>
+          <span class="nav-count" id="navBoardCount">0</span>
         </button>
         <button type="button" class="nav-item" data-view="disciplinary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 21h14"/><path d="M7 7l5-4 5 4"/><path d="M4 8l-2.5 6a3 3 0 0 0 5 0L4 8z"/><path d="M20 8l-2.5 6a3 3 0 0 0 5 0L20 8z"/></svg>
@@ -1363,6 +1394,46 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
             <tbody id="vocAdminBody"></tbody>
           </table>
           <div class="table-empty" id="vocAdminEmpty" hidden>접수된 고객의 소리가 없습니다.</div>
+        </div>
+      </section>
+
+      <!-- ===== View: 회원 게시판 ===== -->
+      <section class="view" id="view-boards" aria-labelledby="boardsTitle" hidden>
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">MEMBER BOARD</p>
+            <h1 id="boardsTitle">회원 게시판 관리</h1>
+            <p class="page-sub">회원등급별 게시판(grade_boards)의 게시글과 댓글·답글을 확인하고, 대표 관리자 명의의 댓글·답글을 작성할 수 있습니다. 관리자 댓글·답글은 '관리자' 배지로 표시되며 원글·원댓글 작성자에게 안내 메일이 발송됩니다.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg>
+            <input type="search" id="boardAdminSearch" placeholder="게시글 검색 (제목·내용·작성자·게시판)" aria-label="회원 게시판 게시글 검색" autocomplete="off">
+          </div>
+          <span class="result-count" id="boardSummary"></span>
+        </div>
+
+        <div class="table-card">
+          <table class="data" aria-label="회원 게시판 게시글 목록">
+            <colgroup>
+              <col class="col-b-id"><col class="col-b-grade"><col class="col-b-cat"><col><col class="col-b-author"><col class="col-b-date"><col class="col-b-actions">
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="center" scope="col">번호</th>
+                <th scope="col">게시판</th>
+                <th scope="col">분류</th>
+                <th scope="col">제목</th>
+                <th scope="col">작성자</th>
+                <th scope="col">작성일</th>
+                <th scope="col" style="text-align:right">관리</th>
+              </tr>
+            </thead>
+            <tbody id="boardAdminBody"></tbody>
+          </table>
+          <div class="table-empty" id="boardAdminEmpty" hidden>등록된 회원 게시판 게시글이 없습니다.</div>
         </div>
       </section>
 
@@ -2063,6 +2134,12 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         </div>
         <div class="voc-admin-comment-list" id="vocAdminCommentList"></div>
         <p class="modal-sub" id="vocAdminCommentEmpty" hidden>아직 댓글이 없습니다.</p>
+        <form class="adm-reply-form" id="vocAdminCommentForm" novalidate>
+          <label for="vocAdminCommentBody">관리자 댓글 작성 <span>— '관리자' 배지로 공개되며, 원글 작성자에게 안내 메일이 발송됩니다.</span></label>
+          <textarea id="vocAdminCommentBody" rows="2" placeholder="공개 댓글로 남길 관리자 답변을 입력하세요."></textarea>
+          <p class="field-error" id="vocAdminCommentError" role="alert" hidden></p>
+          <div class="adm-reply-foot"><span class="spacer"></span><button type="button" class="btn btn-primary btn-sm" id="vocAdminCommentSubmit">관리자 댓글 등록</button></div>
+        </form>
       </div>
       <div class="field">
         <label for="vocReply">대표 답변 (홈페이지에 공개됩니다)</label>
@@ -2092,6 +2169,52 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       <span class="grow"></span>
       <button type="button" class="btn btn-outline" id="vocCancelBtn">닫기</button>
       <button type="button" class="btn btn-primary" id="vocSaveBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 회원 게시판 게시글 detail modal ================= -->
+<div class="modal-backdrop" id="boardModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="boardModalTitle">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">MEMBER BOARD</p>
+        <h3 id="boardModalTitle">회원 게시판 게시글</h3>
+        <p class="modal-sub" id="boardModalSub"></p>
+      </div>
+      <button type="button" class="icon-btn" id="boardModalClose" aria-label="회원 게시판 게시글 창 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-note" id="boardModalNote" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor"/></svg>
+        <span>읽기 전용 미리보기입니다. Supabase 연결·로그인 후 관리자 댓글·답글을 등록할 수 있습니다.</span>
+      </div>
+      <dl class="detail-grid" id="boardDetail"></dl>
+      <div class="message-box">
+        <span class="message-label">게시글 내용</span>
+        <p class="message-text" id="boardMessage"></p>
+      </div>
+      <div class="attachments-box" id="boardAttachments" hidden></div>
+      <div class="voc-admin-comments">
+        <div class="voc-admin-comments-head">
+          <span class="message-label">댓글 <span id="boardAdminCommentCount">0</span></span>
+          <span class="modal-sub">각 댓글의 [답글] 버튼으로 그 댓글 작성자에게 답글을 달 수 있습니다.</span>
+        </div>
+        <div class="voc-admin-comment-list" id="boardAdminCommentList"></div>
+        <p class="modal-sub" id="boardAdminCommentEmpty" hidden>아직 댓글이 없습니다.</p>
+        <form class="adm-reply-form" id="boardAdminCommentForm" novalidate>
+          <label for="boardAdminCommentBody">관리자 댓글 작성 <span>— '관리자' 배지로 표시되며, 원글 작성자에게 안내 메일이 발송됩니다.</span></label>
+          <textarea id="boardAdminCommentBody" rows="2" placeholder="공개 댓글로 남길 관리자 답변을 입력하세요."></textarea>
+          <p class="field-error" id="boardAdminCommentError" role="alert" hidden></p>
+          <div class="adm-reply-foot"><span class="spacer"></span><button type="button" class="btn btn-primary btn-sm" id="boardAdminCommentSubmit">관리자 댓글 등록</button></div>
+        </form>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="grow"></span>
+      <button type="button" class="btn btn-outline" id="boardCancelBtn">닫기</button>
     </div>
   </div>
 </div>
@@ -2367,6 +2490,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     notices: [],
     inquiries: [],
     voc: [],
+    boards: [],
     members: [],
     view: "overview",
     noticeSearch: "",
@@ -2377,6 +2501,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     vocSearch: "",
     vocStatusFilter: "all",
     vocCat: "all",
+    boardSearch: "",
+    activeBoardId: null,
     memberSearch: "",
     memberFilter: "all",
     memberGradeFilter: "all",
@@ -2453,6 +2579,25 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   /* 고객의 소리 미리보기 데이터 — 실제 고객 의견을 지어내지 않기 위해 비워 둡니다. */
   var PREVIEW_VOC = [];
+
+  /* 회원 게시판 미리보기 데이터 — 실제 게시글을 지어내지 않기 위해 예시(placeholder)만 둡니다. */
+  var PREVIEW_BOARDS = [
+    { id: "demo-b1", min_grade: "전체", category: "공지", title: "KPSC 회원등급별 게시판이 열렸습니다",
+      body: "회원 등급별로 열람하고 글을 작성할 수 있는 게시판이 새로 열렸습니다.\n게시글에는 사진과 파일을 개수·용량 제한 없이 첨부할 수 있습니다. (예시)",
+      author_name: "KPSC 관리자", author_email: "kpsclg01024067432@gmail.com", author_grade: "관리자", attachments: [], published: true,
+      created_at: "2027-01-01T10:10:00+09:00", updated_at: null },
+    { id: "demo-b2", min_grade: "일반", category: "질문", title: "공항 픽업은 어떻게 신청하나요?",
+      body: "다음 주에 다낭으로 가는데 공항 픽업 신청 방법이 궁금합니다. (예시)",
+      author_name: "예시 회원 A", author_email: "member-a@example.com", author_grade: "일반", attachments: [], published: true,
+      created_at: "2026-12-30T14:05:00+09:00", updated_at: null }
+  ];
+  var PREVIEW_BOARD_COMMENTS = {
+    "demo-b1": [
+      { id: "demo-bc1", post_id: "demo-b1", parent_id: null, author_name: "예시 회원 A", author_email: "member-a@example.com", body: "회원등급별 게시판이 열려서 편리합니다.", is_admin_reply: false, published: true, created_at: "2027-01-01T11:20:00+09:00" },
+      { id: "demo-bc2", post_id: "demo-b1", parent_id: "demo-bc1", author_name: "KPSC 관리자", author_email: "kpsclg01024067432@gmail.com", body: "이용해 주셔서 감사합니다. 궁금한 점은 언제든 남겨 주세요.", is_admin_reply: true, published: true, created_at: "2027-01-01T12:05:00+09:00" },
+      { id: "demo-bc3", post_id: "demo-b1", parent_id: null, author_name: "예시 회원 B", author_email: "member-b@example.com", body: "우수 회원 게시판 정보도 기대됩니다!", is_admin_reply: false, published: true, created_at: "2027-01-01T13:10:00+09:00" }
+    ]
+  };
 
   /* 홈페이지 편집 미리보기용 예시 값 (배너 · 팝업 — ?preview=1 읽기 전용 화면에서만 사용) */
   var PREVIEW_SITE_SETTINGS = {
@@ -2539,6 +2684,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var userChip = $("userChip"), userChipEmail = $("userChipEmail"), signOutBtn = $("signOutBtn");
   var sidebarAccount = $("sidebarAccount"), sidebarEmail = $("sidebarEmail"), sidebarPreview = $("sidebarPreview");
   var navNoticeCount = $("navNoticeCount"), navNewCount = $("navNewCount"), navVocCount = $("navVocCount"), navMemberCount = $("navMemberCount"), navDiscCount = $("navDiscCount");
+  var navBoardCount = $("navBoardCount");
   var syncedText = $("syncedText");
 
   var statPublished = $("statPublished"), statDraft = $("statDraft"), statNewInq = $("statNewInq"), statTotalInq = $("statTotalInq");
@@ -2575,8 +2721,17 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var vocModalClose = $("vocModalClose"), vocCancelBtn = $("vocCancelBtn");
   var vocDetail = $("vocDetail"), vocMessage = $("vocMessage"), vocAttachments = $("vocAttachments");
   var vocAdminCommentCount = $("vocAdminCommentCount"), vocAdminCommentList = $("vocAdminCommentList"), vocAdminCommentEmpty = $("vocAdminCommentEmpty");
+  var vocAdminCommentForm = $("vocAdminCommentForm"), vocAdminCommentBody = $("vocAdminCommentBody"), vocAdminCommentError = $("vocAdminCommentError"), vocAdminCommentSubmit = $("vocAdminCommentSubmit");
   var vocReply = $("vocReply"), vocStatusSel = $("vocStatus"), vocPublished = $("vocPublished"), vocPubLabel = $("vocPubLabel");
   var vocSaveBtn = $("vocSaveBtn"), vocDeleteBtn = $("vocDeleteBtn"), vocFormError = $("vocFormError");
+
+  /* 회원 게시판 관리 elements */
+  var boardAdminSearch = $("boardAdminSearch"), boardSummary = $("boardSummary"), boardAdminBody = $("boardAdminBody"), boardAdminEmpty = $("boardAdminEmpty");
+  var boardModal = $("boardModal"), boardModalTitle = $("boardModalTitle"), boardModalSub = $("boardModalSub"), boardModalNote = $("boardModalNote");
+  var boardModalClose = $("boardModalClose"), boardCancelBtn = $("boardCancelBtn");
+  var boardDetail = $("boardDetail"), boardMessage = $("boardMessage"), boardAttachments = $("boardAttachments");
+  var boardAdminCommentCount = $("boardAdminCommentCount"), boardAdminCommentList = $("boardAdminCommentList"), boardAdminCommentEmpty = $("boardAdminCommentEmpty");
+  var boardAdminCommentForm = $("boardAdminCommentForm"), boardAdminCommentBody = $("boardAdminCommentBody"), boardAdminCommentError = $("boardAdminCommentError"), boardAdminCommentSubmit = $("boardAdminCommentSubmit");
 
   var memberSearch = $("memberSearch"), membersSummary = $("membersSummary"), memberGradeFilter = $("memberGradeFilter");
   var membersBody = $("membersBody"), membersEmpty = $("membersEmpty");
@@ -2876,6 +3031,23 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       updated_at: r.updated_at || null
     };
   }
+  function normalizeBoard(r) {
+    r = r || {};
+    return {
+      id: r.id,
+      min_grade: r.min_grade || "전체",
+      category: r.category || "자유",
+      title: r.title || "",
+      body: r.body || "",
+      author_name: r.author_name || "회원",
+      author_email: r.author_email || "",
+      author_grade: r.author_grade || "일반",
+      attachments: Array.isArray(r.attachments) ? r.attachments : [],
+      published: r.published !== false,
+      created_at: r.created_at || null,
+      updated_at: r.updated_at || null
+    };
+  }
   function normalizeMember(r) {
     var g = String(r.grade || "").trim();
     if (["비회원", "일반", "우수", "VIP", "VVIP", "VVVIP", "관리자"].indexOf(g) === -1) g = "일반";
@@ -2942,6 +3114,14 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       return Number(b.id) - Number(a.id);
     });
   }
+  function sortBoards() {
+    state.boards.sort(function (a, b) {
+      var ta = new Date(a.created_at || 0).getTime() || 0;
+      var tb = new Date(b.created_at || 0).getTime() || 0;
+      if (ta !== tb) return tb - ta;
+      return String(b.id) < String(a.id) ? -1 : String(b.id) > String(a.id) ? 1 : 0;
+    });
+  }
   function sortMembers() {
     state.members.sort(function (a, b) {
       var ta = new Date(a.created_at || 0).getTime() || 0;
@@ -2960,6 +3140,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   }
   function findVoc(id) {
     for (var i = 0; i < state.voc.length; i++) if (String(state.voc[i].id) === String(id)) return state.voc[i];
+    return null;
+  }
+  function findBoard(id) {
+    for (var i = 0; i < state.boards.length; i++) if (String(state.boards[i].id) === String(id)) return state.boards[i];
     return null;
   }
   function findMember(id) {
@@ -2985,9 +3169,16 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       sortVoc();
     });
   }
+  function loadBoards() {
+    return rest("GET", "grade_boards", "select=id,min_grade,category,title,body,author_name,author_email,author_grade,attachments,published,created_at,updated_at&deleted_at=is.null&order=created_at.desc,id.desc&limit=200").then(function (rows) {
+      state.boards = (rows || []).map(normalizeBoard);
+      sortBoards();
+    });
+  }
   function reloadNotices() { return loadNotices().then(function () { renderAll(); }); }
   function reloadInquiries() { return loadInquiries().then(function () { renderAll(); }); }
   function reloadVoc() { return loadVoc().then(function () { renderAll(); }); }
+  function reloadBoards() { return loadBoards().then(function () { renderAll(); }); }
 
   function loadDisciplinary() {
     var removedQuery = "select=*&or=%28deleted_at.not.is.null%2Cis_flagged_hidden.eq.true%29&order=created_at.desc&limit=200";
@@ -3169,6 +3360,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     renderNotices();
     renderInquiries();
     renderVoc();
+    renderBoards();
     renderMembers();
     renderPoints();
     renderDisciplinaryAdmin();
@@ -3181,6 +3373,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     navNewCount.textContent = String(nw);
     navNewCount.hidden = nw === 0;
     navVocCount.textContent = String(state.voc.length);
+    if (navBoardCount) navBoardCount.textContent = String(state.boards.length);
     var mp = state.members.filter(function (m) { return m.status === "대기"; }).length;
     navMemberCount.textContent = String(mp);
     navMemberCount.hidden = mp === 0;
@@ -3492,6 +3685,60 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       vocAdminBody.appendChild(tr);
     });
   }
+
+  function filteredBoards() {
+    var q = state.boardSearch.trim().toLowerCase();
+    return state.boards.filter(function (b) {
+      if (!q) return true;
+      var hay = (b.title + " " + b.body + " " + b.author_name + " " + b.min_grade + " " + b.category).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+  }
+
+  function renderBoards() {
+    if (!boardAdminBody) return;
+    var live = state.mode === "live";
+    var list = filteredBoards();
+    clear(boardAdminBody);
+    boardSummary.textContent = state.boards.length + "건 중 " + list.length + "건 표시";
+    if (!list.length) {
+      boardAdminEmpty.hidden = false;
+      boardAdminEmpty.textContent = state.boards.length ? "조건에 맞는 회원 게시판 게시글이 없습니다." : "등록된 회원 게시판 게시글이 없습니다.";
+      return;
+    }
+    boardAdminEmpty.hidden = true;
+    list.forEach(function (b) {
+      var tr = el("tr");
+      tr.setAttribute("data-id", String(b.id));
+      tr.tabIndex = 0;
+      tr.appendChild(el("td", "center num", String(b.id)));
+      tr.appendChild(el("td", "", b.min_grade));
+      tr.appendChild(el("td", "", b.category));
+      var tdTitle = el("td", "title-cell");
+      var ttl = el("span", "title-ellipsis", b.title);
+      ttl.title = b.title;
+      tdTitle.appendChild(ttl);
+      tr.appendChild(tdTitle);
+      var tdAuthor = el("td");
+      var au = el("span", "name-strong", b.author_name || "회원");
+      au.title = b.author_name || "회원";
+      tdAuthor.appendChild(au);
+      tr.appendChild(tdAuthor);
+      tr.appendChild(el("td", "date-cell", formatDateTime(b.created_at)));
+      var tdAct = el("td");
+      var wrap = el("div", "actions-cell");
+      var viewBtn = el("button", "row-btn", "보기·댓글");
+      viewBtn.type = "button";
+      viewBtn.setAttribute("data-bact", "view");
+      viewBtn.setAttribute("aria-label", "회원 게시판 게시글 보기·댓글 관리: " + b.title);
+      if (!live) viewBtn.title = "미리보기에서는 읽기 전용으로 표시됩니다.";
+      wrap.appendChild(viewBtn);
+      tdAct.appendChild(wrap);
+      tr.appendChild(tdAct);
+      boardAdminBody.appendChild(tr);
+    });
+  }
+
 
   /* ---------- 징계위원회 · 삭제/숨김 콘텐츠 복구 ---------- */
   function isManualPointDeduct(reason) {
@@ -5846,9 +6093,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
   /* ---------- View switching ---------- */
   function setView(view) {
-    if (["overview", "members", "points", "notices", "inquiries", "voc", "disciplinary", "site"].indexOf(view) === -1) view = "overview";
+    if (["overview", "members", "points", "notices", "inquiries", "voc", "boards", "disciplinary", "site"].indexOf(view) === -1) view = "overview";
     state.view = view;
-    ["overview", "members", "points", "notices", "inquiries", "voc", "disciplinary", "site"].forEach(function (v) {
+    ["overview", "members", "points", "notices", "inquiries", "voc", "boards", "disciplinary", "site"].forEach(function (v) {
       $("view-" + v).hidden = v !== view;
     });
     Array.prototype.forEach.call(document.querySelectorAll(".nav-item"), function (btn) {
@@ -6247,54 +6494,221 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     }
   });
 
-  /* ---------- VOC (고객의 소리) modal ---------- */
+  /* ---------- VOC (고객의 소리) · 회원 게시판 — 관리자 댓글·답글 공통 ---------- */
   var vocModalComments = [];
   var vocCommentsReqId = 0;
+  var vocAdminReplyOpenId = null;
+  var vocAdminCommentBusy = false;
+  var boardModalComments = [];
+  var boardCommentsReqId = 0;
+  var boardReplyOpenId = null;
+  var boardAdminCommentBusy = false;
 
-  function renderVocAdminComments(list, live) {
-    clear(vocAdminCommentList);
-    vocAdminCommentCount.textContent = String(list.length);
-    vocAdminCommentEmpty.hidden = list.length !== 0;
-    vocAdminCommentEmpty.textContent = "아직 댓글이 없습니다.";
+  function normalizeAdminComment(c) {
+    c = c || {};
+    var pid = c.parent_id;
+    if (pid === "" || pid === undefined) pid = null;
+    return {
+      id: c.id,
+      voc_id: c.voc_id,
+      post_id: c.post_id,
+      parent_id: pid === null ? null : pid,
+      author: c.author || c.author_name || "익명",
+      author_name: c.author_name || c.author || "익명",
+      author_email: c.author_email || "",
+      body: c.body || "",
+      is_admin_reply: c.is_admin_reply === true,
+      published: c.published !== false,
+      created_at: c.created_at || null
+    };
+  }
+
+  /* 댓글 목록을 parent_id 기반 트리(원댓글 → 들여쓰기 답글)로 렌더링 — VOC·회원 게시판 공용 */
+  function renderAdminCommentTree(opts) {
+    var list = opts.list || [];
+    clear(opts.container);
+    if (opts.countEl) opts.countEl.textContent = String(list.length);
+    if (opts.emptyEl) {
+      opts.emptyEl.hidden = list.length !== 0;
+      opts.emptyEl.textContent = list.length ? "" : (opts.emptyText || "아직 댓글이 없습니다.");
+    }
+    if (!list.length) return;
+    var map = {};
+    list.forEach(function (c) { map[String(c.id)] = c; });
+    var children = {};
+    var tops = [];
     list.forEach(function (c) {
-      var box = el("div", "voc-admin-comment-item" + (c.published ? "" : " is-hidden"));
+      var pid = c.parent_id === null ? null : String(c.parent_id);
+      if (pid && map[pid] && pid !== String(c.id)) {
+        if (!children[pid]) children[pid] = [];
+        children[pid].push(c);
+      } else {
+        tops.push(c);
+      }
+    });
+
+    function build(c, depth, visited) {
+      visited = visited || {};
+      var box = el("div", "voc-admin-comment-item" + (depth > 0 ? " is-reply" : "") + (!c.published ? " is-hidden" : ""));
+      box.setAttribute("data-cid", String(c.id));
       var top = el("div", "voc-admin-comment-top");
       top.appendChild(el("strong", "", c.author || "익명"));
+      if (c.is_admin_reply) top.appendChild(el("span", "voc-admin-badge", "관리자"));
       top.appendChild(el("span", "date", formatDateTime(c.created_at)));
       if (!c.published) top.appendChild(el("span", "chip chip-draft", "숨김"));
       top.appendChild(el("span", "spacer"));
-
-      var tgl = el("button", "row-btn", c.published ? "숨김" : "공개");
-      tgl.type = "button";
-      tgl.setAttribute("data-cact", "toggle");
-      tgl.setAttribute("data-cid", String(c.id));
-      tgl.setAttribute("aria-label", "댓글 " + (c.published ? "숨김 처리" : "공개 처리") + ": " + (c.author || "익명"));
-      tgl.disabled = !live;
-      if (!live) tgl.title = "미리보기에서는 변경할 수 없습니다.";
-
-      var del = el("button", "row-btn danger", "삭제");
-      del.type = "button";
-      del.setAttribute("data-cact", "delete");
-      del.setAttribute("data-cid", String(c.id));
-      del.setAttribute("aria-label", "댓글 삭제: " + (c.author || "익명"));
-      del.disabled = !live;
-      if (!live) del.title = "미리보기에서는 삭제할 수 없습니다.";
-
-      top.appendChild(tgl);
-      top.appendChild(del);
+      if (opts.live) {
+        var tgl = el("button", "row-btn", c.published ? "숨김" : "공개");
+        tgl.type = "button";
+        tgl.setAttribute("data-cact", "toggle");
+        tgl.setAttribute("data-cid", String(c.id));
+        tgl.setAttribute("aria-label", "댓글 " + (c.published ? "숨김 처리" : "공개 처리") + ": " + (c.author || "익명"));
+        var del = el("button", "row-btn danger", "삭제");
+        del.type = "button";
+        del.setAttribute("data-cact", "delete");
+        del.setAttribute("data-cid", String(c.id));
+        del.setAttribute("aria-label", "댓글 삭제: " + (c.author || "익명"));
+        top.appendChild(tgl);
+        top.appendChild(del);
+      }
       box.appendChild(top);
       box.appendChild(el("p", "voc-admin-comment-body", c.body || ""));
-      vocAdminCommentList.appendChild(box);
+
+      if (opts.live) {
+        var acts = el("div", "voc-admin-comment-actions");
+        var rep = el("button", "row-btn", "답글");
+        rep.type = "button";
+        rep.setAttribute("data-cact", "reply");
+        rep.setAttribute("data-cid", String(c.id));
+        rep.setAttribute("aria-label", (c.author || "익명") + " 님 댓글에 관리자 답글 달기");
+        acts.appendChild(rep);
+        box.appendChild(acts);
+      }
+
+      if (opts.live && opts.replyOpenId !== null && opts.replyOpenId !== undefined && String(opts.replyOpenId) === String(c.id)) {
+        var form = el("form", "voc-admin-inline-form");
+        form.setAttribute("data-creply-parent", String(c.id));
+        var ta = document.createElement("textarea");
+        ta.maxLength = opts.maxLen || 1000;
+        ta.placeholder = (c.author || "회원") + " 님에게 관리자 답글을 입력하세요. ('관리자' 배지로 공개됩니다)";
+        ta.setAttribute("aria-label", "관리자 답글 내용");
+        form.appendChild(ta);
+        var ferr = el("p", "field-error", "");
+        ferr.hidden = true;
+        form.appendChild(ferr);
+        var ffoot = el("div", "adm-reply-foot");
+        var cbtn = el("button", "row-btn", "취소");
+        cbtn.type = "button";
+        cbtn.setAttribute("data-creply-cancel", "1");
+        var sbtn = el("button", "btn btn-primary btn-sm", "관리자 답글 등록");
+        sbtn.type = "button";
+        sbtn.setAttribute("data-creply-submit", "1");
+        ffoot.appendChild(cbtn);
+        ffoot.appendChild(sbtn);
+        form.appendChild(ffoot);
+        box.appendChild(form);
+      }
+
+      var kids = children[String(c.id)] || [];
+      if (kids.length && depth < 4) {
+        kids.forEach(function (k) {
+          if (visited[String(k.id)]) return;
+          visited[String(k.id)] = true;
+          box.appendChild(build(k, depth + 1, visited));
+        });
+      }
+      return box;
+    }
+
+    tops.forEach(function (c) {
+      var visited = {};
+      visited[String(c.id)] = true;
+      opts.container.appendChild(build(c, 0, visited));
     });
   }
 
+  /* 숨김/공개 · 삭제 · [답글] · 인라인 답글 폼 — VOC·회원 게시판 공용 이벤트 */
+  function bindAdminComments(opts) {
+    opts.listEl.addEventListener("click", function (e) {
+      if (state.mode !== "live") return;
+      var t = e.target;
+      if (t.closest && t.closest("button[data-creply-cancel]")) {
+        opts.setReplyOpenId(null);
+        opts.render();
+        return;
+      }
+      var sbtn = t.closest ? t.closest("button[data-creply-submit]") : null;
+      if (sbtn) {
+        var form = sbtn.closest("form.voc-admin-inline-form");
+        var ta = form ? form.querySelector("textarea") : null;
+        var ferr = form ? form.querySelector(".field-error") : null;
+        opts.submitFn(form ? form.getAttribute("data-creply-parent") : null, ta ? ta.value : "", ferr, sbtn);
+        return;
+      }
+      var btn = t.closest ? t.closest("button[data-cact]") : null;
+      if (!btn) return;
+      var cid = btn.getAttribute("data-cid");
+      var items = opts.getItems();
+      var item = null;
+      for (var i = 0; i < items.length; i++) if (String(items[i].id) === String(cid)) item = items[i];
+      if (!item) return;
+      var act = btn.getAttribute("data-cact");
+      if (act === "reply") {
+        var cur = opts.getReplyOpenId();
+        opts.setReplyOpenId(cur !== null && String(cur) === String(cid) ? null : String(cid));
+        opts.render();
+        if (opts.getReplyOpenId() !== null) {
+          var rta = opts.listEl.querySelector('form[data-creply-parent="' + String(cid) + '"] textarea');
+          if (rta) { try { rta.focus(); } catch (e2) {} }
+        }
+        return;
+      }
+      if (act === "toggle") {
+        btn.disabled = true;
+        rest("PATCH", opts.table, "id=eq." + encodeURIComponent(item.id), { published: !item.published }, "return=representation").then(function () {
+          toast(item.published ? "댓글이 숨김 처리되었습니다." : "댓글이 다시 공개되었습니다.");
+          opts.reload(item);
+        }).catch(function (err) {
+          btn.disabled = false;
+          toast("변경에 실패했습니다: " + errText(err));
+        });
+        return;
+      }
+      if (act === "delete") {
+        confirmDialog("댓글을 삭제하시겠습니까?", (item.author || "익명") + " 님의 댓글(“" + (item.body || "").slice(0, 40) + "…”)이 답글과 함께 완전히 삭제되며 복구할 수 없습니다.", "삭제").then(function (ok) {
+          if (!ok) return;
+          rest("DELETE", opts.table, "id=eq." + encodeURIComponent(item.id)).then(function () {
+            toast("댓글이 삭제되었습니다.");
+            opts.reload(item);
+          }).catch(function (err) {
+            toast("삭제에 실패했습니다: " + errText(err));
+          });
+        });
+      }
+    });
+    if (opts.formEl && opts.submitBtnEl) {
+      opts.submitBtnEl.addEventListener("click", function () {
+        if (state.mode !== "live" || !opts.bodyEl) return;
+        opts.submitFn(null, opts.bodyEl.value, opts.errEl, opts.submitBtnEl);
+      });
+    }
+  }
+
+  function renderVocAdminComments(list, live) {
+    renderAdminCommentTree({
+      list: list, container: vocAdminCommentList, countEl: vocAdminCommentCount, emptyEl: vocAdminCommentEmpty,
+      emptyText: "아직 댓글이 없습니다.", live: live, replyOpenId: vocAdminReplyOpenId, maxLen: 600
+    });
+  }
   function loadVocCommentsForModal(vocId) {
     var live = state.mode === "live";
     var reqId = ++vocCommentsReqId;
     vocModalComments = [];
+    vocAdminReplyOpenId = null;
     clear(vocAdminCommentList);
     vocAdminCommentCount.textContent = "0";
     vocAdminCommentEmpty.hidden = true;
+    if (vocAdminCommentForm) vocAdminCommentForm.hidden = !live;
     if (!live) {
       vocAdminCommentEmpty.hidden = false;
       vocAdminCommentEmpty.textContent = "미리보기에서는 댓글을 불러오지 않습니다.";
@@ -6302,18 +6716,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     }
     vocAdminCommentEmpty.hidden = false;
     vocAdminCommentEmpty.textContent = "댓글을 불러오는 중…";
-    rest("GET", "voc_comments", "select=id,voc_id,author,body,published,created_at&voc_id=eq." + encodeURIComponent(vocId) + "&order=created_at.asc,id.asc").then(function (rows) {
+    rest("GET", "voc_comments", "select=id,voc_id,parent_id,author,author_email,body,is_admin_reply,published,created_at&voc_id=eq." + encodeURIComponent(vocId) + "&order=created_at.asc,id.asc").then(function (rows) {
       if (reqId !== vocCommentsReqId) return;
-      vocModalComments = (rows || []).map(function (c) {
-        return {
-          id: c.id,
-          voc_id: c.voc_id,
-          author: c.author || "익명",
-          body: c.body || "",
-          published: c.published !== false,
-          created_at: c.created_at || null
-        };
-      });
+      vocModalComments = (rows || []).map(normalizeAdminComment);
       renderVocAdminComments(vocModalComments, true);
     }).catch(function (err) {
       if (reqId !== vocCommentsReqId) return;
@@ -6321,39 +6726,201 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       vocAdminCommentEmpty.textContent = "댓글을 불러오지 못했습니다: " + errText(err);
     });
   }
+  /* 대표 관리자 명의로 고객의 소리 댓글·답글 등록 → 원글/원댓글 작성자에게 admin_reply 메일 발송 */
+  function submitVocAdminComment(parentId, body, errEl, btn) {
+    if (state.mode !== "live" || !state.activeVocId || vocAdminCommentBusy) return;
+    var v = findVoc(state.activeVocId);
+    if (!v) return;
+    var text = String(body || "").trim();
+    if (errEl) { errEl.hidden = true; errEl.textContent = ""; }
+    if (!text) { if (errEl) { errEl.textContent = "댓글 내용을 입력해 주세요."; errEl.hidden = false; } return; }
+    if (text.length > 600) { if (errEl) { errEl.textContent = "댓글은 최대 600자까지 입력할 수 있습니다."; errEl.hidden = false; } return; }
+    vocAdminCommentBusy = true;
+    if (btn) btn.disabled = true;
+    var isReply = parentId !== null && parentId !== undefined;
+    var myEmail = String(state.email || "").trim().toLowerCase();
+    var row = {
+      voc_id: v.id,
+      parent_id: isReply ? parentId : null,
+      author: state.name || "KPSC 관리자",
+      author_email: state.email || "",
+      body: text,
+      is_admin_reply: true,
+      published: true
+    };
+    rest("POST", "voc_comments", "", row, "return=representation").then(function () {
+      vocAdminCommentBusy = false;
+      if (btn) btn.disabled = false;
+      var targetEmail = "", targetName = "";
+      if (isReply) {
+        var parent = null;
+        for (var i = 0; i < vocModalComments.length; i++) if (String(vocModalComments[i].id) === String(parentId)) parent = vocModalComments[i];
+        if (parent && parent.author_email && !isAdminEmail(parent.author_email) && parent.author_email.toLowerCase() !== myEmail) {
+          targetEmail = parent.author_email; targetName = parent.author || "";
+        }
+      }
+      if (!targetEmail && v.author_email && !isAdminEmail(v.author_email) && v.author_email.toLowerCase() !== myEmail) {
+        targetEmail = v.author_email; targetName = v.author || "";
+      }
+      var mailSent = false;
+      if (targetEmail && isValidEmailValue(targetEmail)) {
+        mailSent = notifyMemberStatus({
+          action: "admin_reply",
+          email: targetEmail,
+          name: targetName,
+          table: isReply ? "voc_comments" : "voc",
+          boardLabel: isReply ? "고객의 소리 댓글" : "고객의 소리",
+          title: v.title || "",
+          reply: text,
+          link: "https://helplus.kr/#voc"
+        });
+      }
+      vocAdminReplyOpenId = null;
+      if (!isReply && vocAdminCommentBody) vocAdminCommentBody.value = "";
+      toast((isReply ? "관리자 답글이 등록되었습니다." : "관리자 댓글이 등록되었습니다.") + (mailSent ? " 관리자 답변 메일 발송을 요청했습니다." : ""));
+      loadVocCommentsForModal(v.id);
+    }).catch(function (err) {
+      vocAdminCommentBusy = false;
+      if (btn) btn.disabled = false;
+      if (errEl) { errEl.textContent = "등록에 실패했습니다: " + errText(err); errEl.hidden = false; }
+      else toast("등록에 실패했습니다: " + errText(err));
+    });
+  }
 
-  vocAdminCommentList.addEventListener("click", function (e) {
-    var btn = e.target.closest("button[data-cact]");
-    if (!btn || state.mode !== "live") return;
-    var cid = btn.getAttribute("data-cid");
-    var item = null;
-    for (var i = 0; i < vocModalComments.length; i++) if (String(vocModalComments[i].id) === String(cid)) item = vocModalComments[i];
-    if (!item) return;
-    var act = btn.getAttribute("data-cact");
-    if (act === "toggle") {
-      btn.disabled = true;
-      rest("PATCH", "voc_comments", "id=eq." + encodeURIComponent(item.id), { published: !item.published }, "return=representation").then(function () {
-        toast(item.published ? "댓글이 숨김 처리되었습니다." : "댓글이 다시 공개되었습니다.");
-        loadVocCommentsForModal(item.voc_id);
-      }).catch(function (err) {
-        btn.disabled = false;
-        toast("변경에 실패했습니다: " + errText(err));
-      });
+  /* ---------- 회원 게시판 (grade_boards · grade_board_comments) modal ---------- */
+  function normalizeBoardComment(c) {
+    c = c || {};
+    var pid = c.parent_id;
+    if (pid === "" || pid === undefined) pid = null;
+    return {
+      id: c.id,
+      post_id: c.post_id,
+      parent_id: pid === null ? null : pid,
+      author: c.author_name || "회원",
+      author_name: c.author_name || "회원",
+      author_email: c.author_email || "",
+      body: c.body || "",
+      is_admin_reply: c.is_admin_reply === true,
+      published: c.published !== false,
+      created_at: c.created_at || null
+    };
+  }
+  function renderBoardAdminComments(list, live) {
+    renderAdminCommentTree({
+      list: list, container: boardAdminCommentList, countEl: boardAdminCommentCount, emptyEl: boardAdminCommentEmpty,
+      emptyText: "아직 댓글이 없습니다.", live: live, replyOpenId: boardReplyOpenId, maxLen: 1000
+    });
+  }
+  function loadBoardCommentsForModal(postId) {
+    var live = state.mode === "live";
+    var reqId = ++boardCommentsReqId;
+    boardModalComments = [];
+    boardReplyOpenId = null;
+    clear(boardAdminCommentList);
+    boardAdminCommentCount.textContent = "0";
+    boardAdminCommentEmpty.hidden = true;
+    if (boardAdminCommentForm) boardAdminCommentForm.hidden = !live;
+    if (!live) {
+      var demo = (PREVIEW_BOARD_COMMENTS[String(postId)] || []).map(normalizeBoardComment);
+      boardModalComments = demo;
+      renderBoardAdminComments(demo, false);
       return;
     }
-    if (act === "delete") {
-      confirmDialog("댓글을 삭제하시겠습니까?", (item.author || "익명") + " 님의 댓글(“" + (item.body || "").slice(0, 40) + "…”)이 완전히 삭제되며 복구할 수 없습니다.", "삭제").then(function (ok) {
-        if (!ok) return;
-        rest("DELETE", "voc_comments", "id=eq." + encodeURIComponent(item.id)).then(function () {
-          toast("댓글이 삭제되었습니다.");
-          loadVocCommentsForModal(item.voc_id);
-        }).catch(function (err) {
-          toast("삭제에 실패했습니다: " + errText(err));
+    boardAdminCommentEmpty.hidden = false;
+    boardAdminCommentEmpty.textContent = "댓글을 불러오는 중…";
+    rest("GET", "grade_board_comments", "select=id,post_id,parent_id,author_name,author_email,body,is_admin_reply,published,created_at&post_id=eq." + encodeURIComponent(postId) + "&order=created_at.asc,id.asc").then(function (rows) {
+      if (reqId !== boardCommentsReqId) return;
+      boardModalComments = (rows || []).map(normalizeBoardComment);
+      renderBoardAdminComments(boardModalComments, true);
+    }).catch(function (err) {
+      if (reqId !== boardCommentsReqId) return;
+      boardAdminCommentEmpty.hidden = false;
+      boardAdminCommentEmpty.textContent = "댓글을 불러오지 못했습니다: " + errText(err);
+    });
+  }
+  function submitBoardAdminComment(parentId, body, errEl, btn) {
+    if (state.mode !== "live" || !state.activeBoardId || boardAdminCommentBusy) return;
+    var b = findBoard(state.activeBoardId);
+    if (!b) return;
+    var text = String(body || "").trim();
+    if (errEl) { errEl.hidden = true; errEl.textContent = ""; }
+    if (!text) { if (errEl) { errEl.textContent = "댓글 내용을 입력해 주세요."; errEl.hidden = false; } return; }
+    if (text.length > 1000) { if (errEl) { errEl.textContent = "댓글은 최대 1000자까지 입력할 수 있습니다."; errEl.hidden = false; } return; }
+    boardAdminCommentBusy = true;
+    if (btn) btn.disabled = true;
+    var isReply = parentId !== null && parentId !== undefined;
+    var myEmail = String(state.email || "").trim().toLowerCase();
+    var row = {
+      post_id: b.id,
+      parent_id: isReply ? parentId : null,
+      author_name: state.name || "KPSC 관리자",
+      author_email: state.email || "",
+      body: text,
+      is_admin_reply: true,
+      published: true
+    };
+    rest("POST", "grade_board_comments", "", row, "return=representation").then(function () {
+      boardAdminCommentBusy = false;
+      if (btn) btn.disabled = false;
+      var targetEmail = "", targetName = "";
+      if (isReply) {
+        var parent = null;
+        for (var i = 0; i < boardModalComments.length; i++) if (String(boardModalComments[i].id) === String(parentId)) parent = boardModalComments[i];
+        if (parent && parent.author_email && !isAdminEmail(parent.author_email) && parent.author_email.toLowerCase() !== myEmail) {
+          targetEmail = parent.author_email; targetName = parent.author_name || "";
+        }
+      }
+      if (!targetEmail && b.author_email && !isAdminEmail(b.author_email) && b.author_email.toLowerCase() !== myEmail) {
+        targetEmail = b.author_email; targetName = b.author_name || "";
+      }
+      var mailSent = false;
+      if (targetEmail && isValidEmailValue(targetEmail)) {
+        mailSent = notifyMemberStatus({
+          action: "admin_reply",
+          email: targetEmail,
+          name: targetName,
+          table: isReply ? "grade_board_comments" : "grade_boards",
+          boardLabel: isReply ? "회원 게시판 댓글" : "회원 게시판",
+          title: b.title || "",
+          reply: text,
+          link: "https://helplus.kr/board.html"
         });
-      });
-    }
-  });
-
+      }
+      boardReplyOpenId = null;
+      if (!isReply && boardAdminCommentBody) boardAdminCommentBody.value = "";
+      toast((isReply ? "관리자 답글이 등록되었습니다." : "관리자 댓글이 등록되었습니다.") + (mailSent ? " 관리자 답변 메일 발송을 요청했습니다." : ""));
+      loadBoardCommentsForModal(b.id);
+    }).catch(function (err) {
+      boardAdminCommentBusy = false;
+      if (btn) btn.disabled = false;
+      if (errEl) { errEl.textContent = "등록에 실패했습니다: " + errText(err); errEl.hidden = false; }
+      else toast("등록에 실패했습니다: " + errText(err));
+    });
+  }
+  function openBoardModal(id) {
+    var b = findBoard(id);
+    if (!b) return;
+    var live = state.mode === "live";
+    state.activeBoardId = String(b.id);
+    boardModalTitle.textContent = b.title || "회원 게시판 게시글";
+    boardModalSub.textContent = (b.min_grade || "전체") + " 게시판 · " + (b.category || "자유") + " · 작성 " + formatDateTime(b.created_at);
+    clear(boardDetail);
+    boardDetail.appendChild(detailItem("게시판", (b.min_grade || "전체") + " 게시판"));
+    boardDetail.appendChild(detailItem("분류", b.category || "자유"));
+    boardDetail.appendChild(detailItem("작성자", (b.author_name || "회원") + (b.author_email ? " (" + b.author_email + ")" : "")));
+    boardDetail.appendChild(detailItem("작성 등급", b.author_grade || "일반"));
+    boardDetail.appendChild(detailItem("작성일", formatDateTime(b.created_at)));
+    boardDetail.appendChild(detailItem("공개 여부", b.published ? "공개" : "숨김"));
+    boardMessage.textContent = b.body || "게시글 내용이 없습니다.";
+    renderAdminAttachments(boardAttachments, b.attachments);
+    boardModalNote.hidden = live;
+    if (boardAdminCommentForm) boardAdminCommentForm.hidden = !live;
+    if (boardAdminCommentError) { boardAdminCommentError.hidden = true; boardAdminCommentError.textContent = ""; }
+    if (boardAdminCommentBody) boardAdminCommentBody.value = "";
+    loadBoardCommentsForModal(b.id);
+    openModal(boardModal);
+    try { (live ? boardAdminCommentBody : boardModalClose).focus(); } catch (e) {}
+  }
   function openVocModal(id) {
     var v = findVoc(id);
     if (!v) return;
@@ -6394,6 +6961,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
     vocFormError.hidden = true;
     vocFormError.textContent = "";
+    if (vocAdminCommentError) { vocAdminCommentError.hidden = true; vocAdminCommentError.textContent = ""; }
+    if (vocAdminCommentBody) vocAdminCommentBody.value = "";
+    if (vocAdminCommentForm) vocAdminCommentForm.hidden = !live;
 
     loadVocCommentsForModal(v.id);
 
@@ -6709,6 +7279,57 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     vocModalClose.addEventListener("click", function () { closeModal(vocModal); });
     vocCancelBtn.addEventListener("click", function () { closeModal(vocModal); });
     vocModal.addEventListener("click", function (e) { if (e.target === vocModal) closeModal(vocModal); });
+    bindAdminComments({
+      listEl: vocAdminCommentList, formEl: vocAdminCommentForm, bodyEl: vocAdminCommentBody,
+      errEl: vocAdminCommentError, submitBtnEl: vocAdminCommentSubmit,
+      getItems: function () { return vocModalComments; },
+      getReplyOpenId: function () { return vocAdminReplyOpenId; },
+      setReplyOpenId: function (v) { vocAdminReplyOpenId = v; },
+      render: function () { renderVocAdminComments(vocModalComments, true); },
+      reload: function (item) { loadVocCommentsForModal(item.voc_id); },
+      submitFn: submitVocAdminComment,
+      table: "voc_comments"
+    });
+
+    /* ----- 회원 게시판 (grade_boards · grade_board_comments) ----- */
+    if (boardAdminSearch) boardAdminSearch.addEventListener("input", function () { state.boardSearch = boardAdminSearch.value; renderBoards(); });
+    if (boardAdminBody) {
+      boardAdminBody.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest("button[data-bact='view']") : null;
+        if (btn) {
+          e.stopPropagation();
+          var row = btn.closest("tr[data-id]");
+          if (row) openBoardModal(row.getAttribute("data-id"));
+          return;
+        }
+        var tr = e.target.closest("tr[data-id]");
+        if (tr) openBoardModal(tr.getAttribute("data-id"));
+      });
+      boardAdminBody.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        if (e.target.closest("button")) return;
+        var tr = e.target.closest("tr[data-id]");
+        if (!tr) return;
+        e.preventDefault();
+        openBoardModal(tr.getAttribute("data-id"));
+      });
+    }
+    if (boardModal) {
+      boardModalClose.addEventListener("click", function () { closeModal(boardModal); });
+      boardCancelBtn.addEventListener("click", function () { closeModal(boardModal); });
+      boardModal.addEventListener("click", function (e) { if (e.target === boardModal) closeModal(boardModal); });
+      bindAdminComments({
+        listEl: boardAdminCommentList, formEl: boardAdminCommentForm, bodyEl: boardAdminCommentBody,
+        errEl: boardAdminCommentError, submitBtnEl: boardAdminCommentSubmit,
+        getItems: function () { return boardModalComments; },
+        getReplyOpenId: function () { return boardReplyOpenId; },
+        setReplyOpenId: function (v) { boardReplyOpenId = v; },
+        render: function () { renderBoardAdminComments(boardModalComments, true); },
+        reload: function (item) { loadBoardCommentsForModal(item.post_id); },
+        submitFn: submitBoardAdminComment,
+        table: "grade_board_comments"
+      });
+    }
 
     /* ----- 회원 승인 관리 (member_requests) ----- */
     memberSearch.addEventListener("input", function () { state.memberSearch = memberSearch.value; renderMembers(); });
@@ -6987,6 +7608,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       if (pointsModal.classList.contains("open")) { e.preventDefault(); closeModal(pointsModal); return; }
       if (emailModal.classList.contains("open")) { e.preventDefault(); closeModal(emailModal); return; }
       if (memberModal.classList.contains("open")) { e.preventDefault(); closeModal(memberModal); return; }
+      if (boardModal.classList.contains("open")) { e.preventDefault(); closeModal(boardModal); return; }
       if (vocModal.classList.contains("open")) { e.preventDefault(); closeModal(vocModal); return; }
       if (inquiryModal.classList.contains("open")) { e.preventDefault(); closeModal(inquiryModal); return; }
       if (noticeModal.classList.contains("open")) { e.preventDefault(); closeModal(noticeModal); return; }
@@ -7004,6 +7626,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     sortInquiries();
     state.voc = PREVIEW_VOC.map(normalizeVoc);
     sortVoc();
+    state.boards = PREVIEW_BOARDS.map(normalizeBoard);
+    sortBoards();
     state.members = PREVIEW_MEMBERS.map(normalizeMember);
     sortMembers();
     state.pointsLedger = PREVIEW_POINTS_LEDGER.map(normalizeLedger);
@@ -7042,7 +7666,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       saveSession(state.session);
       state.mode = "live";
       applyModeUI();
-      return Promise.all([loadNotices(), loadInquiries(), loadVoc(), loadMembers(), loadPointsLedger(), loadSiteSettings(), loadDisciplinary()]).then(function () {
+      return Promise.all([loadNotices(), loadInquiries(), loadVoc(), loadBoards(), loadMembers(), loadPointsLedger(), loadSiteSettings(), loadDisciplinary()]).then(function () {
         state.syncedAt = new Date();
         applyModeUI();
         renderAll();
@@ -7062,7 +7686,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     bindEvents();
 
     var hash = String(window.location.hash || "").replace("#", "");
-    if (hash === "overview" || hash === "members" || hash === "points" || hash === "notices" || hash === "inquiries" || hash === "voc" || hash === "disciplinary" || hash === "site") state.view = hash;
+    if (hash === "overview" || hash === "members" || hash === "points" || hash === "notices" || hash === "inquiries" || hash === "voc" || hash === "boards" || hash === "disciplinary" || hash === "site") state.view = hash;
 
     /* ?preview=1 — 예시 데이터로만 보여 주는 읽기 전용 미리보기 (저장·삭제·등급 변경 불가, 실제 API 호출 없음) */
     if (IS_PREVIEW_REQ) { startPreview(); return; }
