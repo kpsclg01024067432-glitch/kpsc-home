@@ -979,7 +979,7 @@ Deno.serve(async (req: Request) => {
   const title = cleanText(body.title, MAX_TITLE_LEN);
   const reasonRaw = cleanText(body.reason, 500);
   const inquiryType = cleanText(body.inquiryType, 60);
-  const message = cleanMultiline(body.message, msgMax);
+  const messageText = cleanMultiline(body.message, msgMax);
   const reply = cleanMultiline(body.reply, MAX_REPLY_LEN);
   const statusText = cleanText(body.status, MAX_STATUS_LEN);
   const boardLabel = cleanText(body.boardLabel, 40);
@@ -1028,7 +1028,7 @@ Deno.serve(async (req: Request) => {
     balanceAfter,
     alreadyRefunded,
     inquiryType,
-    message,
+    message: messageText,
     reply,
     status: statusText,
     link,
