@@ -64,6 +64,102 @@ const DEFAULT_SMTP_USER = "helplus_kr@naver.com";
 const DEFAULT_ADMIN_NOTIFY_EMAIL = "helplus_kr@naver.com";
 const CONTACT_EMAIL = "4534q@kakao.com";
 const ADMIN_PAGE_URL = "https://helplus.kr/admin.html";
+const DISCIPLINE_HOME_URL = "https://helplus.kr";
+
+/* 징계 위치 — 테이블/위치 코드를 사람이 바로 알 수 있는 한국어 라벨과 바로가기 URL 로 변환 */
+const DISCIPLINE_SOURCE_LABELS: Record<string, string> = {
+  voc: "고객의 소리 게시글",
+  voc_comments: "고객의 소리 댓글",
+  grade_boards: "회원 게시판 게시글",
+  grade_board_comments: "회원 게시판 댓글",
+  inquiries: "1:1 문의",
+  social_post_comments: "홈페이지 블로그·SNS 댓글",
+  social_posts: "홈페이지 블로그·SNS 게시글",
+  member_points: "회원 포인트 관리",
+  member_requests: "회원 관리",
+  disciplinary_cases: "징계위원회",
+  notices: "공지사항",
+  false_report_logs: "허위 작성 기록",
+  flagged_content_logs: "자동 감지 기록",
+  site_settings: "홈페이지 설정",
+};
+const DISCIPLINE_SOURCE_URLS: Record<string, string> = {
+  voc: "https://helplus.kr/#voc",
+  voc_comments: "https://helplus.kr/#voc",
+  grade_boards: "https://helplus.kr/board.html",
+  grade_board_comments: "https://helplus.kr/board.html",
+  inquiries: "https://helplus.kr/mypage.html",
+  social_post_comments: "https://helplus.kr/#blogcafe",
+  social_posts: "https://helplus.kr/#blogcafe",
+  member_points: "https://helplus.kr/mypage.html",
+  member_requests: "https://helplus.kr/admin.html#members",
+  disciplinary_cases: "https://helplus.kr/admin.html#disciplinary",
+  notices: "https://helplus.kr/",
+  false_report_logs: "https://helplus.kr/admin.html",
+  flagged_content_logs: "https://helplus.kr/admin.html",
+  site_settings: "https://helplus.kr/",
+};
+
+type DisciplineLocation = { label: string; url: string };
+
+function buildDisciplineLocation(raw: { source: string; table: string; itemId: unknown; itemUrl: string }): DisciplineLocation {
+  const table = raw.table.trim().toLowerCase();
+  const source = raw.source.trim();
+  const srcLow = source.toLowerCase();
+  let baseLabel = "";
+  let defaultUrl = "";
+
+  const tableLabel = table ? DISCIPLINE_SOURCE_LABELS[table] : "";
+  const sourceAsTableLabel = srcLow ? DISCIPLINE_SOURCE_LABELS[srcLow] : "";
+  if (tableLabel) {
+    baseLabel = tableLabel;
+    defaultUrl = DISCIPLINE_SOURCE_URLS[table] || DISCIPLINE_HOME_URL;
+  } else if (sourceAsTableLabel) {
+    baseLabel = sourceAsTableLabel;
+    defaultUrl = DISCIPLINE_SOURCE_URLS[srcLow] || DISCIPLINE_HOME_URL;
+  } else if (source) {
+    if (/고객의\s*소리|#voc|\bvoc\b/i.test(source)) {
+      baseLabel = /댓글|답글|voc_comments/i.test(source) ? "고객의 소리 댓글" : "고객의 소리 게시글";
+      defaultUrl = DISCIPLINE_SOURCE_URLS.voc;
+    } else if (/board\.html|회원\s*게시판|grade_board/i.test(source)) {
+      baseLabel = /댓글|답글|comment/i.test(source) ? "회원 게시판 댓글" : "회원 게시판 게시글";
+      defaultUrl = DISCIPLINE_SOURCE_URLS.grade_boards;
+    } else if (/blogcafe|social/i.test(source)) {
+      baseLabel = /댓글|답글/.test(source) ? "홈페이지 블로그·SNS 댓글" : "홈페이지 블로그·SNS 게시글";
+      defaultUrl = DISCIPLINE_SOURCE_URLS.social_posts;
+    } else if (/1:1\s*문의|inquir|#contact|#inquirymodal/i.test(source)) {
+      baseLabel = "1:1 문의";
+      defaultUrl = DISCIPLINE_SOURCE_URLS.inquiries;
+    } else if (/회원가입|login\.html|signup/i.test(source)) {
+      baseLabel = "회원가입 신청";
+      defaultUrl = "https://helplus.kr/login.html";
+    } else if (/mypage\.html|마이페이지/i.test(source)) {
+      baseLabel = /기본정보/.test(source) ? "마이페이지 기본정보 변경" : "마이페이지";
+      defaultUrl = DISCIPLINE_SOURCE_URLS.member_points;
+    } else if (/징계위원회|disciplinary/i.test(source)) {
+      baseLabel = "징계위원회";
+      defaultUrl = DISCIPLINE_SOURCE_URLS.disciplinary_cases;
+    } else {
+      baseLabel = source.slice(0, MAX_SOURCE_LEN);
+      defaultUrl = DISCIPLINE_HOME_URL;
+    }
+  } else {
+    baseLabel = "(징계 위치 미입력)";
+    defaultUrl = DISCIPLINE_HOME_URL;
+  }
+
+  let itemIdText = "";
+  if (raw.itemId !== null && raw.itemId !== undefined && raw.itemId !== "") {
+    itemIdText = String(raw.itemId).replace(/[^0-9A-Za-z_-]/g, "").slice(0, 24);
+  }
+  const label = itemIdText ? `${baseLabel} #${itemIdText}` : baseLabel;
+
+  let url = defaultUrl || DISCIPLINE_HOME_URL;
+  const provided = raw.itemUrl.trim();
+  /* 외부 링크 삽입 방지 — helplus.kr 주소만 허용 */
+  if (provided && /^https:\/\/helplus\.kr(?:\/|$|#|\?)/i.test(provided)) url = provided;
+  return { label, url };
+}
 
 /* 발신전용 메일 표시 (2027-01-02) — 모든 메일에 공통 적용 */
 const REPLY_TO_EMAIL = "no-reply@helplus.kr";
@@ -406,6 +502,8 @@ type ReportData = {
   email: string;
   emailValid: boolean;
   source: string;
+  locationLabel: string;
+  locationUrl: string;
   flags: string[];
   summary: string;
   until: Date;
@@ -443,13 +541,14 @@ function detectCaseKind(reason: string, flags: string[], _deducted: number): str
 }
 
 function buildAdminMail(data: ReportData): MailContent {
-  const { email, source, flags, summary, reason, until, detectedAt, caseNumber, deductedPoints, caseKind, isTestExempt } = data;
+  const { email, locationLabel, locationUrl, flags, summary, reason, until, detectedAt, caseNumber, deductedPoints, caseKind, isTestExempt } = data;
   const registerKindText = isTestExempt ? `${caseKind} (테스트 예외)` : caseKind;
   const detectedKst = kstDisplay(detectedAt);
   const untilKst = kstDisplay(until);
   /* 징계 사유: 실제 입력된 사유(reason)를 우선 표시하고, 없을 때만 flags 로 대체 */
   const reasonText = reason || (flags.length ? flags.join(" / ") : "허위 정보 작성 패턴 감지");
-  const sourceText = source || "(감지 위치 미입력)";
+  const sourceText = locationLabel || "(징계 위치 미입력)";
+  const locationUrlText = locationUrl || DISCIPLINE_HOME_URL;
   const emailText = email || "(이메일 미입력 · 비로그인 작성)";
   const deductedText = deductedPoints > 0
     ? `${fmtPointsP(deductedPoints)} 즉시 차감 (징계 해제 시 자동 복구)`
@@ -465,7 +564,8 @@ function buildAdminMail(data: ReportData): MailContent {
     "",
     `· 징계 구분: ${registerKindText}`,
     `· 징계번호: ${caseNumber}`,
-    `· 감지 위치: ${sourceText}`,
+    `· 징계 위치: ${sourceText}`,
+    `· 징계 위치 바로가기: ${locationUrlText}`,
     `· 이메일: ${emailText}`,
     `· 감지 사유: ${reasonText}`,
     `· 입력 요약: ${summary || "(요약 없음)"}`,
@@ -498,7 +598,8 @@ function buildAdminMail(data: ReportData): MailContent {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">징계 구분</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(registerKindText)}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">징계번호</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(caseNumber)}</td></tr>
-      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">감지 위치</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(sourceText)}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">징계 위치</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(sourceText)}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">징계 위치 바로가기</td><td style="padding:6px 0;font-size:13px;font-weight:700;word-break:break-all;"><a href="${esc(locationUrlText)}" style="color:#1d4ed8;text-decoration:underline;">${esc(locationUrlText)}</a></td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">이메일</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(emailText)}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">감지 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(detectedKst)}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">차감 포인트</td><td style="padding:6px 0;font-size:13px;font-weight:700;color:#6d28d9;">${esc(deductedText)}</td></tr>
@@ -522,8 +623,10 @@ function buildAdminMail(data: ReportData): MailContent {
 }
 
 function buildMemberMail(data: ReportData): MailContent {
-  const { flags, summary, reason, until, detectedAt, caseNumber, deductedPoints, caseKind, isTestExempt } = data;
+  const { flags, summary, reason, until, detectedAt, caseNumber, deductedPoints, caseKind, isTestExempt, locationLabel, locationUrl } = data;
   const registerKindText = isTestExempt ? `${caseKind} (테스트 예외)` : caseKind;
+  const locationLabelText = locationLabel || "(징계 위치 미입력)";
+  const locationUrlText = locationUrl || DISCIPLINE_HOME_URL;
   const detectedKst = kstDisplay(detectedAt);
   const untilKst = kstDisplay(until);
   /* 징계 사유: 실제 입력된 사유(reason)를 우선 표시하고, 없을 때만 flags 로 대체 */
@@ -543,6 +646,8 @@ function buildMemberMail(data: ReportData): MailContent {
     "",
     `· 징계 구분: ${registerKindText}`,
     `· 징계번호: ${caseNumber}`,
+    `· 징계 위치: ${locationLabelText}`,
+    `· 징계 위치 바로가기: ${locationUrlText}`,
     `· 감지 일시: ${detectedKst}`,
     `· 징계 사유: ${reasonText}`,
     `· 차감 포인트: ${deductedText}`,
@@ -570,6 +675,8 @@ function buildMemberMail(data: ReportData): MailContent {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-bottom:18px;">
       <tr><td style="padding:12px 14px;font-size:13px;color:#475569;width:130px;">징계 구분</td><td style="padding:12px 14px;font-size:13px;font-weight:800;color:#0f2b5b;">${esc(registerKindText)}</td></tr>
       <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">징계번호</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;">${esc(caseNumber)}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">징계 위치</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;">${esc(locationLabelText)}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">징계 위치 바로가기</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;word-break:break-all;"><a href="${esc(locationUrlText)}" style="color:#1d4ed8;text-decoration:underline;">${esc(locationUrlText)}</a></td></tr>
       <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">감지 일시</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;">${esc(detectedKst)}</td></tr>
       <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">징계 사유</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;word-break:break-word;">${esc(reasonText)}</td></tr>
       <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">차감 포인트</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:14px;font-weight:800;color:#6d28d9;">${esc(deductedText)}</td></tr>
@@ -823,6 +930,10 @@ Deno.serve(async (req: Request) => {
   const followUpAction = cleanText(body.followUpAction ?? body.follow_up_action, 500);
 
   const source = cleanText(body.source, MAX_SOURCE_LEN);
+  const sourceTable = cleanText(body.source_table ?? body.table ?? body.table_name, 60).toLowerCase();
+  const rawItemId = body.itemId ?? body.item_id ?? body.id ?? null;
+  const rawItemUrl = cleanText(body.sourceUrl ?? body.source_url ?? body.itemUrl ?? body.item_url ?? body.url, 300);
+  const disciplineLocation = buildDisciplineLocation({ source, table: sourceTable, itemId: rawItemId, itemUrl: rawItemUrl });
   const flagsRaw = Array.isArray(body.flags) ? body.flags : [];
   const flags: string[] = [];
   for (const f of flagsRaw.slice(0, MAX_FLAGS)) {
@@ -923,6 +1034,8 @@ Deno.serve(async (req: Request) => {
     email,
     emailValid,
     source,
+    locationLabel: disciplineLocation.label,
+    locationUrl: disciplineLocation.url,
     flags,
     summary,
     until,
