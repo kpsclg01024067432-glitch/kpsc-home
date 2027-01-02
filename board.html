@@ -3623,6 +3623,64 @@ h1, h2, h3, p { margin: 0; }
     var busy = false;
     var SOURCES = ["naver_blog", "kakao_channel", "instagram", "facebook", "threads", "cafe", "youtube", "direct"];
     var CATS = ["블로그", "카페", "인스타", "공지", "자유"];
+    function bsYoutubeIdFromUrl(u) {
+      var m = String(u || "").match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      return m ? m[1] : "";
+    }
+    function sendSocialUpdateMail(title, summary, body, url, isYt) {
+      try {
+        if (!state.admin || !state.token) return;
+        var mailTitle = String(title || "새 소식").trim();
+        var mailSummary = String(summary || body || "").trim();
+        var rawBody = String(body || summary || "");
+        if (isYt) rawBody = "유튜브에 새 영상이 올라왔어요.\n" + rawBody + (url ? "\n영상 바로 보기: " + String(url) : "");
+        var lines = rawBody.split(/\n+/).map(function (x) { return x.trim(); }).filter(function (x) { return !!x; });
+        var bullets = lines.map(function (x) { return "• " + x.replace(/^[\s•\-·]+/, ""); }).join("\n");
+        var mailBody = [
+          "안녕하세요, 여러분. KPSC 운영진입니다.",
+          "",
+          "📌 한눈에 보기",
+          "• 제목: " + mailTitle,
+          mailSummary && mailSummary !== mailTitle ? "• 요약: " + mailSummary : "",
+          "",
+          "🔍 무엇이 바뀌었어요?",
+          bullets || ("• " + mailTitle),
+          "",
+          "✅ 이렇게 확인해 보세요",
+          "• 홈페이지 공지사항에서 이 소식을 자세히 볼 수 있어요.",
+          "• 바로가기: " + (isYt ? "https://helplus.kr/#blogcafe" : "https://helplus.kr/#notices"),
+          "",
+          "💬 궁금한 점이나 바라는 점은?",
+          "• 여러분의 소리 또는 1:1 문의로 편하게 남겨 주세요. 운영진이 확인하고 도와드리겠습니다.",
+          "",
+          "앞으로도 더 편한 홈페이지로 찾아뵙겠습니다. 감사합니다.",
+          "— KPSC 운영진 —"
+        ].filter(function (x) { return x !== ""; }).join("\n");
+        var socialMailKey = "board-social-" + Date.now();
+        var mailPayload = {
+          title: mailTitle,
+          summary: mailSummary,
+          body: mailBody,
+          sha: socialMailKey,
+          shortSha: socialMailKey,
+          mailKey: socialMailKey + ":" + mailTitle,
+          isRevision: false,
+          suggestTitle: mailTitle,
+          noticeType: "update"
+        };
+        fetch(base + "/functions/v1/send-site-update-email", {
+          method: "POST",
+          headers: { apikey: anonKey, Authorization: "Bearer " + state.token, "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(mailPayload)
+        }).then(function (res) {
+          return res.text().catch(function () { return ""; }).then(function (t) {
+            var data = null;
+            try { data = t ? JSON.parse(t) : null; } catch (e) {}
+            if (!res.ok || !data || data.ok === false) console.warn("[board_social_mail] 발송 요청 실패", res.status, data || t);
+          });
+        }).catch(function (err) { console.warn("[board_social_mail] 요청 오류", err); });
+      } catch (e) {}
+    }
     function todayKst() {
       var now = new Date();
       try {
@@ -3673,8 +3731,13 @@ h1, h2, h3, p { margin: 0; }
       if (!summary && !body) { showErr("요약 또는 본문을 입력해 주세요."); return; }
       if (url && !/^https?:\/\//i.test(url)) { showErr("원문 URL은 http:// 또는 https://로 시작해야 합니다."); return; }
       if (image && !/^https?:\/\//i.test(image)) { showErr("이미지 URL은 http:// 또는 https://로 시작해야 합니다."); return; }
+      var selSrc = SOURCES.indexOf(srcSel.value) !== -1 ? srcSel.value : "direct";
+      var ytId = bsYoutubeIdFromUrl(url);
+      var isYt = selSrc === "youtube" || !!ytId;
+      if (selSrc === "youtube" && !ytId) { showErr("유튜브 영상 주소를 입력해 주세요. 유튜브 주소(youtube.com 또는 youtu.be)가 필요합니다."); return; }
+      if (isYt && !image && ytId) image = "https://i.ytimg.com/vi/" + ytId + "/hqdefault.jpg";
       var payload = {
-        source: SOURCES.indexOf(srcSel.value) !== -1 ? srcSel.value : "direct",
+        source: isYt ? "direct" : selSrc,
         category: CATS.indexOf(catSel.value) !== -1 ? catSel.value : "카페",
         title: title,
         summary: summary,
@@ -3706,6 +3769,7 @@ h1, h2, h3, p { margin: 0; }
         saveBtn.disabled = false;
         saveBtn.textContent = "게시하기";
         closeModal(modal);
+        if (payload.published) sendSocialUpdateMail(title, summary, body, url, isYt);
         toast("SNS 소식이 홈페이지 ‘블로그 · 카페 · SNS’ 피드에 게시되었습니다.");
       }).catch(function (err) {
         busy = false;

@@ -5718,7 +5718,10 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       var base = String(cfg.supabaseUrl || "").replace(/\/$/, "");
       var mailTitle = String(item.title || "홈페이지 업데이트").trim();
       var mailSummary = String(item.summary || item.body || item.title || "").trim();
-      var mailBody = easyMailBody(mailTitle, mailSummary, String(item.body || item.summary || ""), "https://helplus.kr/#notices");
+      var isYtMail = !!item.isYoutube || String(item.source || "") === "youtube" || /youtube\.com|youtu\.be/i.test(String(item.url || ""));
+      var rawMailBody = String(item.body || item.summary || "");
+      if (isYtMail) rawMailBody = "유튜브에 새 영상이 올라왔어요.\n" + rawMailBody + (item.url ? "\n영상 바로 보기: " + String(item.url) : "");
+      var mailBody = easyMailBody(mailTitle, mailSummary, rawMailBody, isYtMail ? "https://helplus.kr/#blogcafe" : "https://helplus.kr/#notices");
       var payload = {
         title: mailTitle,
         summary: mailSummary,
@@ -6996,7 +6999,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     });
   }
   function socYoutubeIdFromUrl(u) {
-    var m = String(u || "").match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    var m = String(u || "").match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
     return m ? m[1] : "";
   }
   function socMapPosts(rows) {
@@ -7738,7 +7741,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     hcFormError.textContent = "";
     if (hcYoutubeAutoNote) {
       if (SOC_YT_META) {
-        hcYoutubeAutoNote.textContent = "▶ 유튜브(KPSC TU BE) 자동 반영 현황: 최신 영상 " + SOC_YT_META.count + "건" + (SOC_YT_META.synced_at ? " · 마지막 자동 반영 " + socDateTimeLabel(SOC_YT_META.synced_at) : "");
+        hcYoutubeAutoNote.textContent = "▶ 유튜브(KPSC TU BE) 영상 " + SOC_YT_META.count + "건" + (SOC_YT_META.synced_at ? " · 최신 영상 " + socDateTimeLabel(SOC_YT_META.synced_at) : "") + " · 올리거나 수정하면 자동 업데이트 공지와 회원 자동메일도 함께 발송됩니다.";
         hcYoutubeAutoNote.hidden = false;
       } else {
         hcYoutubeAutoNote.hidden = true;
@@ -7812,7 +7815,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         var mailItems = [];
         merged.forEach(function (it) {
           if (it && it.short_sha && it.published !== false) {
-            mailItems.push({ short_sha: it.short_sha, title: it.title || "", summary: it.summary || it.body || "", body: it.body || it.summary || "", date: it.published_at || "", published_at: it.published_at || "" });
+            mailItems.push({ short_sha: it.short_sha, title: it.title || "", summary: it.summary || it.body || "", body: it.body || it.summary || "", url: it.url || "", source: it.source || "", isYoutube: !!it.isYoutube, date: it.published_at || "", published_at: it.published_at || "" });
           }
         });
         mailItems.sort(function (a, b) { return String(b.published_at || b.date).localeCompare(String(a.published_at || a.date)); });
@@ -7997,6 +8000,10 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       if (image && !/^https?:\/\//i.test(image)) { socShowFormError("이미지 URL은 http:// 또는 https://로 시작해야 합니다."); return; }
       var src = SOC_LABELS[hcSource.value] ? hcSource.value : "direct";
       var cat = SOC_CATEGORIES.indexOf(hcCategory.value) !== -1 ? hcCategory.value : "카페";
+      var ytIdSel = socYoutubeIdFromUrl(url);
+      var isYtSel = src === "youtube" || !!ytIdSel;
+      if (src === "youtube" && !ytIdSel) { socShowFormError("유튜브 영상 주소를 입력해 주세요. 유튜브 주소(youtube.com 또는 youtu.be)가 필요합니다."); return; }
+      if (isYtSel && !image && ytIdSel) image = "https://i.ytimg.com/vi/" + ytIdSel + "/hqdefault.jpg";
       var dateVal = hcDate.value || socTodayKst();
       var existing = null;
       if (socComposeEditingId) {
@@ -8005,7 +8012,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       var publishedAt = dateVal + "T09:00:00+09:00";
       if (existing && existing.published_at && socDateInputValue(existing.published_at) === dateVal) publishedAt = existing.published_at;
       var payload = {
-        source: src,
+        source: isYtSel ? "direct" : src,
         category: cat,
         title: title,
         summary: summary,
@@ -8031,10 +8038,10 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         try {
           var changed = !editingId;
           if (editingId && existing) {
-            changed = String(existing.title || "") !== title || String(existing.summary || "") !== summary || String(existing.body || "") !== body || String(existing.category || "") !== cat || !existing.published;
+            changed = String(existing.title || "") !== title || String(existing.summary || "") !== summary || String(existing.body || "") !== body || String(existing.category || "") !== cat || String(existing.url || "") !== url || String(existing.image_url || "") !== image || !!existing.isYoutube !== isYtSel || !existing.published;
           }
           if (changed && payload.published) {
-            sendUpdateMailIfNew({ short_sha: editingId ? ("soc-" + editingId) : "", title: title, summary: summary || body, body: body || summary, isRevision: !!editingId });
+            sendUpdateMailIfNew({ short_sha: editingId ? ("soc-" + editingId) : "", title: title, summary: summary || body, body: body || summary, url: url, source: isYtSel ? "youtube" : src, isYoutube: isYtSel, isRevision: !!editingId });
           }
         } catch (e) {}
         return loadSocialFeed();

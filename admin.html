@@ -1503,7 +1503,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
               <div class="soc-auto-cell"><span>최신 영상 날짜</span><strong id="youtubeAutoSynced">—</strong></div>
               <div class="soc-auto-cell soc-auto-wide"><span>최신 영상</span><strong id="youtubeAutoLatest">—</strong></div>
             </div>
-            <p class="adm-disc-hint" style="margin:12px 0 0">📺 유튜브 <strong>KPSC TU BE</strong>(@since.1231) 영상은 이제 홈페이지 소식 글(DB)에서 동적으로 관리합니다. 위 <strong>소식 글 관리</strong>에서 출처를 <strong>유튜브</strong>로 선택해 제목·주소·썸네일을 등록하거나 수정·삭제할 수 있고, 홈페이지 ‘블로그 · 카페 · SNS’의 <strong>유튜브</strong> 칩에서 영상 카드를 누르면 모달 안에서 바로 재생됩니다. 정렬은 발행일 기준 최신순입니다.</p>
+            <p class="adm-disc-hint" style="margin:12px 0 0">📺 유튜브 <strong>KPSC TU BE</strong>(@since.1231) 영상은 홈페이지 소식 글(DB)에서 동적으로 관리합니다. 위 <strong>소식 글 관리</strong>에서 출처를 <strong>유튜브</strong>로 선택해 제목·주소·썸네일을 등록하거나 수정·삭제할 수 있고, 올리거나 수정하면 <strong>자동 업데이트 공지와 회원 자동메일</strong>도 함께 발송됩니다. 홈페이지 ‘블로그 · 카페 · SNS’의 <strong>유튜브</strong> 칩에서 영상 카드를 누르면 모달 안에서 바로 재생됩니다. 정렬은 발행일 기준 최신순입니다.</p>
           </div>
         </section>
 
@@ -3460,9 +3460,16 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     direct: "직접 게시"
   };
   var SOCIAL_CATEGORIES = ["블로그", "카페", "인스타", "공지", "자유"];
+  function socialYoutubeIdFromUrl(u) {
+    var m = String(u || "").match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    return m ? m[1] : "";
+  }
+  function socialIsYoutube(r) {
+    return !!socialYoutubeIdFromUrl(r && r.url) || String((r && r.source) || "") === "youtube";
+  }
   function normalizeSocialPost(r) {
     r = r || {};
-    var src = SOCIAL_SOURCE_LABELS[r.source] ? r.source : "direct";
+    var src = socialIsYoutube(r) ? "youtube" : (SOCIAL_SOURCE_LABELS[r.source] ? r.source : "direct");
     return {
       id: r.id,
       source: src,
@@ -7530,10 +7537,10 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     if (socialAutoSynced) socialAutoSynced.textContent = (nv && nv.synced_at) ? formatDateTime(nv.synced_at) + " (KST)" : "—";
     if (socialAutoLatest) socialAutoLatest.textContent = nvItems.length ? (nvItems[0].title + " · " + String(nvItems[0].pub_date || "").slice(0, 10).replace(/-/g, ".")) : "—";
     var yt = state.socialYoutube;
-    var ytItems = yt && Array.isArray(yt.items) ? yt.items : [];
-    if (youtubeAutoCount) youtubeAutoCount.textContent = yt ? ytItems.length + "건" : (state.mode === "live" ? "불러오지 못함" : "—");
+    var ytItems = state.socialPosts.filter(function (p) { return p.source === "youtube"; });
+    if (youtubeAutoCount) youtubeAutoCount.textContent = state.mode === "live" ? ytItems.length + "건" : (yt ? ytItems.length + "건" : "—");
     if (youtubeAutoSynced) youtubeAutoSynced.textContent = (yt && yt.synced_at) ? formatDateTime(yt.synced_at) + " (KST)" : "—";
-    if (youtubeAutoLatest) youtubeAutoLatest.textContent = ytItems.length ? (ytItems[0].title + " · " + String(ytItems[0].published || "").slice(0, 10).replace(/-/g, ".")) : "—";
+    if (youtubeAutoLatest) youtubeAutoLatest.textContent = ytItems.length ? (ytItems[0].title + " · " + String(ytItems[0].published_at || ytItems[0].created_at || "").slice(0, 10).replace(/-/g, ".")) : "—";
 
     var pub = state.socialPosts.filter(function (p) { return p.published; }).length;
     cntSocialAll.textContent = String(state.socialPosts.length);
@@ -7645,8 +7652,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     e.preventDefault();
     if (state.mode !== "live" || state.busy) return;
     socialFormError.hidden = true;
+    var selSrc = SOCIAL_SOURCE_LABELS[spSource.value] ? spSource.value : "direct";
+    var selYtId = socialYoutubeIdFromUrl(spUrl.value.trim());
+    var selIsYt = selSrc === "youtube" || !!selYtId;
+    if (selSrc === "youtube" && !selYtId) return showFormError(socialFormError, "유튜브 영상 주소를 입력해 주세요. 유튜브 주소(youtube.com 또는 youtu.be)가 필요합니다.", spUrl);
+    if (selIsYt && !spImage.value.trim() && selYtId) spImage.value = "https://i.ytimg.com/vi/" + selYtId + "/hqdefault.jpg";
     var payload = {
-      source: SOCIAL_SOURCE_LABELS[spSource.value] ? spSource.value : "direct",
+      source: selIsYt ? "direct" : selSrc,
       category: SOCIAL_CATEGORIES.indexOf(spCategory.value) !== -1 ? spCategory.value : "카페",
       title: spTitle.value.trim(),
       summary: spSummary.value.trim(),
@@ -7685,7 +7697,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       try {
         var socialChanged = !existing;
         if (existing) {
-          socialChanged = String(existing.title || "") !== payload.title || String(existing.summary || "") !== payload.summary || String(existing.body || "") !== payload.body || String(existing.category || "") !== payload.category || !existing.published;
+          socialChanged = String(existing.title || "") !== payload.title || String(existing.summary || "") !== payload.summary || String(existing.body || "") !== payload.body || String(existing.category || "") !== payload.category || String(existing.url || "") !== payload.url || String(existing.image_url || "") !== payload.image_url || String(existing.source || "") !== (selIsYt ? "youtube" : selSrc) || !existing.published;
         }
         if (socialChanged && payload.published) {
           var socialMailSentCount = 0;
@@ -7701,7 +7713,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
               title: payload.title,
               cat: payload.category,
               date: (spDate.value || todayKST()),
-              body: payload.body || payload.summary,
+              body: selIsYt ? ("유튜브에 " + (editingId != null ? "수정된" : "새") + " 영상이 올라왔어요.\n" + (payload.body || payload.summary) + (payload.url ? "\n영상 바로 보기: " + payload.url : "")) : (payload.body || payload.summary),
               link: "https://helplus.kr/#blogcafe"
             })) socialMailSentCount++;
           }
