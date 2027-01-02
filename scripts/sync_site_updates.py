@@ -96,6 +96,8 @@ def is_excluded(subject: str) -> bool:
         re.compile(r"^미리보기\b"),
         re.compile(r"^[a-z][a-z0-9]+(?:-[a-z0-9]+)+:\s"),  # notify-member-status: …
         re.compile(r"^[\w./-]+\.(?:html|js|css|json|sql|py|yml|yaml)(?::|\s)", re.I),
+        # GitHub 웹 편집기의 기본 커밋 메시지 (예: Create sync-site-updates.yml)
+        re.compile(r"^(?:create|update|delete|add|edit|rename|remove|upload)\s+\S+\.(?:ya?ml|md|json|txt|py|js|html|css|sql)\b", re.I),
     ]
     if any(p.search(s) for p in hard):
         return True

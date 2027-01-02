@@ -1,25 +1,9 @@
 {
   "source": "site_updates",
   "site": "https://helplus.kr",
-  "generated_at": "2027-01-02T14:31:30+09:00",
+  "generated_at": "2027-01-02T14:32:31+09:00",
   "count": 20,
   "items": [
-    {
-      "short_sha": "258ef3c",
-      "sha": "258ef3c5702dc8c5b697a8d3413d8337cdc07d7a",
-      "category": "공지",
-      "kind": "site_update",
-      "badge": "업데이트 공지",
-      "title": "Create sync-site-updates.yml",
-      "summary": "Create sync-site-updates.yml",
-      "body": "Create sync-site-updates.yml\n\n변경 파일: sync-site-updates.yml",
-      "date": "2027.01.02",
-      "pub_date": "2027-01-02T14:31:21+09:00",
-      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\nCreate sync-site-updates.yml\nCreate sync-site-updates.yml\n\nhttps://helplus.kr",
-      "files": [
-        ".github/workflows/sync-site-updates.yml"
-      ]
-    },
     {
       "short_sha": "771755a",
       "sha": "771755ab03e0632da011c73cdb8af5e67e2e28bb",
@@ -376,6 +360,25 @@
       "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n1:1 문의 처리 상태 '보류' 추가: admin 상태 필터·상세 드롭다운·보류 칩\n답변 입력해도 보류 선택 시 보류 유지(답변완료 직접 선택 시에만 답변완료), mypage 보류 배지, supabase-schema 15-3 문서화 및 inquiries_status_check에 '보류' 추가 SQL(라이브 DB 적용 필요\n\nhttps://helplus.kr",
       "files": [
         "admin.html",
+        "mypage.html",
+        "supabase-schema.sql"
+      ]
+    },
+    {
+      "short_sha": "367924e",
+      "sha": "367924e32d6f863a7f63cbad52a4d008ab1dac7d",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "1:1 문의 수정 정책 반영: 삭제 불가(관리자만)",
+      "summary": "1회 무료 본인 수정(edit_inquiry_once) · 2회부터 관리자 수정 요청 30 P 차감(request_inquiry_edit) · 대표 관리자 수정 무제한(0 P). mypage 내 1:1 문의 내역에 무료 수정/수정 요청 버튼·모달·edit_count 표시, admin…",
+      "body": "1:1 문의 수정 정책 반영: 삭제 불가(관리자만)\n\n1회 무료 본인 수정(edit_inquiry_once) · 2회부터 관리자 수정 요청 30 P 차감(request_inquiry_edit) · 대표 관리자 수정 무제한(0 P). mypage 내 1:1 문의 내역에 무료 수정/수정 요청 버튼·모달·edit_count 표시, admin…\n\n변경 파일: admin.html, board.html, mypage.html, supabase-schema.sql",
+      "date": "2027.01.01",
+      "pub_date": "2027-01-01T15:05:31+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n1:1 문의 수정 정책 반영: 삭제 불가(관리자만)\n1회 무료 본인 수정(edit_inquiry_once) · 2회부터 관리자 수정 요청 30 P 차감(request_inquiry_edit) · 대표 관리자 수정 무제한(0 P). mypage 내 1:1 문의 내역에 무료 수정/수정 요청 버튼·모달·edit_count 표시, admin…\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html",
+        "board.html",
         "mypage.html",
         "supabase-schema.sql"
       ]
