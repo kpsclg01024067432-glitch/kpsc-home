@@ -454,6 +454,9 @@ function buildApproveMail(p: MemberStatusParams): MailContent {
     "",
     `${p.name ? p.name + " 님, " : ""}KPSC 회원가입을 진심으로 축하드립니다!`,
     "",
+    "KPSC와 함께 행복한 시간 만들어 봐요!",
+    "다시 한 번 회원가입을 진심으로 축하드립니다.",
+    "",
     "아래 회원 정보를 확인해 주세요.",
     "",
     `· 이름: ${p.name || "(이름 없음)"}`,
@@ -473,6 +476,10 @@ function buildApproveMail(p: MemberStatusParams): MailContent {
 
   const body = `
     <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">${esc(p.name ? p.name + " 님, " : "")}<strong>KPSC 회원가입을 진심으로 축하드립니다!</strong></p>
+    <div style="margin:0 0 18px;padding:16px 18px;background:#eff6ff;border:1px solid #bfdbfe;border-left:4px solid #1d4ed8;border-radius:10px;font-size:15px;line-height:1.7;color:#0f2b5b;text-align:center;">
+      <div style="font-size:17px;font-weight:800;">KPSC와 함께 행복한 시간 만들어 봐요!</div>
+      <div style="margin-top:6px;font-size:14px;font-weight:700;">다시 한 번 회원가입을 진심으로 축하드립니다.</div>
+    </div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:130px;">이름</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(p.name || "(이름 없음)")}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">이메일(ID)</td><td style="padding:6px 0;font-size:13px;font-weight:700;word-break:break-word;">${esc(p.email)}</td></tr>
