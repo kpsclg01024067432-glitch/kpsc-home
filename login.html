@@ -1108,6 +1108,9 @@ ul { margin: 0; padding: 0; list-style: none; }
         }
       } else {
         openInChrome.hidden = true;
+        if (inappGuide && IS_IOS) {
+          inappGuide.textContent = "아이폰에서는 오른쪽 위 메뉴(⋯) → Safari로 열기를 눌러 주세요. Safari에서 열면 로그인·회원가입이 정상 작동합니다.";
+        }
       }
     }
     if (copyAddress) {
