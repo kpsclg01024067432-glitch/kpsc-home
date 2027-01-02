@@ -36,6 +36,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
  *   action="admin_reply"   게시판(회원 게시판·고객의 소리) 관리자 답변·댓글 직후 (원글 작성자에게)
  *       → [KPSC] 작성하신 글에 관리자 답변이 등록되었습니다
  *       { email, name, table, boardLabel, title, reply, link, note }
+ *   action="notice_new"    관리자 공지 처음 게시 직후 (승인 회원 전체에게)
+ *       → [KPSC] 새 공지: {title}
+ *       { email, name, title, cat, date, body, link }
  * · 순수 Deno TLS SMTP(smtp.naver.com:465, AUTH LOGIN) 로 발송합니다.
  * · 필요한 시크릿(Edge Function Secrets):
  *     NAVER_SMTP_PASS  (필수) 네이버 메일 애플리케이션 비밀번호
@@ -60,6 +63,7 @@ const VALID_ACTIONS = [
   "inquiry_hold",
   "inquiry_reply",
   "admin_reply",
+  "notice_new",
 ] as const;
 type Action = (typeof VALID_ACTIONS)[number];
 
@@ -83,6 +87,8 @@ const LOGIN_URL = "https://helplus.kr/login.html";
 const BOARD_URL = "https://helplus.kr/board.html";
 const MYPAGE_URL = "https://helplus.kr/mypage.html";
 const VOC_URL = "https://helplus.kr/#voc";
+const NOTICES_URL = "https://helplus.kr/#notices";
+const MAX_NOTICE_BODY_LEN = 4000;
 const REPLY_TO_EMAIL = "no-reply@helplus.kr";
 const FROM_NAME = "KPSC 발신전용";
 
@@ -376,6 +382,10 @@ type MemberStatusParams = {
   status: string;
   link: string;
   boardLabel: string;
+  /* notice_new */
+  cat: string;
+  noticeDate: string;
+  noticeBody: string;
 };
 
 const esc = escapeHtml;
@@ -857,6 +867,60 @@ function buildAdminReplyMail(p: MemberStatusParams): MailContent {
   };
 }
 
+function buildNoticeNewMail(p: MemberStatusParams): MailContent {
+  const noticeTitle = p.title || "새 공지사항";
+  const subject = `[KPSC] 새 공지: ${noticeTitle}`;
+  const catText = p.cat || "공지";
+  const dateText = p.noticeDate || "";
+  const bodyText = p.noticeBody || "";
+  const link = p.link || NOTICES_URL;
+
+  const textLines: string[] = [
+    subject,
+    "",
+    `${p.name ? p.name + " 님, " : ""}안녕하세요. KPSC 입니다.`,
+    "새로운 공지사항이 등록되어 안내드립니다.",
+    "",
+    `· 구분: ${catText}`,
+    `· 제목: ${noticeTitle}`,
+    ...(dateText ? [`· 등록일: ${dateText}`] : []),
+    "",
+    "[공지 내용]",
+    bodyText,
+    "",
+    `공지사항 확인하기: ${link}`,
+    "",
+    "※ 이 메일은 helplus.kr 새 공지 안내로 자동 발송되었습니다.",
+  ];
+
+  const body = `
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">${esc(p.name ? p.name + " 님, " : "")}안녕하세요. KPSC 입니다.<br>새로운 <strong>공지사항</strong>이 등록되어 안내드립니다.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;">
+      <tr><td style="padding:10px 14px;font-size:13px;color:#6b7280;background:#f8fafc;width:110px;border-bottom:1px solid #e5e7eb;">구분</td><td style="padding:10px 14px;font-size:13px;font-weight:700;border-bottom:1px solid #e5e7eb;">${esc(catText)}</td></tr>
+      <tr><td style="padding:10px 14px;font-size:13px;color:#6b7280;background:#f8fafc;width:110px;border-bottom:1px solid #e5e7eb;">제목</td><td style="padding:10px 14px;font-size:13px;font-weight:700;border-bottom:1px solid #e5e7eb;word-break:break-word;">${esc(noticeTitle)}</td></tr>
+      ${dateText ? `<tr><td style="padding:10px 14px;font-size:13px;color:#6b7280;background:#f8fafc;width:110px;">등록일</td><td style="padding:10px 14px;font-size:13px;font-weight:700;">${esc(dateText)}</td></tr>` : ""}
+    </table>
+    <div style="padding:16px 18px;background:#f0fdfa;border:1px solid #99f6e4;border-left:4px solid #0e8a76;border-radius:10px;">
+      <div style="font-size:13px;font-weight:700;color:#0a6b5c;margin-bottom:8px;">공지 내용</div>
+      <div style="font-size:14px;line-height:1.75;color:#123b34;white-space:pre-wrap;word-break:break-word;">${esc(bodyText)}</div>
+    </div>
+    <div style="margin-top:22px;text-align:center;">
+      <a href="${esc(link)}" style="display:inline-block;padding:12px 22px;background:#0f2b5b;color:#ffffff;text-decoration:none;border-radius:10px;font-size:14px;font-weight:700;">공지사항 확인하기</a>
+      <div style="margin-top:8px;font-size:12px;color:#6b7280;">${esc(link)}</div>
+    </div>`;
+
+  return {
+    subject,
+    text: withNoreplyText(textLines),
+    html: htmlShell({
+      title: subject,
+      header: "새 공지 안내",
+      body,
+      footer: "이 메일은 helplus.kr 새 공지 안내로 자동 발송되었습니다. 문의: " + CONTACT_EMAIL,
+    }),
+  };
+}
+
 function buildMailContent(p: MemberStatusParams): MailContent {
   if (p.action === "approve") return buildApproveMail(p);
   if (p.action === "grade_up") return buildGradeUpMail(p);
@@ -864,6 +928,7 @@ function buildMailContent(p: MemberStatusParams): MailContent {
   if (p.action === "restore_hold") return buildRestoreHoldMail(p);
   if (p.action === "inquiry_hold") return buildInquiryHoldMail(p);
   if (p.action === "inquiry_reply") return buildInquiryReplyMail(p);
+  if (p.action === "notice_new") return buildNoticeNewMail(p);
   return buildAdminReplyMail(p);
 }
 
@@ -1005,6 +1070,16 @@ Deno.serve(async (req: Request) => {
     return json({ ok: false, error: "답변 내용(reply)이 필요합니다." }, 400);
   }
 
+  const noticeCat = cleanText(body.cat, 30) || "공지";
+  const noticeDate = cleanText(body.date, 20);
+  const noticeBody = cleanMultiline(body.body, MAX_NOTICE_BODY_LEN);
+  if (action === "notice_new" && !title) {
+    return json({ ok: false, error: "공지 제목(title)이 필요합니다." }, 400);
+  }
+  if (action === "notice_new" && !noticeBody) {
+    return json({ ok: false, error: "공지 내용(body)이 필요합니다." }, 400);
+  }
+
   let points = DEFAULT_POINTS;
   if (body.points !== null && body.points !== undefined && body.points !== "") {
     const n = Number(body.points);
@@ -1039,8 +1114,11 @@ Deno.serve(async (req: Request) => {
     message: messageText,
     reply,
     status: statusText,
-    link,
+    link: action === "notice_new" ? (link || NOTICES_URL) : link,
     boardLabel,
+    cat: noticeCat,
+    noticeDate,
+    noticeBody,
   };
   const content = buildMailContent(params);
   const message = buildMimeMessage({
