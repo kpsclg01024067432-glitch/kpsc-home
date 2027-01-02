@@ -8,9 +8,15 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
  *
  *   POST /functions/v1/notify-false-report
  *   { action: "register" | "release", email, name, source, flags: string[], summary, reason, note, until,
+ *     suspendedUntil, deductedPoints, restoredPoints, followUpAction,
  *     caseId, case_id, caseNumber, createdAt }
  *   · 징계번호(caseNumber): KPSC-D-YYYYMMDD-XXXX — YYYYMMDD 는 등록·발송 시각의 KST 날짜,
  *     XXXX 는 4자리 0 패딩 caseId. caseNumber 가 안 넘어오면 caseId + KST 날짜로 생성합니다.
+ *   · deductedPoints: 등록 즉시 자동 차감된 포인트 (수동 징계 3,000 P / 자동 징계 5,000 P / 악성 자동 징계 6,000 P)
+ *   · restoredPoints: 해제 시 자동 복구된 포인트 · followUpAction: 징계 이후 조치 사항
+ *   · 등록·해제 메일 모두 징계 구분(수동 징계 / 자동 징계 / 악성 자동 징계)을 포함합니다.
+ *     (구분은 reason·flags 키워드로 판정: 악성|욕설|비방|협박|혐오|모욕|악플|malicious|abuse → 악성 자동 징계,
+ *      manual_point_deduction·member_points → 수동 징계, 그 외 → 자동 징계)
  *
  * · action="register" (기본값): 허위·AI 의심 콘텐츠 자동 감지 → 숨김 + 징계위원회 자동 등록 안내 메일
  *     (관리자 + 회원 본인).
@@ -375,43 +381,72 @@ type ReportData = {
   until: Date;
   detectedAt: Date;
   caseNumber: string;
+  deductedPoints: number;
+  caseKind: string;
+  isTestExempt: boolean;
 };
 type ReleaseData = {
   email: string;
   name: string;
   reason: string;
   note: string;
+  followUpAction: string;
+  restoredPoints: number;
   caseId: number | string | null;
   caseNumber: string;
+  caseKind: string;
+  isTestExempt: boolean;
   releasedAt: Date;
 };
 
+function fmtPointsP(n: number): string {
+  const v = Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
+  return v > 0 ? `${v.toLocaleString("en-US")} P` : "0 P";
+}
+
+/* 징계 구분 — 수동 징계(3,000 P) / 악성 자동 징계(6,000 P) / 자동 징계(5,000 P) */
+function detectCaseKind(reason: string, flags: string[], _deducted: number): string {
+  const hay = `${reason} ${flags.join(" ")}`;
+  if (/manual_point_deduction|\[수동 차감\]|수동\s*징계/.test(hay)) return "수동 징계";
+  if (/악성|욕설|비방|협박|혐오|모욕|악플|malicious|abuse/i.test(hay)) return "악성 자동 징계";
+  return "자동 징계";
+}
+
 function buildAdminMail(data: ReportData): MailContent {
-  const { email, source, flags, summary, until, detectedAt, caseNumber } = data;
+  const { email, source, flags, summary, until, detectedAt, caseNumber, deductedPoints, caseKind, isTestExempt } = data;
+  const registerKindText = isTestExempt ? `${caseKind} (테스트 예외)` : caseKind;
   const detectedKst = kstDisplay(detectedAt);
   const untilKst = kstDisplay(until);
   const reasonText = flags.length ? flags.join(" / ") : "허위 정보 작성 패턴 감지";
   const sourceText = source || "(감지 위치 미입력)";
   const emailText = email || "(이메일 미입력 · 비로그인 작성)";
-  const subject = `[KPSC] 허위·AI 의심 콘텐츠 감지 · 징계위원회 등록 알림`;
+  const deductedText = deductedPoints > 0
+    ? `${fmtPointsP(deductedPoints)} 즉시 차감 (징계 해제 시 자동 복구)`
+    : "0 P (차감 없음)";
+  const suspendPeriodText = isTestExempt ? "테스트 예외 적용 (2주 정지 미적용)" : "계정 로그인 및 신규 회원가입 2주(14일) 일시 정지";
+  const suspendUntilText = isTestExempt ? "테스트 예외 적용 — 2주 정지 없음" : untilKst;
+  const subject = `[KPSC] ${caseKind} · 징계위원회 등록 알림`;
 
   const textLines: string[] = [
-    "[KPSC] 허위·AI 의심 콘텐츠 감지 · 징계위원회 등록 알림",
+    `[KPSC] ${caseKind} · 징계위원회 등록 알림`,
     "",
-    "허위·AI 의심 정보 패턴이 자동 감지되어 해당 콘텐츠를 숨김 처리하고 징계위원회에 자동 등록했습니다.",
+    `${caseKind} 대상으로 감지되어 해당 콘텐츠를 숨김 처리하고 징계위원회에 자동 등록했습니다.`,
     "",
+    `· 징계 구분: ${registerKindText}`,
     `· 징계번호: ${caseNumber}`,
     `· 감지 위치: ${sourceText}`,
     `· 이메일: ${emailText}`,
     `· 감지 사유: ${reasonText}`,
     `· 입력 요약: ${summary || "(요약 없음)"}`,
     `· 감지 일시: ${detectedKst}`,
-    `· 정지 해제 일시: ${untilKst} (2주/14일)`,
+    `· 차감 포인트: ${deductedText}`,
+    `· 2주 정지: ${suspendPeriodText}`,
+    `· 정지 해제 예정: ${suspendUntilText}`,
     "",
     `관리자 페이지에서 확인: ${ADMIN_PAGE_URL}`,
     `문의/소명 접수 이메일: ${CONTACT_EMAIL}`,
     "",
-    "※ 이 메일은 helplus.kr 허위 작성 자동 감지 시스템이 발송했습니다.",
+    "※ 이 메일은 helplus.kr 징계위원회 자동 알림 시스템이 발송했습니다.",
   ];
 
   const esc = escapeHtml;
@@ -428,13 +463,16 @@ function buildAdminMail(data: ReportData): MailContent {
     <div style="font-size:21px;font-weight:700;margin-top:6px;">허위 작성 자동 감지 · 14일 정지 알림</div>
   </td></tr>
   <tr><td style="padding:22px 26px;">
-    <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">허위 정보 작성 패턴이 자동 감지되어 해당 계정을 <strong>2주(14일)간 로그인·신규 회원가입 일시 정지</strong> 처리했습니다.</p>
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.65;"><strong>${esc(caseKind)}</strong> 대상으로 감지되어 해당 계정을 <strong>2주(14일)간 로그인·신규 회원가입 일시 정지</strong>하고 차감 포인트를 즉시 차감했습니다.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
-      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">징계번호</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(caseNumber)}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">징계 구분</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(registerKindText)}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">징계번호</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(caseNumber)}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">감지 위치</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(sourceText)}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">이메일</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(emailText)}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">감지 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(detectedKst)}</td></tr>
-      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">정지 해제 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;color:#b91c1c;">${esc(untilKst)} (2주/14일)</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">차감 포인트</td><td style="padding:6px 0;font-size:13px;font-weight:700;color:#6d28d9;">${esc(deductedText)}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">2주 정지</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(suspendPeriodText)}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">정지 해제 예정</td><td style="padding:6px 0;font-size:13px;font-weight:700;color:#b91c1c;">${esc(suspendUntilText)}</td></tr>
     </table>
     <h3 style="margin:0 0 8px;font-size:15px;color:#7f1d1d;">감지 사유</h3>
     <ul style="margin:0 0 18px;padding-left:18px;font-size:13px;line-height:1.65;color:#374151;">${flagListHtml}</ul>
@@ -453,28 +491,37 @@ function buildAdminMail(data: ReportData): MailContent {
 }
 
 function buildMemberMail(data: ReportData): MailContent {
-  const { flags, summary, until, detectedAt, caseNumber } = data;
+  const { flags, summary, until, detectedAt, caseNumber, deductedPoints, caseKind, isTestExempt } = data;
+  const registerKindText = isTestExempt ? `${caseKind} (테스트 예외)` : caseKind;
   const detectedKst = kstDisplay(detectedAt);
   const untilKst = kstDisplay(until);
   const reasonText = flags.length ? flags.join(" / ") : "허위 정보 작성 패턴 감지";
-  const subject = `[KPSC] 허위·AI 의심 정보 감지에 따른 징계위원회 등록 안내`;
+  const deductedText = deductedPoints > 0
+    ? `-${fmtPointsP(deductedPoints)} (즉시 차감 · 징계 해제 시 자동 복구)`
+    : "0 P (차감 없음)";
+  const suspendPeriodText = isTestExempt ? "테스트 예외 적용 (2주 정지 미적용)" : "2주(14일) — 계정 로그인 및 신규 회원가입 일시 정지";
+  const suspendUntilText = isTestExempt ? "테스트 예외 적용 — 2주 정지 없음" : untilKst;
+  const subject = `[KPSC] ${caseKind} · 징계위원회 등록 안내 (${isTestExempt ? "테스트 예외 · 2주 정지 미적용" : "2주 정지"} · ${deductedPoints > 0 ? fmtPointsP(deductedPoints) + " 차감" : "포인트 차감 없음"})`;
 
   const textLines: string[] = [
-    "[KPSC] 허위·AI 의심 정보 감지에 따른 징계위원회 등록 안내",
+    `[KPSC] ${caseKind} · 징계위원회 등록 안내`,
     "",
     "안녕하세요, KPSC입니다.",
-    "회원님 계정에서 허위·AI 의심 정보 작성 패턴이 자동 감지되어 아래와 같이 징계위원회에 등록되었습니다.",
+    `회원님 계정이 ${caseKind} 대상으로 징계위원회에 등록되어 ${isTestExempt ? "테스트 예외가 적용되었습니다(2주 정지 미적용)." : "아래와 같이 2주(14일) 이용이 일시 정지되고 "}포인트가 차감되었습니다.`,
     "",
+    `· 징계 구분: ${registerKindText}`,
     `· 징계번호: ${caseNumber}`,
     `· 감지 일시: ${detectedKst}`,
-    `· 감지 사유: ${reasonText}`,
-    `· 정지 기간: 2주(14일) — 로그인 및 신규 회원가입 일시 정지`,
-    `· 정지 해제 일시: ${untilKst}`,
+    `· 징계 사유: ${reasonText}`,
+    `· 차감 포인트: ${deductedText}`,
+    `· 2주 정지 기간: ${suspendPeriodText}`,
+    `· 2주 정지 해제 예정: ${suspendUntilText}`,
     "",
+    "징계위원회 해제 시 해제 사유와 징계 이후 조치 사항을 안내드리며, 차감된 포인트는 자동으로 복구되고 2주 정지는 해제됩니다.",
     "본인이 작성하지 않았거나 오해가 있다고 판단되는 경우, 아래 이메일로 사유를 남겨 주시면 확인 후 안내드리겠습니다.",
     `· 소명/문의처: ${CONTACT_EMAIL}`,
     "",
-    "※ 이 메일은 helplus.kr 허위 작성 자동 감지 시스템이 발송했습니다.",
+    "※ 이 메일은 helplus.kr 징계위원회 자동 알림 시스템이 발송했습니다.",
   ];
 
   const esc = escapeHtml;
@@ -484,21 +531,24 @@ function buildMemberMail(data: ReportData): MailContent {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
   <tr><td style="padding:22px 26px;background:#0f2b5b;color:#ffffff;">
     <div style="font-size:12px;letter-spacing:1.6px;opacity:.85;">KPSC · helplus.kr</div>
-    <div style="font-size:21px;font-weight:700;margin-top:6px;">2주(14일) 이용 정지 안내</div>
+    <div style="font-size:21px;font-weight:700;margin-top:6px;">${esc(caseKind)} · 2주(14일) 이용 정지 안내</div>
   </td></tr>
   <tr><td style="padding:22px 26px;">
-    <p style="margin:0 0 16px;font-size:14px;line-height:1.75;">안녕하세요, KPSC입니다.<br>회원님 계정에서 <strong>허위 정보 작성 패턴이 자동 감지</strong>되어 아래와 같이 이용이 일시 정지되었습니다.</p>
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.75;">안녕하세요, KPSC입니다.<br>회원님 계정이 <strong>${esc(caseKind)}${isTestExempt ? " (테스트 예외)" : ""}</strong> 대상으로 징계위원회에 등록되어 ${isTestExempt ? "<strong>테스트 예외가 적용(2주 정지 미적용)</strong>" : "<strong>2주(14일)간 계정 로그인 및 신규 회원가입이 일시 정지</strong>"}되고 포인트가 차감되었습니다.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-bottom:18px;">
-      <tr><td style="padding:12px 14px;font-size:13px;color:#475569;width:130px;">징계번호</td><td style="padding:12px 14px;font-size:13px;font-weight:700;">${esc(caseNumber)}</td></tr>
+      <tr><td style="padding:12px 14px;font-size:13px;color:#475569;width:130px;">징계 구분</td><td style="padding:12px 14px;font-size:13px;font-weight:800;color:#0f2b5b;">${esc(registerKindText)}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">징계번호</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;">${esc(caseNumber)}</td></tr>
       <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">감지 일시</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;">${esc(detectedKst)}</td></tr>
-      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">감지 사유</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;word-break:break-word;">${esc(reasonText)}</td></tr>
-      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">정지 기간</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;">2주(14일) · 로그인 및 신규 회원가입 일시 정지</td></tr>
-      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">정지 해제 일시</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:14px;font-weight:700;color:#b91c1c;">${esc(untilKst)}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">징계 사유</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;word-break:break-word;">${esc(reasonText)}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">차감 포인트</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:14px;font-weight:800;color:#6d28d9;">${esc(deductedText)}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">2주 정지 기간</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;">${esc(suspendPeriodText)}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">정지 해제 예정</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:14px;font-weight:800;color:#b91c1c;">${esc(suspendUntilText)}</td></tr>
     </table>
+    <div style="padding:12px 14px;background:#f2f7ff;border:1px solid #bfd3f2;border-radius:10px;font-size:13px;line-height:1.7;color:#16305c;margin-bottom:16px;">징계위원회 <strong>해제 시</strong> 해제 사유와 징계 이후 조치 사항을 안내드리며, 차감된 포인트 <strong>${esc(deductedPoints > 0 ? fmtPointsP(deductedPoints) : "0 P")}</strong>는 <strong>자동으로 복구</strong>되고 ${isTestExempt ? "테스트 예외로 2주 정지는 적용되지 않습니다." : "2주 정지는 해제됩니다."}</div>
     <p style="margin:0 0 8px;font-size:13px;line-height:1.7;color:#374151;">본인이 작성하지 않았거나 오해가 있다고 판단되는 경우, 아래 이메일로 사유를 남겨 주시면 확인 후 안내드리겠습니다.</p>
     <p style="margin:0;font-size:14px;font-weight:700;color:#0f2b5b;">소명/문의처: <a href="mailto:${CONTACT_EMAIL}" style="color:#0f766e;">${CONTACT_EMAIL}</a></p>
   </td></tr>
-  <tr><td style="padding:14px 26px;background:#f9fafb;font-size:12px;color:#6b7280;line-height:1.6;">이 메일은 helplus.kr 허위 작성 자동 감지 시스템이 자동 발송했습니다. 회신하지 않아도 됩니다.</td></tr>
+  <tr><td style="padding:14px 26px;background:#f9fafb;font-size:12px;color:#6b7280;line-height:1.6;">이 메일은 helplus.kr 징계위원회 자동 알림 시스템이 자동 발송했습니다. 회신하지 않아도 됩니다.</td></tr>
 </table>
 </body></html>`;
 
@@ -509,18 +559,25 @@ function buildMemberMail(data: ReportData): MailContent {
  * action="release": 징계 해제 확인 메일 (회원 + 관리자)
  */
 function buildReleaseAdminMail(data: ReleaseData): MailContent {
-  const { email, name, reason, note, caseNumber, releasedAt } = data;
+  const { email, name, reason, note, followUpAction, restoredPoints, caseNumber, caseKind, isTestExempt, releasedAt } = data;
   const releasedKst = kstDisplay(releasedAt);
-  const subject = `[KPSC] 징계위원회 해제 처리 알림`;
+  const restoredText = restoredPoints > 0 ? `+${fmtPointsP(restoredPoints)} 자동 복구 완료` : "복구 없음 (차감 포인트 0 P)";
+  const releaseSuspendText = isTestExempt ? "테스트 예외 적용(2주 정지 미적용) — 정지 없음" : "2주 정지 해제 — 다른 진행 중인 징계가 없으면 계정 로그인·신규 회원가입 정지가 자동 해제되었습니다.";
+  const releaseKindText = isTestExempt ? `${caseKind} (테스트 예외)` : caseKind;
+  const subject = `[KPSC] 징계위원회 해제 처리 알림 (${releaseKindText})`;
   const textLines: string[] = [
     "[KPSC] 징계위원회 해제 처리 알림",
     "",
     "대표 관리자가 징계위원회의 징계를 해제했습니다.",
     "",
     `· 회원: ${name || "(이름 없음)"} (${email || "이메일 없음"})`,
+    `· 징계 구분: ${releaseKindText}`,
     `· 징계번호: ${caseNumber}`,
-    `· 해제 사유(원 징계 사유): ${reason || "(사유 없음)"}`,
-    `· 해제 메모: ${note || "(메모 없음)"}`,
+    `· 징계 사유: ${reason || "(사유 없음)"}`,
+    `· 해제 사유: ${note || "(해제 사유 없음)"}`,
+    `· 징계 이후 조치 사항: ${followUpAction || "(조치 사항 없음)"}`,
+    `· 포인트 자동 복구: ${restoredText}`,
+    `· 2주 정지 해제: ${releaseSuspendText}`,
     `· 해제 일시: ${releasedKst}`,
     "",
     `관리자 페이지에서 확인: ${ADMIN_PAGE_URL}`,
@@ -537,12 +594,16 @@ function buildReleaseAdminMail(data: ReleaseData): MailContent {
     <div style="font-size:21px;font-weight:700;margin-top:6px;">징계위원회 해제 처리 알림</div>
   </td></tr>
   <tr><td style="padding:22px 26px;">
-    <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">대표 관리자가 아래 징계를 <strong>해제</strong> 처리했습니다.</p>
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">대표 관리자가 아래 <strong>${esc(releaseKindText)}</strong>을(를) <strong>해제</strong> 처리했습니다.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
-      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">회원</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(name || "(이름 없음)")} (${esc(email || "이메일 없음")})</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:140px;">회원</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(name || "(이름 없음)")} (${esc(email || "이메일 없음")})</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">징계 구분</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(releaseKindText)}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">징계번호</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(caseNumber)}</td></tr>
-      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">원 징계 사유</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(reason || "(사유 없음)")}</td></tr>
-      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">해제 메모</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(note || "(메모 없음)")}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">징계 사유</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(reason || "(사유 없음)")}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">해제 사유</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(note || "(해제 사유 없음)")}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">징계 이후 조치 사항</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(followUpAction || "(조치 사항 없음)")}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">포인트 자동 복구</td><td style="padding:6px 0;font-size:13px;font-weight:800;color:#6d28d9;">${esc(restoredText)}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">2주 정지 해제</td><td style="padding:6px 0;font-size:13px;font-weight:700;color:#0a6b5c;">${esc(isTestExempt ? "테스트 예외 적용(2주 정지 미적용)" : releaseSuspendText)}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">해제 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;color:#0a6b5c;">${esc(releasedKst)}</td></tr>
     </table>
     <div style="text-align:center;"><a href="${ADMIN_PAGE_URL}" style="display:inline-block;padding:12px 22px;background:#0f2b5b;color:#ffffff;text-decoration:none;border-radius:10px;font-size:14px;font-weight:700;">관리자 페이지에서 확인하기</a></div>
@@ -554,21 +615,28 @@ function buildReleaseAdminMail(data: ReleaseData): MailContent {
 }
 
 function buildReleaseMemberMail(data: ReleaseData): MailContent {
-  const { reason, note, caseNumber, releasedAt } = data;
+  const { reason, note, followUpAction, restoredPoints, caseNumber, caseKind, isTestExempt, releasedAt } = data;
   const releasedKst = kstDisplay(releasedAt);
-  const subject = `[KPSC] 징계위원회 징계 해제 안내`;
+  const restoredText = restoredPoints > 0 ? `+${fmtPointsP(restoredPoints)} 자동 복구 완료` : "복구 없음 (차감 포인트 0 P)";
+  const releaseSuspendText = isTestExempt ? "테스트 예외 적용(2주 정지 미적용) — 정지 없음" : "2주 정지 해제 — 다른 진행 중인 징계가 없으면 계정 로그인·신규 회원가입 정지가 자동 해제되었습니다.";
+  const releaseKindText = isTestExempt ? `${caseKind} (테스트 예외)` : caseKind;
+  const subject = `[KPSC] 징계위원회 징계 해제 안내 (${releaseKindText}${restoredPoints > 0 ? " · " + fmtPointsP(restoredPoints) + " 자동 복구" : ""})`;
   const textLines: string[] = [
     "[KPSC] 징계위원회 징계 해제 안내",
     "",
     "안녕하세요, KPSC입니다.",
     "회원님의 징계위원회 징계가 아래와 같이 해제되었음을 안내드립니다.",
     "",
+    `· 징계 구분: ${releaseKindText}`,
     `· 징계번호: ${caseNumber}`,
-    `· 원 징계 사유: ${reason || "(사유 없음)"}`, 
-    `· 해제 메모: ${note || "(메모 없음)"}`,
+    `· 징계 사유: ${reason || "(사유 없음)"}`,
+    `· 해제 사유: ${note || "(해제 사유 없음)"}`,
+    `· 징계 이후 조치 사항: ${followUpAction || "(조치 사항 없음)"}`,
+    `· 포인트 자동 복구: ${restoredText}`,
+    `· 2주 정지 해제: ${releaseSuspendText}`,
     `· 해제 일시: ${releasedKst}`,
     "",
-    "다른 진행 중인 징계가 없다면 계정 이용 정지도 함께 해제되었습니다.",
+    "차감되었던 포인트는 위 금액만큼 자동 복구되었으며, 다른 진행 중인 징계가 없다면 2주 정지도 함께 해제되었습니다.",
     `· 문의처: ${CONTACT_EMAIL}`,
     "",
     "※ 이 메일은 helplus.kr 징계위원회 자동 알림 시스템이 발송했습니다.",
@@ -583,14 +651,18 @@ function buildReleaseMemberMail(data: ReleaseData): MailContent {
     <div style="font-size:21px;font-weight:700;margin-top:6px;">징계 해제 안내</div>
   </td></tr>
   <tr><td style="padding:22px 26px;">
-    <p style="margin:0 0 16px;font-size:14px;line-height:1.75;">안녕하세요, KPSC입니다.<br>회원님의 <strong>징계위원회 징계가 해제</strong>되었음을 안내드립니다.</p>
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.75;">안녕하세요, KPSC입니다.<br>회원님의 <strong>${esc(releaseKindText)}</strong>이(가) 아래와 같이 <strong>해제</strong>되었음을 안내드립니다.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-bottom:18px;">
-      <tr><td style="padding:12px 14px;font-size:13px;color:#475569;width:130px;">징계번호</td><td style="padding:12px 14px;font-size:13px;font-weight:700;">${esc(caseNumber)}</td></tr>
-      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">원 징계 사유</td><td style="padding:12px 14px;font-size:13px;font-weight:700;word-break:break-word;">${esc(reason || "(사유 없음)")}</td></tr>
-      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">해제 메모</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;word-break:break-word;">${esc(note || "(메모 없음)")}</td></tr>
+      <tr><td style="padding:12px 14px;font-size:13px;color:#475569;width:140px;">징계 구분</td><td style="padding:12px 14px;font-size:13px;font-weight:800;color:#0f2b5b;">${esc(releaseKindText)}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">징계번호</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;">${esc(caseNumber)}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">징계 사유</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;word-break:break-word;">${esc(reason || "(사유 없음)")}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">해제 사유</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;word-break:break-word;">${esc(note || "(해제 사유 없음)")}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">징계 이후 조치 사항</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;word-break:break-word;">${esc(followUpAction || "(조치 사항 없음)")}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">포인트 자동 복구</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:14px;font-weight:800;color:#6d28d9;">${esc(restoredText)}</td></tr>
+      <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">2주 정지 해제</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;font-weight:700;color:#0a6b5c;">${esc(isTestExempt ? "테스트 예외 적용(2주 정지 미적용)" : releaseSuspendText)}</td></tr>
       <tr><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:13px;color:#475569;">해제 일시</td><td style="padding:12px 14px;border-top:1px solid #e5e7eb;font-size:14px;font-weight:700;color:#0a6b5c;">${esc(releasedKst)}</td></tr>
     </table>
-    <p style="margin:0;font-size:13px;line-height:1.7;color:#374151;">다른 진행 중인 징계가 없다면 계정 이용 정지도 함께 해제되었습니다. 문의는 <a href="mailto:${CONTACT_EMAIL}" style="color:#0f766e;">${CONTACT_EMAIL}</a> 로 보내 주세요.</p>
+    <p style="margin:0;font-size:13px;line-height:1.7;color:#374151;">차감되었던 포인트는 위 금액만큼 자동 복구되었으며, ${isTestExempt ? "테스트 예외 건으로 2주 정지는 적용되지 않았습니다." : "다른 진행 중인 징계가 없다면 2주 정지도 함께 해제되었습니다."} 문의는 <a href="mailto:${CONTACT_EMAIL}" style="color:#0f766e;">${CONTACT_EMAIL}</a> 로 보내 주세요.</p>
   </td></tr>
   <tr><td style="padding:14px 26px;background:#f9fafb;font-size:12px;color:#6b7280;line-height:1.6;">이 메일은 helplus.kr 징계위원회 자동 알림 시스템이 자동 발송했습니다.</td></tr>
 </table>
@@ -711,6 +783,11 @@ Deno.serve(async (req: Request) => {
   const rawCaseId = body.caseId ?? body.case_id;
   const caseId = (typeof rawCaseId === "number" || typeof rawCaseId === "string") ? rawCaseId : null;
   const rawCaseNumber = typeof body.caseNumber === "string" ? body.caseNumber : (typeof body.case_number === "string" ? body.case_number : "");
+  const rawDeducted = body.deductedPoints ?? body.deducted_points ?? 0;
+  const deductedPoints = Math.max(0, Math.min(100000000, Math.round(Number(rawDeducted) || 0)));
+  const rawRestored = body.restoredPoints ?? body.restored_points ?? 0;
+  const restoredPoints = Math.max(0, Math.min(100000000, Math.round(Number(rawRestored) || 0)));
+  const followUpAction = cleanText(body.followUpAction ?? body.follow_up_action, 500);
 
   const source = cleanText(body.source, MAX_SOURCE_LEN);
   const flagsRaw = Array.isArray(body.flags) ? body.flags : [];
@@ -729,6 +806,9 @@ Deno.serve(async (req: Request) => {
     if (Number.isFinite(parsedCreated.getTime())) caseCreatedAt = parsedCreated;
   }
   const caseNumber = buildCaseNumber(rawCaseNumber, caseId, caseCreatedAt);
+  const kindHint = cleanText(body.caseKind ?? body.case_kind, 30);
+  const caseKind = kindHint || detectCaseKind(reasonText || summary, flags, deductedPoints);
+  const isTestExempt = flags.includes("test_exempt") || (caseKind === "수동 징계" && /테스트|test/i.test(reasonText || summary));
   let until = new Date(now.getTime() + SUSPENSION_DAYS * 24 * 3600 * 1000);
   if (body.until) {
     const parsed = new Date(String(body.until));
@@ -758,7 +838,19 @@ Deno.serve(async (req: Request) => {
 
   /* 3-1) 해제(release) 메일 — 회원 + 관리자 */
   if (action === "release") {
-    const rdata: ReleaseData = { email, name: personName, reason: reasonText, note: noteText, caseId, caseNumber, releasedAt: now };
+    const rdata: ReleaseData = {
+      email,
+      name: personName,
+      reason: reasonText,
+      note: noteText,
+      followUpAction,
+      restoredPoints,
+      caseId,
+      caseNumber,
+      caseKind,
+      isTestExempt,
+      releasedAt: now,
+    };
     const adminMail = buildReleaseAdminMail(rdata);
     let adminSent = false;
     let adminError = "";
@@ -803,6 +895,9 @@ Deno.serve(async (req: Request) => {
     until,
     detectedAt: now,
     caseNumber,
+    deductedPoints,
+    caseKind,
+    isTestExempt,
   };
 
   /* 4) 메일 1 → 관리자 */

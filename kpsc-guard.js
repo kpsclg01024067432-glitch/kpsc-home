@@ -13,6 +13,8 @@
                                        관리자·회원 자동 메일(Edge Function notify-false-report)
        formatKst(value)                KST 'YYYY-MM-DD HH:MM (KST)' 문자열
        formatDisciplinaryNumber(item)  징계번호 'KPSC-D-YYYYMMDD-XXXX' (KST 날짜 · 4자리 id · case_number 우선)
+       notifyDisciplinaryRegister(input) 징계 등록 자동 메일(notify-false-report action:'register')
+       notifyDisciplinaryRelease(input)  징계 해제 자동 메일(notify-false-report action:'release')
        suspensionMessage(info, action) 정지 안내 문구 (차단된 저장·제출용)
        loginSuspendedMessage(info)     로그인·회원가입 차단 안내 문구
        isAdminEmail(email)             대표 관리자 계정 여부
@@ -396,26 +398,20 @@
       /* 비차단: 관리자 + 회원 본인 자동 메일 (Edge Function notify-false-report) */
       try {
         if (base && key && typeof fetch === "function") {
-          fetch(base + "/functions/v1/notify-false-report", {
-            method: "POST",
-            headers: {
-              apikey: key,
-              Authorization: "Bearer " + key,
-              "Content-Type": "application/json",
-              Accept: "application/json"
-            },
-            body: JSON.stringify({
-              action: "register",
-              email: email,
-              source: source,
-              flags: flags,
-              summary: summary,
-              until: until || "",
-              caseId: (rpcData && (rpcData.case_id || rpcData.caseId)) || null,
-              caseNumber: (rpcData && (rpcData.case_number || rpcData.caseNumber)) || ""
-            }),
-            keepalive: true
-          }).catch(function () {});
+          var rpcDeducted = Number(rpcData && (rpcData.deducted_points !== undefined ? rpcData.deducted_points : rpcData.deductedPoints)) || 0;
+          notifyDisciplinaryRegister({
+            email: email,
+            name: str(data.name).slice(0, 60),
+            source: source,
+            flags: flags,
+            summary: summary,
+            reason: reason,
+            until: until || "",
+            suspendedUntil: until || "",
+            deductedPoints: rpcDeducted,
+            caseId: (rpcData && (rpcData.case_id || rpcData.caseId)) || null,
+            caseNumber: (rpcData && (rpcData.case_number || rpcData.caseNumber)) || ""
+          });
         }
       } catch (e) { /* 메일 실패는 정지 기록에 영향 없음 */ }
 
@@ -454,6 +450,14 @@
     [/(무료로|공짜로|전원).{0,12}(드립니다|제공|증정|지급).{0,12}(링크|클릭|접속|입력)/, "무료 제공 유인 스팸"],
     [/(당첨|경품|축하합니다).{0,18}(링크|클릭|입력|접속|지급|수령)/, "당첨·경품 사칭 스팸"]
   ];
+  /* 악성·욕설·비방·협박·혐오·모욕 콘텐츠 — 명백한 표현만 감지합니다(과탐 최소화).
+     · '시발점' 같은 정상 단어(始發點)는 제외, '욕설/악플 금지' 같은 안내 문구도 통과합니다.
+     · 이 플래그가 붙으면 서버 record_flagged_content 가 6,000 P 자동 차감(악성 자동 징계)으로 분류합니다. */
+  var MALICIOUS_MARKERS = [
+    [/(?:씨[발봉빨]|쒸[발빨]|시발(?!점)|씹[새년놈]|좆|좃나|존나|졸라|병신|븅신|또라이|돌대가리|개새끼|개쉐|개새|미친놈|미친년|미친새끼|닥쳐|꺼져|뒤져|자살해라|장애인\s*(?:새끼|놈|년))/, "욕설·비방·혐오 표현"],
+    [/(?:죽여\s*(?:버려|버린다|줄게|준다)|찔러\s*버린다|칼로\s*(?:찌르|찔러|베|죽)|가만\s*두지\s*않|가만\s*안\s*둬)/, "협박·위협 표현"],
+    [/(?:너|니|당신)\s*(?:같은|따위)\s*(?:쓰레기|인간|것)/, "모욕·비하 표현"]
+  ];
   var SHORT_LINK_RE = /(bit\.ly|tinyurl|goo\.gl|t\.me\/|me2\.do|vo\.la|buly\.kr|han\.gl)/i;
   var URL_RE = /(https?:\/\/|www\.|t\.me\/)/gi;
 
@@ -470,6 +474,13 @@
     if (!combined) return out;
 
     var i, m;
+    var maliciousFlags = [];
+    for (i = 0; i < MALICIOUS_MARKERS.length; i++) {
+      m = MALICIOUS_MARKERS[i][0].exec(combined);
+      if (m) {
+        maliciousFlags.push(MALICIOUS_MARKERS[i][1] + " — \"" + snippet(m[0], 30) + "\"");
+      }
+    }
     for (i = 0; i < AI_MARKERS.length; i++) {
       if (AI_MARKERS[i][0].test(combined)) {
         flags.push(AI_MARKERS[i][1] + " — \"" + snippet(combined.replace(/\s+/g, " "), 30) + "\"");
@@ -510,10 +521,65 @@
       if (sym / comp.length > 0.6) flags.push("기호 위주 비정상 문장");
     }
 
+    if (maliciousFlags.length) flags = maliciousFlags.concat(flags);
+    out.flags = flags;
     out.flagged = flags.length > 0;
     out.summary = flags.join(" / ").slice(0, 500);
-    out.reason = out.flagged ? ("AI·허위성 정보 의심: " + flags[0]).slice(0, 300) : "";
+    out.category = out.flagged ? (maliciousFlags.length ? "malicious" : "ai_false") : "";
+    out.penaltyPoints = out.flagged ? (maliciousFlags.length ? 6000 : 5000) : 0;
+    out.reason = out.flagged
+      ? ((maliciousFlags.length ? "악성·욕설·비방 콘텐츠 의심: " : "AI·허위성 정보 의심: ") + flags[0]).slice(0, 300)
+      : "";
     return out;
+  }
+
+  /* 징계 등록 자동 메일 — notify-false-report action:'register' (비차단)
+     차감 포인트(deductedPoints) · 2주 정지 해제 시각(suspendedUntil) · 조치 사항(followUpAction) 포함 */
+  function notifyDisciplinaryRegister(input) {
+    var d = input || {};
+    var base = supabaseUrl();
+    var key = anonKey();
+    if (!base || !key || typeof fetch !== "function") return Promise.resolve(false);
+    var caseIdVal = (d.caseId !== undefined && d.caseId !== null && d.caseId !== "") ? d.caseId : (d.case_id !== undefined ? d.case_id : null);
+    var caseNumberVal = str(d.caseNumber).trim() || str(d.case_number).trim() || formatDisciplinaryNumber({
+      case_number: d.case_number || d.caseNumber,
+      id: caseIdVal,
+      created_at: d.createdAt || d.created_at || new Date().toISOString()
+    });
+    var flags = Array.isArray(d.flags) ? d.flags.slice(0, 12).map(function (f) { return str(f).slice(0, 160); }) : [];
+    var untilVal = str(d.until || d.suspendedUntil || d.suspended_until || "");
+    var deducted = Number(d.deductedPoints !== undefined ? d.deductedPoints : d.deducted_points) || 0;
+    return fetch(base + "/functions/v1/notify-false-report", {
+      method: "POST",
+      headers: {
+        apikey: key,
+        Authorization: "Bearer " + key,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify({
+        action: "register",
+        email: str(d.email || d.authorEmail).trim().toLowerCase(),
+        name: str(d.name || d.authorName).trim().slice(0, 60),
+        source: str(d.source).slice(0, 80),
+        table: str(d.table || "").slice(0, 40),
+        itemId: (d.itemId !== undefined ? d.itemId : d.id),
+        title: str(d.title).slice(0, 160),
+        body: str(d.body).slice(0, 600),
+        reason: str(d.reason || flags[0] || "AI·허위성 정보 의심").slice(0, 300),
+        flags: flags,
+        summary: str(d.summary || flags.join(" / ")).slice(0, 600),
+        caseId: caseIdVal,
+        case_id: caseIdVal,
+        caseNumber: caseNumberVal,
+        createdAt: str(d.createdAt || d.created_at || new Date().toISOString()),
+        until: untilVal,
+        suspendedUntil: untilVal,
+        deductedPoints: deducted,
+        followUpAction: str(d.followUpAction || d.follow_up_action || "").slice(0, 500)
+      }),
+      keepalive: true
+    }).then(function (r) { return r.ok; }).catch(function () { return false; });
   }
 
   /* 감지된 게시글·댓글을 숨김 처리 + 징계위원회 자동 등록 (RPC flag_content_item) 후
@@ -555,6 +621,7 @@
     }).then(function (rpcData) {
       var data = rpcData || {};
       var until = data.suspended_until || "";
+      var deducted = Number(data.deducted_points !== undefined ? data.deducted_points : data.deductedPoints) || 0;
       var caseIdVal = (data.case_id !== undefined && data.case_id !== null) ? data.case_id : null;
       var caseCreatedAt = data.created_at || data.createdAt || new Date().toISOString();
       var caseNumberVal = formatDisciplinaryNumber({
@@ -563,34 +630,25 @@
         created_at: caseCreatedAt
       });
       try {
-        fetch(base + "/functions/v1/notify-false-report", {
-          method: "POST",
-          headers: {
-            apikey: key,
-            Authorization: "Bearer " + key,
-            "Content-Type": "application/json",
-            Accept: "application/json"
-          },
-          body: JSON.stringify({
-            action: "register",
-            email: str(d.email || d.authorEmail).trim().toLowerCase(),
-            name: str(d.name || d.authorName).trim().slice(0, 60),
-            source: str(d.source || table).slice(0, 80),
-            table: table,
-            itemId: id,
-            title: str(d.title).slice(0, 160),
-            body: str(d.body).slice(0, 600),
-            reason: reason,
-            flags: flags,
-            summary: str(d.summary || flags.join(" / ")).slice(0, 600),
-            caseId: caseIdVal,
-            case_id: caseIdVal,
-            caseNumber: caseNumberVal,
-            createdAt: caseCreatedAt,
-            until: until
-          }),
-          keepalive: true
-        }).catch(function () {});
+        notifyDisciplinaryRegister({
+          email: str(d.email || d.authorEmail).trim().toLowerCase(),
+          name: str(d.name || d.authorName).trim().slice(0, 60),
+          source: str(d.source || table).slice(0, 80),
+          table: table,
+          itemId: id,
+          title: str(d.title).slice(0, 160),
+          body: str(d.body).slice(0, 600),
+          reason: reason,
+          flags: flags,
+          summary: str(d.summary || flags.join(" / ")).slice(0, 600),
+          caseId: caseIdVal,
+          caseNumber: caseNumberVal,
+          createdAt: caseCreatedAt,
+          until: until,
+          suspendedUntil: until,
+          deductedPoints: deducted,
+          followUpAction: ""
+        });
       } catch (e) { /* 메일 실패는 등록에 영향 없음 */ }
       return {
         ok: true,
@@ -600,6 +658,7 @@
         logId: data.log_id || null,
         suspendedUntil: until,
         suspendedUntilKst: until ? formatKst(until) : "",
+        deductedPoints: deducted,
         reason: reason
       }; 
     }).catch(function (err) {
@@ -634,6 +693,11 @@
         name: str(d.name).trim().slice(0, 60),
         reason: str(d.reason).slice(0, 300),
         note: str(d.note).slice(0, 500),
+        followUpAction: str(d.followUpAction !== undefined ? d.followUpAction : d.follow_up_action).slice(0, 500),
+        restoredPoints: Number(d.restoredPoints !== undefined ? d.restoredPoints : d.restored_points) || 0,
+        suspendedUntil: str(d.suspendedUntil || d.suspended_until || ""),
+        caseKind: str(d.caseKind || d.case_kind || "").slice(0, 30),
+        flags: Array.isArray(d.flags) ? d.flags.slice(0, 12).map(function (f) { return str(f).slice(0, 160); }) : [],
         caseId: caseIdVal,
         case_id: caseIdVal,
         caseNumber: caseNumberVal,
@@ -653,11 +717,14 @@
 
   function loginSuspendedMessage(info) {
     var untilKst = (info && (info.untilKst || formatKst(info.until))) || "";
-    var reason = (info && info.reason) ? " 징계 사유: " + info.reason + "." : "";
-    return "⛔ 허위 정보 작성 감지로 해당 계정은 2주(14일)간 로그인 및 신규 회원가입이 일시 정지 중입니다." +
-      reason +
-      (untilKst ? " 정지 해제 일시: " + untilKst + "." : "") +
-      " 문의: " + CONTACT_EMAIL;
+    var reason = (info && info.reason) ? str(info.reason).trim() : "";
+    var lines = [];
+    lines.push("⛔ 징계로 해당 계정은 2주(14일)간 로그인 및 신규 회원가입이 일시 정지 중입니다.");
+    lines.push("· 징계 사유: " + (reason || "허위 정보 작성 감지 (상세 사유는 본인 메일·마이페이지에서 확인)"));
+    lines.push("· 2주 정지 해제 예정: " + (untilKst || "징계 해제 시 자동 해제"));
+    lines.push("· 징계 해제 시 해제 사유·징계 이후 조치 사항이 안내되며, 차감된 포인트는 자동으로 복구됩니다.");
+    lines.push("· 문의: " + CONTACT_EMAIL);
+    return lines.join("\n");
   }
 
   global.KPSCGuard = {
@@ -668,6 +735,7 @@
     checkFalseSubmission: checkFalseSubmission,
     checkFlaggedContent: checkFlaggedContent,
     flagContentItem: flagContentItem,
+    notifyDisciplinaryRegister: notifyDisciplinaryRegister,
     notifyDisciplinaryRelease: notifyDisciplinaryRelease,
     checkEmailSuspended: checkEmailSuspended,
     handleFalseSubmission: handleFalseSubmission,

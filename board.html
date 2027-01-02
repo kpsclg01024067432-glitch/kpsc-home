@@ -479,6 +479,13 @@ h1, h2, h3, p { margin: 0; }
 .disc-chip.src { background: var(--navy-050, #EAF0F6); color: #1C3B5E; }
 .disc-chip.case { background: #EEF2FF; color: #3730A3; border: 1px solid #D7DDFB; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
 .disc-chip.manual { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+.disc-chip.auto { background: #EEF2FF; color: #3730A3; border: 1px solid #D7DDFB; }
+.disc-chip.malicious { background: #FDECEA; color: #B33626; border: 1px solid #F5B8B0; }
+.disc-chip.testexempt { background: #E0F2FE; color: #075985; border: 1px solid #BAE6FD; }
+.disc-point-box { border: 1px solid #DDD6FE; border-left: 4px solid #7C3AED; border-radius: 11px; background: #FAF5FF; padding: 10px 12px; display: grid; gap: 4px; }
+.disc-point-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.02em; color: #6D28D9; }
+.disc-point-text { margin: 0; font-size: 14px; font-weight: 800; color: #2E1065; line-height: 1.6; word-break: break-word; }
+.disc-point-sub { font-size: 12px; font-weight: 700; color: #5B21B6; line-height: 1.5; }
 .disc-meta { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; word-break: break-word; }
 .disc-flags { margin: 0; padding-left: 18px; font-size: 12.5px; color: #7F1D1D; line-height: 1.55; }
 /* 징계 사유 · 해제 사유 라벨 박스 */
@@ -843,12 +850,14 @@ h1, h2, h3, p { margin: 0; }
   ];
   var TABLE_LABELS = { grade_boards: "게시판 글", voc: "고객의 소리", voc_comments: "댓글", member_points: "수동 포인트 차감" };
   var PREVIEW_DISC_CASES = [
+    { id: "demo-case-t1", case_number: "KPSC-D-20270102-0004", member_email: "member-c@example.com", member_name: "예시 회원 C", source_table: "member_points", item_id: 905,
+      reason: "테스트 계정 점검용 수동 차감 (테스트 예외)", flags: ["manual_point_deduction", "test_exempt"], status: "징계중", suspended_until: null, deducted_points: 1000, points_restored_at: null, created_at: "2027-01-02T09:30:00+09:00" },
     { id: "demo-case-m1", case_number: "KPSC-D-20270101-0003", member_email: "member-c@example.com", member_name: "예시 회원 C", source_table: "member_points", item_id: 904,
-      reason: "허위·장난 정보 반복 작성으로 인한 문제 회원 수동 차감", flags: ["manual_point_deduction"], status: "징계중", suspended_until: null, created_at: "2027-01-01T15:10:00+09:00" },
+      reason: "허위·장난 정보 반복 작성으로 인한 문제 회원 수동 차감", flags: ["manual_point_deduction"], status: "징계중", suspended_until: "2027-01-15T15:10:00+09:00", deducted_points: 3000, points_restored_at: null, created_at: "2027-01-01T15:10:00+09:00" },
     { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_email: "member-b@example.com", member_name: "예시 회원 B", source_table: "grade_boards", item_id: "demo-2",
-      reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", created_at: "2027-01-01T12:00:00+09:00" },
+      reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", deducted_points: 5000, points_restored_at: null, created_at: "2027-01-01T12:00:00+09:00" },
     { id: "demo-case-2", case_number: "KPSC-D-20261227-0002", member_email: "member-a@example.com", member_name: "예시 회원 A", source_table: "grade_boards", item_id: 55,
-      reason: "AI·허위성 정보 의심: 광고·유인 스팸 패턴", flags: ["광고·유인 스팸 패턴 — \"오픈채팅 문의\""], status: "해제됨", suspended_until: "2027-01-10T09:00:00+09:00", resolved_at: "2026-12-30T10:20:00+09:00", resolved_by: "kpsclg01024067432@gmail.com", resolve_note: "소명 확인 후 해제 — 정상 문의글로 확인되어 징계를 해제했습니다.", follow_up_action: "추후 재발 시 재징계 안내 · 차감 포인트 복구 없음 (예시)", created_at: "2026-12-27T09:00:00+09:00" }
+      reason: "악성·욕설·비방 콘텐츠 의심: 욕설·비방·혐오 표현 — \"욕설 댓글\"", flags: ["욕설·비방·혐오 표현 — \"욕설 댓글\""], status: "해제됨", suspended_until: "2027-01-10T09:00:00+09:00", deducted_points: 6000, points_restored_at: "2026-12-30T10:20:00+09:00", resolved_at: "2026-12-30T10:20:00+09:00", resolved_by: "kpsclg01024067432@gmail.com", resolve_note: "소명 확인 후 해제 — 정상 문의글로 확인되어 징계를 해제했습니다.", follow_up_action: "추후 재발 시 재징계 안내 · 차감 포인트 자동 복구 완료 (예시)", created_at: "2026-12-27T09:00:00+09:00" }
   ];
   var GRADE_RANK = { "전체": 0, "비회원": 0, "일반": 1, "우수": 2, "VIP": 3, "VVIP": 4, "VVVIP": 5, "관리자": 6 };
   var CATEGORIES = ["자유", "정보", "질문", "공지"];
@@ -1662,8 +1671,66 @@ h1, h2, h3, p { margin: 0; }
       resolved_by: String(r.resolved_by || ""),
       resolve_note: String(r.resolve_note || ""),
       follow_up_action: String(r.follow_up_action || ""),
+      deducted_points: Number(r.deducted_points) || 0,
+      points_restored_at: r.points_restored_at || null,
       created_at: r.created_at || null
     };
+  }
+  function discKst(iso) {
+    if (!iso) return "";
+    var g = window.KPSCGuard;
+    if (g && typeof g.formatKst === "function") return g.formatKst(iso);
+    return formatDateTime(iso) + " (KST)";
+  }
+  function isMaliciousDiscCase(c) {
+    if (!c) return false;
+    var hay = String(c.reason || "") + " " + (Array.isArray(c.flags) ? c.flags.join(" ") : "");
+    return /악성|욕설|비방|협박|혐오|모욕|악플|malicious|abuse/i.test(hay);
+  }
+  function discCaseKind(c) {
+    if (isManualDiscCase(c)) return "수동 징계";
+    if (isMaliciousDiscCase(c)) return "악성 자동 징계";
+    return "자동 징계";
+  }
+  function isTestExemptCase(c) {
+    if (!c) return false;
+    if (Array.isArray(c.flags) && c.flags.indexOf("test_exempt") !== -1) return true;
+    if (isManualDiscCase(c) && /테스트|test/i.test(String(c.reason || ""))) return true;
+    return false;
+  }
+  function discCaseKindClass(c) {
+    if (isManualDiscCase(c)) return "manual";
+    if (isMaliciousDiscCase(c)) return "malicious";
+    return "auto";
+  }
+  function discDeductedPoints(c) {
+    if (c && c.deducted_points !== null && c.deducted_points !== undefined && c.deducted_points !== "") {
+      var v = Number(c.deducted_points);
+      if (isFinite(v)) return Math.max(0, Math.round(v));
+    }
+    return isManualDiscCase(c) ? 3000 : (isMaliciousDiscCase(c) ? 6000 : 5000);
+  }
+  function discPointsLine(c) {
+    var pts = discDeductedPoints(c);
+    if (pts <= 0) return "0 P (차감 없음)";
+    return "-" + pts.toLocaleString("en-US") + " P";
+  }
+  function discRestoreText(c) {
+    var pts = discDeductedPoints(c);
+    if (pts <= 0) return "복구할 차감 포인트 없음 (0 P)";
+    if (c && c.points_restored_at) return "+" + pts.toLocaleString("en-US") + " P 자동 복구 완료 (" + discKst(c.points_restored_at) + ")";
+    if (String((c && c.status) || "") === "해제됨") return "복구 기록 없음 (관리자 확인 필요)";
+    return "징계 해제 시 +" + pts.toLocaleString("en-US") + " P 자동 복구 예정";
+  }
+  function discSuspensionText(c) {
+    if (isTestExemptCase(c)) return "테스트 예외 적용 — 2주 정지 미적용";
+    var active = String((c && c.status) || "징계중") === "징계중";
+    if (c && c.suspended_until) {
+      return active
+        ? ("정지중 · 2주 계정·신규가입 정지 해제 예정 " + discKst(c.suspended_until))
+        : ("정지 해제됨 (2주 정지 예정일 " + discKst(c.suspended_until) + ")");
+    }
+    return active ? "정지중 (2주 계정·신규가입 정지)" : "정지 해제됨";
   }
   function formatDiscKst(iso) {
     if (!iso) return "";
@@ -1757,7 +1824,8 @@ h1, h2, h3, p { margin: 0; }
         top.appendChild(cnEl);
       }
       top.appendChild(el("span", "disc-chip " + (c.status === "징계중" ? "active" : "released"), c.status));
-      if (isManualDiscCase(c)) top.appendChild(el("span", "disc-chip manual", "수동 차감"));
+      top.appendChild(el("span", "disc-chip " + discCaseKindClass(c), discCaseKind(c)));
+      if (isTestExemptCase(c)) top.appendChild(el("span", "disc-chip testexempt", "테스트 예외 (2주 정지 미적용)"));
       if (c.source_table) top.appendChild(el("span", "disc-chip src", TABLE_LABELS[c.source_table] || c.source_table));
       li.appendChild(top);
 
@@ -1765,7 +1833,7 @@ h1, h2, h3, p { margin: 0; }
       var parts = [];
       parts.push("등록 " + formatDateTime(c.created_at));
       if (c.item_id) parts.push("대상 #" + c.item_id);
-      if (c.suspended_until) parts.push("정지 해제 예정 " + formatDiscKst(c.suspended_until));
+      parts.push(discSuspensionText(c));
       meta.textContent = parts.join(" · ");
       li.appendChild(meta);
 
@@ -1774,6 +1842,13 @@ h1, h2, h3, p { margin: 0; }
       reasonBox.appendChild(el("span", "disc-reason-label", "징계 사유"));
       reasonBox.appendChild(el("p", "disc-reason-text", String(c.reason || "").trim() || "기록 없음"));
       li.appendChild(reasonBox);
+
+      /* 차감 포인트 · 자동 복구 상태 — 수동·자동 구분 없이 동일하게 표시 */
+      var pBox = el("div", "disc-point-box");
+      pBox.appendChild(el("span", "disc-point-label", "차감 포인트 · 자동 복구"));
+      pBox.appendChild(el("p", "disc-point-text", discPointsLine(c) + "  ·  " + discRestoreText(c)));
+      pBox.appendChild(el("span", "disc-point-sub", "2주 계정·신규가입 정지: " + discSuspensionText(c)));
+      li.appendChild(pBox);
 
       /* 해제 사유 — 해제된 건(상태 '해제됨' 또는 해제 일시 있음)이면 항상 표시 */
       if (c.status === "해제됨" || c.resolved_at) {
@@ -1811,7 +1886,9 @@ h1, h2, h3, p { margin: 0; }
     if (!state.admin || !c) return;
     state.releaseCaseId = c.id;
     state.releaseCaseNumber = discCaseNumber(c);
-    els.releaseText.textContent = "‘" + (c.member_name || c.member_email || "회원") + "’님의 징계" + (state.releaseCaseNumber ? "(징계번호 " + state.releaseCaseNumber + " · " + (c.reason || "사유 없음") + ")" : "(" + (c.reason || "사유 없음") + ")") + "를 해제합니다. 다른 징계중인 내역이 없으면 정지도 함께 해제됩니다.";
+    var relPts = discDeductedPoints(c);
+    var relRestoreLine = relPts > 0 ? ("+" + relPts.toLocaleString("en-US") + " P 자동 복구" + (c.points_restored_at ? " 완료" : "")) : "복구할 차감 포인트 없음 (0 P)";
+    els.releaseText.textContent = "‘" + (c.member_name || c.member_email || "회원") + "’님의 " + discCaseKind(c) + "" + (state.releaseCaseNumber ? "(징계번호 " + state.releaseCaseNumber + " · " + (c.reason || "사유 없음") + ")" : "(" + (c.reason || "사유 없음") + ")") + "을 해제합니다. 해제 확인 시 차감 포인트(" + (relPts > 0 ? "-" + relPts.toLocaleString("en-US") + " P" : "0 P") + ")가 " + relRestoreLine + " 되고, " + (isTestExemptCase(c) ? "테스트 예외(2주 정지 미적용) 건입니다." : "다른 징계중인 내역이 없으면 2주 정지도 자동 해제됩니다.");
     els.releaseNote.value = "";
     if (els.releaseFollowUp) els.releaseFollowUp.value = "";
     if (els.releaseError) { els.releaseError.textContent = ""; els.releaseError.hidden = true; }
@@ -1854,10 +1931,27 @@ h1, h2, h3, p { margin: 0; }
         var g = window.KPSCGuard;
         if (g && typeof g.notifyDisciplinaryRelease === "function") {
           var relId = res.case_id || id;
-          g.notifyDisciplinaryRelease({ caseId: relId, case_id: relId, caseNumber: res.case_number || state.releaseCaseNumber || "", email: res.email || "", name: res.name || "", reason: res.reason || "", note: res.note || note, followUpAction: res.follow_up_action || followUp, source: "징계위원회" });
+          var relCase = null;
+          for (var ci = 0; ci < (state.discCases || []).length; ci++) {
+            if (String(state.discCases[ci].id) === String(id)) relCase = state.discCases[ci];
+          }
+          var relRestored = Number(res.restored_points !== undefined ? res.restored_points : res.restoredPoints) || 0;
+          g.notifyDisciplinaryRelease({
+            caseId: relId, case_id: relId,
+            caseNumber: res.case_number || state.releaseCaseNumber || "",
+            email: res.email || "", name: res.name || "",
+            reason: res.reason || "", note: res.note || note,
+            followUpAction: res.follow_up_action || followUp,
+            restoredPoints: relRestored,
+            suspendedUntil: res.suspended_until || (relCase && relCase.suspended_until) || "",
+            caseKind: relCase ? discCaseKind(relCase) : "",
+            flags: relCase ? relCase.flags : [],
+            source: "징계위원회"
+          });
         }
       } catch (e) {}
-      toast("징계" + (res && res.case_number ? "(" + res.case_number + ")" : (state.releaseCaseNumber ? "(" + state.releaseCaseNumber + ")" : "")) + "가 해제되었습니다. 해제 메일 발송을 요청했습니다.");
+      var relRestoredToast = Number(res.restored_points !== undefined ? res.restored_points : res.restoredPoints) || 0;
+      toast("징계" + (res && res.case_number ? "(" + res.case_number + ")" : (state.releaseCaseNumber ? "(" + state.releaseCaseNumber + ")" : "")) + "가 해제되었습니다." + (relRestoredToast > 0 ? " " + relRestoredToast.toLocaleString("en-US") + " P 자동 복구 ·" : "") + " 2주 정지 자동 해제 · 해제 메일 발송을 요청했습니다.");
       state.releaseCaseId = null;
       state.releaseCaseNumber = "";
       state.discLoaded = false;
@@ -2106,7 +2200,8 @@ h1, h2, h3, p { margin: 0; }
     }).then(function (res) {
       if (res && res.ok) {
         var extra = res.suspendedUntilKst ? (" 정지 해제 예정: " + res.suspendedUntilKst + ".") : "";
-        toast("AI·허위성 정보 의심으로 숨김·징계위원회 자동 등록되었습니다." + extra);
+        var deductedTxt = (res.deductedPoints && res.deductedPoints > 0) ? (" " + Number(res.deductedPoints).toLocaleString("en-US") + " P 자동 차감(해제 시 자동 복구).") : "";
+        toast("AI·허위성 정보 의심으로 숨김·징계위원회 자동 등록되었습니다." + deductedTxt + extra);
       } else {
         toast("자동 숨김 처리에 실패했습니다: " + ((res && res.error) || "잠시 후 다시 시도해 주세요."));
       }

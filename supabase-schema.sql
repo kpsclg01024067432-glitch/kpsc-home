@@ -734,12 +734,19 @@ create trigger trg_enforce_email_change_request_limit
 --     시그니처: (p_email text, p_delta integer, p_reason text default '', p_disciplinary_reason text default '')
 --     admin.html '포인트 관리' 탭과 '회원 승인 관리' 행의 '포인트' 버튼이 호출합니다.
 --     · p_delta < 0 (대표 관리자 수동 차감): member_points.reason 에 '[수동 차감] ' 접두어를 붙여 기록하고,
---       p_disciplinary_reason 이 비어있지 않으면 징계위원회(disciplinary_cases)에 자동 등록합니다.
+--       p_disciplinary_reason 이 비어있지 않으면 '수동 징계'로 징계위원회(disciplinary_cases)에 자동 등록합니다.
 --       (source_table 'member_points', item_id = member_points.id, reason = p_disciplinary_reason,
---        flags = ['manual_point_deduction'], status '징계중', suspended_until null — 정지 기간 없음)
+--        flags = ['manual_point_deduction'], status '징계중', deducted_points = 3000)
+--       · p_delta < 0 이고 p_disciplinary_reason 이 비어있지 않으면 금액을 강제로 -3,000 P 로 적용합니다.
+--       · 등록 즉시 member_requests.suspended_until = now() + interval '14 days', suspension_reason = p_disciplinary_reason
+--         (2주 계정·신규가입 정지), disciplinary_cases.suspended_until = now() + 14 days.
+--       · 테스트 예외: p_disciplinary_reason 에 '테스트' 또는 'test'(대소문자 무관)가 포함되면
+--         flags = ['manual_point_deduction', 'test_exempt'], 3,000 P 강제 차감 제외(입력 p_delta 금액 그대로),
+--         suspended_until = null (2주 정지 미적용, member_requests 정지 건드리지 않음), deducted_points = abs(p_delta).
 --     · p_delta > 0 (수동 적립): p_disciplinary_reason 은 무시하며 징계위원회에 등록하지 않습니다.
 --       (admin.html 모달에서도 '징계위원회 등록 사유' 입력란은 '차감' 선택 시에만 보입니다.)
---     · 반환: { ok, email, balance_after, disciplinary_case_id, disciplinary_created_at }
+--     · 반환: { ok, email, balance_after, applied_delta, deducted_points, suspended_until,
+--               disciplinary_case_id, disciplinary_created_at, is_test_exempt }
 --     · 기존 3-인자 시그니처는 제거(drop)했고 authenticated 에만 grant 합니다 (대표 관리자 외 42501).
 --   · refill_all_member_points_monthly(): 지난달까지 충전된 회원 중 이번 달(KST) 미충전 회원의
 --     남은 포인트를 말일 이월 없이 자동 소멸(원장 -잔액 기록)한 뒤 400,000P 로 새로 충전(원장 +400,000 기록)합니다.
@@ -842,6 +849,11 @@ grant execute on function public.refill_all_member_points_monthly() to authentic
 --   · p_delta < 0 이면 member_points.reason 에 '[수동 차감] ' 접두어를 붙이고,
 --     p_disciplinary_reason 이 있으면 disciplinary_cases(source_table 'member_points', flags ['manual_point_deduction'])에 자동 등록.
 --   · p_delta > 0 이면 p_disciplinary_reason 은 무시.
+-- 대표 관리자 전용 수동 적립·차감 RPC — 음수 잔액 방지 · 원장 자동 기록 · [수동 차감] 접두어
+--   · 2027-01-02 갱신: 수동 징계 = 강제 3,000 P 차감 + 2주 정지 + 징계위원회 등록 + 해제 시 자동 복구.
+--   · 테스트 예외: 징계위원회 등록 사유에 '테스트'|'test' 가 있으면 3,000 P 강제 차감·2주 정지 제외
+--     (flags ['manual_point_deduction','test_exempt'], deducted_points = abs(p_delta), suspended_until null).
+--   · p_delta > 0 이면 p_disciplinary_reason 은 무시.
 drop function if exists public.admin_adjust_member_points(text, integer, text);
 create or replace function public.admin_adjust_member_points(
   p_email text,
@@ -860,8 +872,12 @@ declare
   v_name text := '';
   v_cur integer;
   v_next integer;
+  v_amt integer := abs(coalesce(p_delta, 0));
+  v_deduct integer := 0;
   v_log_reason text;
   v_disc_reason text := btrim(coalesce(p_disciplinary_reason, ''));
+  v_is_test boolean := false;
+  v_until timestamptz := null;
   v_case_id bigint := null;
   v_case_at timestamptz := null;
   v_pt_id bigint;
@@ -881,10 +897,20 @@ begin
   if not found then
     raise exception '회원을 찾을 수 없습니다.';
   end if;
+  /* 테스트 예외 — 관리자 수동 차감에서만 적용 (자동 징계 record_flagged_content 는 예외 없음) */
+  v_is_test := (p_delta < 0 and v_disc_reason <> '' and v_disc_reason ~* '(테스트|test)');
+  /* 수동 징계(등록 사유 입력)는 강제 -3,000 P. 테스트 예외면 입력 금액 그대로. */
+  if p_delta < 0 and v_disc_reason <> '' and not v_is_test then
+    v_amt := 3000;
+    p_delta := -3000;
+  end if;
   v_next := v_cur + p_delta;
   if v_next < 0 then
     raise exception '잔액이 부족합니다. (현재: %P)', v_cur
       using errcode = 'P0001';
+  end if;
+  if p_delta < 0 and v_disc_reason <> '' then
+    v_deduct := abs(p_delta);
   end if;
   v_log_reason := case when p_delta < 0
     then '[수동 차감] ' || coalesce(nullif(btrim(p_reason), ''), nullif(v_disc_reason, ''), '관리자 수동 차감')
@@ -895,11 +921,36 @@ begin
   values (v_target, p_delta, v_next, v_log_reason, v_em)
   returning id into v_pt_id;
   if p_delta < 0 and v_disc_reason <> '' then
-    insert into public.disciplinary_cases (member_email, member_name, source_table, item_id, reason, flags, status, suspended_until)
-    values (v_target, v_name, 'member_points', v_pt_id, v_disc_reason, jsonb_build_array('manual_point_deduction'), '징계중', null)
+    if not v_is_test then
+      v_until := now() + interval '14 days';
+    end if;
+    insert into public.disciplinary_cases
+      (member_email, member_name, source_table, item_id, reason, flags, status, suspended_until, deducted_points)
+    values (
+      v_target, v_name, 'member_points', v_pt_id, v_disc_reason,
+      case when v_is_test
+        then jsonb_build_array('manual_point_deduction', 'test_exempt')
+        else jsonb_build_array('manual_point_deduction') end,
+      '징계중', v_until, v_deduct
+    )
     returning id, created_at into v_case_id, v_case_at;
+    if v_until is not null then
+      update public.member_requests
+         set suspended_until = v_until, suspension_reason = v_disc_reason
+       where lower(email) = v_target;
+    end if;
   end if;
-  return jsonb_build_object('ok', true, 'email', v_target, 'balance_after', v_next, 'disciplinary_case_id', v_case_id, 'disciplinary_created_at', v_case_at);
+  return jsonb_build_object(
+    'ok', true,
+    'email', v_target,
+    'balance_after', v_next,
+    'applied_delta', p_delta,
+    'deducted_points', v_deduct,
+    'suspended_until', v_until,
+    'disciplinary_case_id', v_case_id,
+    'disciplinary_created_at', v_case_at,
+    'is_test_exempt', v_is_test
+  );
 end;
 $$;
 grant execute on function public.admin_adjust_member_points(text, integer, text, text) to authenticated;
@@ -1228,10 +1279,15 @@ create table if not exists public.disciplinary_cases (
   status text not null default '징계중' check (status in ('징계중','해제됨')),
   suspended_until timestamptz, resolved_at timestamptz, resolved_by text,
   resolve_note text not null default '', follow_up_action text not null default '',
+  deducted_points integer not null default 0, points_restored_at timestamptz,
   created_at timestamptz not null default now()
 );
 -- 기존 DB용 보강: 징계 해제 시 입력하는 '징계 이후 조치 사항' (해제된 건의 회원 화면·해제 메일에 표시)
 alter table public.disciplinary_cases add column if not exists follow_up_action text not null default '';
+-- 2027-01-02 보강: 차감 포인트(deducted_points — 수동 3,000 P / 자동 5,000 P / 악성 자동 6,000 P, 실제 차감액)
+--                   과 자동 복구 시각(points_restored_at — 해제 시 1회만 복구)
+alter table public.disciplinary_cases add column if not exists deducted_points integer not null default 0;
+alter table public.disciplinary_cases add column if not exists points_restored_at timestamptz;
 alter table public.disciplinary_cases enable row level security;
 drop policy if exists "disciplinary_admin_all" on public.disciplinary_cases;
 create policy "disciplinary_admin_all" on public.disciplinary_cases
@@ -1244,7 +1300,15 @@ create policy "disciplinary_own_read" on public.disciplinary_cases
   using (lower(member_email) = lower(coalesce(auth.jwt()->>'email','')));
 grant select, insert, update on public.disciplinary_cases to authenticated;
 
--- 14-4) 자동 등록 RPC — 징계위원회 + 허위 기록 + 14일 정지 (대표 관리자 제외)
+-- 14-4) 자동 등록 RPC — 징계위원회 + 허위 기록 + 포인트 자동 차감 + 14일 정지 (대표 관리자 제외)
+--       · 악성댓글·게시글(voc/voc_comments/grade_boards 이고 reason/flags 에 악성|욕설|비방|협박|혐오|모욕|악플|malicious|abuse 포함)
+--         → 6,000 P 자동 차감 (악성 자동 징계)
+--       · 그 외 자동 징계(AI·허위 감지 등) → 5,000 P 자동 차감 (자동 징계)
+--         ※ 테스트 예외는 관리자 수동 차감(admin_adjust_member_points)에만 적용 — 자동 징계는 '테스트' 문구가 있어도 예외 없음.
+--       · 잔액 부족 시 0원까지만 차감(least(greatest(v_cur,0), v_amt)) 하고 실제 차감액을 disciplinary_cases.deducted_points 에 저장.
+--       · member_points 에 '[자동 징계 차감] ...' 원장 기록(actor_email='system').
+--       · 등록 즉시 member_requests.suspended_until = now() + interval '14 days' (계정·신규가입 2주 정지).
+--       · 반환: { ok, log_id, case_id, suspended_until, deducted_points }
 create or replace function public.record_flagged_content(
   p_source_table text, p_item_id bigint default null, p_author_name text default '', p_author_email text default '',
   p_title text default '', p_body text default '', p_reason text default '', p_flags jsonb default '[]'::jsonb
@@ -1253,43 +1317,96 @@ declare
   v_em text := lower(trim(coalesce(p_author_email,'')));
   v_u timestamptz := now() + interval '14 days';
   v_lid bigint; v_cid bigint;
+  v_reason text := coalesce(p_reason,'');
+  v_flags jsonb := coalesce(p_flags,'[]'::jsonb);
+  v_hay text;
+  v_amt integer;
+  v_cur integer := 0;
+  v_deduct integer := 0;
+  v_bal integer := 0;
 begin
   if v_em = 'kpsclg01024067432@gmail.com' then return jsonb_build_object('ok',true,'skipped',true); end if;
+  v_hay := v_reason || ' ' || coalesce(v_flags::text,'');
+  if coalesce(p_source_table,'') in ('voc','voc_comments','grade_boards')
+     and v_hay ~* '(악성|욕설|비방|협박|혐오|모욕|악플|malicious|abuse)' then
+    v_amt := 6000;
+  else
+    v_amt := 5000;
+  end if;
   insert into public.flagged_content_logs(source_table,item_id,author_name,author_email,title,body,reason,flags)
-  values (coalesce(p_source_table,''), p_item_id, coalesce(p_author_name,''), v_em, coalesce(p_title,''), coalesce(p_body,''), coalesce(p_reason,''), coalesce(p_flags,'[]'::jsonb))
+  values (coalesce(p_source_table,''), p_item_id, coalesce(p_author_name,''), v_em, coalesce(p_title,''), coalesce(p_body,''), v_reason, v_flags)
   returning id into v_lid;
-  insert into public.disciplinary_cases(member_email,member_name,source_table,item_id,reason,flags,status,suspended_until)
-  values (v_em, coalesce(p_author_name,''), coalesce(p_source_table,''), p_item_id, coalesce(p_reason,''), coalesce(p_flags,'[]'::jsonb), '징계중', v_u)
+  if v_em <> '' then
+    select coalesce(points, 0) into v_cur from public.member_requests where lower(email) = v_em for update;
+    if found then
+      v_deduct := least(greatest(v_cur, 0), v_amt);
+      if v_deduct > 0 then
+        v_bal := v_cur - v_deduct;
+        update public.member_requests set points = v_bal where lower(email) = v_em;
+        insert into public.member_points(member_email, delta, balance_after, reason, admin_email, actor_email)
+        values (v_em, -v_deduct, v_bal,
+                '[자동 징계 차감] ' || coalesce(nullif(v_reason,''),'AI·허위성 정보 의심') || ' (' || v_amt || 'P 기준 · ' || v_deduct || 'P 차감)',
+                'system', 'system');
+      end if;
+    end if;
+  end if;
+  insert into public.disciplinary_cases(member_email,member_name,source_table,item_id,reason,flags,status,suspended_until,deducted_points)
+  values (v_em, coalesce(p_author_name,''), coalesce(p_source_table,''), p_item_id, v_reason, v_flags, '징계중', v_u, v_deduct)
   returning id into v_cid;
   if v_em <> '' then
-    update public.member_requests set suspended_until = v_u, suspension_reason = coalesce(nullif(p_reason,''),'AI·허위성 정보 감지') where lower(email) = v_em;
+    update public.member_requests set suspended_until = v_u, suspension_reason = coalesce(nullif(v_reason,''),'AI·허위성 정보 감지') where lower(email) = v_em;
   end if;
-  return jsonb_build_object('ok',true,'log_id',v_lid,'case_id',v_cid,'suspended_until',v_u);
+  return jsonb_build_object('ok',true,'log_id',v_lid,'case_id',v_cid,'suspended_until',v_u,'deducted_points',v_deduct);
 end; $$;
 -- 회원이 임의의 이메일로 직접 호출해 타인을 정지시킬 수 없도록 직접 실행 권한을 막고,
 -- 아래 flag_content_item(본인·최근 30분 이내 글 검증)만 내부에서 호출합니다.
 revoke execute on function public.record_flagged_content(text,bigint,text,text,text,text,text,jsonb) from public, anon, authenticated;
 
--- 14-5) 해제 RPC — 대표 관리자 전용 (42501) · 다른 징계중 내역이 없으면 정지 해제
---       · p_note(해제 사유) · p_follow_up(징계 이후 조치 사항)을 함께 저장하고,
---         반환 JSON { ok, case_id, email, name, reason, note, follow_up_action } 에 담아 돌려줍니다.
---       · 회원 화면(mypage.html·board.html)과 해제 메일(notify-false-report action 'release')에 함께 표시됩니다.
+-- 14-5) 해제 RPC — 대표 관리자 전용 (42501) · 중복 해제 방지 · 차감 포인트 자동 복구 · 남은 징계중 0건이면 2주 정지 자동 해제
+--       · 이미 '해제됨'이면 예외 발생(중복 해제·중복 복구 방지).
+--       · status='해제됨', resolved_at=now(), resolved_by=v_adm, resolve_note=p_note, follow_up_action=p_follow_up 저장.
+--       · deducted_points > 0 이고 points_restored_at is null 이면 member_requests.points += deducted_points 자동 복구 +
+--         member_points 에 '[징계 해제 포인트 자동 복구] ...' 원장 기록 + points_restored_at = now() 저장.
+--       · 남은 '징계중' 건이 0건이면 member_requests.suspended_until = null, suspension_reason = null 자동 해제.
+--       · 반환: { ok, case_id, email, name, reason, note, follow_up_action, restored_points, balance_after }
 create or replace function public.release_disciplinary_case(p_case_id bigint, p_note text default '', p_follow_up text default '')
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   v_adm text := lower(coalesce(auth.jwt()->>'email',''));
   v_row public.disciplinary_cases%rowtype;
   v_rem int;
+  v_restored integer := 0;
+  v_bal integer := null;
 begin
   if v_adm <> 'kpsclg01024067432@gmail.com' then raise exception '대표 관리자만 해제할 수 있습니다.' using errcode = '42501'; end if;
-  select * into v_row from public.disciplinary_cases where id = p_case_id;
+  select * into v_row from public.disciplinary_cases where id = p_case_id for update;
   if not found then raise exception '징계 내역을 찾을 수 없습니다.'; end if;
-  update public.disciplinary_cases set status = '해제됨', resolved_at = now(), resolved_by = v_adm, resolve_note = coalesce(p_note,''), follow_up_action = coalesce(p_follow_up,'') where id = p_case_id;
+  if v_row.status = '해제됨' then
+    raise exception '이미 해제된 징계입니다. (중복 해제·중복 복구 불가)' using errcode = 'P0001';
+  end if;
+  update public.disciplinary_cases
+     set status = '해제됨', resolved_at = now(), resolved_by = v_adm,
+         resolve_note = coalesce(p_note,''), follow_up_action = coalesce(p_follow_up,'')
+   where id = p_case_id;
+  if coalesce(v_row.deducted_points, 0) > 0 and v_row.points_restored_at is null then
+    v_restored := v_row.deducted_points;
+    update public.member_requests
+       set points = coalesce(points, 0) + v_restored
+     where lower(email) = lower(v_row.member_email)
+     returning points into v_bal;
+    insert into public.member_points(member_email, delta, balance_after, reason, admin_email, actor_email)
+    values (lower(v_row.member_email), v_restored, coalesce(v_bal, 0),
+            '[징계 해제 포인트 자동 복구] ' || coalesce(nullif(v_row.reason,''),'징계 해제'),
+            'system', v_adm);
+    update public.disciplinary_cases set points_restored_at = now() where id = p_case_id;
+  else
+    select points into v_bal from public.member_requests where lower(email) = lower(v_row.member_email);
+  end if;
   select count(*) into v_rem from public.disciplinary_cases where lower(member_email) = lower(v_row.member_email) and status = '징계중';
   if v_rem = 0 and v_row.member_email <> '' then
     update public.member_requests set suspended_until = null, suspension_reason = null where lower(email) = lower(v_row.member_email);
   end if;
-  return jsonb_build_object('ok',true,'case_id',p_case_id,'email',v_row.member_email,'name',v_row.member_name,'reason',v_row.reason,'note',coalesce(p_note,''),'follow_up_action',coalesce(p_follow_up,''));
+  return jsonb_build_object('ok',true,'case_id',p_case_id,'email',v_row.member_email,'name',v_row.member_name,'reason',v_row.reason,'note',coalesce(p_note,''),'follow_up_action',coalesce(p_follow_up,''),'restored_points',v_restored,'balance_after',v_bal);
 end; $$;
 grant execute on function public.release_disciplinary_case(bigint,text,text) to authenticated;
 
