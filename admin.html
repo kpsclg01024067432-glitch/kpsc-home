@@ -1142,7 +1142,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         </button>
         <button type="button" class="nav-item" data-view="social">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5"/></svg>
-          <span class="nav-label">블로그 · 카페 · SNS</span>
+          <span class="nav-label">블로그·카페·SNS</span>
           <span class="nav-count" id="navSocialCount">0</span>
         </button>
         <button type="button" class="nav-item" data-view="disciplinary">
@@ -7526,7 +7526,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     socialFormError.hidden = true;
     socialFormError.textContent = "";
     openModal(socialModal);
-    if (live) { try { spTitle.focus(); } catch (e) {} }
+    var spBodyScroll = socialModal.querySelector(".modal-body");
+    if (spBodyScroll) spBodyScroll.scrollTop = 0;
+    if (live) { try { spTitle.focus({ preventScroll: true }); } catch (e) { try { spTitle.focus(); } catch (e2) {} } }
     else { try { socialModalClose.focus(); } catch (e) {} }
   }
 
