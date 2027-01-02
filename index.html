@@ -1482,27 +1482,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 <meta name="apple-mobile-web-app-title" content="KPSC홈페이지">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-<style>
-/* ===== 최신 업데이트 상황 (메인페이지) ===== */
-.latest-updates { padding: 56px 0 8px; }
-.latest-updates .lu-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
-.latest-updates .lu-eyebrow { font-size:13px; font-weight:800; letter-spacing:.14em; color:var(--teal-dark,#0E8A76); margin:0 0 6px; }
-.latest-updates h2 { font-size:28px; margin:0; letter-spacing:-.02em; }
-.latest-updates .lu-sub { color:var(--ink-3,#5B6B82); font-size:15px; margin:8px 0 0; }
-.latest-updates .lu-more { font-weight:700; color:var(--navy,#1B2B44); text-decoration:none; white-space:nowrap; }
-.latest-updates .lu-more:hover { text-decoration:underline; }
-.lu-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
-.lu-card { display:block; background:#fff; border:1px solid var(--line,#E3EAF2); border-radius:16px; padding:20px; text-decoration:none; color:inherit; transition:box-shadow .2s ease, transform .2s ease; }
-.lu-card:hover { box-shadow:0 14px 30px rgba(13,32,54,.10); transform:translateY(-2px); }
-.lu-badge { display:inline-block; font-size:12px; font-weight:800; padding:4px 10px; border-radius:999px; background:#E6F4F1; color:#0E8A76; margin-bottom:10px; }
-.lu-badge.is-notice { background:#EAF0F6; color:#1B2B44; }
-.lu-card h3 { font-size:17px; line-height:1.45; margin:0 0 8px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.lu-card p { font-size:14px; line-height:1.6; color:var(--ink-3,#5B6B82); margin:0 0 12px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
-.lu-date { font-size:13px; color:var(--ink-3,#5B6B82); font-weight:600; }
-.lu-empty { grid-column:1/-1; text-align:center; color:var(--ink-3,#5B6B82); padding:28px 0; font-size:15px; }
-@media (max-width: 900px){ .lu-grid{ grid-template-columns:1fr 1fr; } }
-@media (max-width: 620px){ .lu-grid{ grid-template-columns:1fr; } .latest-updates h2{ font-size:24px; } }
-</style>
 </head>
 <body>
 <a class="skip-link" href="#main">본문 바로가기</a>
@@ -1680,25 +1659,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     </div>
   </section>
 
-<!-- ===== 최신 업데이트 상황 (메인페이지) ===== -->
-<section class="latest-updates" id="latest" aria-labelledby="latestTitle">
-  <div class="container">
-    <div class="lu-head">
-      <div>
-        <p class="lu-eyebrow">LATEST UPDATES</p>
-        <h2 id="latestTitle">최신 업데이트 상황</h2>
-        <p class="lu-sub">KPSC의 새 공지와 홈페이지 업데이트 소식을 가장 먼저 확인하세요.</p>
-      </div>
-      <a class="lu-more" href="#notices">공지사항 전체 보기 →</a>
-    </div>
-    <div class="lu-grid" id="latestGrid">
-      <p class="lu-empty">최신 소식을 불러오는 중입니다…</p>
-    </div>
-  </div>
-</section>
-
-
-  <!-- ================= Facts strip ================= -->
+<!-- ================= Facts strip ================= -->
   <section class="facts" id="facts" aria-label="KPSC 핵심 요약">
     <div class="facts-grid">
       <div class="fact reveal" style="--d:0">
@@ -8218,49 +8179,5 @@ ul { margin: 0; padding: 0; list-style: none; }
 })();
 </script>
 
-<script>
-/* ===== 최신 업데이트 상황 — 메인페이지 자동 표시 ===== */
-(function () {
-  "use strict";
-  var grid = document.getElementById("latestGrid");
-  if (!grid) return;
-  function esc(t) {
-    return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-  }
-  function toTime(v) {
-    if (!v) return 0;
-    var x = Date.parse(String(v).replace(/\./g, "-"));
-    return isNaN(x) ? 0 : x;
-  }
-  function fmtDate(v) {
-    if (!v) return "";
-    var m = String(v).match(/^(\d{4})[-.](\d{2})[-.](\d{2})/);
-    return m ? (m[1] + "." + m[2] + "." + m[3]) : String(v);
-  }
-  function render(items) {
-    items.sort(function (a, b) { return b._t - a._t; });
-    var top = items.slice(0, 3);
-    if (!top.length) { grid.innerHTML = '<p class="lu-empty">아직 등록된 새 소식이 없습니다.</p>'; return; }
-    grid.innerHTML = top.map(function (it) {
-      var badgeCls = it._kind === "notice" ? "lu-badge is-notice" : "lu-badge";
-      return '<a class="lu-card" href="' + esc(it._link) + '"><span class="' + badgeCls + '">' + esc(it._badge) + '</span><h3>' + esc(it.title) + '</h3>' + (it.summary ? '<p>' + esc(it.summary) + '</p>' : '') + '<span class="lu-date">' + esc(fmtDate(it.date)) + '</span></a>';
-    }).join("");
-  }
-  var cfg = window.KPSC_BACKEND || {};
-  var base = String(cfg.supabaseUrl || "").replace(/\/+$/, "");
-  var anon = String(cfg.supabaseAnonKey || "");
-  var reqNotices = (cfg.enabled && cfg.provider === "supabase" && base && anon)
-    ? fetch(base + "/rest/v1/notices?select=id,cat,title,date,body,published&published=eq.true&order=date.desc&limit=10", { headers: { apikey: anon, Authorization: "Bearer " + anon, Accept: "application/json" }, cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
-    : Promise.resolve([]);
-  var reqUpdates = fetch("data/updates.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-  Promise.all([reqNotices, reqUpdates]).then(function (res) {
-    var items = [];
-    (res[0] || []).forEach(function (n) { items.push({ title: n.title || "", summary: n.body || "", date: n.date || "", _t: toTime(n.date), _kind: "notice", _badge: n.cat || "공지", _link: "#notices" }); });
-    var upd = res[1];
-    if (upd && upd.items) { upd.items.slice(0, 10).forEach(function (u) { items.push({ title: u.title || "", summary: u.summary || "", date: u.pub_date || u.date || "", _t: toTime(u.pub_date || u.date), _kind: "update", _badge: u.badge || "업데이트 공지", _link: "#notices" }); }); }
-    render(items);
-  }).catch(function () { grid.innerHTML = '<p class="lu-empty">최신 소식을 불러오지 못했습니다. <a href="#notices">공지사항</a>에서 확인해 주세요.</p>'; });
-})();
-</script>
 </body>
 </html>
