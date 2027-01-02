@@ -1381,7 +1381,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .soc-modal-link { margin-top: 16px; text-decoration: none; }
 .soc-modal-link[hidden] { display: none !important; }
 /* ---------- 관리자 직접 작성 · 상세 모달 · 댓글 (2027-01-02) ---------- */
-.badge-update { background: #E8F1FF; color: #1A4FA0; }
+.badge-update { background: #E8F1FF; color: #1A4FA0; white-space: nowrap; }
 .soc-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .soc-admin-new[hidden] { display: none !important; }
 .soc-tab-cnt { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; margin-left: 5px; padding: 0 6px; border-radius: 999px; background: rgba(13, 32, 54, .08); color: inherit; font-size: 11px; font-weight: 800; line-height: 1; vertical-align: middle; }
@@ -4745,7 +4745,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     visibleNotices = getVisibleNotices();
 
     noticeBody.textContent = "";
-    visibleNotices.forEach(function (n) {
+    visibleNotices.forEach(function (n, nIdx) {
       var tr = document.createElement("tr");
       tr.setAttribute("tabindex", "0");
       tr.setAttribute("role", "button");
@@ -4754,7 +4754,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 
       var tdNum = document.createElement("td");
       tdNum.className = "num center";
-      tdNum.textContent = String(n.id);
+      /* 업데이트 공지(data/updates.json)는 DB 공지 id와 충돌하지 않는 내부 번호를 쓰므로
+         목록에는 현재 순번으로 표시합니다. */
+      tdNum.textContent = n.isUpdate ? String(visibleNotices.length - nIdx) : String(n.id);
 
       var tdCat = document.createElement("td");
       var badge = document.createElement("span");

@@ -2239,10 +2239,13 @@ begin
     new.author_email := old.author_email;
     new.author_name := old.author_name;
     new.created_at := old.created_at;
+    new.is_admin_reply := old.is_admin_reply;
     return new;
   end if;
   new.author_id := auth.uid();
   new.author_email := em;
+  -- 대표 관리자(helplus_kr@naver.com)가 쓰면 항상 관리자 배지, 아니면 항상 false (위조 방지)
+  new.is_admin_reply := (em = 'helplus_kr@naver.com');
   if btrim(coalesce(new.author_name, '')) = '' then
     new.author_name := coalesce(nullif(btrim(auth.jwt() -> 'user_metadata' ->> 'name'), ''), nullif(split_part(em, '@', 1), ''), '회원');
   end if;
