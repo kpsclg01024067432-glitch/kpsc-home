@@ -6,8 +6,8 @@
   "channel_url": "https://www.youtube.com/@since.1231",
   "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbENA_unI6KZObiX6ET01Jg",
   "collect_method": "html_fallback",
-  "synced_at": "2027-01-02T15:44:45+09:00",
-  "count": 15,
+  "synced_at": "2027-01-03T01:34:30+09:00",
+  "count": 78,
   "items": [
     {
       "video_id": "TNOGMnrbbKk",
@@ -143,6 +143,573 @@
       "published": "2026-05-19T12:00:00+09:00",
       "summary": "",
       "kind": "video"
+    },
+    {
+      "video_id": "WIok9sacp7s",
+      "title": "2026년 4월26일 서울중앙교회에서 진행된 세계선교을 위한 가을철바자회",
+      "url": "https://www.youtube.com/watch?v=WIok9sacp7s",
+      "thumbnail": "https://i.ytimg.com/vi/WIok9sacp7s/hqdefault.jpg",
+      "published": "2026-04-26T12:00:00+09:00",
+      "summary": "2026년 4월26일 세계선교을 위한 가을철바자회 올해도 레투코리아 제품 완판되었습니다 올해도 제품지원하여주신 레투코리아에 감사드립니다 레투코리아 협력파트너사 KPSC그룹 -",
+      "kind": "video"
+    },
+    {
+      "video_id": "598y39c_0To",
+      "title": "KPSC공식 홍보영상",
+      "url": "https://www.youtube.com/watch?v=598y39c_0To",
+      "thumbnail": "https://i.ytimg.com/vi/598y39c_0To/hqdefault.jpg",
+      "published": "2026-04-13T12:00:00+09:00",
+      "summary": "KPSC 공식홍보영상입니다. 제작:공식홍보팀미디어부(KPSCkorea TU BE) 문의:kpsckoreaoffice@daum.net :https://www.helplus.kr/ 영상 사용 안내 영상의 저작권은 KPSC에 있습니다. KPSC의 허락없이 영상을 사용 및 무단 전재를 금합니다. 영상사용허가문의:kmhelpplus@daum.net 으로 메일 보내…",
+      "kind": "video"
+    },
+    {
+      "video_id": "f_zM01O_ZcY",
+      "title": "종합서비스운영브랜드 KPSC 공식브랜드 로고송입니다",
+      "url": "https://www.youtube.com/watch?v=f_zM01O_ZcY",
+      "thumbnail": "https://i.ytimg.com/vi/f_zM01O_ZcY/hqdefault.jpg",
+      "published": "2026-04-03T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "pgONLnsZKHg",
+      "title": "KPSC로고송",
+      "url": "https://www.youtube.com/watch?v=pgONLnsZKHg",
+      "thumbnail": "https://i.ytimg.com/vi/pgONLnsZKHg/hqdefault.jpg",
+      "published": "2026-03-07T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "J7LbFlhbCas",
+      "title": "KPSC공식 홍보영상",
+      "url": "https://www.youtube.com/watch?v=J7LbFlhbCas",
+      "thumbnail": "https://i.ytimg.com/vi/J7LbFlhbCas/hqdefault.jpg",
+      "published": "2026-01-22T12:00:00+09:00",
+      "summary": "KPSC 공식홍보영상입니다. 제작:KPSCKOREA홍보팀, 공식홍보팀미디어부(KPSCkorea TU BE) 문의:kmhelpplus@daum.net :kpsckoreaoffice@daum.net [가사] 세상을 비추는 KPSC KOREA 강한 의지로 앞을 나아가 우리 꿈을 함께 그려나가 빛나는 미래를 만들어가 손을 잡고 하나 되는 순간 새로운 세계를 함께…",
+      "kind": "video"
+    },
+    {
+      "video_id": "-tyecMPdqio",
+      "title": "용인시기흥장애인복지관 숏폼마스터수업 영상 마지막수업 2026.01.14",
+      "url": "https://www.youtube.com/shorts/-tyecMPdqio",
+      "thumbnail": "https://i.ytimg.com/vi/-tyecMPdqio/hqdefault.jpg",
+      "published": "2026-01-14T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "mh4F_RpaSyw",
+      "title": "숏폼마스터수업 영상 #cute #cute #funny",
+      "url": "https://www.youtube.com/shorts/mh4F_RpaSyw",
+      "thumbnail": "https://i.ytimg.com/vi/mh4F_RpaSyw/hqdefault.jpg",
+      "published": "2026-01-07T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "ybxHtQrQC_g",
+      "title": "unknown",
+      "url": "https://www.youtube.com/watch?v=ybxHtQrQC_g",
+      "thumbnail": "https://i.ytimg.com/vi/ybxHtQrQC_g/hqdefault.jpg",
+      "published": "2025-11-19T12:00:00+09:00",
+      "summary": "#CapCut 이 멋진 동영상을 CapCut으로 제작했습니다. 링크를 열어 시도해 보세요: capcut.com/tools/desktop-video-editor",
+      "kind": "video"
+    },
+    {
+      "video_id": "6EQSCGs8wRE",
+      "title": "KPSCKOREA로고송",
+      "url": "https://www.youtube.com/watch?v=6EQSCGs8wRE",
+      "thumbnail": "https://i.ytimg.com/vi/6EQSCGs8wRE/hqdefault.jpg",
+      "published": "2025-10-28T12:00:00+09:00",
+      "summary": "우리의 밝고 희망찬 미래를 펼쳐보자 우리의 미래를 가득 싣고 우리의 든든한 친구 웃어봐요 우리의 든든한 동반자 세계인의 응원을 받으며 한 걸음 더 나아가자 우리의 든든한 동반자 언제나 믿음직한 우리 친구 희망과 행복이 넘쳐 퍼지는 소리 우리는 하나 모두 다 함께 함께 동행하면 더 행복해 우리의 안전하고 행복이 넘쳐흐르네 우리가 함께 만드는 걸 웃음과 꿈이…",
+      "kind": "video"
+    },
+    {
+      "video_id": "2OsV0TNKYY4",
+      "title": "수능 응원합니다",
+      "url": "https://www.youtube.com/watch?v=2OsV0TNKYY4",
+      "thumbnail": "https://i.ytimg.com/vi/2OsV0TNKYY4/hqdefault.jpg",
+      "published": "2025-10-28T12:00:00+09:00",
+      "summary": "희망찬 기대를 갖고 대학을 위해 수능을 준비하여 달려오신 고3 수험생여러분들 노력한만큼 좋은 결과있길 응원하겠습니다.",
+      "kind": "video"
+    },
+    {
+      "video_id": "rQLZ7lJrttg",
+      "title": "용인시기흥장애인복지관 X용인문화재단 지원사업",
+      "url": "https://www.youtube.com/watch?v=rQLZ7lJrttg",
+      "thumbnail": "https://i.ytimg.com/vi/rQLZ7lJrttg/hqdefault.jpg",
+      "published": "2025-10-24T12:00:00+09:00",
+      "summary": "용인문화재단에서 사업후원으로 진행한 용인시기흥장애인복지관 주관한 전시회에 갔다왔습니다. 이 전시회는 11월달까지 진행하오니 가족들과 함께오셔서 관람하시고 가세요 주소 경기 용인시 기흥구 용구대로 2354 솔스퀘어 103호(아트룸벗이)",
+      "kind": "video"
+    },
+    {
+      "video_id": "EI45l3oMQus",
+      "title": "용인시기흥장애인복지관 X용인문화재단 지원사업",
+      "url": "https://www.youtube.com/shorts/EI45l3oMQus",
+      "thumbnail": "https://i.ytimg.com/vi/EI45l3oMQus/hqdefault.jpg",
+      "published": "2025-10-24T12:00:00+09:00",
+      "summary": "용인문화재단에서 사업후원으로 진행한 용인시기흥장애인복지관 주관한 전시회에 갔다왔습니다. 이 전시회는 11월달까지 진행하오니 가족들과 함께오셔서 관람하시고 가세요 주소 경기 용인시 기흥구 용구대로 2354 솔스퀘어 103호(아트룸벗이)",
+      "kind": "short"
+    },
+    {
+      "video_id": "YO8A5xICH2k",
+      "title": "2025년10월19일 서울중앙교회에서 진행된 세계선교을 위한 가을철바자회",
+      "url": "https://www.youtube.com/watch?v=YO8A5xICH2k",
+      "thumbnail": "https://i.ytimg.com/vi/YO8A5xICH2k/hqdefault.jpg",
+      "published": "2025-10-19T12:00:00+09:00",
+      "summary": "서울중앙교회에서 진행된 세계선교을 위한 가을철바자회 올해도 제품지원하여주신 레투코리아에 감사드립니다. 올해도 레투코리아 제품 완판되었습니다 앞으로도 저희는 레투코리아을 위해 열심히 하겠습니다. 레투코리아 상품구매는 레투코리아 영업시간 내에 레투코리아로 문의 주시거나 운영시간 외에 문의는 저희 KPSCKOREA로 문의주시면 친절히 안내도와드리겠습니다. 레투…",
+      "kind": "video"
+    },
+    {
+      "video_id": "lecODJZkLPQ",
+      "title": "2025년 9월 24일 숏폼수업",
+      "url": "https://www.youtube.com/watch?v=lecODJZkLPQ",
+      "thumbnail": "https://i.ytimg.com/vi/lecODJZkLPQ/hqdefault.jpg",
+      "published": "2025-09-24T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "DGrHiAXRLH0",
+      "title": "안내영상",
+      "url": "https://www.youtube.com/watch?v=DGrHiAXRLH0",
+      "thumbnail": "https://i.ytimg.com/vi/DGrHiAXRLH0/hqdefault.jpg",
+      "published": "2025-09-23T12:00:00+09:00",
+      "summary": "영상 사용 안내 영상의 저작권은 KPSC에 있습니다. KPSC의 허락없이 영상을 사용 및 무단 전재를 금합니다. 영상사용허가문의:kmhelpplus@daum.net 으로 메일 보내주세요. 이 영상은 Vrew라는 동영상 편집프로그램으로 제작되었습니다. 영상 제작 및 로고송제작문의:kpsckorea@kpsc.co.kr 으로 메일 보내주세요. 영상의 저작권은…",
+      "kind": "video"
+    },
+    {
+      "video_id": "he_74UA9iRo",
+      "title": "선재 #1인샤브샤브",
+      "url": "https://www.youtube.com/watch?v=he_74UA9iRo",
+      "thumbnail": "https://i.ytimg.com/vi/he_74UA9iRo/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "u5afgX5_Y5w",
+      "title": "못 말리는 고양이 카페",
+      "url": "https://www.youtube.com/watch?v=u5afgX5_Y5w",
+      "thumbnail": "https://i.ytimg.com/vi/u5afgX5_Y5w/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "dgUKCNGuyeg",
+      "title": "KPSC공식로고송 가사동영상",
+      "url": "https://www.youtube.com/watch?v=dgUKCNGuyeg",
+      "thumbnail": "https://i.ytimg.com/vi/dgUKCNGuyeg/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "unVMes1Osck",
+      "title": "KPSC 공식 홍보영상",
+      "url": "https://www.youtube.com/watch?v=unVMes1Osck",
+      "thumbnail": "https://i.ytimg.com/vi/unVMes1Osck/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "zdEs8ahWGU4",
+      "title": "용인시기흥장애인복지관 수업용계정 홍보영상",
+      "url": "https://www.youtube.com/watch?v=zdEs8ahWGU4",
+      "thumbnail": "https://i.ytimg.com/vi/zdEs8ahWGU4/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "yV80dEqBLBc",
+      "title": "KPSC 소개영상",
+      "url": "https://www.youtube.com/shorts/yV80dEqBLBc",
+      "thumbnail": "https://i.ytimg.com/vi/yV80dEqBLBc/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "RpLJvXI-MyA",
+      "title": "저녁밥 대신 먹으면 살이 쭈욱~ 빠지는 음식",
+      "url": "https://www.youtube.com/shorts/RpLJvXI-MyA",
+      "thumbnail": "https://i.ytimg.com/vi/RpLJvXI-MyA/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "6eYblx46n5Y",
+      "title": "미지의 서울",
+      "url": "https://www.youtube.com/shorts/6eYblx46n5Y",
+      "thumbnail": "https://i.ytimg.com/vi/6eYblx46n5Y/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "F_lYYwcYGhw",
+      "title": "무서운 이야기",
+      "url": "https://www.youtube.com/shorts/F_lYYwcYGhw",
+      "thumbnail": "https://i.ytimg.com/vi/F_lYYwcYGhw/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "StmvlHwxjcs",
+      "title": "무서운 이야기 1",
+      "url": "https://www.youtube.com/shorts/StmvlHwxjcs",
+      "thumbnail": "https://i.ytimg.com/vi/StmvlHwxjcs/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "47i4UVq4iGU",
+      "title": "어떨결에 호수집에서 자고가게된 미지",
+      "url": "https://www.youtube.com/shorts/47i4UVq4iGU",
+      "thumbnail": "https://i.ytimg.com/vi/47i4UVq4iGU/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "gKrqxHFphnM",
+      "title": "어떨결에 호수집에서 자고가게 된 미지",
+      "url": "https://www.youtube.com/shorts/gKrqxHFphnM",
+      "thumbnail": "https://i.ytimg.com/vi/gKrqxHFphnM/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "dobXQvwFFGM",
+      "title": "2025년 5월 14일",
+      "url": "https://www.youtube.com/shorts/dobXQvwFFGM",
+      "thumbnail": "https://i.ytimg.com/vi/dobXQvwFFGM/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "rdndRpbYRKw",
+      "title": "2025년 5월 14일 1",
+      "url": "https://www.youtube.com/shorts/rdndRpbYRKw",
+      "thumbnail": "https://i.ytimg.com/vi/rdndRpbYRKw/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "2lHXnO43Sqc",
+      "title": "2025년 5월 7일",
+      "url": "https://www.youtube.com/shorts/2lHXnO43Sqc",
+      "thumbnail": "https://i.ytimg.com/vi/2lHXnO43Sqc/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "5ARXxcNEDVs",
+      "title": "#못말리는 고양이 #서현고양이카페",
+      "url": "https://www.youtube.com/shorts/5ARXxcNEDVs",
+      "thumbnail": "https://i.ytimg.com/vi/5ARXxcNEDVs/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "428w04-45AA",
+      "title": "회사 소개",
+      "url": "https://www.youtube.com/shorts/428w04-45AA",
+      "thumbnail": "https://i.ytimg.com/vi/428w04-45AA/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "Jc_y-jypPcI",
+      "title": "한국에서도 이런 판결이 나올 수 있을까",
+      "url": "https://www.youtube.com/shorts/Jc_y-jypPcI",
+      "thumbnail": "https://i.ytimg.com/vi/Jc_y-jypPcI/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "mao-laIAKus",
+      "title": "언제나 슬기로울 전공의생활",
+      "url": "https://www.youtube.com/shorts/mao-laIAKus",
+      "thumbnail": "https://i.ytimg.com/vi/mao-laIAKus/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "vs-5MU1lHl4",
+      "title": "꿈에서 빚 독촉에 시달리는 이영이",
+      "url": "https://www.youtube.com/shorts/vs-5MU1lHl4",
+      "thumbnail": "https://i.ytimg.com/vi/vs-5MU1lHl4/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "BS90NPAjC-o",
+      "title": "선재 #1인샤브샤브 1",
+      "url": "https://www.youtube.com/shorts/BS90NPAjC-o",
+      "thumbnail": "https://i.ytimg.com/vi/BS90NPAjC-o/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "swr_ZVcB4Xo",
+      "title": "2025년 4월 9일",
+      "url": "https://www.youtube.com/shorts/swr_ZVcB4Xo",
+      "thumbnail": "https://i.ytimg.com/vi/swr_ZVcB4Xo/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "1qdREwyJxMU",
+      "title": "2025년 4월 9일 1",
+      "url": "https://www.youtube.com/shorts/1qdREwyJxMU",
+      "thumbnail": "https://i.ytimg.com/vi/1qdREwyJxMU/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "pVpi87fcnhE",
+      "title": "2025년 4월 9일 2",
+      "url": "https://www.youtube.com/shorts/pVpi87fcnhE",
+      "thumbnail": "https://i.ytimg.com/vi/pVpi87fcnhE/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "uiGxC0jOl_s",
+      "title": "2025년 4월 9일 3",
+      "url": "https://www.youtube.com/shorts/uiGxC0jOl_s",
+      "thumbnail": "https://i.ytimg.com/vi/uiGxC0jOl_s/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "9abRrwJcon0",
+      "title": "2025년 4월 9일 4",
+      "url": "https://www.youtube.com/shorts/9abRrwJcon0",
+      "thumbnail": "https://i.ytimg.com/vi/9abRrwJcon0/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "kqu2yo5JD_U",
+      "title": "2025년 4월 9일 5",
+      "url": "https://www.youtube.com/shorts/kqu2yo5JD_U",
+      "thumbnail": "https://i.ytimg.com/vi/kqu2yo5JD_U/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "4O92Y94bAfw",
+      "title": "고백받은 정준원 당황한 모습",
+      "url": "https://www.youtube.com/shorts/4O92Y94bAfw",
+      "thumbnail": "https://i.ytimg.com/vi/4O92Y94bAfw/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "YlFO2d-JuHE",
+      "title": "추민하 프러포즈 거절하는 양석형 그들의 운명은",
+      "url": "https://www.youtube.com/shorts/YlFO2d-JuHE",
+      "thumbnail": "https://i.ytimg.com/vi/YlFO2d-JuHE/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "jHg8u302O2w",
+      "title": "2025년 4월 9일",
+      "url": "https://www.youtube.com/shorts/jHg8u302O2w",
+      "thumbnail": "https://i.ytimg.com/vi/jHg8u302O2w/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "cQAoi58pDnk",
+      "title": "2025년 4월 9일",
+      "url": "https://www.youtube.com/shorts/cQAoi58pDnk",
+      "thumbnail": "https://i.ytimg.com/vi/cQAoi58pDnk/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "1WWbAMNV7fc",
+      "title": "용인시기흥장애인복지관 수업용계정",
+      "url": "https://www.youtube.com/shorts/1WWbAMNV7fc",
+      "thumbnail": "https://i.ytimg.com/vi/1WWbAMNV7fc/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "_JurFjGXtzw",
+      "title": "한강7",
+      "url": "https://www.youtube.com/shorts/_JurFjGXtzw",
+      "thumbnail": "https://i.ytimg.com/vi/_JurFjGXtzw/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "T9bJdAXte3k",
+      "title": "한강5",
+      "url": "https://www.youtube.com/shorts/T9bJdAXte3k",
+      "thumbnail": "https://i.ytimg.com/vi/T9bJdAXte3k/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "xRYdwgQhAag",
+      "title": "한강4",
+      "url": "https://www.youtube.com/shorts/xRYdwgQhAag",
+      "thumbnail": "https://i.ytimg.com/vi/xRYdwgQhAag/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "C31pC9PX37E",
+      "title": "전 남편 병원에 입원한 전부인 아빠",
+      "url": "https://www.youtube.com/shorts/C31pC9PX37E",
+      "thumbnail": "https://i.ytimg.com/vi/C31pC9PX37E/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "pwfGlaqO4jY",
+      "title": "한강3",
+      "url": "https://www.youtube.com/shorts/pwfGlaqO4jY",
+      "thumbnail": "https://i.ytimg.com/vi/pwfGlaqO4jY/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "jeSZg0vhxX8",
+      "title": "한강2",
+      "url": "https://www.youtube.com/shorts/jeSZg0vhxX8",
+      "thumbnail": "https://i.ytimg.com/vi/jeSZg0vhxX8/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "o7sAWjCALXY",
+      "title": "서초동 5화 바람 잘 날 없는 어쏘즈",
+      "url": "https://www.youtube.com/shorts/o7sAWjCALXY",
+      "thumbnail": "https://i.ytimg.com/vi/o7sAWjCALXY/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "P9d5wdxesoU",
+      "title": "KPSC 홍보영상입니다 제작 KPSCkorea TU BE문의 kmhelpplus@daum net kpsckoreaoffice@daum net",
+      "url": "https://www.youtube.com/shorts/P9d5wdxesoU",
+      "thumbnail": "https://i.ytimg.com/vi/P9d5wdxesoU/hqdefault.jpg",
+      "published": "2025-09-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "Zadd1KqCyLs",
+      "title": "KPSC공식로고송 가사동영상",
+      "url": "https://www.youtube.com/shorts/Zadd1KqCyLs",
+      "thumbnail": "https://i.ytimg.com/vi/Zadd1KqCyLs/hqdefault.jpg",
+      "published": "2025-08-27T12:00:00+09:00",
+      "summary": "KPSC 로고송가사 영상입니다. 제작:KPSC 문의:kmhelpplus@daum.net kpsckoreaoffice@daum.net [가사] 날! 아! 올! 라! 세계의 미래 희망을 품고서 우리의 귀한 꿈을 펼쳐라 우리의 희망찬 꿈을 가지고 더 높이 더 멀리 날아라 우리의 미래와 소망 우리의 든든한 친구 KPSC 저 든든한 미래를 바라보자 우리의 꿈이 반…",
+      "kind": "short"
+    },
+    {
+      "video_id": "2uxgoUIeAws",
+      "title": "KPSC공식로고송 가사동영상",
+      "url": "https://www.youtube.com/shorts/2uxgoUIeAws",
+      "thumbnail": "https://i.ytimg.com/vi/2uxgoUIeAws/hqdefault.jpg",
+      "published": "2025-08-18T12:00:00+09:00",
+      "summary": "KPSC 로고송가사 영상입니다. 제작:KPSC 문의:kmhelpplus@daum.net kpsckoreaoffice@daum.net [가사] 날! 아! 올! 라! 세계의 미래 희망을 품고서 우리의 귀한 꿈을 펼쳐라 우리의 희망찬 꿈을 가지고 더 높이 더 멀리 날아라 우리의 미래와 소망 우리의 든든한 친구 KPSC 저 든든한 미래를 바라보자 우리의 꿈이 반…",
+      "kind": "short"
+    },
+    {
+      "video_id": "gy-v2XCLi4M",
+      "title": "선재 #1인사브전문점",
+      "url": "https://www.youtube.com/shorts/gy-v2XCLi4M",
+      "thumbnail": "https://i.ytimg.com/vi/gy-v2XCLi4M/hqdefault.jpg",
+      "published": "2025-04-22T12:00:00+09:00",
+      "summary": "영상 사용 안내 영상의 저작권은 KPSC에 있습니다. KPSC의 허락없이 영상을 사용 및 무단 전재를 금합니다. 영상사용허가문의:kmhelpplus@daum.net 으로 메일 보내주세요 영상 사용 안내 영상의 저작권은 KPSC에 있습니다. KPSC의 허락없이 영상을 사용 및 무단 전재를 금합니다. 영상사용허가문의:kmhelpplus@daum.net 으로…",
+      "kind": "short"
+    },
+    {
+      "video_id": "dn6bKBNYMCI",
+      "title": "Renault Korea NEW Grand Koleos #르노코리아 #르노코리아자동차 #콜레오스",
+      "url": "https://www.youtube.com/shorts/dn6bKBNYMCI",
+      "thumbnail": "https://i.ytimg.com/vi/dn6bKBNYMCI/hqdefault.jpg",
+      "published": "2025-01-04T12:00:00+09:00",
+      "summary": "영상 사용 안내 영상의 저작권은 KPSC에 있습니다. KPSC의 허락없이 영상을 사용 및 무단 전재를 금합니다. 영상사용허가문의:kmhelpplus@daum.net 으로 메일 보내주세요 영상 사용 안내 영상의 저작권은 KPSC에 있습니다. KPSC의 허락없이 영상을 사용 및 무단 전재를 금합니다. 영상사용허가문의:kmhelpplus@daum.net 으로…",
+      "kind": "short"
+    },
+    {
+      "video_id": "rSXq5WfOyKs",
+      "title": "치권시대 - 행복청과tv",
+      "url": "https://www.youtube.com/shorts/rSXq5WfOyKs",
+      "thumbnail": "https://i.ytimg.com/vi/rSXq5WfOyKs/hqdefault.jpg",
+      "published": "2024-11-20T12:00:00+09:00",
+      "summary": "영상 사용 안내 영상의 저작권은 KPSC에 있습니다. KPSC의 허락없이 영상을 사용 및 무단 전재를 금합니다. 영상사용허가문의:kmhelpplus@daum.net 으로 메일 보내주세요 영상 사용 안내 영상의 저작권은 KPSC에 있습니다. KPSC의 허락없이 영상을 사용 및 무단 전재를 금합니다. 영상사용허가문의:kmhelpplus@daum.net 으로…",
+      "kind": "short"
+    },
+    {
+      "video_id": "4G69Iji-Zkc",
+      "title": "리더스클럽 화이팅",
+      "url": "https://www.youtube.com/shorts/4G69Iji-Zkc",
+      "thumbnail": "https://i.ytimg.com/vi/4G69Iji-Zkc/hqdefault.jpg",
+      "published": "2024-11-20T12:00:00+09:00",
+      "summary": "행복청과tv KMSERVICE리더스클럽이 번창을 응원합니다. 영상촬영:KMSERVICE리더스클럽 행복청과TV 소상공인 홍보캠페인은 행복청과TV와 함께합니다. skhyinx.km.company@gmail.com 영상 사용 안내 영상의 저작권은 KPSC에 있습니다. KPSC의 허락없이 영상을 사용 및 무단 전재를 금합니다. 영상사용허가문의:kmhelpplus…",
+      "kind": "short"
+    },
+    {
+      "video_id": "z47F8-UFphw",
+      "title": "도테라(아로마 테라피) 협력부서",
+      "url": "https://www.youtube.com/shorts/z47F8-UFphw",
+      "thumbnail": "https://i.ytimg.com/vi/z47F8-UFphw/hqdefault.jpg",
+      "published": "2024-10-27T12:00:00+09:00",
+      "summary": "도테라:@dotorra KMSERVICE:@kmservice2017 홈페이지:http://kmgroup2017.dothome.co.kr 도테라 협력본부:010-9179-0576 문의:skhynix.km.company@gmail.com 영상 사용 안내 영상의 저작권은 KPSC에 있습니다. KPSC의 허락없이 영상을 사용 및 무단 전재를 금합니다. 영상사용허…",
+      "kind": "short"
+    },
+    {
+      "video_id": "sLwx8Cprdkg",
+      "title": "광교호수공원",
+      "url": "https://www.youtube.com/shorts/sLwx8Cprdkg",
+      "thumbnail": "https://i.ytimg.com/vi/sLwx8Cprdkg/hqdefault.jpg",
+      "published": "2024-10-26T12:00:00+09:00",
+      "summary": "영상 문의:skhynix.km.company@gmail.com 영상 사용 안내 영상의 저작권은 KPSC에 있습니다. KPSC의 허락없이 영상을 사용 및 무단 전재를 금합니다. 영상사용허가문의:kmhelpplus@daum.net 으로 메일 보내주세요 영상 사용 안내 영상의 저작권은 KPSC에 있습니다. KPSC의 허락없이 영상을 사용 및 무단 전재를 금합니…",
+      "kind": "short"
     }
   ]
 }
