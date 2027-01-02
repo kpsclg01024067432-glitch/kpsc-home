@@ -5397,6 +5397,34 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     var n = GRADE_RANK[String(g || "").trim()];
     return n === undefined ? 1 : n;
   }
+  /* 공지 메일 본문을 제목·무엇이 바뀌었는지·확인 방법·바로가기가 한눈에 들어오는 쉬운 형식으로 정리 */
+  function easyNoticeMailBody(title, rawBody, link) {
+    var t = String(title || "새 소식").trim();
+    var b = String(rawBody || t).trim();
+    var url = String(link || "https://helplus.kr/#notices").trim();
+    if (b.indexOf("무엇이 바뀌었어요") > -1) return b;
+    var lines = b.split(/\n+/).map(function (x) { return x.trim(); }).filter(function (x) { return !!x; });
+    var bullets = lines.map(function (x) { return "• " + x.replace(/^[\s•\-·]+/, ""); }).join("\n");
+    var out = [];
+    out.push("안녕하세요, 여러분. KPSC 운영진입니다.");
+    out.push("");
+    out.push("📌 한눈에 보기");
+    out.push("• 제목: " + t);
+    out.push("");
+    out.push("🔍 무엇이 바뀌었어요?");
+    out.push(bullets || ("• " + t));
+    out.push("");
+    out.push("✅ 이렇게 확인해 보세요");
+    out.push("• 홈페이지 공지사항에서 이 소식을 자세히 볼 수 있어요.");
+    out.push("• 바로가기: " + url);
+    out.push("");
+    out.push("💬 궁금한 점이나 바라는 점은?");
+    out.push("• 여러분의 소리 또는 1:1 문의로 편하게 남겨 주세요. 운영진이 확인하고 도와드리겠습니다.");
+    out.push("");
+    out.push("앞으로도 더 편한 홈페이지로 찾아뵙겠습니다. 감사합니다.");
+    out.push("— KPSC 운영진 —");
+    return out.join("\n");
+  }
   function notifyMemberStatus(payload) {
     try {
       if (state.mode !== "live" || !isAdminEmail(state.email)) return false;
@@ -5406,6 +5434,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       var body = {};
       for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k)) body[k] = payload[k];
       body.email = String(payload.email || "").trim();
+      if (body.action === "notice_new" && body.body) body.body = easyNoticeMailBody(body.title, body.body, body.link);
       fetch(BASE + NOTIFY_MEMBER_STATUS_PATH, {
         method: "POST",
         headers: {

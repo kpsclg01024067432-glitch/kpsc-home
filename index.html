@@ -5519,6 +5519,40 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     var cfg = window.KPSC_BACKEND || {};
     return { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + token, Accept: "application/json", "Content-Type": "application/json", Prefer: "return=representation" };
   }
+  /* 자동메일 본문을 제목·요약·무엇이 바뀌었는지·확인 방법·바로가기가 한눈에 들어오는 쉬운 형식으로 정리 */
+  function easyMailBody(title, summary, body, link) {
+    var t = String(title || "홈페이지 업데이트").trim();
+    var s = String(summary || "").trim();
+    var b = String(body || s || t).trim();
+    var url = String(link || "https://helplus.kr/#notices").trim();
+    var head = "안녕하세요, 여러분. KPSC 운영진입니다.";
+    var foot = "앞으로도 더 편한 홈페이지로 찾아뵙겠습니다. 감사합니다.\n— KPSC 운영진 —";
+    if (b.indexOf("무엇이 바뀌었어요") > -1) {
+      if (b.indexOf(head) > -1) return b;
+      return head + "\n\n" + b + "\n\n" + foot;
+    }
+    var lines = b.split(/\n+/).map(function (x) { return x.trim(); }).filter(function (x) { return !!x; });
+    var bullets = lines.map(function (x) { return "• " + x.replace(/^[\s•\-·]+/, ""); }).join("\n");
+    var out = [];
+    out.push(head);
+    out.push("");
+    out.push("📌 한눈에 보기");
+    out.push("• 제목: " + t);
+    if (s && s !== t && b.indexOf(s) === -1) out.push("• 요약: " + s);
+    out.push("");
+    out.push("🔍 무엇이 바뀌었어요?");
+    out.push(bullets || ("• " + t));
+    out.push("");
+    out.push("✅ 이렇게 확인해 보세요");
+    out.push("• 홈페이지 공지사항에서 이 소식을 자세히 볼 수 있어요.");
+    out.push("• 바로가기: " + url);
+    out.push("");
+    out.push("💬 궁금한 점이나 바라는 점은?");
+    out.push("• 여러분의 소리 또는 1:1 문의로 편하게 남겨 주세요. 운영진이 확인하고 도와드리겠습니다.");
+    out.push("");
+    out.push(foot);
+    return out.join("\n");
+  }
   function notifyNoticeMailToMembers(token, payload) {
     if (!backendReady() || !token) return Promise.resolve(0);
     var cfg = window.KPSC_BACKEND || {};
@@ -5532,7 +5566,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
           var em = String((m && m.email) || "").trim();
           if (!em || em.indexOf("@") < 1) return;
           if (isAdminEmail(em)) return;
-          var body = { action: "notice_new", email: em, name: String((m && m.name) || ""), title: payload.title, cat: payload.cat, date: payload.date, body: payload.body, link: "https://helplus.kr/#notices" };
+          var body = { action: "notice_new", email: em, name: String((m && m.name) || ""), title: payload.title, cat: payload.cat, date: payload.date, body: easyMailBody(payload.title, "", payload.body, "https://helplus.kr/#notices"), link: "https://helplus.kr/#notices" };
           fetch(base + "/functions/v1/notify-member-status", {
             method: "POST",
             headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json" },
@@ -5596,10 +5630,13 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       updateMailSending[mailKey] = true;
       var cfg = window.KPSC_BACKEND || {};
       var base = String(cfg.supabaseUrl || "").replace(/\/$/, "");
+      var mailTitle = String(item.title || "홈페이지 업데이트").trim();
+      var mailSummary = String(item.summary || item.body || item.title || "").trim();
+      var mailBody = easyMailBody(mailTitle, mailSummary, String(item.body || item.summary || ""), "https://helplus.kr/#notices");
       var payload = {
-        title: String(item.title || "홈페이지 업데이트"),
-        summary: String(item.summary || item.body || item.title || ""),
-        body: String(item.body || item.summary || ""),
+        title: mailTitle,
+        summary: mailSummary,
+        body: mailBody,
         sha: String(item.sha || sha),
         shortSha: sha,
         mailKey: mailKey,
