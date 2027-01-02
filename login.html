@@ -429,11 +429,11 @@ ul { margin: 0; padding: 0; list-style: none; }
           <span class="brand-sub">KPSC공식통합홈페이지</span>
         </span>
       </a>
-      <span class="chip-admin">KPSC ACCOUNT</span>
+      <span class="chip-admin">KPSC 계정</span>
     </div>
 
     <div class="brand-panel-body">
-      <p class="eyebrow">KPSC Account</p>
+      <p class="eyebrow">KPSC 계정</p>
       <h1>KPSC 계정 하나로<br> 모든 안내를 <em>한 곳에서</em></h1>
       <p class="brand-panel-lead">KPSC 공식 홈페이지 계정으로 로그인하거나 새로 가입할 수 있습니다. 공지사항과 여러분의 소리는 누구나 이용할 수 있으며, 운영자 기능은 등록된 관리자 계정으로만 접근할 수 있습니다.</p>
       <ul class="brand-points">
@@ -447,7 +447,7 @@ ul { margin: 0; padding: 0; list-style: none; }
         </li>
         <li>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8.5 10h7M8.5 13.5h4"/></svg>
-          <span>관리자 콘솔은 운영진 계정으로만 접근</span>
+          <span>관리자 화면은 운영진 계정으로만 들어갈 수 있습니다</span>
         </li>
       </ul>
     </div>
@@ -474,17 +474,17 @@ ul { margin: 0; padding: 0; list-style: none; }
           <p class="inapp-guide" id="inappGuide">오른쪽 위(또는 아래) 메뉴 <strong>(⋮ 또는 ⋯)</strong> → <strong>외부 브라우저에서 열기</strong>를 눌러 주세요.</p>
           <p class="inapp-copied" id="copyFeedback" role="status" hidden></p>
         </div>
-        <p class="eyebrow" id="cardEyebrow">KPSC ACCOUNT</p>
+        <p class="eyebrow" id="cardEyebrow">KPSC 계정</p>
         <div class="auth-tabs" id="authTabs" role="tablist" aria-label="로그인 또는 회원가입">
           <button type="button" class="auth-tab" id="tabLogin" role="tab" aria-selected="true" aria-controls="loginForm">로그인</button>
-          <button type="button" class="auth-tab" id="tabSignup" role="tab" aria-selected="false" aria-controls="signupForm" tabindex="-1">회원가입 신청 (관리자 승인제)</button>
+          <button type="button" class="auth-tab" id="tabSignup" role="tab" aria-selected="false" aria-controls="signupForm" tabindex="-1">회원가입 신청 (관리자 확인 후 가입)</button>
         </div>
         <h2 id="loginHeading">로그인</h2>
         <p class="login-sub" id="loginSub">KPSC 계정으로 로그인해 주세요.</p>
 
         <div class="status-banner" id="statusBanner" role="status" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor"/></svg>
-          <span><strong>관리자 인증 서버 연결 전</strong>관리자 인증 서버(Supabase) 연결 전입니다. 연결 완료 후 실제 로그인과 공지·문의 관리가 활성화됩니다.</span>
+          <span><strong>관리자 인증 서버 연결 전</strong>로그인 기능을 준비하고 있습니다. 잠시 후 다시 이용해 주세요.</span>
         </div>
 
         <form id="loginForm" novalidate>
@@ -1468,7 +1468,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     loginSub.textContent = isSignup
       ? "가입 신청 후 운영진 관리자의 승인이 완료되어야 로그인할 수 있습니다."
       : "KPSC 계정으로 로그인해 주세요.";
-    if (cardEyebrow) cardEyebrow.textContent = isSignup ? "KPSC SIGN UP" : "KPSC ACCOUNT";
+    if (cardEyebrow) cardEyebrow.textContent = isSignup ? "KPSC SIGN UP" : "KPSC 계정";
     try {
       var u = new URL(window.location.href);
       if (isSignup) u.searchParams.set("mode", "signup");
