@@ -505,6 +505,7 @@ type ReportData = {
   locationLabel: string;
   locationUrl: string;
   flags: string[];
+  reason: string;
   summary: string;
   until: Date;
   detectedAt: Date;
@@ -540,13 +541,56 @@ function detectCaseKind(reason: string, flags: string[], _deducted: number): str
   return "자동 징계";
 }
 
+/* 내부 영문 코드를 일반 회원이 바로 이해할 수 있는 쉬운 한국어 사유로 변환 */
+const REASON_CODE_LABELS: Record<string, string> = {
+  false_submission: "허위·장난 작성 의심",
+  manual_point_deduction: "관리자 직접 포인트 차감",
+  manual_deduction: "관리자 직접 포인트 차감",
+  manual_point: "관리자 직접 포인트 차감",
+  test_exempt: "테스트 예외 (2주 정지 제외)",
+  malicious_content: "욕설·비방·악성 글 의심",
+  abuse: "욕설·비방·악성 글 의심",
+  profanity: "욕설·비방 의심",
+  spam: "광고·스팸 의심",
+  advertising: "광고·홍보 의심",
+  ad: "광고·홍보 의심",
+  ai_detected: "AI 작성 의심",
+  ai_content: "AI 작성 의심",
+  ai_generated: "AI 작성 의심",
+  fake: "허위 정보 의심",
+  fraud: "허위·사기 의심",
+  duplicate: "같은 내용 반복 작성",
+  flood: "같은 내용 반복 작성",
+  false_report: "허위 신고 의심",
+};
+
+function friendlyReason(value: string): string {
+  const raw = cleanText(value, MAX_SUMMARY_LEN);
+  if (!raw) return "";
+  const whole = raw.toLowerCase();
+  if (REASON_CODE_LABELS[whole]) return REASON_CODE_LABELS[whole];
+  const parts = raw.split(/\s*[\/,|]\s*/).filter(Boolean);
+  const mapped = parts.map((part) => {
+    const key = part.trim().toLowerCase();
+    return REASON_CODE_LABELS[key] || part.trim();
+  });
+  let out = mapped.join(" / ");
+  /* 코드가 문장 사이에 섞여 있는 경우에도 영문 코드만 한국어로 치환 */
+  for (const key of Object.keys(REASON_CODE_LABELS)) {
+    const re = new RegExp(`(^|[^A-Za-z0-9_])${key}(?=$|[^A-Za-z0-9_])`, "gi");
+    out = out.replace(re, (_m, pre) => pre + REASON_CODE_LABELS[key]);
+  }
+  return out;
+}
+
 function buildAdminMail(data: ReportData): MailContent {
   const { email, locationLabel, locationUrl, flags, summary, reason, until, detectedAt, caseNumber, deductedPoints, caseKind, isTestExempt } = data;
   const registerKindText = isTestExempt ? `${caseKind} (테스트 예외)` : caseKind;
   const detectedKst = kstDisplay(detectedAt);
   const untilKst = kstDisplay(until);
-  /* 징계 사유: 실제 입력된 사유(reason)를 우선 표시하고, 없을 때만 flags 로 대체 */
-  const reasonText = reason || (flags.length ? flags.join(" / ") : "허위 정보 작성 패턴 감지");
+  /* 징계 사유: 실제 입력된 사유(reason)를 우선 표시하고, 없을 때만 flags 로 대체 (내부 영문 코드는 쉬운 한국어로 변환) */
+  const friendlyFlags = flags.map(friendlyReason).filter(Boolean);
+  const reasonText = friendlyReason(reason) || (friendlyFlags.length ? friendlyFlags.join(" / ") : "허위 정보 작성 패턴 감지");
   const sourceText = locationLabel || "(징계 위치 미입력)";
   const locationUrlText = locationUrl || DISCIPLINE_HOME_URL;
   const emailText = email || "(이메일 미입력 · 비로그인 작성)";
@@ -581,8 +625,8 @@ function buildAdminMail(data: ReportData): MailContent {
   ];
 
   const esc = escapeHtml;
-  const flagListHtml = flags.length
-    ? flags.map((f) => `<li style="margin:0 0 4px;">${esc(f)}</li>`).join("")
+  const flagListHtml = friendlyFlags.length
+    ? friendlyFlags.map((f) => `<li style="margin:0 0 4px;">${esc(f)}</li>`).join("")
     : `<li style="margin:0 0 4px;">${esc(reasonText)}</li>`;
 
   const html = `<!doctype html>
@@ -629,8 +673,9 @@ function buildMemberMail(data: ReportData): MailContent {
   const locationUrlText = locationUrl || DISCIPLINE_HOME_URL;
   const detectedKst = kstDisplay(detectedAt);
   const untilKst = kstDisplay(until);
-  /* 징계 사유: 실제 입력된 사유(reason)를 우선 표시하고, 없을 때만 flags 로 대체 */
-  const reasonText = reason || (flags.length ? flags.join(" / ") : "허위 정보 작성 패턴 감지");
+  /* 징계 사유: 실제 입력된 사유(reason)를 우선 표시하고, 없을 때만 flags 로 대체 (내부 영문 코드는 쉬운 한국어로 변환) */
+  const friendlyFlags = flags.map(friendlyReason).filter(Boolean);
+  const reasonText = friendlyReason(reason) || (friendlyFlags.length ? friendlyFlags.join(" / ") : "허위 정보 작성 패턴 감지");
   const deductedText = deductedPoints > 0
     ? `-${fmtPointsP(deductedPoints)} (즉시 차감 · 징계 해제 시 자동 복구)`
     : "0 P (차감 없음)";
@@ -1037,6 +1082,7 @@ Deno.serve(async (req: Request) => {
     locationLabel: disciplineLocation.label,
     locationUrl: disciplineLocation.url,
     flags,
+    reason: reasonText,
     summary,
     until,
     detectedAt: now,
