@@ -5000,6 +5000,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       try { pmAmount.focus(); } catch (e) {}
       return;
     }
+    if (isSub && String(m.email || "").trim().toLowerCase() === "helplus_kr@naver.com") {
+      showPointsError("대표 관리자 본인 계정은 포인트 차감이 적용되지 않습니다. (자동회수 0 · 무제한)");
+      try { pmAmount.focus(); } catch (e) {}
+      return;
+    }
     if (isSub && amount > m.points) {
       showPointsError("보유 포인트(" + formatPointsP(m.points) + ")보다 많이 차감할 수 없습니다.");
       try { pmAmount.focus(); } catch (e) {}
