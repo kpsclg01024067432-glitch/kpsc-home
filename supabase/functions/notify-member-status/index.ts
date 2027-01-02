@@ -16,7 +16,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
  * · 메일은 입력받은 회원 이메일(email)로 발송합니다.
  *
  *   action="approve"       회원가입 승인 직후
- *       → [KPSC] 회원가입 승인을 축하드립니다!
+ *       → [KPSC 발신전용] 회원가입을 축하드립니다!
  *       { email, name, newGrade, points, note }
  *   action="grade_up"      회원 등급 상승 직후
  *       → [KPSC] 회원 등급이 {newGrade}(으)로 등업되었습니다
@@ -446,13 +446,13 @@ function noteBlock(note: string): { text: string; html: string } {
 function buildApproveMail(p: MemberStatusParams): MailContent {
   const grade = p.newGrade || "일반";
   const pointsText = `${fmtNumber(p.points)} P`;
-  const subject = "[KPSC] 회원가입 승인을 축하드립니다!";
+  const subject = "[KPSC 발신전용] 회원가입을 축하드립니다!";
   const note = noteBlock(p.note);
 
   const textLines: string[] = [
-    "[KPSC] 회원가입 승인을 축하드립니다!",
+    "[KPSC 발신전용] 회원가입을 축하드립니다!",
     "",
-    `${p.name ? p.name + " 님, " : ""}KPSC 회원가입이 승인되었습니다. 진심으로 축하드립니다!`,
+    `${p.name ? p.name + " 님, " : ""}KPSC 회원가입을 진심으로 축하드립니다!`,
     "",
     "아래 회원 정보를 확인해 주세요.",
     "",
@@ -468,11 +468,11 @@ function buildApproveMail(p: MemberStatusParams): MailContent {
     note.text,
     `로그인하기: ${LOGIN_URL}`,
     "",
-    "※ 이 메일은 helplus.kr 회원가입 승인 안내로 자동 발송되었습니다.",
+    "※ 이 메일은 helplus.kr 회원가입 축하 안내로 자동 발송되었습니다.",
   ];
 
   const body = `
-    <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">${esc(p.name ? p.name + " 님, " : "")}<strong>KPSC 회원가입이 승인되었습니다.</strong> 진심으로 축하드립니다!</p>
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">${esc(p.name ? p.name + " 님, " : "")}<strong>KPSC 회원가입을 진심으로 축하드립니다!</strong></p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:130px;">이름</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(p.name || "(이름 없음)")}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">이메일(ID)</td><td style="padding:6px 0;font-size:13px;font-weight:700;word-break:break-word;">${esc(p.email)}</td></tr>
@@ -498,9 +498,9 @@ function buildApproveMail(p: MemberStatusParams): MailContent {
     text: withNoreplyText(textLines),
     html: htmlShell({
       title: subject,
-      header: "회원가입 승인을 축하드립니다!",
+      header: "회원가입을 축하드립니다!",
       body,
-      footer: "이 메일은 helplus.kr 회원가입 승인 안내로 자동 발송되었습니다. 문의: " + CONTACT_EMAIL,
+      footer: "이 메일은 helplus.kr 회원가입 축하 안내로 자동 발송되었습니다. 문의: " + CONTACT_EMAIL,
     }),
   };
 }
