@@ -1,9 +1,49 @@
 {
   "source": "site_updates",
   "site": "https://helplus.kr",
-  "generated_at": "2027-01-02T14:21:36+09:00",
+  "generated_at": "2027-01-02T14:31:30+09:00",
   "count": 20,
   "items": [
+    {
+      "short_sha": "258ef3c",
+      "sha": "258ef3c5702dc8c5b697a8d3413d8337cdc07d7a",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "Create sync-site-updates.yml",
+      "summary": "Create sync-site-updates.yml",
+      "body": "Create sync-site-updates.yml\n\n변경 파일: sync-site-updates.yml",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T14:31:21+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\nCreate sync-site-updates.yml\nCreate sync-site-updates.yml\n\nhttps://helplus.kr",
+      "files": [
+        ".github/workflows/sync-site-updates.yml"
+      ]
+    },
+    {
+      "short_sha": "771755a",
+      "sha": "771755ab03e0632da011c73cdb8af5e67e2e28bb",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "블로그·카페·SNS",
+      "summary": "홈페이지에서 대표 관리자 직접 작성·수정·공개/비공개·삭제 + 네이버 블로그 전체 본문·이미지 수집 + 상세 모달 댓글·답글(social_post_comments·RPC·RLS) + 출처별 건수 칩 + 홈페이지 업데이트 자동 공지(data/updates.json·공지사항 [업데이트 공…",
+      "body": "블로그·카페·SNS\n\n홈페이지에서 대표 관리자 직접 작성·수정·공개/비공개·삭제 + 네이버 블로그 전체 본문·이미지 수집 + 상세 모달 댓글·답글(social_post_comments·RPC·RLS) + 출처별 건수 칩 + 홈페이지 업데이트 자동 공지(data/updates.json·공지사항 [업데이트 공…\n\n변경 파일: admin.html, board.html, naver-blog.json, updates.json, index.html, sync_naver_blog.py, sync_site_updates.py, supabase-schema.sql 외 1개",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T14:29:26+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n블로그·카페·SNS\n홈페이지에서 대표 관리자 직접 작성·수정·공개/비공개·삭제 + 네이버 블로그 전체 본문·이미지 수집 + 상세 모달 댓글·답글(social_post_comments·RPC·RLS) + 출처별 건수 칩 + 홈페이지 업데이트 자동 공지(data/updates.json·공지사항 [업데이트 공…\n\nhttps://helplus.kr",
+      "files": [
+        "admin.html",
+        "board.html",
+        "data/naver-blog.json",
+        "data/updates.json",
+        "index.html",
+        "scripts/sync_naver_blog.py",
+        "scripts/sync_site_updates.py",
+        "supabase-schema.sql",
+        "sw.js"
+      ]
+    },
     {
       "short_sha": "d9e91e0",
       "sha": "d9e91e026fac963563a5cdc4408996920fe7373c",
@@ -338,41 +378,6 @@
         "admin.html",
         "mypage.html",
         "supabase-schema.sql"
-      ]
-    },
-    {
-      "short_sha": "367924e",
-      "sha": "367924e32d6f863a7f63cbad52a4d008ab1dac7d",
-      "category": "공지",
-      "kind": "site_update",
-      "badge": "업데이트 공지",
-      "title": "1:1 문의 수정 정책 반영: 삭제 불가(관리자만)",
-      "summary": "1회 무료 본인 수정(edit_inquiry_once) · 2회부터 관리자 수정 요청 30 P 차감(request_inquiry_edit) · 대표 관리자 수정 무제한(0 P). mypage 내 1:1 문의 내역에 무료 수정/수정 요청 버튼·모달·edit_count 표시, admin…",
-      "body": "1:1 문의 수정 정책 반영: 삭제 불가(관리자만)\n\n1회 무료 본인 수정(edit_inquiry_once) · 2회부터 관리자 수정 요청 30 P 차감(request_inquiry_edit) · 대표 관리자 수정 무제한(0 P). mypage 내 1:1 문의 내역에 무료 수정/수정 요청 버튼·모달·edit_count 표시, admin…\n\n변경 파일: admin.html, board.html, mypage.html, supabase-schema.sql",
-      "date": "2027.01.01",
-      "pub_date": "2027-01-01T15:05:31+09:00",
-      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n1:1 문의 수정 정책 반영: 삭제 불가(관리자만)\n1회 무료 본인 수정(edit_inquiry_once) · 2회부터 관리자 수정 요청 30 P 차감(request_inquiry_edit) · 대표 관리자 수정 무제한(0 P). mypage 내 1:1 문의 내역에 무료 수정/수정 요청 버튼·모달·edit_count 표시, admin…\n\nhttps://helplus.kr",
-      "files": [
-        "admin.html",
-        "board.html",
-        "mypage.html",
-        "supabase-schema.sql"
-      ]
-    },
-    {
-      "short_sha": "a4956de",
-      "sha": "a4956dea9479f8181550be87dcb8845cfe5c2942",
-      "category": "공지",
-      "kind": "site_update",
-      "badge": "업데이트 공지",
-      "title": "1:1 문의 답변 빈 상태 문구 중복 제거 (제목과 동일한 문장 반복 삭제)",
-      "summary": "1:1 문의 답변 빈 상태 문구 중복 제거 (제목과 동일한 문장 반복 삭제)",
-      "body": "1:1 문의 답변 빈 상태 문구 중복 제거 (제목과 동일한 문장 반복 삭제)\n\n변경 파일: board.html",
-      "date": "2027.01.01",
-      "pub_date": "2027-01-01T14:59:46+09:00",
-      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n1:1 문의 답변 빈 상태 문구 중복 제거 (제목과 동일한 문장 반복 삭제)\n1:1 문의 답변 빈 상태 문구 중복 제거 (제목과 동일한 문장 반복 삭제)\n\nhttps://helplus.kr",
-      "files": [
-        "board.html"
       ]
     }
   ]
