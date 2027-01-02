@@ -2,7 +2,7 @@
    kpsc-guard.js — 허위 작성 자동 감지 · 2주(14일) 일시 정지 공통 모듈
    ---------------------------------------------------------------------
    helplus.kr 의 회원가입(login.html) · 마이페이지(mypage.html) ·
-   1:1 문의 / 고객의 소리(index.html) · 게시판(board.html) 공용입니다.
+   1:1 문의 / 여러분의 소리(index.html) · 게시판(board.html) 공용입니다.
 
    · 순수 JavaScript (외부 라이브러리 없음 · ES5 문법)
    · 제공 API (window.KPSCGuard)
@@ -17,9 +17,9 @@
        notifyDisciplinaryRelease(input)  징계 해제 자동 메일(notify-false-report action:'release')
        suspensionMessage(info, action) 정지 안내 문구 (차단된 저장·제출용)
        loginSuspendedMessage(info)     로그인·회원가입 차단 안내 문구
-       isAdminEmail(email)             대표 관리자 계정 여부
+       isAdminEmail(email)             운영진 관리자 계정 여부
 
-   · 대표 관리자 계정(helplus_kr@naver.com)은 항상 통과합니다.
+   · 운영진 관리자 계정(helplus_kr@naver.com)은 항상 통과합니다.
    · 정상적인 한국 이름(김철수 등)·일반 문의가 오탐되지 않도록 보수적으로
      설계했습니다. (애매한 입력은 통과, 명백한 장난·허위만 감지)
    ===================================================================== */
@@ -220,7 +220,7 @@
     var flags = [];
     var result = { suspicious: false, flags: flags, summary: "" };
 
-    /* 대표 관리자 계정은 항상 통과 */
+    /* 운영진 관리자 계정은 항상 통과 */
     if (isAdminEmail(data.email)) return result;
 
     checkName(data.name, flags);
@@ -425,7 +425,7 @@
   }
 
   /* ====================================================================
-   * AI·허위성 정보(스팸·과장·유인) 패턴 감지 — 게시글·댓글·고객의 소리용
+   * AI·허위성 정보(스팸·과장·유인) 패턴 감지 — 게시글·댓글·여러분의 소리용
    *   · 정상적인 한국어 문장을 최대한 오탐하지 않도록 '명백한' 패턴만 감지합니다.
    *   · 문구·패턴 기반 휴리스틱이며 100% AI 판별기는 아닙니다.
    *   input: { email, title, text|body }

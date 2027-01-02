@@ -691,7 +691,7 @@ h1, h2, h3, p { margin: 0; }
     </div>
     <p class="bd-tabs-note">🔒 표시된 게시판은 내 등급보다 높아 잠겨 있습니다.</p>
   </div>
-  <p class="bd-admin-sns-note" id="bdAdminSnsNote" hidden>🔑 대표 관리자: <strong>＋ SNS 소식 바로 게시</strong>로 홈페이지 ‘블로그 · 카페 · SNS’ 피드에 바로 올리거나, 아래 <strong>✏️ 글쓰기</strong>에서 분류(공지·블로그·카페·인스타·카톡채널·페북·스레드·유튜브)를 골라 게시글을 작성할 수 있습니다.</p>
+  <p class="bd-admin-sns-note" id="bdAdminSnsNote" hidden>🔑 운영진 관리자: <strong>＋ SNS 소식 바로 게시</strong>로 홈페이지 ‘블로그 · 카페 · SNS’ 피드에 바로 올리거나, 아래 <strong>✏️ 글쓰기</strong>에서 분류(공지·블로그·카페·인스타·카톡채널·페북·스레드·유튜브)를 골라 게시글을 작성할 수 있습니다.</p>
 
   <!-- 게시글 목록 -->
   <section class="bd-panel" id="boardPanel" aria-label="게시글 목록">
@@ -723,7 +723,7 @@ h1, h2, h3, p { margin: 0; }
     <div class="bd-deleted" id="deletedPanel" hidden>
       <div class="bd-deleted-head">
         <strong>🗑️ 삭제한 내 글</strong>
-        <span class="bd-deleted-meta">회원은 글마다 무료 복구 1회가 가능하며, 2회부터는 40 P 차감 후 관리자에게 복구 요청을 할 수 있습니다. (관리자 보류 시 신청 시 차감된 포인트의 절반 20 P 자동 복구) 대표 관리자는 0 P · 무제한 즉시 복구합니다.</span>
+        <span class="bd-deleted-meta">회원은 글마다 무료 복구 1회가 가능하며, 2회부터는 40 P 차감 후 관리자에게 복구 요청을 할 수 있습니다. (관리자 보류 시 신청 시 차감된 포인트의 절반 20 P 자동 복구) 운영진 관리자는 0 P · 무제한 즉시 복구합니다.</span>
       </div>
       <ul class="bd-deleted-list" id="deletedList"></ul>
     </div>
@@ -763,7 +763,7 @@ h1, h2, h3, p { margin: 0; }
       <span class="bd-count" id="discSummary"></span>
       <button type="button" class="row-btn" id="discReloadBtn">새로고침</button>
     </div>
-    <p class="bd-disc-note" id="discNote">AI·허위성 정보 의심 패턴(문구·패턴 기반 자동 감지 · 100% 판별은 아님)으로 등록된 징계 내역입니다. 회원에게는 본인의 내역만 표시되며, 해제는 대표 관리자만 할 수 있습니다.</p>
+    <p class="bd-disc-note" id="discNote">AI·허위성 정보 의심 패턴(문구·패턴 기반 자동 감지 · 100% 판별은 아님)으로 등록된 징계 내역입니다. 회원에게는 본인의 내역만 표시되며, 해제는 운영진 관리자만 할 수 있습니다.</p>
     <div class="bd-error" id="discError" role="alert" hidden><span id="discErrorText"></span></div>
     <div class="bd-loading" id="discLoading" role="status" hidden><span class="spinner" aria-hidden="true"></span>징계 내역을 불러오고 있습니다…</div>
     <ul class="disc-list" id="discList" aria-live="polite"></ul>
@@ -780,8 +780,8 @@ h1, h2, h3, p { margin: 0; }
       <span class="bd-count" id="inqSummary"></span>
       <button type="button" class="row-btn" id="inqReloadBtn">새로고침</button>
     </div>
-    <p class="inq-privacy" id="inqPrivacyNotice">🔒 개인정보 보호 안내: 작성자 이름(마스킹)과 답변 완료된 문의·답변만 공개되며, 연락처·이메일 등 개인정보는 대표 관리자와 문의자 본인에게만 보입니다.</p>
-    <p class="inq-edit-note" id="inqEditNotice">1:1 문의는 삭제 불가(관리자만) · 1회 무료 수정 가능 · 2회부터 관리자 수정 요청 (30 P 차감) · 대표 관리자는 수정 무제한 (0 P)</p>
+    <p class="inq-privacy" id="inqPrivacyNotice">🔒 개인정보 보호 안내: 작성자 이름(마스킹)과 답변 완료된 문의·답변만 공개되며, 연락처·이메일 등 개인정보는 운영진 관리자와 문의자 본인에게만 보입니다.</p>
+    <p class="inq-edit-note" id="inqEditNotice">1:1 문의는 삭제 불가(관리자만) · 1회 무료 수정 가능 · 2회부터 관리자 수정 요청 (30 P 차감) · 운영진 관리자는 수정 무제한 (0 P)</p>
     <div class="bd-error" id="inqError" role="alert" hidden><span id="inqErrorText"></span></div>
     <div class="bd-loading" id="inqLoading" role="status" hidden><span class="spinner" aria-hidden="true"></span>문의 답변을 불러오고 있습니다…</div>
     <ul class="inq-list" id="inqList" aria-live="polite"></ul>
@@ -914,13 +914,13 @@ h1, h2, h3, p { margin: 0; }
   </div>
 </div>
 
-<!-- ================= 대표 관리자: SNS 소식 바로 게시 (홈페이지 #blogcafe 피드로 올림) ================= -->
+<!-- ================= 운영진 관리자: SNS 소식 바로 게시 (홈페이지 #blogcafe 피드로 올림) ================= -->
 <div class="modal-backdrop" id="bdSocialModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="bdSocialModalTitle">
   <div class="modal-card" role="document">
     <div class="modal-head">
       <div>
         <h2 id="bdSocialModalTitle">SNS 소식 바로 게시</h2>
-        <p class="modal-sub">저장하면 홈페이지 <strong>블로그 · 카페 · SNS</strong> 섹션에 바로 올라가고 방문자 누구나 볼 수 있습니다. (네이버 블로그·유튜브는 공개 RSS로 자동 반영되고, 인스타그램·카카오톡 채널·페이스북·스레드는 공개 RSS가 없어 대표가 직접 올린 글만 표시됩니다.)</p>
+        <p class="modal-sub">저장하면 홈페이지 <strong>블로그 · 카페 · SNS</strong> 섹션에 바로 올라가고 방문자 누구나 볼 수 있습니다. (네이버 블로그·유튜브는 공개 RSS로 자동 반영되고, 인스타그램·카카오톡 채널·페이스북·스레드는 공개 RSS가 없어 운영진가 직접 올린 글만 표시됩니다.)</p>
       </div>
       <button type="button" class="modal-close" id="bdSocialClose" aria-label="닫기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -1072,7 +1072,7 @@ h1, h2, h3, p { margin: 0; }
       status: "답변완료", replied_at: "2026-12-30T16:20:00+09:00", created_at: "2026-12-30T15:02:00+09:00",
       author_name: "미리보기 회원", contact: "preview@example.com", is_mine: true }
   ];
-  var TABLE_LABELS = { grade_boards: "게시판 글", voc: "고객의 소리", voc_comments: "댓글", member_points: "수동 포인트 차감" };
+  var TABLE_LABELS = { grade_boards: "게시판 글", voc: "여러분의 소리", voc_comments: "댓글", member_points: "수동 포인트 차감" };
   var PREVIEW_DISC_CASES = [
     { id: "demo-case-t1", case_number: "KPSC-D-20270102-0004", member_email: "member-c@example.com", member_name: "예시 회원 C", source_table: "member_points", item_id: 905,
       reason: "테스트 계정 점검용 수동 차감 (테스트 예외)", flags: ["manual_point_deduction", "test_exempt"], status: "징계중", suspended_until: null, deducted_points: 1000, points_restored_at: null, created_at: "2027-01-02T09:30:00+09:00" },
@@ -1769,10 +1769,10 @@ h1, h2, h3, p { margin: 0; }
       var canRestore = sameOwner && p.delete_count <= 1 && p.restore_count === 0;
       var rStatus = String(p.restore_request_status || "");
       if (state.admin) {
-        var adminBtn = el("button", "row-btn primary", "대표 관리자 즉시 복구 (무료 · 무제한)");
+        var adminBtn = el("button", "row-btn primary", "운영진 관리자 즉시 복구 (무료 · 무제한)");
         adminBtn.type = "button";
         adminBtn.disabled = state.busy;
-        adminBtn.title = "대표 관리자는 40 P 차감 없이 횟수 제한 없이 즉시 복구할 수 있습니다.";
+        adminBtn.title = "운영진 관리자는 40 P 차감 없이 횟수 제한 없이 즉시 복구할 수 있습니다.";
         adminBtn.addEventListener("click", function () { restoreDeletedPost(p); });
         li.appendChild(adminBtn);
       } else if (canRestore) {
@@ -1819,7 +1819,7 @@ h1, h2, h3, p { margin: 0; }
   /* ---------- 복구 요청(40 P 차감) — 커스텀 모달(#restoreReqModal) · request_item_restore RPC ---------- */
   function openRestoreReqModal(p) {
     if (!p || !els.restoreReqModal) return;
-    if (state.admin && !state.preview) { toast("대표 관리자는 복구 요청 없이 바로 복구할 수 있습니다. (무료 · 무제한)"); return; }
+    if (state.admin && !state.preview) { toast("운영진 관리자는 복구 요청 없이 바로 복구할 수 있습니다. (무료 · 무제한)"); return; }
     state.restoreReqTarget = p;
     els.restoreReqText.textContent = "‘" + (p.title || "게시글") + "’ 복구를 관리자에게 요청합니다." + (state.preview ? " (미리보기 — 실제 요청·차감은 되지 않습니다.)" : "");
     els.restoreReqReason.value = "";
@@ -2100,7 +2100,7 @@ h1, h2, h3, p { margin: 0; }
     if (els.postCommentPreviewNote) els.postCommentPreviewNote.hidden = !state.preview;
     if (els.postCommentWho) {
       var whoName = state.name || (state.admin ? "관리자" : (state.email ? state.email.split("@")[0] : ""));
-      els.postCommentWho.textContent = "작성자: " + whoName + (state.admin ? " (대표 관리자 · 마스터관리자 배지 표시)" : "");
+      els.postCommentWho.textContent = "작성자: " + whoName + (state.admin ? " (운영진 관리자 · 마스터관리자 배지 표시)" : "");
     }
     if (els.postCommentError) { els.postCommentError.hidden = true; els.postCommentError.textContent = ""; }
     if (els.postCommentBody && ok) { els.postCommentBody.value = ""; updateCommentCountLabel(); }
@@ -2274,7 +2274,7 @@ h1, h2, h3, p { margin: 0; }
       els.postCommentList.appendChild(buildItem(c, 0, visited));
     });
   }
-  /* 대표 관리자 댓글·답글 등록 직후 원글/원댓글 작성자에게 admin_reply 메일 발송 요청 (비차단) */
+  /* 운영진 관리자 댓글·답글 등록 직후 원글/원댓글 작성자에게 admin_reply 메일 발송 요청 (비차단) */
   function notifyBoardAdminReply(parentId, text) {
     try {
       if (!state.admin || state.preview || !state.token) return;
@@ -2527,7 +2527,7 @@ h1, h2, h3, p { margin: 0; }
     return /^\s*\[수동 차감\]/.test(String(c.reason || ""));
   }
   function discFlagLabel(f) {
-    if (String(f) === "manual_point_deduction") return "수동 포인트 차감 (대표 관리자 직접 차감)";
+    if (String(f) === "manual_point_deduction") return "수동 포인트 차감 (운영진 관리자 직접 차감)";
     if (String(f) === "test_exempt") return "테스트 예외 (2주 정지 미적용 · 3,000 P 강제 차감 제외)";
     return String(f);
   }
@@ -2580,9 +2580,9 @@ h1, h2, h3, p { margin: 0; }
     els.discSummary.textContent = "전체 " + list.length + "건 · 징계중 " + active + "건";
     clear(els.discList);
     if (state.admin) {
-      els.discNote.textContent = "대표 관리자 화면입니다. 모든 회원의 징계 내역이 표시되며 [해제] 버튼으로 징계를 해제하고 해제 메일을 자동 발송할 수 있습니다. (AI·허위성 정보 감지는 문구·패턴 기반 자동 감지로 100% 판별은 아닙니다.)";
+      els.discNote.textContent = "운영진 관리자 화면입니다. 모든 회원의 징계 내역이 표시되며 [해제] 버튼으로 징계를 해제하고 해제 메일을 자동 발송할 수 있습니다. (AI·허위성 정보 감지는 문구·패턴 기반 자동 감지로 100% 판별은 아닙니다.)";
     } else {
-      els.discNote.textContent = "내 계정에 등록된 징계 내역만 표시됩니다. 해제는 대표 관리자만 할 수 있으며, 문의는 4534q@kakao.com 으로 보내 주세요. (일반 문의·회신 가능: skytravegroupoffice@naver.com) (AI·허위성 정보 감지는 문구·패턴 기반 자동 감지로 100% 판별은 아닙니다.)";
+      els.discNote.textContent = "내 계정에 등록된 징계 내역만 표시됩니다. 해제는 운영진 관리자만 할 수 있으며, 문의는 4534q@kakao.com 으로 보내 주세요. (일반 문의·회신 가능: skytravegroupoffice@naver.com) (AI·허위성 정보 감지는 문구·패턴 기반 자동 감지로 100% 판별은 아닙니다.)";
     }
     if (!list.length) {
       els.discEmpty.hidden = false;
@@ -3054,7 +3054,7 @@ h1, h2, h3, p { margin: 0; }
     }
     if (!state.token) { toast("로그인 후 이용해 주세요."); return; }
 
-    /* 허위 작성 자동 감지 — 게시글 등록·수정 전 검사 (대표 관리자 계정은 항상 통과) */
+    /* 허위 작성 자동 감지 — 게시글 등록·수정 전 검사 (운영진 관리자 계정은 항상 통과) */
     var writeGuard = window.KPSCGuard;
     if (writeGuard) {
       var writeGuardChk = writeGuard.checkFalseSubmission({
@@ -3185,10 +3185,10 @@ h1, h2, h3, p { margin: 0; }
   /* =====================================================================
      💬 1:1 문의 답변 게시판 — 답변 완료(status '답변완료' + reply 있음) 문의 공개
      · Supabase RPC public.list_answered_inquiries() (anon·authenticated 허용)
-     · 개인정보 보호는 DB(RPC)에서 강제: contact 는 대표 관리자·문의자 본인에게만 내려오고
+     · 개인정보 보호는 DB(RPC)에서 강제: contact 는 운영진 관리자·문의자 본인에게만 내려오고
        그 외에는 null(전송 안 됨), author_name 은 그 외에 마스킹(홍*동)되어 내려옵니다.
      · 1:1 문의 삭제 불가(관리자만) · 회원은 본인 문의 1회 무료 수정(edit_inquiry_once) 가능,
-       2회부터는 관리자 수정 요청(30 P 차감 · request_inquiry_edit) 후 관리자가 수정 · 대표 관리자는 수정 무제한 (0 P)
+       2회부터는 관리자 수정 요청(30 P 차감 · request_inquiry_edit) 후 관리자가 수정 · 운영진 관리자는 수정 무제한 (0 P)
        → 이 게시판에는 수정·삭제 버튼을 두지 않습니다.
      ===================================================================== */
   function normalizeInquiry(r) {
@@ -3269,7 +3269,7 @@ h1, h2, h3, p { margin: 0; }
     if (!list.length) {
       els.inqEmpty.hidden = false;
       els.inqEmptyText.textContent = state.admin
-        ? "관리자 콘솔에서 고객 공개 답변을 저장하면 이곳에 공개됩니다."
+        ? "관리자 콘솔에서 여러분 공개 답변을 저장하면 이곳에 공개됩니다."
         : "관리자 답변이 등록된 문의는 이곳에 문의 내용과 답변으로 공개됩니다.";
       return;
     }
@@ -3289,7 +3289,7 @@ h1, h2, h3, p { margin: 0; }
       if (q.replied_at) metaParts.push("답변 " + formatDateTime(q.replied_at) + " (KST)");
       if (metaParts.length) li.appendChild(el("div", "inq-meta", metaParts.join(" · ")));
 
-      /* 연락처는 서버가 대표 관리자·문의자 본인에게만 내려줌 — null 이면 아예 표시하지 않음 */
+      /* 연락처는 서버가 운영진 관리자·문의자 본인에게만 내려줌 — null 이면 아예 표시하지 않음 */
       if (q.contact) {
         var cRow = el("div", "inq-contact");
         cRow.appendChild(el("b", null, "연락처 (본인/관리자 전용)"));
@@ -3574,7 +3574,7 @@ h1, h2, h3, p { margin: 0; }
   }
 
   /* =====================================================================
-     대표 관리자: board.html 상단에서 바로 SNS 소식(social_posts) 게시
+     운영진 관리자: board.html 상단에서 바로 SNS 소식(social_posts) 게시
      → 저장하면 홈페이지 index.html ‘블로그 · 카페 · SNS’ 피드(#blogcafe)에 바로 노출
      ===================================================================== */
   (function bindAdminSnsCompose() {
@@ -3636,7 +3636,7 @@ h1, h2, h3, p { margin: 0; }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (busy) return;
-      if (!state.admin || !state.token) { showErr("대표 관리자만 게시할 수 있습니다."); return; }
+      if (!state.admin || !state.token) { showErr("운영진 관리자만 게시할 수 있습니다."); return; }
       var title = tIn.value.trim();
       var summary = sIn.value.trim();
       var body = bIn.value.trim();
