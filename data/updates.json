@@ -1,9 +1,22 @@
 {
   "source": "site_updates",
   "site": "https://helplus.kr",
-  "generated_at": "2027-01-03T01:24:19+09:00",
+  "generated_at": "2027-01-03T01:36:07+09:00",
   "count": 20,
   "items": [
+    {
+      "short_sha": "ab06d69",
+      "sha": "ab06d695b4239ee903ae39cde9efee81d31d98d4",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "대표 인사말 부분 추가",
+      "summary": "대표 인사말 부분 추가",
+      "body": "홈페이지가 더 편해졌어요. 무엇이 바뀌었는지 아래에서 쉽게 확인해 보세요.\n\n대표 인사말 부분 추가\n\n자세히 보기\n바뀐 내용은 이 공지에서 바로 확인할 수 있습니다. 불편한 점이나 바라는 점이 있으면 고객의 소리로 알려 주세요.\n\n안내\n궁금한 점은 고객의 소리 또는 1:1 문의를 이용해 주세요.",
+      "date": "2027.01.03",
+      "pub_date": "2027-01-03T01:35:58+09:00",
+      "sns_text": "📢 KPSC공식통합홈페이지 새 소식\n\n대표 인사말 부분 추가\n대표 인사말 부분 추가\n\n👉 https://helplus.kr\n#KPSC #helpluskr"
+    },
     {
       "short_sha": "9ec53b2",
       "sha": "9ec53b2667a3cbcc79bd65a45dd6dec7e84d2edc",
@@ -250,19 +263,6 @@
       "date": "2027.01.02",
       "pub_date": "2027-01-02T14:53:51+09:00",
       "sns_text": "📢 KPSC공식통합홈페이지 새 소식\n\n징계 안내 메일을 더 알아보기 쉽게 바꿨어요\n징계 위치를 쉬운 한국어 이름과 번호, 바로가기 링크로 알려 드려요.\n\n👉 https://helplus.kr\n#KPSC #helpluskr"
-    },
-    {
-      "short_sha": "9d9db7e",
-      "sha": "9d9db7e20ac41d0c185eeaaf4e8d723f438652be",
-      "category": "공지",
-      "kind": "site_update",
-      "badge": "업데이트 공지",
-      "title": "문의처 이메일을 용도에 맞게 세 가지로 나눴어요",
-      "summary": "홈페이지·SNS 문의, 일반 문의, 발신전용 이메일을 각각 안내해 드려요.",
-      "body": "문의처 이메일을 용도에 맞게 세 가지로 나눴어요.\n\n홈페이지·SNS 문의는 4534q@kakao.com, 일반 문의는 skytravegroupoffice@naver.com, 발신전용은 helplus_kr@naver.com입니다. 답장이 필요한 문의는 일반 문의 주소로 보내 주세요.",
-      "date": "2027.01.02",
-      "pub_date": "2027-01-02T14:47:10+09:00",
-      "sns_text": "📢 KPSC공식통합홈페이지 새 소식\n\n문의처 이메일을 용도에 맞게 세 가지로 나눴어요\n홈페이지·SNS 문의, 일반 문의, 발신전용 이메일을 각각 안내해 드려요.\n\n👉 https://helplus.kr\n#KPSC #helpluskr"
     }
   ]
 }
