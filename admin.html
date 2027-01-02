@@ -1325,7 +1325,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <div>
             <p class="eyebrow">INQUIRIES</p>
             <h1 id="inquiriesTitle">1:1 문의 관리</h1>
-            <p class="page-sub">홈페이지로 접수된 1:1 문의를 확인하고 처리 상태를 기록합니다. <strong>여러분에게 보이는 답변</strong>을 저장하면 여러분의 마이페이지 ‘내 1:1 문의 내역’에 바로 노출되며, <strong>내부 메모</strong>는 관리자만 볼 수 있습니다.</p>
+            <p class="page-sub">홈페이지로 접수된 1:1 문의를 확인하고 처리 상태를 기록합니다. <strong>회원에게 보이는 답변</strong>을 저장하면 여러분의 마이페이지 ‘내 1:1 문의 내역’에 바로 노출되며, <strong>내부 메모</strong>는 관리자만 볼 수 있습니다.</p>
           </div>
         </div>
 
@@ -2208,13 +2208,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         </select>
       </div>
       <div class="field">
-        <label for="iqReply">여러분에게 보이는 답변 <span class="reply-tag">여러분 노출</span></label>
+        <label for="iqReply">회원에게 보이는 답변 <span class="reply-tag">여러분 노출</span></label>
         <textarea id="iqReply" rows="5" placeholder="여러분의 마이페이지 ‘내 1:1 문의 내역’에 그대로 표시됩니다. 입력 후 저장하면 상태가 자동으로 ‘답변완료’로 바뀝니다. (상태를 ‘보류’로 고른 경우에는 ‘보류’가 유지됩니다.) 비워 두면 여러분 화면에는 ‘답변 준비 중입니다.’로 안내됩니다."></textarea>
         <p class="field-hint" id="iqReplyMeta" hidden></p>
       </div>
       <div class="field">
         <label for="iqMemo">내부 메모 (여러분 비공개) <span class="memo-tag">관리자만 보임</span></label>
-        <textarea id="iqMemo" rows="3" placeholder="관리자만 볼 수 있는 처리 메모입니다. 여러분에게는 표시되지 않습니다."></textarea>
+        <textarea id="iqMemo" rows="3" placeholder="관리자만 볼 수 있는 처리 메모입니다. 회원에게는 표시되지 않습니다."></textarea>
       </div>
       <p class="field-error" id="inquiryFormError" role="alert" hidden></p>
     </div>
@@ -2267,7 +2267,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       </div>
       <div class="field">
         <label for="vocReply">운영진 답변 (홈페이지에 공개됩니다)</label>
-        <textarea id="vocReply" rows="5" placeholder="여러분님께 전달할 답변을 입력하세요. 비워 두면 답변 없이 저장됩니다."></textarea>
+        <textarea id="vocReply" rows="5" placeholder="회원님께 전달할 답변을 입력하세요. 비워 두면 답변 없이 저장됩니다."></textarea>
       </div>
       <div class="form-grid two">
         <div class="field">
@@ -6789,7 +6789,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     if (nextMessage !== String(q.message || "").trim()) payload.message = nextMessage;
     var contentChanged = payload.type !== undefined || payload.message !== undefined;
     if (reply) {
-      /* 여러분에게 보이는 답변 — 저장 시 여러분 마이페이지 ‘내 1:1 문의 내역’에 바로 노출되고 상태는 ‘답변완료’가 됩니다.
+      /* 회원에게 보이는 답변 — 저장 시 여러분 마이페이지 ‘내 1:1 문의 내역’에 바로 노출되고 상태는 ‘답변완료’가 됩니다.
          단, 관리자가 처리 상태를 ‘보류’로 고른 경우에는 ‘보류’를 유지합니다. (‘답변완료’를 직접 고른 경우에만 답변완료로 저장) */
       payload.reply = reply;
       if (iqStatus.value !== "보류") payload.status = "답변완료";
