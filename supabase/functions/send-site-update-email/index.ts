@@ -574,10 +574,11 @@ function buildMimeMessage(opts: {
   text: string;
   html: string;
   date: Date;
+  messageId?: string;
 }): string {
   const nonce = crypto.randomUUID().replace(/-/g, "");
   const boundary = `----=_KPSC_${nonce}`;
-  const messageId = `<${nonce}@helplus.kr>`;
+  const messageId = opts.messageId || `<${nonce}@helplus.kr>`;
   const headers = [
     `From: ${encodeHeaderWords(opts.fromName)} <${opts.fromEmail}>`,
     `Reply-To: ${REPLY_TO_EMAIL}`,
@@ -768,7 +769,7 @@ Deno.serve(async (req: Request) => {
   const subject = subjectContent.subject;
   let sent = 0;
   let failed = 0;
-  const results: Array<{ email: string; ok: boolean; error?: string }> = [];
+  const results: Array<{ email: string; ok: boolean; messageId?: string; error?: string }> = [];
   for (const r of recipients) {
     const content = buildSiteUpdateContent({
       name: r.name,
@@ -780,6 +781,7 @@ Deno.serve(async (req: Request) => {
       noticeType,
       now,
     });
+    const messageId = `<${crypto.randomUUID().replace(/-/g, "")}@helplus.kr>`;
     const messageText = buildMimeMessage({
       fromName: FROM_NAME,
       fromEmail: smtpUser,
@@ -788,6 +790,7 @@ Deno.serve(async (req: Request) => {
       text: content.text,
       html: content.html,
       date: now,
+      messageId,
     });
     let client: SmtpClient | null = null;
     try {
@@ -800,7 +803,7 @@ Deno.serve(async (req: Request) => {
         message: messageText,
       });
       sent++;
-      results.push({ email: r.email, ok: true });
+      results.push({ email: r.email, ok: true, messageId });
     } catch (err) {
       const detail = err instanceof Error ? err.message : String(err);
       failed++;
