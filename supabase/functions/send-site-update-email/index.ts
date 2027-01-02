@@ -6,12 +6,19 @@ import { createClient } from "npm:@supabase/supabase-js@2";
  * ------------------------------------------------------------------------------
  *   POST /functions/v1/send-site-update-email
  *   Authorization: Bearer <대표 관리자 access_token>
- *   { title: string, summary: string, body?: string, sha?: string(참고용·본문 미노출), dryRun?: boolean, testEmail?: string,
+ *   { title: string, summary: string, body?: string, sha?: string(업데이트 short sha·본문 문구에는 노출하지 않음),
+ *     shortSha?: string(짧은 해시 직접 지정), suggestTitle?: string(개선 제안 링크에 넣을 제목·기본 title),
+ *     dryRun?: boolean, testEmail?: string,
  *     noticeType?: 'update' | 'maintenance_start' | 'maintenance_end', window?: string }
  *
  * · 일반 회원이 바로 이해할 수 있는 쉬운 한국어 문구만 본문에 넣습니다.
  *   개발 용어(Edge Function·RPC·RLS·SQL·SHA·commit·sw.js·PWA·manifest·JSON 등)와
- *   커밋 해시는 메일 본문에 넣지 않습니다.
+ *   커밋 해시는 메일 본문 문구에 넣지 않습니다.
+ *   (단, 업데이트 공지 바로가기 링크 주소 ?post=update:{short_sha}#blogcafe 에는 짧은 해시가 들어갑니다.)
+ * · noticeType 'update' 메일에는 업데이트 공지별 바로가기 링크를 자동으로 넣습니다.
+ *     - 이 업데이트 공지 자세히 보기(댓글·답글): https://helplus.kr/?post=update:{short_sha}#blogcafe
+ *     - 이 업데이트 개선 제안하기(제목 자동 입력): https://helplus.kr/?suggest={URL인코딩된 제목}#voc
+ *     - 상황별 바로가기: https://helplus.kr/#blogcafe · https://helplus.kr/#contact · https://helplus.kr/board.html · https://helplus.kr/mypage.html
  *
  * · 대표 관리자(helplus_kr@naver.com) JWT 로만 호출할 수 있습니다. (그 외 401/403)
  * · public.member_requests 에서 status='승인'인 회원을 조회합니다.
@@ -44,6 +51,9 @@ const DEFAULT_SMTP_USER = "helplus_kr@naver.com";
 const REPLY_TO_EMAIL = "no-reply@helplus.kr";
 const FROM_NAME = "KPSC 발신전용";
 const UPDATE_URL = "https://helplus.kr/#blogcafe";
+const CONTACT_URL = "https://helplus.kr/#contact";
+const BOARD_URL = "https://helplus.kr/board.html";
+const MYPAGE_URL = "https://helplus.kr/mypage.html";
 const HOME_URL = "https://helplus.kr";
 
 const NOREPLY_MAIN = "※ 본 메일은 발신전용 메일입니다. 이 메일로 회신하셔도 답변되지 않습니다.";
@@ -366,10 +376,26 @@ type SiteUpdateParams = {
   summary: string;
   body: string;
   sha: string;
+  shortSha: string;
+  suggestTitle: string;
   window: string;
   noticeType: NoticeType;
   now: Date;
 };
+
+function shortShaOf(value: string): string {
+  const hex = String(value ?? "").toLowerCase().replace(/[^0-9a-f]/g, "");
+  return hex.slice(0, 7);
+}
+
+/* 업데이트 공지별 딥링크 — 공지 상세 모달(?post=) + 개선 제안 제목 자동 입력(?suggest=) */
+function updateDeepLinks(p: SiteUpdateParams): { postUrl: string; suggestUrl: string; suggestTitle: string } {
+  const short = shortShaOf(p.shortSha || p.sha);
+  const postUrl = short ? `${HOME_URL}/?post=update:${short}#blogcafe` : UPDATE_URL;
+  const suggestTitle = cleanText(p.suggestTitle || p.title, 150) || p.title;
+  const suggestUrl = `${HOME_URL}/?suggest=${encodeURIComponent(suggestTitle)}#voc`;
+  return { postUrl, suggestUrl, suggestTitle };
+}
 
 function buildSiteUpdateContent(p: SiteUpdateParams): MailContent {
   if (p.noticeType === "maintenance_start") return buildMaintenanceStartContent(p);
@@ -380,6 +406,7 @@ function buildSiteUpdateContent(p: SiteUpdateParams): MailContent {
 function buildUpdateContent(p: SiteUpdateParams): MailContent {
   const subject = `[KPSC 발신전용] 홈페이지 업데이트 공지: ${p.title}`;
   const when = kstDisplay(p.now);
+  const links = updateDeepLinks(p);
 
   const textLines: string[] = [
     subject,
@@ -394,9 +421,17 @@ function buildUpdateContent(p: SiteUpdateParams): MailContent {
     textLines.push("", "[자세한 내용]", p.body);
   }
   textLines.push(
+    "",
+    "[이 업데이트 바로가기 · 개선 제안]",
+    `· 이 업데이트 공지 자세히 보기(댓글·답글): ${links.postUrl}`,
+    `· 이 업데이트 개선 제안하기(제목 자동 입력): ${links.suggestUrl}`,
+    `· 전체 업데이트 소식 보기: ${UPDATE_URL}`,
+    `· 불편·오류 1:1 문의: ${CONTACT_URL}`,
+    `· 게시판에서 의견 나누기: ${BOARD_URL}`,
+    `· 내 알림·포인트 확인: ${MYPAGE_URL}`,
+    "",
     `· 공지 일시: ${when}`,
     "",
-    `블로그·카페·SNS 모아보기: ${UPDATE_URL}`,
     `홈페이지: ${HOME_URL}`,
     "",
     "※ 이 메일은 helplus.kr 홈페이지 업데이트 공지로 자동 발송되었습니다.",
@@ -405,6 +440,24 @@ function buildUpdateContent(p: SiteUpdateParams): MailContent {
   const bodyHtml = p.body
     ? `<div style="margin:0 0 18px;padding:14px 16px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;font-size:14px;line-height:1.75;color:#1f2937;white-space:pre-wrap;word-break:break-word;">${esc(p.body)}</div>`
     : "";
+
+  const linksHtml = `
+    <div style="margin:0 0 18px;padding:16px 18px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;">
+      <div style="font-size:14px;font-weight:800;color:#0f2b5b;margin-bottom:10px;">이 업데이트, 더 자세히 보고 직접 의견 남기기</div>
+      <div style="margin:0 0 8px;">
+        <a href="${esc(links.postUrl)}" style="display:block;box-sizing:border-box;padding:11px 14px;background:#0f766e;color:#ffffff;text-decoration:none;border-radius:9px;font-size:14px;font-weight:700;text-align:center;">🔎 이 업데이트 공지 자세히 보기 · 댓글 남기기</a>
+      </div>
+      <div style="margin:0 0 12px;">
+        <a href="${esc(links.suggestUrl)}" style="display:block;box-sizing:border-box;padding:11px 14px;background:#0f2b5b;color:#ffffff;text-decoration:none;border-radius:9px;font-size:14px;font-weight:700;text-align:center;">💡 이 업데이트 개선 제안하기 (제목 자동 입력)</a>
+      </div>
+      <div style="font-size:12px;font-weight:800;color:#334155;margin:0 0 6px;">상황별 바로가기</div>
+      <div style="font-size:13px;line-height:1.9;color:#1f2937;">
+        <a href="${esc(UPDATE_URL)}" style="color:#0f2b5b;font-weight:700;text-decoration:underline;">전체 업데이트 소식 보기</a><br>
+        <a href="${esc(CONTACT_URL)}" style="color:#0f2b5b;font-weight:700;text-decoration:underline;">불편·오류 1:1 문의하기</a><br>
+        <a href="${esc(BOARD_URL)}" style="color:#0f2b5b;font-weight:700;text-decoration:underline;">게시판에서 의견 나누기</a><br>
+        <a href="${esc(MYPAGE_URL)}" style="color:#0f2b5b;font-weight:700;text-decoration:underline;">내 알림·포인트 확인하기</a>
+      </div>
+    </div>`;
 
   const body = `
     <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">${esc(p.name ? p.name + " 님, " : "")}안녕하세요. <strong>KPSC</strong> 입니다.<br>KPSC공식통합홈페이지(helplus.kr)에 새로운 업데이트가 반영되었습니다.</p>
@@ -417,10 +470,7 @@ function buildUpdateContent(p: SiteUpdateParams): MailContent {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">공지 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(when)}</td></tr>
     </table>
-    <div style="margin-top:22px;text-align:center;">
-      <a href="${UPDATE_URL}" style="display:inline-block;padding:12px 22px;background:#0f2b5b;color:#ffffff;text-decoration:none;border-radius:10px;font-size:14px;font-weight:700;">업데이트 내용 보기</a>
-      <div style="margin-top:8px;font-size:12px;color:#6b7280;">${esc(UPDATE_URL)}</div>
-    </div>`;
+    ${linksHtml}`;
 
   return {
     subject,
@@ -660,6 +710,8 @@ Deno.serve(async (req: Request) => {
   const summary = cleanMultiline(body.summary, 600);
   const updateBody = cleanMultiline(body.body, 4000);
   const sha = cleanText(body.sha, 64);
+  const shortSha = shortShaOf(cleanText(body.shortSha, 40) || sha);
+  const suggestTitle = cleanText(body.suggestTitle, 150) || title;
   const windowText = cleanText(body.window, 200);
   if (!title) return json({ ok: false, error: "제목(title)이 필요합니다." }, 400);
   if (!summary && !(noticeType === "maintenance_start" && windowText)) {
@@ -712,6 +764,8 @@ Deno.serve(async (req: Request) => {
       summary,
       body: updateBody,
       sha,
+      shortSha,
+      suggestTitle,
       window: windowText,
       noticeType,
       now,
@@ -750,6 +804,8 @@ Deno.serve(async (req: Request) => {
     summary,
     body: updateBody,
     sha,
+    shortSha,
+    suggestTitle,
     window: windowText,
     noticeType,
     now,
@@ -765,6 +821,8 @@ Deno.serve(async (req: Request) => {
       summary,
       body: updateBody,
       sha,
+      shortSha,
+      suggestTitle,
       window: windowText,
       noticeType,
       now,

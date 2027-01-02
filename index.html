@@ -1410,6 +1410,11 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hc-detail-copy { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .hc-detail-copy[hidden] { display: none !important; }
 .hc-detail-origin { font-size: 12px; color: var(--ink-3); text-decoration: underline; }
+.hc-detail-suggest { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--teal-050); border: 1px solid #B9E3DB; display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; }
+.hc-detail-suggest[hidden] { display: none !important; }
+.hc-detail-suggest .btn { flex: none; }
+.hc-detail-suggest-note { font-size: 12.5px; font-weight: 600; color: var(--teal-dark); line-height: 1.55; word-break: keep-all; }
+.soc-card.is-deeplink { outline: 3px solid var(--teal); outline-offset: 3px; }
 .hc-cmt { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
 .hc-cmt-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .hc-cmt-head strong { font-size: 15px; color: var(--ink); }
@@ -2459,6 +2464,10 @@ ul { margin: 0; padding: 0; list-style: none; }
         <button type="button" class="btn btn-outline btn-sm" id="hcDetailCopyBtn">원문 주소 복사</button>
         <a class="hc-detail-origin" id="hcDetailOrigin" href="#" target="_blank" rel="noopener noreferrer" hidden>원문 페이지 ↗</a>
       </div>
+      <div class="hc-detail-suggest" id="hcDetailSuggestWrap" hidden>
+        <button type="button" class="btn btn-teal btn-sm" id="hcDetailSuggestBtn">💡 이 업데이트 개선 제안하기</button>
+        <span class="hc-detail-suggest-note">이 업데이트에서 바라는 점을 고객의 소리로 남겨 주세요. 제목이 자동으로 채워집니다.</span>
+      </div>
       <section class="hc-cmt" id="hcCmt" aria-label="댓글">
         <div class="hc-cmt-head">
           <strong>댓글 <span id="hcCmtCount">0</span></strong>
@@ -2651,6 +2660,7 @@ ul { margin: 0; padding: 0; list-style: none; }
         </button>
       </div>
       <div class="modal-body voc-form-body">
+        <div class="voc-banner" id="vocSuggestHint" role="status" hidden style="margin-bottom:14px;"></div>
         <div class="form-row">
           <div class="field" id="vocFieldCat">
             <label for="vocCat">분류 <span class="req">*</span></label>
@@ -3662,6 +3672,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     renderFaqList(normalizeFaqs(isObj ? raw.faqs : null));
     applySectionLayout(cms);
     if (opts && opts.soft) softFlashMain();
+    try { if (typeof deepLinkVocKeepInView === "function") deepLinkVocKeepInView(); } catch (e) {}
   }
 
   function fetchSiteSettingsRow() {
@@ -4929,6 +4940,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   var vocCat = document.getElementById("vocCat");
   var vocAuthorInput = document.getElementById("vocAuthor");
   var vocTitleInput = document.getElementById("vocTitle");
+  var vocSuggestHint = document.getElementById("vocSuggestHint");
   var vocBodyInput = document.getElementById("vocBodyInput");
   var vocFormError = document.getElementById("vocFormError");
   var vocWriteSubmit = document.getElementById("vocWriteSubmit");
@@ -5637,6 +5649,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     vocForm.reset();
     if (vocAttach) vocAttach.clear();
     vocCat.value = "제안";
+    if (vocSuggestHint) { vocSuggestHint.hidden = true; vocSuggestHint.textContent = ""; }
     vocFormError.hidden = true;
     vocFormError.textContent = "";
     ["vocFieldTitle", "vocFieldBody"].forEach(function (id) {
@@ -5932,6 +5945,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   var hcCmtCountLabel = document.getElementById("hcCmtCountLabel");
   var hcCmtSubmit = document.getElementById("hcCmtSubmit");
   var hcCmtLoginNote = document.getElementById("hcCmtLoginNote");
+  var hcDetailSuggestWrap = document.getElementById("hcDetailSuggestWrap");
+  var hcDetailSuggestBtn = document.getElementById("hcDetailSuggestBtn");
   var hcDetailLastFocus = null;
 
   /* 작성 모달 (대표 관리자 전용) */
@@ -6310,6 +6325,7 @@ ul { margin: 0; padding: 0; list-style: none; }
       hcDetailOrigin.hidden = true;
       hcDetailOrigin.setAttribute("href", "#");
     }
+    if (hcDetailSuggestWrap) hcDetailSuggestWrap.hidden = !it.isUpdate;
 
     var sess = readAuthSession();
     var loggedIn = !!(sess && sess.access_token);
@@ -6695,11 +6711,12 @@ ul { margin: 0; padding: 0; list-style: none; }
     var synced = naverData && naverData.synced_at ? naverData.synced_at : "";
     if (socSyncedEl && synced) socSyncedEl.textContent = socDateTimeLabel(synced);
     var sig = JSON.stringify(merged) + "|" + socCountsSig + "|" + (socAdminSession() ? "admin" : "guest");
-    if (sig === socLastSig && socLoaded) return false;
+    if (sig === socLastSig && socLoaded) { handleSocDeepLink(); return false; }
     socLastSig = sig;
     SOC = merged;
     socLoaded = true;
     renderSocial();
+    handleSocDeepLink();
     return true;
   }
   function loadSocialFeed() {
@@ -6778,6 +6795,12 @@ ul { margin: 0; padding: 0; list-style: none; }
     if (hcDetailDeleteBtn) hcDetailDeleteBtn.addEventListener("click", function () {
       if (!socDetailItem || !socDetailItem.managed) return;
       deleteSocialPost(socDetailItem);
+    });
+    if (hcDetailSuggestBtn) hcDetailSuggestBtn.addEventListener("click", function () {
+      if (!socDetailItem || !socDetailItem.isUpdate) return;
+      var sugTitle = socDetailItem.title || "";
+      closeSocDetail();
+      applyVocSuggestion(sugTitle);
     });
     if (hcDetailCopyBtn) hcDetailCopyBtn.addEventListener("click", function () {
       if (!socDetailItem || !socDetailItem.url) return;
@@ -6913,6 +6936,104 @@ ul { margin: 0; padding: 0; list-style: none; }
   loadSocialFeed();
 
   loadVoc();
+
+  /* ---------- 업데이트 공지 딥링크: ?post=update:{short_sha} · ?suggest={제목} ---------- */
+  var deepLinkParams = null;
+  try { deepLinkParams = new URLSearchParams(window.location.search); } catch (e) { deepLinkParams = null; }
+  var DEEP_LINK_POST = deepLinkParams ? String(deepLinkParams.get("post") || "").trim() : "";
+  var DEEP_LINK_SUGGEST = deepLinkParams ? String(deepLinkParams.get("suggest") || "").trim() : "";
+  var deepLinkPostHandled = false;
+  var deepLinkSuggestApplied = false;
+
+  function scrollToSectionNow(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    try { el.scrollIntoView({ behavior: "auto", block: "start" }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+  }
+  function showSiteToastMessage(msg) {
+    var textEl = document.getElementById("siteSyncToastText");
+    if (!syncToastEl || !textEl) return;
+    textEl.textContent = msg;
+    syncToastEl.classList.add("show");
+    clearTimeout(syncToastTimer);
+    syncToastTimer = setTimeout(function () {
+      syncToastEl.classList.remove("show");
+      textEl.textContent = "최신 내용으로 자동 업데이트되었습니다";
+    }, 3600);
+  }
+  function findSocByDeepLinkKey(key) {
+    if (!key) return null;
+    var k = String(key).trim();
+    if (!k) return null;
+    var i;
+    for (i = 0; i < SOC.length; i++) {
+      if (SOC[i].postKey === k) return SOC[i];
+    }
+    /* 짧은 해시·전체 해시 어느 쪽으로 들어와도 같은 업데이트 공지를 찾습니다. (update:4c63c2b ↔ update:{전체 sha}) */
+    var m = /^update:([0-9a-f]{4,40})$/i.exec(k);
+    if (m) {
+      var want = m[1].toLowerCase();
+      var shortWant = want.slice(0, 7);
+      for (i = 0; i < SOC.length; i++) {
+        if (!SOC[i].isUpdate) continue;
+        var have = String(SOC[i].postKey || "").toLowerCase().replace(/^update:/, "");
+        if (have && (have === want || have.slice(0, 7) === shortWant || want.indexOf(have) === 0)) return SOC[i];
+      }
+    }
+    return null;
+  }
+  function handleSocDeepLink() {
+    if (deepLinkPostHandled || !DEEP_LINK_POST || !socLoaded) return;
+    var it = findSocByDeepLinkKey(DEEP_LINK_POST);
+    deepLinkPostHandled = true;
+    if (!it) {
+      scrollToSectionNow("blogcafe");
+      showSiteToastMessage("해당 업데이트 공지를 찾을 수 없어요. 블로그·카페·SNS 목록에서 확인해 주세요.");
+      return;
+    }
+    var card = null;
+    if (socGridEl) {
+      Array.prototype.forEach.call(socGridEl.querySelectorAll(".soc-card[data-post-key]"), function (c) {
+        if (c.getAttribute("data-post-key") === it.postKey) card = c;
+      });
+    }
+    if (card) card.classList.add("is-deeplink");
+    scrollToSectionNow("blogcafe");
+    openSocDetail(it, card);
+  }
+  function vocSuggestTitle(text) {
+    var base = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+    if (!base) return "";
+    if (base.indexOf("[업데이트 개선 제안]") === 0) return base.slice(0, 100);
+    return ("[업데이트 개선 제안] " + base).slice(0, 100);
+  }
+  function applyVocSuggestion(text) {
+    var full = vocSuggestTitle(text);
+    if (!full) return;
+    scrollToSectionNow("voc");
+    if (!vocWriteModal.classList.contains("open")) openVocWrite();
+    /* 이미 입력된 제목이 있으면 사용자가 쓴 글을 덮어쓰지 않습니다. */
+    if (!vocTitleInput.value.trim()) vocTitleInput.value = full;
+    if (vocCat) vocCat.value = "제안";
+    var titleField = document.getElementById("vocFieldTitle");
+    if (titleField) titleField.classList.remove("invalid");
+    if (vocSuggestHint) {
+      vocSuggestHint.textContent = "선택하신 업데이트의 개선 제안을 편하게 남겨 주세요!";
+      vocSuggestHint.hidden = false;
+    }
+    showVocBanner("선택하신 업데이트의 개선 제안을 편하게 남겨 주세요!", false);
+    try { vocBodyInput.focus(); } catch (e) {}
+  }
+  function runSuggestDeepLink() {
+    if (deepLinkSuggestApplied || !DEEP_LINK_SUGGEST) return;
+    deepLinkSuggestApplied = true;
+    applyVocSuggestion(DEEP_LINK_SUGGEST);
+  }
+  /* CMS 가 섹션 순서를 다시 배치한 뒤에도 #voc 가 화면에 보이도록 위치를 다시 맞춥니다. */
+  function deepLinkVocKeepInView() {
+    if (!deepLinkSuggestApplied) return;
+    if (vocWriteModal && vocWriteModal.classList.contains("open")) scrollToSectionNow("voc");
+  }
 
   /* ---------- Footer: 패밀리 사이트 (링크 목록은 kpsc-config.js 의 familySites 배열) ---------- */
   var footerFamily = document.getElementById("footerFamily");
@@ -7928,6 +8049,13 @@ ul { margin: 0; padding: 0; list-style: none; }
     onScrollAll();
     if (window.KPSC_PWA_REFRESH) window.KPSC_PWA_REFRESH();
   };
+
+  /* ?suggest=… 딥링크 — 페이지 로드 후 고객의 소리 작성 창을 열고 제목을 미리 채웁니다. */
+  if (DEEP_LINK_SUGGEST) {
+    var kickSuggestDeepLink = function () { window.setTimeout(runSuggestDeepLink, 450); };
+    if (document.readyState === "complete") kickSuggestDeepLink();
+    else window.addEventListener("load", kickSuggestDeepLink);
+  }
 
   /* 실시간 동기화 시작 (30초 폴링 + 포커스/탭 복귀/브로드캐스트 즉시 반영) */
   startSiteSync();
