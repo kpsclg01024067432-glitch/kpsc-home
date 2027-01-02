@@ -1624,9 +1624,9 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
 
 <div class="inapp-notice" id="inappNotice" role="alert" hidden>
   <div class="inapp-notice-inner">
-    <p><strong>인스타그램 등 앱 안에서 여셨다면 로그인이 안 될 수 있어요.</strong> 오른쪽 위 메뉴에서 <strong>외부 브라우저에서 열기</strong>를 누른 뒤 로그인해 주세요. 안드로이드에서는 아래 <strong>크롬으로 열기</strong> 버튼을 눌러도 됩니다.</p>
+    <p><strong>인스타그램 앱 안에서 여셨다면 로그인이 안 될 수 있어요.</strong> 화면 위쪽에 보이는 <strong>주소창 오른쪽의 점 3개(⋮) 메뉴</strong>를 눌러 <strong>브라우저에서 열기</strong>를 선택해 주세요. 메뉴가 안 보이면 아래 <strong>주소 복사</strong>를 눌러 크롬에 붙여넣어 여는 방법도 됩니다.</p>
     <div class="inapp-notice-actions">
-      <button type="button" class="inapp-chrome" id="inappChromeBtn" hidden>크롬으로 열기</button>
+      <button type="button" class="inapp-chrome" id="inappChromeBtn" hidden>크롬으로 바로 열기 시도</button>
       <button type="button" id="inappCopyBtn">주소 복사</button>
     </div>
     <button type="button" class="inapp-notice-close" id="inappNoticeClose" aria-label="인앱 브라우저 안내 닫기">×</button>
@@ -9141,31 +9141,69 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     var isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     var notice = document.getElementById("inappNotice");
     if (notice) notice.hidden = false;
+    function copyCurrentUrl() {
+      var url = "https://" + window.location.host + window.location.pathname + window.location.search + window.location.hash;
+      var done = function () {
+        return Promise.resolve(true);
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(url).then(function () { return true; }, function () { return false; });
+        }
+      } catch (e) {}
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = url;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        ta.style.left = "-1000px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+        document.body.removeChild(ta);
+        return Promise.resolve(!!ok);
+      } catch (e) {
+        return Promise.resolve(false);
+      }
+    }
     var chromeBtn = document.getElementById("inappChromeBtn");
     if (chromeBtn && isAndroid) {
       chromeBtn.hidden = false;
       chromeBtn.addEventListener("click", function () {
+        var startedAt = Date.now();
         try {
           window.location.href = "intent://" + window.location.host + window.location.pathname + window.location.search + window.location.hash +
             "#Intent;scheme=https;package=com.android.chrome;end";
         } catch (e) {}
+        /* 인스타그램처럼 앱이 외부 브라우저 전환을 막으면 여전히 이 화면에 남아 있습니다.
+           그 경우 메뉴 위치를 안내하고 주소를 자동 복사해 두어 크롬에 바로 붙여넣을 수 있게 합니다. */
+        window.setTimeout(function () {
+          if (document.hidden) return;
+          if (Date.now() - startedAt < 900) return;
+          copyCurrentUrl().then(function (copied) {
+            if (typeof showSiteToastMessage === "function") {
+              showSiteToastMessage(copied
+                ? "앱이 크롬 열기를 막고 있어요. 화면 위 점 3개(⋮) 메뉴에서 브라우저에서 열기를 누르거나, 복사된 주소를 크롬에 붙여넣어 주세요."
+                : "앱이 크롬 열기를 막고 있어요. 화면 위 점 3개(⋮) 메뉴에서 브라우저에서 열기를 눌러 주세요.");
+            }
+          });
+        }, 1200);
       });
     }
     var copyBtn = document.getElementById("inappCopyBtn");
     if (copyBtn) copyBtn.addEventListener("click", function () {
-      var url = "https://" + window.location.host + window.location.pathname + window.location.search + window.location.hash;
       function done(ok) {
         copyBtn.textContent = ok ? "복사 완료 ✓" : "주소 복사";
         window.setTimeout(function () { copyBtn.textContent = "주소 복사"; }, 2500);
         if (typeof showSiteToastMessage === "function") {
-          showSiteToastMessage(ok ? "주소가 복사되었습니다. 크롬·사파리를 열어 붙여넣어 주세요." : "주소를 자동으로 복사하지 못했습니다. 주소창의 주소를 길게 눌러 복사해 주세요.");
+          showSiteToastMessage(ok ? "주소가 복사되었습니다. 크롬을 열어 주소창에 길게 눌러 붙여넣어 주세요." : "주소를 자동으로 복사하지 못했습니다. 위쪽 주소창의 helplus.kr을 길게 눌러 복사해 주세요.");
         }
       }
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); });
-        } else { done(false); }
-      } catch (e) { done(false); }
+      copyCurrentUrl().then(done, function () { done(false); });
     });
     var closeBtn = document.getElementById("inappNoticeClose");
     if (closeBtn) closeBtn.addEventListener("click", function () { if (notice) notice.hidden = true; });
@@ -9180,8 +9218,8 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       }
       if (typeof showSiteToastMessage === "function") {
         showSiteToastMessage(isIOS
-          ? "인스타그램 앱 안에서는 로그인이 안 될 수 있어요. 메뉴에서 Safari로 열어 주세요."
-          : "인스타그램 앱 안에서는 로그인이 안 될 수 있어요. 메뉴에서 외부 브라우저로 열어 주세요.");
+          ? "인스타그램 앱 안에서는 로그인이 안 될 수 있어요. 위쪽 점 3개(⋯) 메뉴에서 Safari로 열어 주세요."
+          : "인스타그램 앱 안에서는 로그인이 안 될 수 있어요. 위쪽 점 3개(⋮) 메뉴에서 브라우저에서 열기를 눌러 주세요.");
       }
     }, true);
   })();

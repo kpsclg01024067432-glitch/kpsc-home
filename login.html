@@ -468,10 +468,10 @@ ul { margin: 0; padding: 0; list-style: none; }
           </div>
           <p>인스타그램·카카오톡 등 앱 내 브라우저에서는 보안 제한으로 로그인·회원가입이 정상 작동하지 않을 수 있습니다.</p>
           <div class="inapp-actions">
-            <button type="button" class="btn btn-primary" id="openInChrome" hidden>크롬(외부 브라우저)으로 열기</button>
+            <button type="button" class="btn btn-primary" id="openInChrome" hidden>크롬으로 바로 열기 시도</button>
             <button type="button" class="btn btn-outline" id="copyAddress">주소 복사</button>
           </div>
-          <p class="inapp-guide" id="inappGuide">오른쪽 위(또는 아래) 메뉴 <strong>(⋮ 또는 ⋯)</strong> → <strong>외부 브라우저에서 열기</strong>를 눌러 주세요.</p>
+          <p class="inapp-guide" id="inappGuide">화면 위쪽 주소창 오른쪽의 <strong>점 3개(⋮) 메뉴</strong>를 눌러 <strong>브라우저에서 열기</strong>를 선택해 주세요.</p>
           <p class="inapp-copied" id="copyFeedback" role="status" hidden></p>
         </div>
         <p class="eyebrow" id="cardEyebrow">KPSC 계정</p>
@@ -1086,7 +1086,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     if (copyFeedback) {
       copyFeedback.hidden = false;
       copyFeedback.textContent = ok
-        ? "주소가 복사되었습니다. 외부 브라우저(크롬·사파리)를 열어 주소창에 붙여넣어 주세요."
+        ? "주소가 복사되었습니다. 크롬을 열어 주소창에 길게 눌러 붙여넣어 주세요."
         : "주소를 자동으로 복사하지 못했습니다. 주소창의 주소를 길게 눌러 복사해 주세요.";
     }
     if (copyAddress) {
@@ -1101,10 +1101,22 @@ ul { margin: 0; padding: 0; list-style: none; }
       if (IS_ANDROID) {
         openInChrome.hidden = false;
         openInChrome.addEventListener("click", function () {
+          var startedAt = Date.now();
           try { window.location.href = buildChromeIntentUrl(); } catch (e) {}
+          setTimeout(function () {
+            if (document.hidden) return;
+            if (Date.now() - startedAt < 900) return;
+            copyText(currentHttpsUrl()).then(function (ok) {
+              if (inappGuide) {
+                inappGuide.textContent = ok
+                  ? "앱이 크롬 열기를 막고 있어요. 위쪽 점 3개(⋮) 메뉴에서 브라우저에서 열기를 누르거나, 복사된 주소를 크롬 주소창에 길게 눌러 붙여넣어 주세요."
+                  : "앱이 크롬 열기를 막고 있어요. 위쪽 점 3개(⋮) 메뉴에서 브라우저에서 열기를 눌러 주세요.";
+              }
+            });
+          }, 1200);
         });
         if (inappGuide) {
-          inappGuide.textContent = "오른쪽 위(또는 아래) 메뉴(⋮) → 브라우저에서 열기(또는 Chrome으로 열기)를 눌러도 됩니다.";
+          inappGuide.textContent = "화면 위쪽 주소창 오른쪽의 점 3개(⋮) 메뉴를 눌러 브라우저에서 열기를 선택해 주세요. 앱이 크롬 열기를 막으면 주소가 자동 복사되니 크롬에 붙여넣어 열어 주세요.";
         }
       } else {
         openInChrome.hidden = true;
