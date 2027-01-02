@@ -1,9 +1,36 @@
 {
   "source": "site_updates",
   "site": "https://helplus.kr",
-  "generated_at": "2027-01-02T14:41:23+09:00",
+  "generated_at": "2027-01-02T14:47:35+09:00",
   "count": 20,
   "items": [
+    {
+      "short_sha": "9d9db7e",
+      "sha": "9d9db7e20ac41d0c185eeaaf4e8d723f438652be",
+      "category": "공지",
+      "kind": "site_update",
+      "badge": "업데이트 공지",
+      "title": "문의처 이메일 3종 역할 구분 전환",
+      "summary": "홈페이지·SNS 문의 4534q@kakao.com · 일반 문의(회신 가능) skytravegroupoffice@naver.com · 발신전용 helplus_kr@naver.com (홈페이지 안내문구·연락처·푸터·약관·개인정보·admin/login/board/mypage/guard·s…",
+      "body": "문의처 이메일 3종 역할 구분 전환\n\n홈페이지·SNS 문의 4534q@kakao.com · 일반 문의(회신 가능) skytravegroupoffice@naver.com · 발신전용 helplus_kr@naver.com (홈페이지 안내문구·연락처·푸터·약관·개인정보·admin/login/board/mypage/guard·s…\n\n변경 파일: README.md, __probe-mail-7f3a.html, admin.html, board.html, index.html, kpsc-guard.js, login.html, mypage.html 외 7개",
+      "date": "2027.01.02",
+      "pub_date": "2027-01-02T14:47:10+09:00",
+      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n문의처 이메일 3종 역할 구분 전환\n홈페이지·SNS 문의 4534q@kakao.com · 일반 문의(회신 가능) skytravegroupoffice@naver.com · 발신전용 helplus_kr@naver.com (홈페이지 안내문구·연락처·푸터·약관·개인정보·admin/login/board/mypage/guard·s…\n\nhttps://helplus.kr",
+      "files": [
+        "README.md",
+        "__probe-mail-7f3a.html",
+        "admin.html",
+        "board.html",
+        "index.html",
+        "kpsc-guard.js",
+        "login.html",
+        "mypage.html",
+        "privacy.html",
+        "supabase-schema.sql",
+        "supabase/functions/notify-false-report/index.ts",
+        "supabase/functions/notify-member-status/index.ts"
+      ]
+    },
     {
       "short_sha": "523ed7a",
       "sha": "523ed7acfb9f1d5876f514f25f5c64f733a5ba3c",
@@ -356,24 +383,6 @@
       "files": [
         "admin.html",
         "board.html",
-        "mypage.html",
-        "supabase-schema.sql"
-      ]
-    },
-    {
-      "short_sha": "dea99ba",
-      "sha": "dea99bae87fbbca47be090a180017bb363969dc8",
-      "category": "공지",
-      "kind": "site_update",
-      "badge": "업데이트 공지",
-      "title": "1:1 문의 처리 상태 '보류' 추가: admin 상태 필터·상세 드롭다운·보류 칩",
-      "summary": "답변 입력해도 보류 선택 시 보류 유지(답변완료 직접 선택 시에만 답변완료), mypage 보류 배지, supabase-schema 15-3 문서화 및 inquiries_status_check에 '보류' 추가 SQL(라이브 DB 적용 필요",
-      "body": "1:1 문의 처리 상태 '보류' 추가: admin 상태 필터·상세 드롭다운·보류 칩\n\n답변 입력해도 보류 선택 시 보류 유지(답변완료 직접 선택 시에만 답변완료), mypage 보류 배지, supabase-schema 15-3 문서화 및 inquiries_status_check에 '보류' 추가 SQL(라이브 DB 적용 필요\n\n변경 파일: admin.html, mypage.html, supabase-schema.sql",
-      "date": "2027.01.01",
-      "pub_date": "2027-01-01T15:14:06+09:00",
-      "sns_text": "🛠 KPSC공식통합홈페이지 업데이트\n1:1 문의 처리 상태 '보류' 추가: admin 상태 필터·상세 드롭다운·보류 칩\n답변 입력해도 보류 선택 시 보류 유지(답변완료 직접 선택 시에만 답변완료), mypage 보류 배지, supabase-schema 15-3 문서화 및 inquiries_status_check에 '보류' 추가 SQL(라이브 DB 적용 필요\n\nhttps://helplus.kr",
-      "files": [
-        "admin.html",
         "mypage.html",
         "supabase-schema.sql"
       ]
