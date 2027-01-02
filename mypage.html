@@ -553,6 +553,83 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
 .my-inq-edit-info { flex: 1 1 220px; min-width: 0; font-size: 12px; font-weight: 700; color: #5C6E82; line-height: 1.5; }
 .my-inq-actions .my-item-btn { height: 36px; padding: 0 14px; }
 .my-inq-edit-note { font-size: 12.5px; font-weight: 700; line-height: 1.6; }
+
+/* ============ 🔔 내 알림 ============ */
+.mp-card-alerts { margin-bottom: 18px; }
+.alert-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.alert-unread-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 11px; border-radius: 999px;
+  background: #FDECEA; border: 1px solid #F2C4BC; color: #B33626;
+  font-size: 12.5px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.alert-unread-pill[hidden] { display: none !important; }
+.alert-readall-btn {
+  height: 34px; padding: 0 13px; border-radius: 9px; border: 1px solid #C9D5E2;
+  background: #fff; color: #0D2036; font-size: 12.5px; font-weight: 800;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.alert-readall-btn:hover:not(:disabled) { background: #F4F7FA; border-color: #0D2036; }
+.alert-readall-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.alert-group-title {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 18px 0 8px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.02em; color: #6C7E93;
+}
+.alert-group-title::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #0E8A76; flex: none; }
+.alert-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.alert-list[hidden] { display: none !important; }
+.alert-item {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%;
+  text-align: left; font: inherit; color: inherit;
+  border: 1px solid #E1E8F0; border-radius: 13px;
+  background: #fff; padding: 11px 13px; cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.alert-item:hover { border-color: #0D2036; background: #F8FAFC; }
+.alert-item.unread { border-left: 4px solid #0E8A76; background: #F6FCFA; }
+.alert-item.priority {
+  border: 1.5px solid #F0C36B; border-left: 5px solid #D97706;
+  background: linear-gradient(135deg, #FFF5E1 0%, #FFFDF8 100%);
+}
+.alert-item.priority:hover { border-color: #D97706; background: linear-gradient(135deg, #FFF0D2 0%, #FFFBF1 100%); }
+.alert-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; background: #0E8A76; }
+.alert-item:not(.unread) .alert-dot { background: #D6DFE8; }
+.alert-item.priority .alert-dot { background: #D97706; }
+.alert-main { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.alert-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.alert-badge {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap;
+  background: #EAF0F6; color: #1C3B5E;
+}
+.alert-badge.update { background: #E5F4F1; color: #0A6B5C; }
+.alert-badge.check { background: #FDECEA; color: #B33626; }
+.alert-badge.notice { background: #EEF2FF; color: #3730A3; }
+.alert-badge.point { background: #FFF4E5; color: #A9560B; }
+.alert-badge.inquiry { background: #E0F2FE; color: #075985; }
+.alert-badge.disc { background: #FDECEA; color: #B33626; }
+.alert-badge.disc.released { background: #E5F4F1; color: #0A6B5C; }
+.alert-title { font-size: 13.5px; font-weight: 800; color: #0D2036; line-height: 1.45; word-break: break-word; }
+.alert-item.priority .alert-title { color: #7A4306; }
+.alert-desc { font-size: 12.5px; color: #43556B; line-height: 1.55; word-break: break-word; }
+.alert-item.priority .alert-desc { color: #5B3F0B; }
+.alert-date { font-size: 11.5px; font-weight: 700; color: #8193A6; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.alert-new-chip { font-size: 10.5px; font-weight: 800; color: #B33626; background: #FDECEA; border-radius: 999px; padding: 1px 6px; }
+.alert-empty { margin-top: 14px; padding: 16px; border: 1px dashed #C7D3E0; border-radius: 12px; background: #F7F9FB; color: #6C7E93; font-size: 13px; font-weight: 700; text-align: center; }
+.alert-readinfo { margin-top: 12px; font-size: 11.5px; color: #8193A6; line-height: 1.55; }
+.alert-target-flash { outline: 3px solid #2CC5A8; outline-offset: 3px; border-radius: 16px; }
+.alert-modal-body {
+  margin-top: 12px; font-size: 13.5px; line-height: 1.75; color: #263A4F;
+  white-space: pre-wrap; word-break: break-word; max-height: 46vh; overflow: auto;
+  background: #F7F9FB; border: 1px solid #E1E8F0; border-radius: 12px; padding: 12px 13px;
+}
+.alert-modal-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; color: #0A6B5C; font-size: 13px; font-weight: 800; }
+.alert-modal-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.alert-modal-title { margin-top: 8px; }
+@media (max-width: 640px) {
+  .alert-head-actions { justify-content: flex-start; }
+  .alert-item { padding: 10px 11px; }
+}
 </style>
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=2">
@@ -619,6 +696,31 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       <a class="btn btn-primary" href="board.html">회원등급별 게시판 가기 →</a>
     </div>
   </div>
+
+  <!-- 🔔 내 알림 -->
+  <section class="mp-card mp-card-alerts" id="alertsCard" aria-labelledby="alertsTitle">
+    <div class="card-head">
+      <div>
+        <h2 id="alertsTitle">🔔 내 알림</h2>
+        <p class="card-sub">포인트 소멸 예정, 홈페이지 업데이트·점검·공지, 내 계정의 최근 변동을 한눈에 확인하세요.</p>
+      </div>
+      <div class="alert-head-actions">
+        <span class="alert-unread-pill" id="alertUnreadPill" hidden>🔔 0</span>
+        <button type="button" class="alert-readall-btn" id="alertReadAllBtn">모두 읽음</button>
+      </div>
+    </div>
+    <ul class="alert-list" id="alertPriorityList" aria-label="중요 알림" hidden></ul>
+    <div id="alertNewsBox" hidden>
+      <div class="alert-group-title">홈페이지 소식 · 업데이트 · 점검 · 공지</div>
+      <ul class="alert-list" id="alertNewsList"></ul>
+    </div>
+    <div id="alertAccountBox" hidden>
+      <div class="alert-group-title">내 계정 최근 알림 · 포인트 · 1:1 문의 · 징계</div>
+      <ul class="alert-list" id="alertAccountList"></ul>
+    </div>
+    <div class="alert-empty" id="alertEmpty" hidden>표시할 알림이 없습니다.</div>
+    <p class="alert-readinfo" id="alertReadInfo"></p>
+  </section>
 
   <!-- 계정 정보 (읽기 전용) -->
   <section class="mp-card mp-card-account" aria-labelledby="acctTitle">
@@ -824,6 +926,29 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
 </footer>
 
 <!-- ================= 이메일(ID) 변경 요청 모달 ================= -->
+<!-- 🔔 알림 공지 상세 -->
+<div class="modal-backdrop" id="alertNoticeModal" role="dialog" aria-modal="true" aria-labelledby="alertNoticeTitle" hidden>
+  <div class="modal-card" role="document">
+    <div class="modal-head">
+      <div>
+        <div class="alert-top">
+          <span class="alert-badge" id="alertNoticeBadge">[공지]</span>
+          <span class="alert-date" id="alertNoticeDate"></span>
+        </div>
+        <h2 class="alert-modal-title" id="alertNoticeTitle">공지사항</h2>
+      </div>
+      <button type="button" class="modal-close" id="alertNoticeClose" aria-label="알림 공지 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="alert-modal-body" id="alertNoticeBody"></div>
+    <a class="alert-modal-link" id="alertNoticeLink" href="https://helplus.kr/#blogcafe" target="_blank" rel="noopener noreferrer">블로그 · 카페 · SNS에서 보기 →</a>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="alertNoticeOk">확인</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="emailRequestModal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="emailRequestTitle" aria-describedby="emailRequestSub">
     <div class="modal-head">
@@ -1039,6 +1164,14 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     myContentReload: $("myContentReload"), myContentStatus: $("myContentStatus"), myContentList: $("myContentList"), myContentEmpty: $("myContentEmpty"),
     myInquiryReload: $("myInquiryReload"), myInquiryList: $("myInquiryList"), myInquiryEmpty: $("myInquiryEmpty"),
     myDiscList: $("myDiscList"), myDiscEmpty: $("myDiscEmpty"),
+    alertUnreadPill: $("alertUnreadPill"), alertReadAllBtn: $("alertReadAllBtn"),
+    alertPriorityList: $("alertPriorityList"),
+    alertNewsBox: $("alertNewsBox"), alertNewsList: $("alertNewsList"),
+    alertAccountBox: $("alertAccountBox"), alertAccountList: $("alertAccountList"),
+    alertEmpty: $("alertEmpty"), alertReadInfo: $("alertReadInfo"),
+    alertNoticeModal: $("alertNoticeModal"), alertNoticeBadge: $("alertNoticeBadge"), alertNoticeDate: $("alertNoticeDate"),
+    alertNoticeTitle: $("alertNoticeTitle"), alertNoticeBody: $("alertNoticeBody"), alertNoticeLink: $("alertNoticeLink"),
+    alertNoticeClose: $("alertNoticeClose"), alertNoticeOk: $("alertNoticeOk"),
     myEditModal: $("myEditModal"), myEditForm: $("myEditForm"), myEditTitle: $("myEditTitle"), myEditSub: $("myEditSub"),
     myEditClose: $("myEditClose"), myEditCancel: $("myEditCancel"), myEditSave: $("myEditSave"), myEditError: $("myEditError"),
     myEditCatField: $("myEditCatField"), myEditCat: $("myEditCat"), myEditTitleField: $("myEditTitleField"), myEditTitleInput: $("myEditTitleInput"), myEditBody: $("myEditBody"),
@@ -1082,7 +1215,10 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     editTarget: null,
     inqEditTarget: null,
     inqEditMode: "edit",
-    restoreReqTarget: null
+    restoreReqTarget: null,
+    alertsNews: [],
+    alertsNewsLoaded: false,
+    alertItems: []
   };
   var TABLE_LABELS = { grade_boards: "게시판 글", voc: "고객의 소리", voc_comments: "댓글", member_points: "수동 포인트 차감" };
   var PREVIEW_MY_ITEMS = [
@@ -1116,6 +1252,373 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   ];
   var IS_PREVIEW = false;
   try { IS_PREVIEW = new URLSearchParams(window.location.search).get("preview") === "1"; } catch (e) {}
+
+
+  /* ---------- 🔔 내 알림 (포인트 소멸 · 홈페이지 소식 · 내 계정 최근 알림 · localStorage 읽음) ----------
+     · DB 변경 0건 · 비용 0원: 읽음 상태는 브라우저 localStorage 에만 저장합니다.
+     · 포인트 소멸 예정: 매월 말일 3일 전(KST 28일~말일, 말일이 28일이면 25일부터) + 보유 포인트 > 0일 때만 상단 강조.
+     · 홈페이지 소식: data/updates.json 최신 5건 + public.notices 공개 공지 최신 5건.
+     · 내 계정 최근 알림: member_points 최근 3건 · inquiries(답변완료/보류) · disciplinary_cases(징계중/해제됨). */
+  var ALERTS_READ_KEY_PREFIX = "kpsc_mypage_alerts_read_v1:";
+  var ALERTS_HOMEPAGE_LINK = "https://helplus.kr/#blogcafe";
+  var PREVIEW_NOTICES = [
+    { id: "demo-nt1", cat: "점검", title: "홈페이지 정기 점검 안내 (예시 · 01/04 02:00~04:00)", date: "2027-01-02", body: "더 안정적인 서비스 제공을 위해 아래와 같이 정기 점검을 진행합니다.\n\n· 점검 일시: 2027년 1월 4일(월) 02:00 ~ 04:00 (KST)\n· 점검 내용: 서버·데이터베이스 정기 점검 및 보안 패치\n· 영향 범위: 점검 시간 동안 홈페이지·마이페이지·회원 게시판 접속이 일시 중단됩니다.\n\n점검 완료 후 정상 이용 가능하며, 이용에 불편을 드려 죄송합니다. (예시)" },
+    { id: "demo-nt2", cat: "공지", title: "설 연휴 상담 일정 안내 (예시)", date: "2026-12-30", body: "설 연휴 기간 상담 운영 일정을 안내드립니다. 연휴 기간 접수된 1:1 문의는 순차적으로 답변드립니다. (예시)" }
+  ];
+  var PREVIEW_UPDATES_FALLBACK = [
+    { short_sha: "demo1", title: "마이페이지 알림 카드 추가 (예시)", summary: "포인트 소멸·업데이트·점검·공지·내 계정 알림을 한눈에 확인합니다.", body: "마이페이지 상단에 내 알림 카드가 추가되었습니다. (예시)", date: "2027.01.02", pub_date: "2027-01-02T14:30:00+09:00" },
+    { short_sha: "demo2", title: "공지사항 업데이트 공지 표시 다듬기 (예시)", summary: "번호 순번·배지 줄바꿈 방지", body: "공지사항의 업데이트 공지 표시를 다듬었습니다. (예시)", date: "2027.01.02", pub_date: "2027-01-02T12:00:00+09:00" },
+    { short_sha: "demo3", title: "새 KPSC 로고·아이콘 전면 교체 (예시)", summary: "새 로고와 앱 아이콘을 적용했습니다.", body: "새 로고와 아이콘을 전면 교체했습니다. (예시)", date: "2027.01.01", pub_date: "2027-01-01T18:00:00+09:00" }
+  ];
+
+  function alertsReadKey() {
+    return ALERTS_READ_KEY_PREFIX + String(state.email || "guest").trim().toLowerCase();
+  }
+  function readAlertsReadState() {
+    try {
+      var raw = localStorage.getItem(alertsReadKey());
+      if (!raw) return { at: 0, ids: [] };
+      var o = JSON.parse(raw);
+      if (typeof o === "number") return { at: isFinite(o) && o > 0 ? o : 0, ids: [] };
+      if (!o || typeof o !== "object") return { at: 0, ids: [] };
+      return {
+        at: isFinite(Number(o.at)) && Number(o.at) > 0 ? Number(o.at) : 0,
+        ids: Array.isArray(o.ids) ? o.ids.map(String) : []
+      };
+    } catch (e) { return { at: 0, ids: [] }; }
+  }
+  function saveAlertsReadState(st) {
+    try {
+      var ids = Array.isArray(st.ids) ? st.ids.slice(-400) : [];
+      localStorage.setItem(alertsReadKey(), JSON.stringify({ at: Number(st.at) || 0, ids: ids }));
+    } catch (e) {}
+  }
+  function alertParseTime(v) {
+    if (v === null || v === undefined || v === "") return 0;
+    if (typeof v === "number") return isFinite(v) ? v : 0;
+    var s = String(v).trim();
+    var m = s.match(/^(\d{4})[.\-](\d{1,2})[.\-](\d{1,2})$/);
+    if (m) {
+      /* 날짜만 있는 값은 그날의 끝(23:59:59 KST)으로 간주해 당일 새 공지도 '안 읽음'으로 잡히게 합니다. */
+      var t = Date.parse(m[1] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[3]).slice(-2) + "T23:59:59+09:00");
+      return isNaN(t) ? 0 : t;
+    }
+    var d = Date.parse(s);
+    return isNaN(d) ? 0 : d;
+  }
+  function alertKstDateLabel(v) {
+    var s = String(v || "").trim();
+    var m = s.match(/^(\d{4})[.\-](\d{1,2})[.\-](\d{1,2})/);
+    if (m) return m[1] + "." + ("0" + m[2]).slice(-2) + "." + ("0" + m[3]).slice(-2);
+    return s;
+  }
+  function alertSnippet(text, max) {
+    var t = String(text || "").replace(/\s+/g, " ").trim();
+    if (!t) return "";
+    return t.length > max ? t.slice(0, max) + "…" : t;
+  }
+  function isAlertUnread(it, st) {
+    if (!it) return false;
+    if (st.ids && st.ids.indexOf(it.id) !== -1) return false;
+    if (!st.at) return true;
+    if (!it.ts) return false;
+    return it.ts > st.at;
+  }
+  function alertExpiryInfo() {
+    var t = kstTodayParts();
+    var lastDay = new Date(Date.UTC(t.y, t.m, 0)).getUTCDate();
+    var daysLeft = lastDay - t.d;
+    if (state.preview && daysLeft > 3) daysLeft = 3;
+    var mm = (t.m < 10 ? "0" : "") + t.m;
+    var dd = (lastDay < 10 ? "0" : "") + lastDay;
+    var startDay = lastDay - 3;
+    var startTs = Date.parse(t.y + "-" + ("0" + t.m).slice(-2) + "-" + ("0" + startDay).slice(-2) + "T00:00:00+09:00");
+    return {
+      y: t.y, m: t.m, lastDay: lastDay, daysLeft: daysLeft, mm: mm, dd: dd,
+      label: daysLeft <= 0 ? "D-DAY" : "D-" + daysLeft,
+      windowStart: isNaN(startTs) ? 0 : startTs,
+      id: "al-expiry-" + t.y + ("0" + t.m).slice(-2)
+    };
+  }
+  function buildAccountAlerts() {
+    var out = [];
+    /* 1) member_points 최근 3건 */
+    var hist = Array.isArray(state.pointsHistory) ? state.pointsHistory : [];
+    hist.slice(0, 3).forEach(function (r, i) {
+      var d = Number(r.delta); if (!isFinite(d)) d = 0;
+      var b = Number(r.balance_after); if (!isFinite(b)) b = 0;
+      var kind = d > 0 ? "적립" : (d < 0 ? "차감" : "변동");
+      var sign = d > 0 ? "+" : (d < 0 ? "-" : "");
+      out.push({
+        id: "al-pt-" + String(r.created_at || i) + "-" + d,
+        group: "account", badge: "포인트", badgeClass: "point",
+        title: "포인트 " + sign + fmtPoints(Math.abs(d)) + " P " + kind + " · 잔액 " + fmtPoints(b) + " P",
+        desc: String(r.reason || "포인트 적립·차감 내역") + " · 클릭하면 내 포인트 내역으로 이동합니다.",
+        dateLabel: formatDateTime(r.created_at),
+        ts: alertParseTime(r.created_at),
+        target: "points"
+      });
+    });
+    /* 2) inquiries — 답변완료 / 보류 최신 3건 */
+    var inqs = (Array.isArray(state.myInquiries) ? state.myInquiries : []).filter(function (q) {
+      return q && (q.status === "답변완료" || q.status === "보류");
+    });
+    inqs.sort(function (a, b) {
+      return alertParseTime(b.replied_at || b.created_at) - alertParseTime(a.replied_at || a.created_at);
+    });
+    inqs.slice(0, 3).forEach(function (q, i) {
+      var done = q.status === "답변완료";
+      var snip = myInquirySnippet(q.message || "");
+      out.push({
+        id: "al-iq-" + String(q.id !== undefined && q.id !== null ? q.id : i) + "-" + q.status,
+        group: "account", badge: "1:1 문의", badgeClass: "inquiry",
+        title: "1:1 문의 " + q.status + " · " + (q.type || "문의") + (snip ? " — " + snip : ""),
+        desc: done ? "관리자 답변이 등록되었습니다. 클릭하면 내 1:1 문의 내역으로 이동합니다."
+          : "관리자가 문의를 보류 처리했습니다. 클릭하면 내 1:1 문의 내역으로 이동합니다.",
+        dateLabel: formatDateTime(q.replied_at || q.created_at),
+        ts: alertParseTime(q.replied_at || q.created_at),
+        target: "inquiry"
+      });
+    });
+    /* 3) disciplinary_cases — 징계중 / 해제됨 최신 3건 */
+    var discs = (Array.isArray(state.discCases) ? state.discCases : []).filter(function (c) {
+      return c && (c.status === "징계중" || c.status === "해제됨");
+    });
+    discs.sort(function (a, b) {
+      return alertParseTime(b.resolved_at || b.created_at) - alertParseTime(a.resolved_at || a.created_at);
+    });
+    discs.slice(0, 3).forEach(function (c, i) {
+      var active = c.status === "징계중";
+      var caseNo = myDiscCaseNumber(c);
+      var when = "";
+      if (active && c.suspended_until) when = " · 해제 예정 " + formatDateTime(c.suspended_until);
+      out.push({
+        id: "al-disc-" + String(c.id !== undefined && c.id !== null ? c.id : (caseNo || i)) + "-" + c.status,
+        group: "account", badge: "징계", badgeClass: "disc" + (active ? "" : " released"),
+        title: "징계위원회 " + c.status + (caseNo ? " · " + caseNo : "") + when,
+        desc: (alertSnippet(c.reason, 46) ? "사유: " + alertSnippet(c.reason, 46) : "징계 사유가 등록되어 있습니다.") + " · 클릭하면 징계위원회 내역으로 이동합니다.",
+        dateLabel: formatDateTime(c.resolved_at || c.created_at),
+        ts: alertParseTime(c.resolved_at || c.created_at),
+        target: "disc"
+      });
+    });
+    out.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    return out;
+  }
+  function buildAlertItems() {
+    var items = [];
+    /* A) 포인트 소멸 예정 — 최상단 강조 (기존 말일 배너와 같은 닫힘 상태 공유) */
+    var ex = alertExpiryInfo();
+    if (!state.admin && !state.expiryBannerClosed && pointsKnown() && Number(state.points) > 0 && ex.daysLeft <= 3) {
+      items.push({
+        id: ex.id,
+        priority: true,
+        group: "priority",
+        badge: "포인트 소멸",
+        badgeClass: "point",
+        title: "보유 포인트 " + fmtPoints(state.points) + " P가 이번 달 말일(" + ex.mm + "/" + ex.dd + " 23:59)에 이월 없이 자동 소멸됩니다 (" + ex.label + ")",
+        desc: "다음 달 1일 기본 " + fmtPoints(POINTS_MONTHLY_REFILL) + " P가 새로 충전됩니다. 클릭하면 내 포인트로 이동합니다.",
+        dateLabel: ex.label,
+        ts: ex.windowStart,
+        target: "points"
+      });
+    }
+    /* B) 홈페이지 소식 — 업데이트 최신 5건 + 공개 공지 최신 5건 (최신순) */
+    (state.alertsNews || []).forEach(function (n) { items.push(n); });
+    /* C) 내 계정 최근 알림 */
+    buildAccountAlerts().forEach(function (n) { items.push(n); });
+    return items;
+  }
+  function alertScrollEl(it) {
+    if (it.priority || it.target === "points") return document.querySelector(".mp-card-points");
+    if (it.target === "inquiry") return document.getElementById("myInquiryCard");
+    if (it.target === "disc") return document.getElementById("myDiscCard");
+    return null;
+  }
+  function scrollToAlertTarget(el) {
+    if (!el) return;
+    try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+    if (el.classList) {
+      el.classList.add("alert-target-flash");
+      setTimeout(function () { el.classList.remove("alert-target-flash"); }, 1500);
+    }
+  }
+  function markAlertIdsRead(ids) {
+    if (!ids || !ids.length) return;
+    var st = readAlertsReadState();
+    var now = Date.now();
+    st.at = Math.max(Number(st.at) || 0, now);
+    ids.forEach(function (id) {
+      id = String(id);
+      if (st.ids.indexOf(id) === -1) st.ids.push(id);
+    });
+    saveAlertsReadState(st);
+  }
+  function openAlertNoticeModal(it) {
+    if (!it || !els.alertNoticeModal) return;
+    if (els.alertNoticeBadge) {
+      els.alertNoticeBadge.className = "alert-badge " + (it.badgeClass || "");
+      els.alertNoticeBadge.textContent = "[" + (it.badge || "공지") + "]";
+    }
+    if (els.alertNoticeDate) els.alertNoticeDate.textContent = it.dateLabel || "";
+    if (els.alertNoticeTitle) els.alertNoticeTitle.textContent = it.title || "공지사항";
+    if (els.alertNoticeBody) els.alertNoticeBody.textContent = it.body || it.desc || "내용이 없습니다.";
+    if (els.alertNoticeLink) els.alertNoticeLink.href = it.href || ALERTS_HOMEPAGE_LINK;
+    els.alertNoticeModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    try { els.alertNoticeOk && els.alertNoticeOk.focus(); } catch (e) {}
+  }
+  function closeAlertNoticeModal() {
+    if (!els.alertNoticeModal) return;
+    els.alertNoticeModal.hidden = true;
+    document.body.style.overflow = "";
+  }
+  function onAlertItemClick(it) {
+    markAlertIdsRead([it.id]);
+    renderAlerts();
+    if (it.group === "news") { openAlertNoticeModal(it); return; }
+    var el = alertScrollEl(it);
+    if (el) scrollToAlertTarget(el);
+  }
+  function markAllAlertsRead() {
+    var items = state.alertItems || [];
+    if (!items.length) { toast("읽음 처리할 알림이 없습니다."); return; }
+    var ids = items.map(function (it) { return it.id; });
+    markAlertIdsRead(ids);
+    renderAlerts();
+    toast("모든 알림을 읽음 처리했습니다. (이 브라우저에만 저장)");
+  }
+  function alertItemNode(it, unread) {
+    var li = document.createElement("li");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "alert-item" + (it.priority ? " priority" : "") + (unread ? " unread" : "");
+    btn.setAttribute("data-alert-id", it.id);
+    btn.title = it.title || "";
+    btn.addEventListener("click", function () { onAlertItemClick(it); });
+    var dot = document.createElement("span");
+    dot.className = "alert-dot"; dot.setAttribute("aria-hidden", "true"); btn.appendChild(dot);
+    var main = document.createElement("span"); main.className = "alert-main";
+    var top = document.createElement("span"); top.className = "alert-top";
+    var badge = document.createElement("span");
+    badge.className = "alert-badge " + (it.badgeClass || "");
+    badge.textContent = "[" + (it.badge || "공지") + "]";
+    top.appendChild(badge);
+    if (unread) {
+      var nc = document.createElement("span"); nc.className = "alert-new-chip"; nc.textContent = "NEW"; top.appendChild(nc);
+    }
+    if (it.dateLabel) {
+      var dt = document.createElement("span"); dt.className = "alert-date"; dt.textContent = it.dateLabel; top.appendChild(dt);
+    }
+    main.appendChild(top);
+    var title = document.createElement("span"); title.className = "alert-title"; title.textContent = it.title || ""; main.appendChild(title);
+    if (it.desc) {
+      var desc = document.createElement("span"); desc.className = "alert-desc"; desc.textContent = it.desc; main.appendChild(desc);
+    }
+    btn.appendChild(main);
+    li.appendChild(btn);
+    return li;
+  }
+  function renderAlerts() {
+    if (!els.alertNewsList) return;
+    var st = readAlertsReadState();
+    var items = buildAlertItems();
+    state.alertItems = items;
+    var unread = 0;
+    items.forEach(function (it) { if (isAlertUnread(it, st)) unread++; });
+    if (els.alertUnreadPill) {
+      els.alertUnreadPill.textContent = "🔔 " + unread;
+      els.alertUnreadPill.hidden = unread <= 0;
+      els.alertUnreadPill.setAttribute("aria-label", "안 읽은 알림 " + unread + "건");
+    }
+    if (els.alertReadAllBtn) els.alertReadAllBtn.disabled = items.length === 0 || unread === 0;
+
+    var priority = items.filter(function (it) { return it.priority; });
+    var news = items.filter(function (it) { return it.group === "news"; });
+    var account = items.filter(function (it) { return it.group === "account"; });
+
+    if (els.alertPriorityList) {
+      clearChildren(els.alertPriorityList);
+      priority.forEach(function (it) { els.alertPriorityList.appendChild(alertItemNode(it, isAlertUnread(it, st))); });
+      els.alertPriorityList.hidden = priority.length === 0;
+    }
+    if (els.alertNewsBox && els.alertNewsList) {
+      clearChildren(els.alertNewsList);
+      news.forEach(function (it) { els.alertNewsList.appendChild(alertItemNode(it, isAlertUnread(it, st))); });
+      els.alertNewsList.hidden = news.length === 0;
+      els.alertNewsBox.hidden = news.length === 0;
+    }
+    if (els.alertAccountBox && els.alertAccountList) {
+      clearChildren(els.alertAccountList);
+      account.forEach(function (it) { els.alertAccountList.appendChild(alertItemNode(it, isAlertUnread(it, st))); });
+      els.alertAccountList.hidden = account.length === 0;
+      els.alertAccountBox.hidden = account.length === 0;
+    }
+    if (els.alertEmpty) els.alertEmpty.hidden = items.length !== 0;
+    if (els.alertReadInfo) {
+      var baseText = "읽음 표시는 이 브라우저(localStorage)에만 저장되며 DB·서버에는 저장되지 않습니다.";
+      els.alertReadInfo.textContent = st.at
+        ? baseText + " · 마지막 모두 읽음: " + formatDateTime(new Date(st.at).toISOString()) + " (KST)"
+        : baseText;
+    }
+  }
+  function loadAlertsNews() {
+    var reqUpdates = fetch("data/updates.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("updates " + r.status); return r.json(); })
+      .then(function (d) { return (d && Array.isArray(d.items)) ? d.items : []; })
+      .catch(function () { return state.preview ? PREVIEW_UPDATES_FALLBACK : []; });
+    var reqNotices;
+    if (state.preview) {
+      reqNotices = Promise.resolve(PREVIEW_NOTICES);
+    } else if (backendReady) {
+      var g = startGuard(AUTH_TIMEOUT_MS);
+      reqNotices = fetch(base + "/rest/v1/notices?select=id,cat,title,date,body&published=eq.true&order=date.desc&limit=10", {
+        headers: { apikey: anonKey, Accept: "application/json" }
+      }).then(function (r) { stopGuard(g); return r.ok ? r.json() : []; })
+        .then(function (rows) { return Array.isArray(rows) ? rows : []; })
+        .catch(function () { stopGuard(g); return []; });
+    } else {
+      reqNotices = Promise.resolve([]);
+    }
+    return Promise.all([reqUpdates, reqNotices]).then(function (res) {
+      var ups = (res[0] || []).slice(0, 5).map(function (u, i) {
+        u = u || {};
+        var title = String(u.title || "(업데이트 공지)");
+        var summary = String(u.summary || "").trim();
+        return {
+          id: "al-upd-" + String(u.short_sha || i),
+          group: "news", badge: "업데이트", badgeClass: "update",
+          title: title,
+          desc: (summary && summary !== title) ? alertSnippet(summary, 70) : "홈페이지가 업데이트되었습니다. 클릭하면 상세 내용을 확인할 수 있습니다.",
+          body: String(u.body || summary || title),
+          dateLabel: alertKstDateLabel(u.date || u.pub_date),
+          ts: alertParseTime(u.pub_date || u.date),
+          href: ALERTS_HOMEPAGE_LINK
+        };
+      });
+      var nts = (res[1] || []).slice(0, 5).map(function (n, i) {
+        n = n || {};
+        var cat = String(n.cat || "공지").trim() || "공지";
+        var title = String(n.title || "공지사항");
+        var isMaint = /점검/.test(cat + " " + title);
+        var body = String(n.body || "");
+        return {
+          id: "al-nt-" + String(n.id !== undefined && n.id !== null ? n.id : i),
+          group: "news", badge: isMaint ? "점검" : "공지", badgeClass: isMaint ? "check" : "notice",
+          title: title,
+          desc: alertSnippet(body, 70) || (isMaint ? "홈페이지 점검 안내입니다. 클릭하면 자세히 볼 수 있습니다." : "KPSC 공지사항입니다. 클릭하면 자세히 볼 수 있습니다."),
+          body: body || title,
+          dateLabel: alertKstDateLabel(n.date),
+          ts: alertParseTime(n.date),
+          href: ALERTS_HOMEPAGE_LINK
+        };
+      });
+      state.alertsNews = ups.concat(nts);
+      state.alertsNews.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+      state.alertsNewsLoaded = true;
+      renderAlerts();
+    });
+  }
 
   /* ---------- Session helpers ---------- */
   function readSession() {
@@ -1404,6 +1907,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     }
     renderPointsHistory();
     renderPointsExpiryBanner();
+    renderAlerts();
   }
 
   /* ---------- 말일 3일 전 포인트 자동 소멸 안내 배너 (KST 기준, 미리보기는 항상 표시) ---------- */
@@ -1794,6 +2298,8 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     renderMyContent();
     renderMyDisc();
     renderMyInquiries();
+    renderAlerts();
+    loadAlertsNews();
     if (els.myContentReload) { els.myContentReload.disabled = true; els.myContentReload.title = "미리보기에서는 새로고침할 수 없습니다."; }
     if (els.myInquiryReload) { els.myInquiryReload.disabled = true; els.myInquiryReload.title = "미리보기에서는 새로고침할 수 없습니다."; }
     var offIds = [els.profileSaveBtn, els.passwordSaveBtn, els.openEmailRequestBtn];
@@ -2130,6 +2636,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       }
       els.myDiscList.appendChild(li);
     });
+    renderAlerts();
   }
 
   function openMyEdit(item) {
@@ -2354,6 +2861,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       els.myInquiryEmpty.textContent = state.myInquiriesError
         ? "1:1 문의 내역을 불러오지 못했습니다. 잠시 후 새로고침해 주세요."
         : "접수한 1:1 문의가 없습니다.";
+      renderAlerts();
       return;
     }
     list.forEach(function (item) {
@@ -2444,6 +2952,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       }
       els.myInquiryList.appendChild(li);
     });
+    renderAlerts();
   }
 
   function loadMyInquiries() {
@@ -2651,6 +3160,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
         loadPointsData();
         loadMyContent();
         loadMyInquiries();
+        loadAlertsNews();
         return;
       }
 
@@ -2667,6 +3177,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
           loadPointsData();
           loadMyContent();
           loadMyInquiries();
+          loadAlertsNews();
           return;
         }
         rejectMemberAndGoLogin();
@@ -3275,8 +3786,16 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     els.pointsExpiryClose.addEventListener("click", function () {
       state.expiryBannerClosed = true;
       if (els.pointsExpiryBanner) els.pointsExpiryBanner.hidden = true;
+      renderAlerts();
     });
   }
+  if (els.alertReadAllBtn) els.alertReadAllBtn.addEventListener("click", markAllAlertsRead);
+  if (els.alertNoticeClose) els.alertNoticeClose.addEventListener("click", closeAlertNoticeModal);
+  if (els.alertNoticeOk) els.alertNoticeOk.addEventListener("click", closeAlertNoticeModal);
+  if (els.alertNoticeModal) els.alertNoticeModal.addEventListener("click", function (e) { if (e.target === els.alertNoticeModal) closeAlertNoticeModal(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Escape" || e.key === "Esc") && els.alertNoticeModal && !els.alertNoticeModal.hidden) closeAlertNoticeModal();
+  });
 
   boot();
 })();
