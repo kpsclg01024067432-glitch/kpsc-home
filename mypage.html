@@ -679,7 +679,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     </div>
     <div class="points-balance-row">
       <p class="points-balance" aria-live="polite"><span id="pointsBalance">—</span><span class="points-unit">P</span></p>
-      <p class="points-rules">기본 400,000P · 남은 포인트는 매월 말일 이월 없이 자동 소멸되며, 매월 1일 기본 400,000P가 새로 충전됩니다 · 이메일(ID) 변경 요청 월 5회 초과 시 1회당 40,000P 자동 차감 · 기본정보 변경 시 바뀐 항목당 20P 자동 차감(변경 전·후 관리자 알림·메일 접수)</p>
+      <p class="points-rules">기본 400,000P · 남은 포인트는 매월 말일 이월 없이 자동 소멸되며, 매월 1일 기본 400,000P가 새로 충전됩니다 · 이메일(ID) 변경 요청 월 5회 초과 시 1회당 40,000P 자동 차감 · 기본정보 변경 시 바뀐 항목당 20P 자동 차감(변경 전·후 관리자 알림·메일 접수) · 대표 관리자는 모든 기능 0 P · 무제한</p>
     </div>
     <p class="points-status" id="pointsStatus" hidden></p>
     <div class="points-history-head">
@@ -707,7 +707,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     <div class="card-head">
       <div>
         <h2 id="myContentTitle">내 글 · 댓글 관리</h2>
-        <p class="card-sub">게시판 글·고객의 소리·댓글은 횟수 제한 없이 수정할 수 있습니다. 삭제하면 글마다 무료 복구 1회가 가능하며, 2회부터는 40 P를 차감하고 관리자에게 복구를 요청할 수 있습니다. (관리자 보류 시 신청 시 차감된 포인트의 절반 20 P 자동 복구) AI·허위성 정보로 감지된 글은 수정·삭제할 수 없고 숨김·징계위원회 자동 등록됩니다. (AI 감지는 문구·패턴 기반으로 100% 판별은 아닙니다.)</p>
+        <p class="card-sub">게시판 글·고객의 소리·댓글은 횟수 제한 없이 수정할 수 있습니다. 삭제하면 글마다 무료 복구 1회가 가능하며, 2회부터는 40 P를 차감하고 관리자에게 복구를 요청할 수 있습니다. (관리자 보류 시 신청 시 차감된 포인트의 절반 20 P 자동 복구) AI·허위성 정보로 감지된 글은 수정·삭제할 수 없고 숨김·징계위원회 자동 등록됩니다. (AI 감지는 문구·패턴 기반으로 100% 판별은 아닙니다.) 대표 관리자는 수정·복구 모두 무료(0 P) · 무제한입니다.</p>
       </div>
       <button type="button" class="btn-request" id="myContentReload">새로고침</button>
     </div>
@@ -943,7 +943,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       </button>
     </div>
     <form class="modal-form" id="restoreReqForm" novalidate>
-      <p class="my-restore-policy" id="restoreReqNotice" role="note">2회부터는 직접 복구할 수 없습니다. 복구를 요청하면 <strong>40 P가 자동 차감</strong>되고, 관리자가 확인 후 [복구] 또는 [보류]로 처리합니다. <strong>보류 시 신청 시 차감된 포인트의 절반(20 P)이 자동 복구</strong>됩니다.</p>
+      <p class="my-restore-policy" id="restoreReqNotice" role="note">2회부터는 직접 복구할 수 없습니다. 복구를 요청하면 <strong>40 P가 자동 차감</strong>되고, 관리자가 확인 후 [복구] 또는 [보류]로 처리합니다. <strong>보류 시 신청 시 차감된 포인트의 절반(20 P)이 자동 복구</strong>됩니다. 대표 관리자는 0 P · 무제한 즉시 복구합니다.</p>
       <div class="field" id="restoreReqReasonField">
         <label for="restoreReqReason" id="restoreReqReasonLabel">복구 요청 사유 <small>(선택)</small></label>
         <textarea id="restoreReqReason" rows="3" maxlength="500" placeholder="예: 실수로 삭제한 글을 다시 올리고 싶습니다."></textarea>
@@ -1372,15 +1372,19 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   function pointsKnown() {
     return state.points !== null && state.points !== undefined && !isNaN(Number(state.points));
   }
+  function profileSaveIdleLabel() {
+    return state.admin ? "회원정보 저장 (대표 관리자 무료 · 0 P · 무제한)" : "회원정보 저장";
+  }
   function renderProfilePointNote() {
     if (!els.profilePointNote) return;
     if (state.admin) {
-      els.profilePointNote.textContent = "대표 관리자 계정은 기본정보 변경이 무료입니다.";
+      els.profilePointNote.textContent = "대표 관리자 무료(0 P) · 무제한 — 기본정보 변경 시 포인트 차감 없이 횟수 제한 없이 저장됩니다.";
       els.profilePointNote.classList.add("is-admin");
     } else {
       els.profilePointNote.textContent = "기본정보 변경 시 바뀐 항목당 20P가 자동 차감되며(400,000P 기본 · 말일 이월 없이 자동 소멸 · 매월 1일 자동 충전), 변경 전·후 내역이 관리자에게 알림·메일로 접수됩니다.";
       els.profilePointNote.classList.remove("is-admin");
     }
+    if (!state.busyProfile && els.profileSaveBtn) els.profileSaveBtn.textContent = profileSaveIdleLabel();
     /* 2주 정지 경고 문구는 대표 관리자에게는 표시하지 않습니다. */
     if (els.profileGuardWarning) els.profileGuardWarning.hidden = !!state.admin;
   }
@@ -1891,6 +1895,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     var items = state.myItems || [];
     els.myContentEmpty.hidden = items.length !== 0;
     items.forEach(function (item) {
+      var adminUser = !!(state.superAdmin || state.admin);
       var li = document.createElement("li");
       li.className = "my-item" + ((item.deleted_at || item.is_flagged_hidden) ? " is-hidden" : "");
       var top = document.createElement("div"); top.className = "my-item-top";
@@ -1954,7 +1959,14 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
         } else {
           var sameOwner = String(item.deleted_by || "").trim().toLowerCase() === String(state.email || "").trim().toLowerCase();
           var canRestore = sameOwner && item.delete_count <= 1 && item.restore_count === 0;
-          if (canRestore) {
+          if (adminUser) {
+            var admBtn = document.createElement("button"); admBtn.type = "button"; admBtn.className = "my-item-btn primary";
+            admBtn.textContent = "대표 관리자 즉시 복구 (무료 · 무제한)";
+            admBtn.disabled = state.preview || state.busyItem;
+            admBtn.title = "대표 관리자는 40 P 차감 없이 횟수 제한 없이 즉시 복구할 수 있습니다.";
+            admBtn.addEventListener("click", function () { restoreMyItem(item); });
+            acts.appendChild(admBtn);
+          } else if (canRestore) {
             var resBtn = document.createElement("button"); resBtn.type = "button"; resBtn.className = "my-item-btn primary";
             resBtn.textContent = "무료 복구 (1회)";
             resBtn.disabled = state.preview || state.busyItem;
@@ -2746,11 +2758,11 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     var chargePoints = !state.admin;
     var feePoints = chargePoints ? changedFields.length * PROFILE_CHANGE_FEE : 0;
     state.busyProfile = true;
-    setBtnBusy(els.profileSaveBtn, true, "회원정보 저장", chargePoints ? "포인트 차감 중…" : "저장 중…");
+    setBtnBusy(els.profileSaveBtn, true, profileSaveIdleLabel(), chargePoints ? "포인트 차감 중…" : "저장 중…");
 
     function finishProfile() {
       state.busyProfile = false;
-      setBtnBusy(els.profileSaveBtn, false, "회원정보 저장");
+      setBtnBusy(els.profileSaveBtn, false, profileSaveIdleLabel());
     }
 
     var pre = chargePoints ? chargeProfileChangePoints(changedFields, changes).then(function (out) {
@@ -2774,7 +2786,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       } else {
         loadPointsData();
       }
-      setBtnBusy(els.profileSaveBtn, true, "회원정보 저장", "저장 중…");
+      setBtnBusy(els.profileSaveBtn, true, profileSaveIdleLabel(), "저장 중…");
       return { charged: true, newBalance: isFinite(n) ? n : null };
     }) : Promise.resolve({ charged: false, newBalance: null });
 

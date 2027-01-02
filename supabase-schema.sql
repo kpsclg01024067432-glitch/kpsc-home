@@ -1040,7 +1040,7 @@ begin
       using errcode = 'P0001';
   end if;
 
-  /* 대표 관리자는 무료 — 차감하지 않고 현재 잔액만 반환 */
+  /* 대표 관리자는 무료(0 P) · 무제한 — 차감하지 않고 현재 잔액을 그대로 반환 (원장 기록 없음) */
   if v_email = 'helplus_kr@naver.com' or v_count = 0 then
     return v_points;
   end if;
@@ -1631,7 +1631,7 @@ grant execute on function public.flag_content_item(text,bigint,text,jsonb) to an
 --           - 로그인 이메일이 그 문의의 author_email 또는 contact 이메일과 같을 때만 허용 (대표 관리자는 예외)
 --           - 회원은 edit_count = 0 일 때만 1회 허용 → type·message 갱신 + edit_count = edit_count + 1
 --             이미 사용한 경우 P0001 ‘무료 수정 1회를 이미 사용했습니다. 2회부터는 관리자에게 수정 요청(30P 차감)을 이용해 주세요.’
---           - 대표 관리자는 edit_count 와 무관하게 횟수 제한 없이 수정 가능 (0 P 차감)
+--           - 대표 관리자는 edit_count 와 무관하게 횟수 제한 없이 수정 가능 (0 P 차감 · edit_count 증가 안 함)
 --           - 반환: { ok: true, id, edit_count }
 --       · public.request_inquiry_edit(p_id bigint, p_requested_message text, p_reason text default '') returns jsonb
 --           - grant execute to authenticated (로그인 JWT 필요)
@@ -1652,6 +1652,46 @@ grant execute on function public.flag_content_item(text,bigint,text,jsonb) to an
 --               · ‘대표 관리자는 문의 유형·내용을 횟수 제한 없이 무료(0 P)로 수정할 수 있습니다.’ 안내
 --           - board.html ‘💬 1:1 문의 답변’ 탭 고지 : ‘1:1 문의는 삭제 불가(관리자만) · 1회 무료 수정 가능 ·
 --             2회부터 관리자 수정 요청 (30 P 차감) · 대표 관리자는 수정 무제한 (0 P)’ (수정·삭제 버튼은 없음)
+--       · 2027-01-02 대표 관리자 전 기능 0 P · 무제한 반영: edit_inquiry_once 는 대표 관리자일 때
+--         edit_count 를 증가시키지 않음 (무제한 수정 · 0 P). 아래 정의를 운영 DB에 적용 완료.
+create or replace function public.edit_inquiry_once(p_id bigint, p_type text, p_message text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_em text := lower(coalesce(auth.jwt()->>'email',''));
+  v_row public.inquiries%rowtype;
+  v_is_admin boolean := (v_em = 'helplus_kr@naver.com');
+  v_next_count int;
+begin
+  if v_em = '' then
+    raise exception '로그인이 필요합니다.' using errcode = '42501';
+  end if;
+  select * into v_row from public.inquiries where id = p_id for update;
+  if not found then
+    raise exception '문의를 찾을 수 없습니다.';
+  end if;
+  if not v_is_admin then
+    if lower(coalesce(v_row.author_email,'')) <> v_em and lower(coalesce(v_row.contact,'')) <> v_em then
+      raise exception '본인 문의만 수정할 수 있습니다.' using errcode = '42501';
+    end if;
+    if coalesce(v_row.edit_count,0) >= 1 then
+      raise exception '무료 수정 1회를 이미 사용했습니다. 2회부터는 관리자에게 수정 요청(30P 차감)을 이용해 주세요.' using errcode = 'P0001';
+    end if;
+  end if;
+  /* 대표 관리자는 0 P · 무제한 — edit_count 를 증가시키지 않는다 */
+  v_next_count := case when v_is_admin then coalesce(v_row.edit_count,0) else coalesce(v_row.edit_count,0) + 1 end;
+  update public.inquiries
+     set type = coalesce(nullif(btrim(p_type),''), type),
+         message = coalesce(nullif(btrim(p_message),''), message),
+         edit_count = v_next_count
+   where id = p_id;
+  return jsonb_build_object('ok', true, 'id', p_id, 'edit_count', v_next_count);
+end;
+$$;
+grant execute on function public.edit_inquiry_once(bigint, text, text) to authenticated;
 
 -- 15-3) 1:1 문의 처리 상태 '보류' 추가 (2027-01-01 · 웹 반영 — 라이브 DB는 아래 SQL 적용 필요)
 --       · 상태 구분: 신규 / 확인중 / 보류 / 답변완료
@@ -1758,12 +1798,15 @@ alter table public.grade_boards add constraint grade_boards_restore_request_stat
 --       · 40 P 차감 + member_points 원장(delta -40, reason '[복구 요청] ' || 게시판명 || ' #' || id, admin_email '', actor_email 회원)
 --       · restore_requested_at = now(), restore_request_note = 사유, restore_request_fee = 40, restore_request_status = '요청됨'
 --       · 새 요청 시 restore_refunded_points = 0, restore_half_refunded_at = null 로 초기화(건당 1회 절반 복구 자격)
+--       · 2027-01-02 대표 관리자 전 기능 0 P · 무제한: 대표 관리자는 본인·횟수·40 P 제한 없이 즉시 복구되며
+--         (fee 0 · charged 0 · deleted_at null · restore_count +1 · restore_request_status '복구됨'/'')
 --       · 반환: { ok, table, id, fee: 40, charged: 40, balance_after, restore_requested_at, restore_request_status: '요청됨', restore_request_note, message }
 create or replace function public.request_item_restore(p_table text, p_id bigint, p_reason text default '')
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   v_email text := lower(coalesce(auth.jwt()->>'email',''));
   v_row record; v_label text; v_cur integer; v_bal integer;
+  v_rest integer; v_status text;
   v_fee constant integer := 40;
   v_reason text := coalesce(nullif(btrim(coalesce(p_reason,'')),''), '');
   v_now timestamptz := now();
@@ -1771,8 +1814,19 @@ begin
   if v_email = '' then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
   if p_table not in ('voc','voc_comments','grade_boards') then raise exception '지원하지 않는 게시판입니다.' using errcode = 'P0001'; end if;
   v_label := case p_table when 'voc' then '고객의 소리' when 'voc_comments' then '댓글' else '게시판 글' end;
-  execute format('select id, author_email, deleted_at, delete_count, restore_count, is_flagged_hidden, restore_request_status from public.%I where id = $1 for update', p_table) into v_row using p_id;
+  execute format('select id, author_email, deleted_at, deleted_by, delete_count, restore_count, is_flagged_hidden, restore_requested_at, restore_request_status from public.%I where id = $1 for update', p_table) into v_row using p_id;
   if v_row.id is null then raise exception '항목을 찾을 수 없습니다.' using errcode = 'P0001'; end if; /* EXECUTE 는 FOUND 미갱신 */
+  /* 대표 관리자 — 0 P · 무제한 즉시 복구 */
+  if v_email = 'helplus_kr@naver.com' then
+    if v_row.deleted_at is null then raise exception '삭제된 항목만 복구 요청할 수 있습니다.' using errcode = 'P0001'; end if;
+    v_rest := coalesce(v_row.restore_count,0) + 1;
+    v_status := case when v_row.restore_requested_at is not null then '복구됨' else '' end;
+    execute format('update public.%I set deleted_at = null, deleted_by = null, restore_count = $1, restore_request_status = $2, restore_hold_reason = $3, restore_hold_at = null, restore_hold_by = $4 where id = $5', p_table)
+      using v_rest, v_status, '', '', p_id;
+    return jsonb_build_object('ok', true, 'table', p_table, 'id', p_id, 'fee', 0, 'charged', 0, 'balance_after', null,
+      'restored_by', 'admin', 'restore_count', v_rest, 'restore_request_status', v_status,
+      'message', '대표 관리자는 40 P 차감 없이 즉시 복구됩니다. (0 P · 무제한)');
+  end if;
   if lower(coalesce(v_row.author_email,'')) <> v_email then raise exception '본인이 작성한 내용만 복구 요청할 수 있습니다.' using errcode = '42501'; end if;
   if coalesce(v_row.is_flagged_hidden,false) then raise exception 'AI·허위성 정보로 감지된 내용은 복구 요청할 수 없습니다.' using errcode = 'P0001'; end if;
   if v_row.deleted_at is null then raise exception '삭제된 항목만 복구 요청할 수 있습니다.' using errcode = 'P0001'; end if;
