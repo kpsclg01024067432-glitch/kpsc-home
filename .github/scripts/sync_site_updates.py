@@ -636,15 +636,21 @@ def build_policy_item(c: dict, targets: list[str]) -> dict | None:
     # 어느 한쪽이 바뀌었더라도 이용약관·개인정보처리방침 원문을 함께 안내합니다.
     link_lines = ["· 이용약관 원문: " + TERMS_URL, "· 개인정보처리방침 원문: " + PRIVACY_URL]
     body = "\n".join([
-        "KPSC공식통합홈페이지의 %s 개정되었어요." % subject_ko,
+        "안녕하세요, 여러분. KPSC 운영진입니다.",
         "",
-        "개정된 내용은 아래 원문에서 바로 확인하실 수 있습니다.",
+        "📌 한눈에 보기",
+        "• KPSC공식통합홈페이지의 %s 개정되었어요." % subject_ko,
+        "",
+        "🔍 무엇이 바뀌었어요?",
+        "• 개정된 내용은 아래 원문에서 바로 확인하실 수 있어요.",
         *link_lines,
         "",
-        "개정 내용에 대해 궁금한 점이나 바라는 점이 있으면 고객의 소리로 편하게 남겨 주세요.",
+        "💬 궁금한 점이나 바라는 점은?",
+        "• 개정 내용에 대해 궁금한 점이나 바라는 점이 있으면 여러분의 소리로 편하게 남겨 주세요.",
         "· 문의·개선 제안: " + VOC_URL,
         "",
-        "앞으로도 더 나은 서비스로 보답하겠습니다. 감사합니다.",
+        "앞으로도 더 편한 홈페이지로 찾아뵙겠습니다. 감사합니다.",
+        "— KPSC 운영진 —",
     ])
     return {
         "short_sha": c["short_sha"],
@@ -657,7 +663,7 @@ def build_policy_item(c: dict, targets: list[str]) -> dict | None:
         "body": body,
         "date": dt.strftime("%Y.%m.%d"),
         "pub_date": dt.isoformat(timespec="seconds"),
-        "sns_text": make_policy_sns_text(title, summary, targets),
+        "sns_text": sns_text,
     }
 
 
@@ -699,7 +705,7 @@ def build_item(c: dict) -> dict | None:
             return None
         if not summary or summary == title:
             summary = title
-        body = "홈페이지가 더 편해졌어요. 무엇이 바뀌었는지 아래에서 쉽게 확인해 보세요.\n\n%s\n\n자세히 보기\n바뀐 내용은 이 공지에서 바로 확인할 수 있습니다. 불편한 점이나 바라는 점이 있으면 고객의 소리로 알려 주세요.\n\n안내\n궁금한 점은 고객의 소리 또는 1:1 문의를 이용해 주세요." % summary
+        body = "안녕하세요, 여러분. KPSC 운영진입니다.\n\n📌 한눈에 보기\n• 제목: %s\n• 요약: %s\n\n🔍 무엇이 바뀌었어요?\n• %s\n\n✅ 이렇게 확인해 보세요\n• 홈페이지 공지사항에서 이 소식을 자세히 볼 수 있어요.\n• 바로가기: https://helplus.kr/#notices\n\n💬 궁금한 점이나 바라는 점은?\n• 여러분의 소리 또는 1:1 문의로 편하게 남겨 주세요. 운영진이 확인하고 도와드리겠습니다.\n\n앞으로도 더 편한 홈페이지로 찾아뵙겠습니다. 감사합니다.\n— KPSC 운영진 —" % (title, summary, summary)
     if not title:
         return None
     sns_text = make_sns_text(title, summary)
