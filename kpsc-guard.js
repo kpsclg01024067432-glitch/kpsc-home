@@ -29,7 +29,7 @@
   var WARNING_TEXT = "⚠️ 허위 정보 작성 시 관리자에게 자동 통보되며, 해당 계정은 2주(14일)간 로그인 및 신규 회원가입이 일시 정지됩니다.";
   var SUSPENSION_DAYS = 14;
   var DEFAULT_ADMIN_EMAILS = ["helplus_kr@naver.com"];
-  var CONTACT_EMAIL = "helplus_kr@naver.com";
+  var CONTACT_EMAIL = "4534q@kakao.com";
 
   /* 명백한 일회용·허위 이메일 도메인 */
   var DISPOSABLE_DOMAINS = [

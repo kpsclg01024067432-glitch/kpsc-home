@@ -46,7 +46,7 @@ const REPLY_TO_EMAIL = "no-reply@helplus.kr";
 const FROM_NAME = "KPSC 발신전용";
 const NOREPLY_MAIN = "※ 본 메일은 발신전용 메일입니다. 이 메일로 회신하셔도 답변되지 않습니다.";
 const NOREPLY_GENERAL_EMAIL = "skytravegroupoffice@naver.com";
-const NOREPLY_GUIDE = "일반 문의: skytravegroupoffice@naver.com / 1:1 문의: https://helplus.kr / 카카오채널: http://pf.kakao.com/_VqFIX";
+const NOREPLY_GUIDE = "홈페이지·SNS 문의: 4534q@kakao.com / 일반 문의(회신·답장 가능): skytravegroupoffice@naver.com / 1:1 문의: https://helplus.kr / 카카오채널: http://pf.kakao.com/_VqFIX";
 
 function withNoreplyText(lines: string[]): string {
   return [

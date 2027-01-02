@@ -196,7 +196,7 @@ from (values
    '종합서비스운영브랜드 KPSC의 공식 홈페이지를 새롭게 열었습니다.' || chr(10) || chr(10) ||
    '새 홈페이지에서는 브랜드 소개, 운영 서비스, KPSC여행사, 이용 절차 및 상담 안내, 공지사항, 1:1 문의를 한곳에서 확인하실 수 있습니다.' || chr(10) || chr(10) ||
    '앞으로도 대표가 직접 1:1로 상담하고 운영하며, 사전 안내 없는 추가 요금 없는 투명한 서비스로 보답하겠습니다.' || chr(10) || chr(10) ||
-   '이용 문의: helplus_kr@naver.com · KPSC브랜드톡(http://pf.kakao.com/_VqFIX)',
+   '이용 문의: 4534q@kakao.com · KPSC브랜드톡(http://pf.kakao.com/_VqFIX)',
    true),
   ('운영안내', 'KPSC여행사 자체 여행 브랜드 운영 안내', date '2026-12-30',
    'KPSC여행사는 KPSC가 직접 운영하는 자체 여행 브랜드입니다.' || chr(10) || chr(10) ||
@@ -211,7 +211,7 @@ from (values
   ('운영안내', '운영시간 및 1:1 상담 안내', date '2026-12-22',
    'KPSC의 운영 시간은 월 ~ 토 09:00–18:00이며, 금요일과 공휴일은 휴무입니다.' || chr(10) || chr(10) ||
    '모든 상담은 대표가 직접 1:1로 진행합니다. 운영 시간 외 접수된 문의는 다음 운영 시간에 순차적으로 안내드립니다.' || chr(10) || chr(10) ||
-   '상담 채널: 카카오톡 채널 KPSC브랜드톡(http://pf.kakao.com/_VqFIX) · 이메일 helplus_kr@naver.com',
+   '상담 채널: 카카오톡 채널 KPSC브랜드톡(http://pf.kakao.com/_VqFIX) · 이메일 4534q@kakao.com',
    true),
   ('공지', '상담 비용 및 사전 안내 원칙 안내', date '2026-12-19',
    'KPSC는 사전 안내 없는 추가 요금을 받지 않습니다.' || chr(10) || chr(10) ||
@@ -1721,7 +1721,7 @@ grant execute on function public.edit_inquiry_once(bigint, text, text) to authen
 --             reviewed_at=now(), updated_at=now() 로 수정
 --           - public.grade_boards 에 min_grade='비회원', category='공지', published=true,
 --             제목 '[가입 승인 거절 안내] ' || 마스킹된 이름 || ' (' || 마스킹된 이메일 || ')'
---             본문: 개인정보 마스킹 안내 + 거절 사유 + 문의 helplus_kr@naver.com 으로 공지 자동 등록
+--             본문: 개인정보 마스킹 안내 + 거절 사유 + 문의 4534q@kakao.com 으로 공지 자동 등록
 --           - 반환: { ok, member_id, rejection_reason, board_id, masked_name, masked_email }
 --           - grant execute on function public.reject_member_request(bigint, text, text) to authenticated;
 --       · 화면 연결

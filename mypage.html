@@ -673,13 +673,13 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     <div class="card-head">
       <div>
         <h2 id="pointsCardTitle">내 포인트</h2>
-        <p class="card-sub">남은 포인트는 매월 말일 이월 없이 자동 소멸되며, 매월 1일 기본 400,000P가 새로 충전됩니다.</p>
+        <p class="card-sub">남은 포인트는 매월 말일 이월 없이 자동 소멸되며, 매월 1일 기본 400,000P가 새로 충전됩니다. 매월 28일에는 잔여 포인트 소멸 사전 안내 메일이 자동 발송됩니다(KPSC 발신전용).</p>
       </div>
       <span class="points-refill-chip">매월 1일 400,000P 자동 충전</span>
     </div>
     <div class="points-balance-row">
       <p class="points-balance" aria-live="polite"><span id="pointsBalance">—</span><span class="points-unit">P</span></p>
-      <p class="points-rules">기본 400,000P · 남은 포인트는 매월 말일 이월 없이 자동 소멸되며, 매월 1일 기본 400,000P가 새로 충전됩니다 · 이메일(ID) 변경 요청 월 5회 초과 시 1회당 40,000P 자동 차감 · 기본정보 변경 시 바뀐 항목당 20P 자동 차감(변경 전·후 관리자 알림·메일 접수) · 대표 관리자는 모든 기능 0 P · 무제한</p>
+      <p class="points-rules">기본 400,000P · 남은 포인트는 매월 말일 이월 없이 자동 소멸되며(매월 28일 잔여 포인트 소멸 사전 안내 메일 자동 발송 · KPSC 발신전용 &lt;helplus_kr@naver.com&gt;), 매월 1일 기본 400,000P가 새로 충전됩니다 · 이메일(ID) 변경 요청 월 5회 초과 시 1회당 40,000P 자동 차감 · 기본정보 변경 시 바뀐 항목당 20P 자동 차감(변경 전·후 관리자 알림·메일 접수) · 대표 관리자는 모든 기능 0 P · 무제한</p>
     </div>
     <p class="points-status" id="pointsStatus" hidden></p>
     <div class="points-history-head">
@@ -1438,7 +1438,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       amt.textContent = fmtPoints(state.points) + " P";
       els.pointsExpiryText.appendChild(document.createTextNode("이번 달 말일(" + mm + "/" + dd + " 23:59)에 현재 보유 포인트 "));
       els.pointsExpiryText.appendChild(amt);
-      els.pointsExpiryText.appendChild(document.createTextNode("가 이월 없이 자동 소멸되며, 다음 달 1일 기본 " + fmtPoints(POINTS_MONTHLY_REFILL) + " P가 새로 충전됩니다."));
+      els.pointsExpiryText.appendChild(document.createTextNode("가 이월 없이 자동 소멸되며, 다음 달 1일 기본 " + fmtPoints(POINTS_MONTHLY_REFILL) + " P가 새로 충전됩니다. 매월 28일에는 잔여 포인트 소멸 사전 안내 메일이 KPSC 발신전용(helplus_kr@naver.com, 회신 불가)으로 자동 발송됩니다."));
     }
     els.pointsExpiryBanner.hidden = false;
   }
@@ -2617,7 +2617,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       return;
     }
     if (!backendReady) {
-      showFatal("인증 서버 설정을 확인할 수 없습니다. 잠시 후 다시 시도하거나 helplus_kr@naver.com으로 문의해 주세요. (오류 코드: backend_not_ready)");
+      showFatal("인증 서버 설정을 확인할 수 없습니다. 잠시 후 다시 시도하거나 4534q@kakao.com으로 문의해 주세요. (오류 코드: backend_not_ready)");
       return;
     }
     state.token = s.access_token;
@@ -3209,7 +3209,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
         var msg;
         if (out.status === 429) msg = withCode("요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.", out);
         else if (out.status === 400 || out.status === 422) msg = withCode("이메일 변경 요청을 접수하지 못했습니다. 입력 내용을 확인해 주세요.", out);
-        else msg = withCode("이메일 변경 요청을 접수하지 못했습니다. 잠시 후 다시 시도하거나 helplus_kr@naver.com으로 문의해 주세요.", out);
+        else msg = withCode("이메일 변경 요청을 접수하지 못했습니다. 잠시 후 다시 시도하거나 4534q@kakao.com으로 문의해 주세요.", out);
         showNotice(els.emailRequestNotice, msg, "error");
       } catch (ex) {
         showNotice(els.emailRequestNotice, "이메일 변경 처리 중 예기치 않은 오류가 발생했습니다. (오류 코드: " + errorLabel(ex) + ")", "error");
