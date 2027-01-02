@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>probe</title></head>
+<body><pre id="out">RUNNING...</pre>
+<script>
+(async function () {
+  var out = document.getElementById("out");
+  try {
+    var raw = sessionStorage.getItem("kpsc_admin_session") || localStorage.getItem("kpsc_admin_session");
+    var s = raw ? JSON.parse(raw) : null;
+    if (!s || !s.access_token) { out.textContent = "NO_SESSION"; return; }
+    var base = "https://zsavohndazyovfzprwtr.supabase.co/functions/v1/";
+    var headers = { "Content-Type": "application/json", "Authorization": "Bearer " + s.access_token, "apikey": "sb_publishable_SH3m1XETMaFY-5HfpmEwkw_vRFXSrmV" };
+    var banned = ["Edge Function", "RPC", "RLS", "SQL", "SHA", "commit", "커밋", "sw.js", "PWA", "manifest", "JSON"];
+    function bad(text) { var hits = []; for (var i = 0; i < banned.length; i++) { var re = new RegExp(banned[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"); if (re.test(text)) hits.push(banned[i]); } return hits; }
+    var payloads = [
+      { key: "update", body: { noticeType: "update", title: "[테스트] 홈페이지 업데이트 공지 자동 메일", summary: "홈페이지에서 새 소식을 더 편하게 볼 수 있도록 정리했어요.", body: "메인 화면과 게시판 안내를 보기 쉽게 다듬었어요." } },
+      { key: "maintenanceStart", body: { noticeType: "maintenance_start", title: "[테스트] 홈페이지 점검 예정 안내", summary: "2027-01-03 02:00~04:00 (KST)", window: "2027-01-03 02:00~04:00 (KST)", body: "점검 시간에는 홈페이지 접속과 게시판 이용이 잠시 어려울 수 있어요." } },
+      { key: "maintenanceEnd", body: { noticeType: "maintenance_end", title: "[테스트] 홈페이지 점검 완료 안내", summary: "점검이 끝나서 지금부터 정상적으로 이용할 수 있어요.", window: "2027-01-03 02:00~04:00 (KST)", body: "게시판이 더 빨라졌고, 휴대폰 화면에서도 보기 편해졌어요." } }
+    ];
+    var res = { dryRun: {}, realSends: {} };
+    for (var i = 0; i < payloads.length; i++) {
+      var p = payloads[i];
+      var r = await fetch(base + "send-site-update-email", { method: "POST", headers: headers, body: JSON.stringify(Object.assign({}, p.body, { dryRun: true })) });
+      var d = await r.json();
+      var t = (d.preview && d.preview.text) || "";
+      var h = (d.preview && d.preview.html) || "";
+      res.dryRun[p.key] = {
+        status: r.status, ok: d.ok, dryRun: d.dryRun, count: d.count, noticeType: d.noticeType, subject: d.subject,
+        orangeBox: h.indexOf("#fff7ed") >= 0 && h.indexOf("#f97316") >= 0,
+        hasContacts: t.indexOf("4534q@kakao.com") >= 0 && t.indexOf("skytravegroupoffice@naver.com") >= 0 && t.indexOf("http://pf.kakao.com/_VqFIX") >= 0,
+        bannedHits: bad(t + "\n" + h),
+        previewText: t.slice(0, 800)
+      };
+    }
+    if (location.search.indexOf("send=1") >= 0) {
+      var targets = [ { key: "naver", email: "helplus_kr@naver.com" }, { key: "gmail", email: "kpsclg01024067432+test01@gmail.com" } ];
+      for (var ti = 0; ti < targets.length; ti++) {
+        var tg = targets[ti];
+        res.realSends[tg.key] = {};
+        for (var j = 0; j < payloads.length; j++) {
+          var rr = await fetch(base + "send-site-update-email", { method: "POST", headers: headers, body: JSON.stringify(Object.assign({}, payloads[j].body, { testEmail: tg.email, dryRun: false })) });
+          var dd = await rr.json();
+          res.realSends[tg.key][payloads[j].key] = { status: rr.status, ok: dd.ok, dryRun: dd.dryRun, count: dd.count, sent: dd.sent, failed: dd.failed, testEmail: dd.testEmail, results: dd.results, error: dd.error };
+        }
+      }
+    }
+    document.title = "DONE";
+    out.textContent = JSON.stringify(res, null, 2);
+  } catch (e) {
+    document.title = "ERROR";
+    out.textContent = "ERROR: " + String(e);
+  }
+})();
+</script>
+</body></html>

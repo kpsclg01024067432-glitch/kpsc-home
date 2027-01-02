@@ -6,8 +6,12 @@ import { createClient } from "npm:@supabase/supabase-js@2";
  * ------------------------------------------------------------------------------
  *   POST /functions/v1/send-site-update-email
  *   Authorization: Bearer <대표 관리자 access_token>
- *   { title: string, summary: string, body?: string, sha?: string, dryRun?: boolean, testEmail?: string,
+ *   { title: string, summary: string, body?: string, sha?: string(참고용·본문 미노출), dryRun?: boolean, testEmail?: string,
  *     noticeType?: 'update' | 'maintenance_start' | 'maintenance_end', window?: string }
+ *
+ * · 일반 회원이 바로 이해할 수 있는 쉬운 한국어 문구만 본문에 넣습니다.
+ *   개발 용어(Edge Function·RPC·RLS·SQL·SHA·commit·sw.js·PWA·manifest·JSON 등)와
+ *   커밋 해시는 메일 본문에 넣지 않습니다.
  *
  * · 대표 관리자(helplus_kr@naver.com) JWT 로만 호출할 수 있습니다. (그 외 401/403)
  * · public.member_requests 에서 status='승인'인 회원을 조회합니다.
@@ -17,7 +21,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
  * · dryRun:false → 회원별 개별 발송.
  * · noticeType (기본 'update'):
  *     'update'            → [KPSC 발신전용] 홈페이지 업데이트 공지: {title} (https://helplus.kr/#blogcafe)
- *     'maintenance_start' → [KPSC 발신전용] 홈페이지 점검 안내: {title} (점검 일시 = window 또는 summary, 영향 범위 = body)
+ *     'maintenance_start' → [KPSC 발신전용] 홈페이지 점검 안내: {title} (점검 일시 = window 또는 summary, 점검 중 이용 안내 = body)
  *     'maintenance_end'   → [KPSC 발신전용] 홈페이지 점검 완료 안내: {title} (정상 이용 가능 + 주요 변경 사항)
  * · 모든 본문에 발신전용 주황 강조 박스 + 4534q@kakao.com / skytravegroupoffice@naver.com 구분 안내를 포함합니다.
  * · 순수 Deno TLS SMTP(smtp.naver.com:465, AUTH LOGIN), NAVER_SMTP_PASS 재사용.
@@ -387,10 +391,7 @@ function buildUpdateContent(p: SiteUpdateParams): MailContent {
     `· 요약: ${p.summary}`,
   ];
   if (p.body) {
-    textLines.push("", "[상세 내용]", p.body);
-  }
-  if (p.sha) {
-    textLines.push("", `· 반영 커밋: ${p.sha}`);
+    textLines.push("", "[자세한 내용]", p.body);
   }
   textLines.push(
     `· 공지 일시: ${when}`,
@@ -404,9 +405,6 @@ function buildUpdateContent(p: SiteUpdateParams): MailContent {
   const bodyHtml = p.body
     ? `<div style="margin:0 0 18px;padding:14px 16px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;font-size:14px;line-height:1.75;color:#1f2937;white-space:pre-wrap;word-break:break-word;">${esc(p.body)}</div>`
     : "";
-  const shaRow = p.sha
-    ? `<tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">반영 커밋</td><td style="padding:6px 0;font-size:13px;font-weight:700;word-break:break-all;">${esc(p.sha)}</td></tr>`
-    : "";
 
   const body = `
     <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">${esc(p.name ? p.name + " 님, " : "")}안녕하세요. <strong>KPSC</strong> 입니다.<br>KPSC공식통합홈페이지(helplus.kr)에 새로운 업데이트가 반영되었습니다.</p>
@@ -418,7 +416,6 @@ function buildUpdateContent(p: SiteUpdateParams): MailContent {
     ${bodyHtml}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">공지 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(when)}</td></tr>
-      ${shaRow}
     </table>
     <div style="margin-top:22px;text-align:center;">
       <a href="${UPDATE_URL}" style="display:inline-block;padding:12px 22px;background:#0f2b5b;color:#ffffff;text-decoration:none;border-radius:10px;font-size:14px;font-weight:700;">업데이트 내용 보기</a>
@@ -441,10 +438,7 @@ function buildMaintenanceStartContent(p: SiteUpdateParams): MailContent {
   const subject = `[KPSC 발신전용] 홈페이지 점검 안내: ${p.title}`;
   const when = kstDisplay(p.now);
   const windowText = p.window || p.summary;
-  const impactText = p.body || "홈페이지 접속 및 일부 기능 이용이 점검 시간 동안 일시적으로 제한될 수 있습니다.";
-  const shaRow = p.sha
-    ? `<tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">반영 커밋</td><td style="padding:6px 0;font-size:13px;font-weight:700;word-break:break-all;">${esc(p.sha)}</td></tr>`
-    : "";
+  const impactText = p.body || "점검 시간 동안 홈페이지 접속과 일부 기능 이용이 잠시 제한될 수 있습니다.";
 
   const textLines: string[] = [
     subject,
@@ -454,7 +448,7 @@ function buildMaintenanceStartContent(p: SiteUpdateParams): MailContent {
     "",
     `· 제목: ${p.title}`,
     `· 점검 일시: ${windowText}`,
-    `· 영향 범위: ${impactText}`,
+    `· 점검 중 이용 안내: ${impactText}`,
     `· 공지 일시: ${when}`,
     "",
     "점검 시간 동안 홈페이지 접속 및 일부 기능 이용이 일시적으로 제한될 수 있습니다.",
@@ -474,9 +468,8 @@ function buildMaintenanceStartContent(p: SiteUpdateParams): MailContent {
     </div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">점검 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;white-space:pre-wrap;">${esc(windowText)}</td></tr>
-      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">영향 범위</td><td style="padding:6px 0;font-size:13px;font-weight:700;white-space:pre-wrap;word-break:break-word;">${esc(impactText)}</td></tr>
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">점검 중 이용 안내</td><td style="padding:6px 0;font-size:13px;font-weight:700;white-space:pre-wrap;word-break:break-word;">${esc(impactText)}</td></tr>
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;">공지 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(when)}</td></tr>
-      ${shaRow}
     </table>
     <div style="margin:0 0 18px;padding:12px 14px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;font-size:13px;color:#475569;line-height:1.65;">
       점검 시간 동안 홈페이지 접속 및 일부 기능 이용이 일시적으로 제한될 수 있습니다.<br>
@@ -502,9 +495,6 @@ function buildMaintenanceStartContent(p: SiteUpdateParams): MailContent {
 function buildMaintenanceEndContent(p: SiteUpdateParams): MailContent {
   const subject = `[KPSC 발신전용] 홈페이지 점검 완료 안내: ${p.title}`;
   const when = kstDisplay(p.now);
-  const shaRow = p.sha
-    ? `<tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">반영 커밋</td><td style="padding:6px 0;font-size:13px;font-weight:700;word-break:break-all;">${esc(p.sha)}</td></tr>`
-    : "";
   const windowHtmlRow = p.window
     ? `<tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">점검 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;white-space:pre-wrap;">${esc(p.window)}</td></tr>`
     : "";
@@ -521,7 +511,6 @@ function buildMaintenanceEndContent(p: SiteUpdateParams): MailContent {
   ];
   if (p.window) textLines.push(`· 점검 일시: ${p.window}`);
   if (p.body) textLines.push("", "[주요 변경 사항]", p.body);
-  if (p.sha) textLines.push("", `· 반영 커밋: ${p.sha}`);
   textLines.push(
     "",
     `홈페이지: ${HOME_URL}`,
@@ -547,7 +536,6 @@ function buildMaintenanceEndContent(p: SiteUpdateParams): MailContent {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
       <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">공지 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(when)}</td></tr>
       ${windowHtmlRow}
-      ${shaRow}
     </table>
     <div style="margin-top:22px;text-align:center;">
       <a href="${HOME_URL}" style="display:inline-block;padding:12px 22px;background:#0f2b5b;color:#ffffff;text-decoration:none;border-radius:10px;font-size:14px;font-weight:700;">홈페이지 바로가기</a>
