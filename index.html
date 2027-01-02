@@ -3451,7 +3451,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
   function syncFromServer(opts) {
     opts = opts || {};
-    if (!backendReady() || sitePreviewMode) return Promise.resolve(false);
+    if (!backendReady() || sitePreviewMode || VOC_PREVIEW) return Promise.resolve(false);
     if (siteSyncInFlight) { siteSyncPending = true; return Promise.resolve(false); }
     siteSyncInFlight = true;
     var reqSite = fetchSiteSettingsRow().catch(function () { return undefined; });
@@ -3510,7 +3510,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   }
 
   function startSiteSync() {
-    if (siteSyncStarted || sitePreviewMode || !backendReady()) return;
+    if (siteSyncStarted || sitePreviewMode || VOC_PREVIEW || !backendReady()) return;
     siteSyncStarted = true;
     syncFromServer({ silent: true }).then(function () { siteSyncReady = true; });
     window.setInterval(function () {
@@ -4607,6 +4607,18 @@ ul { margin: 0; padding: 0; list-style: none; }
   var vocCommentReqId = 0;
   var vocCommentItems = [];
   var vocReplyOpenId = null;
+  /* ?previewVoc=1 — 예시 데이터로만 보여 주는 읽기 전용 고객의 소리 미리보기 (실제 API 쓰기 없음) */
+  var VOC_PREVIEW = false;
+  try { VOC_PREVIEW = new URLSearchParams(window.location.search).get("previewVoc") === "1"; } catch (e) {}
+  var PREVIEW_VOC_ROWS = [
+    { id: 101, cat: "칭찬", title: "푸꾸옥 공항 픽업 이용 후기", author: "예시 회원 A", body: "푸꾸옥 가족여행에서 공항 픽업을 이용했습니다. 기사님이 친절하시고 숙소까지 편하게 이동했어요. (예시)", status: "답변완료", reply: "소중한 후기 감사합니다. 다음 여행에서도 편안하게 모시겠습니다. (예시)", replied_at: "2027-01-01T14:00:00+09:00", published: true, attachments: [], created_at: "2027-01-01T09:30:00+09:00" }
+  ];
+  var PREVIEW_VOC_COMMENTS = [
+    { id: 201, voc_id: 101, parent_id: null, author: "예시 회원 A", body: "푸꾸옥 가족여행 다녀왔는데 공항 픽업이 정말 편했어요!", is_admin_reply: false, created_at: "2027-01-01T10:20:00+09:00" },
+    { id: 202, voc_id: 101, parent_id: 201, author: "KPSC 관리자", body: "이용해 주셔서 감사합니다. 다음 여행도 편하게 준비해 드리겠습니다.", is_admin_reply: true, created_at: "2027-01-01T11:05:00+09:00" },
+    { id: 203, voc_id: 101, parent_id: null, author: "예시 회원 B", body: "상담 채널은 카카오톡으로도 가능한가요?", is_admin_reply: false, created_at: "2027-01-01T12:10:00+09:00" },
+    { id: 204, voc_id: 101, parent_id: 203, author: "KPSC 관리자", body: "네, KPSC브랜드톡(http://pf.kakao.com/_VqFIX)으로 실시간 상담 가능합니다.", is_admin_reply: true, created_at: "2027-01-01T12:40:00+09:00" }
+  ];
   var vocSubmitting = false;
 
   var vocDtf;
@@ -4645,6 +4657,15 @@ ul { margin: 0; padding: 0; list-style: none; }
   function hideVocBanner() { if (vocBanner) vocBanner.hidden = true; }
 
   function loadVoc() {
+    if (VOC_PREVIEW) {
+      vocLoading.hidden = true;
+      vocEmpty.hidden = true;
+      VOC = mapVocRows(PREVIEW_VOC_ROWS);
+      lastSyncSig.voc = JSON.stringify(VOC);
+      vocLoaded = true;
+      renderVoc();
+      return loadVocCommentCounts();
+    }
     var cfg = window.KPSC_BACKEND;
     if (!cfg || !cfg.enabled || cfg.provider !== "supabase" || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
       vocLoading.hidden = true;
@@ -4846,6 +4867,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 
   /* ---------- VOC 댓글: 누구나 로그인 없이 읽기·작성 ---------- */
   function loadVocCommentCounts() {
+    if (VOC_PREVIEW) {
+      var demoCounts = {};
+      PREVIEW_VOC_COMMENTS.forEach(function (c) { demoCounts[c.voc_id] = (demoCounts[c.voc_id] || 0) + 1; });
+      vocCommentCounts = demoCounts;
+      renderVoc();
+      return Promise.resolve();
+    }
     var cfg = window.KPSC_BACKEND;
     if (!cfg || !cfg.enabled || cfg.provider !== "supabase" || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return Promise.resolve();
     var url = cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/voc_comments?select=voc_id&published=eq.true";
@@ -5023,6 +5051,15 @@ ul { margin: 0; padding: 0; list-style: none; }
     vocCommentList.textContent = "";
     vocCommentCount.textContent = "0";
     vocCommentEmpty.hidden = true;
+    if (VOC_PREVIEW) {
+      var demoList = PREVIEW_VOC_COMMENTS.filter(function (c) { return String(c.voc_id) === String(vocId); }).map(function (c) {
+        return { id: Number(c.id), parent_id: c.parent_id === null ? null : Number(c.parent_id), author: c.author || "익명", body: c.body || "", is_admin_reply: c.is_admin_reply === true, created_at: c.created_at || null };
+      });
+      var hint = document.querySelector("#vocComments .voc-comments-hint");
+      if (hint) hint.textContent = "미리보기 예시 댓글 · 실제 댓글·답글 등록은 로그인 후 이용할 수 있습니다.";
+      renderVocComments(demoList);
+      return;
+    }
     if (!cfg || !cfg.enabled || cfg.provider !== "supabase" || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
       vocCommentLoadError.textContent = "지금은 댓글을 불러올 수 없습니다.";
       vocCommentLoadError.hidden = false;
@@ -5135,6 +5172,11 @@ ul { margin: 0; padding: 0; list-style: none; }
     }
     if (body.length > 600) {
       opts.errorEl.textContent = "댓글은 최대 600자까지 입력할 수 있습니다.";
+      opts.errorEl.hidden = false;
+      return;
+    }
+    if (VOC_PREVIEW) {
+      opts.errorEl.textContent = "미리보기에서는 댓글·답글을 등록할 수 없습니다.";
       opts.errorEl.hidden = false;
       return;
     }
