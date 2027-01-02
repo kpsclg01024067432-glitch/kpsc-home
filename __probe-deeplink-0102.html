@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>probe-update-deeplink-mail</title></head>
+<body>
+<pre id="out">RUNNING...</pre>
+<button id="sendBtn" type="button" disabled style="display:none;padding:10px 18px;font-size:15px;">테스트 2곳 실제 발송 (testEmail · dryRun:false)</button>
+<pre id="out2"></pre>
+<script>
+(function () {
+  var SUPA = "https://zsavohndazyovfzprwtr.supabase.co";
+  var ANON = "sb_publishable_SH3m1XETMaFY-5HfpmEwkw_vRFXSrmV";
+  var FN = SUPA + "/functions/v1/send-site-update-email";
+  var MARK = "kpsc_probe_deeplink_mail_sent_0102";
+  var TEST_EMAILS = ["helplus_kr@naver.com", "kpsclg01024067432+test01@gmail.com"];
+  var REAL_SHORT_SHA = "4c63c2b";
+  var REAL_TITLE = "마이페이지 위쪽에 🔔 내 알림이 새로 생겼어요";
+  var BODY = [
+    "안녕하세요, KPSC입니다.",
+    "홈페이지 업데이트 공지마다 그 공지를 바로 열어 보고 개선할 점을 제안할 수 있는 링크가 새로 연결되었어요!",
+    "",
+    "• 이 업데이트가 궁금하시면 '이 업데이트 공지 자세히 보기'를 눌러 전체 내용과 댓글을 확인해 주세요.",
+    "• 바라는 점이나 개선 아이디어가 있으시면 '이 업데이트 개선 제안하기'를 눌러 편하게 남겨 주세요. 제목이 자동으로 채워집니다.",
+    "",
+    "아래 링크는 모두 실제로 동작하는 것을 확인한 링크입니다. 앞으로도 더 편하고 믿을 수 있는 KPSC가 되겠습니다. 감사합니다!"
+  ].join("\n");
+  var PAYLOAD = {
+    noticeType: "update",
+    title: "[테스트] 업데이트 공지별 개선 제안 바로가기 링크",
+    summary: "업데이트 공지마다 그 공지 상세 보기와 개선 제안 링크가 자동으로 연결돼요. 아래 버튼으로 바로 확인해 주세요.",
+    body: BODY,
+    sha: REAL_SHORT_SHA,
+    shortSha: REAL_SHORT_SHA,
+    suggestTitle: REAL_TITLE
+  };
+
+  var out = document.getElementById("out");
+  var out2 = document.getElementById("out2");
+  var btn = document.getElementById("sendBtn");
+
+  function getSession() {
+    var stores = [localStorage, sessionStorage];
+    for (var i = 0; i < stores.length; i++) {
+      try {
+        var raw = stores[i].getItem("kpsc_admin_session");
+        if (!raw) continue;
+        var s = JSON.parse(raw);
+        if (s && s.access_token) return s;
+      } catch (e) {}
+    }
+    return null;
+  }
+  function authHeaders(s) {
+    return { "Content-Type": "application/json", "Authorization": "Bearer " + s.access_token, "apikey": ANON };
+  }
+  async function callFn(s, testEmail, dryRun) {
+    var body = Object.assign({}, PAYLOAD, { testEmail: testEmail, dryRun: dryRun });
+    var r = await fetch(FN, { method: "POST", headers: authHeaders(s), body: JSON.stringify(body) });
+    var d = await r.json().catch(function () { return {}; });
+    return { status: r.status, body: d };
+  }
+  function linkChecks(text) {
+    var s = String(text || "");
+    return {
+      post: s.indexOf("https://helplus.kr/?post=update:4c63c2b#blogcafe") !== -1,
+      suggest: s.indexOf("https://helplus.kr/?suggest=") !== -1 && s.indexOf("#voc") !== -1,
+      blogcafe: s.indexOf("https://helplus.kr/#blogcafe") !== -1,
+      contact: s.indexOf("https://helplus.kr/#contact") !== -1,
+      board: s.indexOf("https://helplus.kr/board.html") !== -1,
+      mypage: s.indexOf("https://helplus.kr/mypage.html") !== -1
+    };
+  }
+
+  (async function () {
+    try {
+      var s = getSession();
+      if (!s || !s.access_token) { out.textContent = "NO_SESSION"; return; }
+
+      var dries = {};
+      var report = { sessionEmail: s.email || "", dryRuns: {}, linkChecks: {} };
+      for (var i = 0; i < TEST_EMAILS.length; i++) {
+        var e = TEST_EMAILS[i];
+        try { dries[e] = await callFn(s, e, true); } catch (err) { dries[e] = { error: String(err) }; }
+        report.dryRuns[e] = {
+          status: dries[e].status,
+          ok: dries[e].body && dries[e].body.ok,
+          count: dries[e].body && dries[e].body.count,
+          subject: dries[e].body && dries[e].body.subject
+        };
+        report.linkChecks[e] = linkChecks(dries[e].body && dries[e].body.preview ? dries[e].body.preview.text : "");
+      }
+      var previewText = dries[TEST_EMAILS[0]] && dries[TEST_EMAILS[0]].body && dries[TEST_EMAILS[0]].body.preview ? dries[TEST_EMAILS[0]].body.preview.text : "";
+      out.textContent = JSON.stringify(report, null, 2) + "\n\n---PREVIEW_TEXT---\n" + previewText;
+
+      var alreadySent = false;
+      try { alreadySent = sessionStorage.getItem(MARK) === "1"; } catch (e) {}
+      if (alreadySent) { out2.textContent = "ALREADY_SENT"; return; }
+      var allOk = TEST_EMAILS.every(function (e) {
+        var r = dries[e];
+        return r && r.status === 200 && r.body && r.body.dryRun === true && r.body.ok === true && r.body.count === 1;
+      });
+      if (!allOk) { out2.textContent = "DRYRUN_NOT_OK: 실제 발송 버튼을 열지 않았습니다."; return; }
+      btn.disabled = false;
+      btn.style.display = "inline-block";
+      btn.addEventListener("click", async function () {
+        btn.disabled = true;
+        btn.textContent = "발송 중…";
+        try { sessionStorage.setItem(MARK, "1"); } catch (e) {}
+        out2.textContent = "SENDING...";
+        var results = {};
+        for (var i = 0; i < TEST_EMAILS.length; i++) {
+          var e = TEST_EMAILS[i];
+          try { results[e] = await callFn(s, e, false); } catch (err) { results[e] = { error: String(err) }; }
+        }
+        document.title = "SENT";
+        out2.textContent = "REAL_SEND_RESULT:\n" + JSON.stringify(results, null, 2);
+        btn.textContent = "발송 호출 완료";
+      });
+    } catch (e) {
+      out.textContent = "ERR: " + String(e);
+    }
+  })();
+})();
+</script>
+</body></html>
