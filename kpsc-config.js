@@ -43,10 +43,11 @@
        아래 배열에 한 줄만 추가하면 홈페이지에 바로 반영됩니다.
        icon: "kakao" | "blog" | "instagram" | "youtube" | "naver" | (기본값: 지구본) */
     familySites: [
-      { name: "KPSC 네이버 블로그", desc: "KPSC 소식과 이용 안내", url: "https://blog.naver.com/helplus_kr", icon: "blog" },
       { name: "KPSC 인스타그램", desc: "@official.helplus.kr", url: "https://www.instagram.com/official.helplus.kr/", icon: "instagram" },
       { name: "KPSC TU BE", desc: "@since.1231 · 공식 유튜브 채널", url: "https://www.youtube.com/@since.1231", icon: "youtube" },
-      { name: "KPSC브랜드톡 (카카오톡 채널)", desc: "실시간 1:1 상담 채널", url: "http://pf.kakao.com/_VqFIX", icon: "kakao" }
+      { name: "KPSC브랜드톡 (카카오톡 채널)", desc: "실시간 1:1 상담 채널", url: "http://pf.kakao.com/_VqFIX", icon: "kakao" },
+      { name: "용인에너지협동조합", desc: "KPSC 조합원 참여 · 2019년 3월 18일 설립 시민참여 에너지협동조합", url: "https://yonginenergy.mixon.io/", icon: "globe" },
+      { name: "세이브더칠드런 골든타임 세이버·랜선 구호활동가", desc: "재난 골든타임 72시간 · 긴급구호 소식 전파 온라인 구호활동", url: "https://www.sc.or.kr/promotion/goldentime72.do", icon: "heart" }
     ]
   };
 })();
