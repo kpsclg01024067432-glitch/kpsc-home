@@ -829,7 +829,7 @@ h1, h2, h3, p { margin: 0; }
       </div>
       <ul class="comment-list" id="postCommentList" aria-live="polite"></ul>
       <p class="comment-empty" id="postCommentEmpty" hidden>아직 댓글이 없습니다. 첫 번째 댓글을 남겨 보세요.</p>
-      <p class="comment-loading" id="postCommentLoading" hidden>댓글을 불러오는 중…</p>
+      <p class="comment-loading" id="postCommentLoading" hidden role="status"><span class="spinner" aria-hidden="true"></span>댓글을 불러오는 중…</p>
       <p class="comment-error" id="postCommentLoadError" role="alert" hidden></p>
       <form class="comment-form" id="postCommentForm" novalidate hidden>
         <span class="comment-form-who" id="postCommentWho"></span>
@@ -2950,7 +2950,7 @@ h1, h2, h3, p { margin: 0; }
     els.writeSubmitBtn.disabled = on;
     els.writeCancelBtn.disabled = on;
     var idle = state.editingPostId ? "수정 저장" : "등록하기";
-    els.writeSubmitBtn.textContent = on ? (label || "저장 중…") : idle;
+    if (on) { els.writeSubmitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>' + (label || "저장 중…") + '</span>'; } else { els.writeSubmitBtn.textContent = idle; }
   }
 
   function readErrorFromResponse(r) {
@@ -3618,7 +3618,7 @@ h1, h2, h3, p { margin: 0; }
       };
       busy = true;
       saveBtn.disabled = true;
-      saveBtn.textContent = "저장 중…";
+      saveBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>저장 중…</span>';
       fetch(base + "/rest/v1/social_posts", {
         method: "POST",
         headers: { apikey: anonKey, Authorization: "Bearer " + state.token, "Content-Type": "application/json", Accept: "application/json", Prefer: "return=representation" },

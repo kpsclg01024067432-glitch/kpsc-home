@@ -96,6 +96,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .btn-outline .spinner { border-color: rgba(13, 32, 54, 0.2); border-top-color: var(--navy); }
 @keyframes spin { to { transform: rotate(360deg); } }
+.modal-sub .spinner { margin-right: 8px; vertical-align: -4px; border-color: rgba(13, 32, 54, 0.18); border-top-color: var(--navy); }
 
 /* ============ Chips / badges ============ */
 .chip {
@@ -2144,7 +2145,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         <div class="toggle-row">
           <span class="toggle-text">
             <strong>회원에게 새 공지 메일 발송</strong>
-            <span>켜면 처음 게시되는 순간(신규 등록 또는 임시저장→게시 전환)에 승인 회원 전체에게 자동 메일을 보냅니다. 수정 저장 시에는 보내지 않습니다.</span>
+            <span>켜면 처음 게시되는 순간(신규 등록 또는 임시저장→게시 전환)에 공지사항과 자동 업데이트에도 반영되고, 승인 회원 전체에게 자동 메일을 보냅니다. 수정 저장 시에는 보내지 않습니다.</span>
           </span>
           <input type="checkbox" class="switch" id="nfMailMembers" aria-label="회원에게 새 공지 메일 발송">
         </div>
@@ -7111,7 +7112,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       return;
     }
     vocAdminCommentEmpty.hidden = false;
-    vocAdminCommentEmpty.textContent = "댓글을 불러오는 중…";
+    vocAdminCommentEmpty.innerHTML = '<span class="spinner" aria-hidden="true"></span> 댓글을 불러오는 중…';
     rest("GET", "voc_comments", "select=id,voc_id,parent_id,author,author_email,body,is_admin_reply,published,created_at&voc_id=eq." + encodeURIComponent(vocId) + "&order=created_at.asc,id.asc").then(function (rows) {
       if (reqId !== vocCommentsReqId) return;
       vocModalComments = (rows || []).map(normalizeAdminComment);
@@ -7223,7 +7224,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       return;
     }
     boardAdminCommentEmpty.hidden = false;
-    boardAdminCommentEmpty.textContent = "댓글을 불러오는 중…";
+    boardAdminCommentEmpty.innerHTML = '<span class="spinner" aria-hidden="true"></span> 댓글을 불러오는 중…';
     rest("GET", "grade_board_comments", "select=id,post_id,parent_id,author_name,author_email,body,is_admin_reply,published,created_at&post_id=eq." + encodeURIComponent(postId) + "&order=created_at.asc,id.asc").then(function (rows) {
       if (reqId !== boardCommentsReqId) return;
       boardModalComments = (rows || []).map(normalizeBoardComment);

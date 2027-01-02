@@ -2697,7 +2697,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     else if (item.table === "voc") payload = { cat: cat, title: title, body: body };
     else payload = { category: cat, title: title, body: body };
     state.busyItem = true;
-    els.myEditSave.disabled = true; els.myEditSave.textContent = "저장 중…";
+    els.myEditSave.disabled = true; els.myEditSave.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>저장 중…</span>';
     myFetch(base + "/rest/v1/" + item.table + "?id=eq." + encodeURIComponent(item.id), {
       method: "PATCH",
       headers: { Prefer: "return=representation" },

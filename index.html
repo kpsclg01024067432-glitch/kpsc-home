@@ -664,6 +664,20 @@ ul { margin: 0; padding: 0; list-style: none; }
 .voc-status.st-checking { background: #E8F0FE; color: #2456A6; }
 .voc-status.st-done { background: var(--teal-050); color: var(--teal-dark); }
 .voc-loading { padding: 48px 24px; text-align: center; color: var(--ink-3); font-size: 15px; line-height: 1.7; }
+.spinner {
+  width: 22px; height: 22px; border-radius: 50%; flex: none;
+  border: 3px solid rgba(15, 118, 110, 0.18); border-top-color: var(--teal-dark, #0F766E);
+  animation: spin 0.7s linear infinite; display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner-lg { width: 40px; height: 40px; border-width: 4px; }
+.btn .spinner { width: 16px; height: 16px; border-width: 2.5px; border-color: rgba(255, 255, 255, 0.35); border-top-color: #fff; }
+.btn-outline .spinner, .btn-ghost .spinner { border-color: rgba(13, 32, 54, 0.18); border-top-color: var(--navy, #0D2036); }
+.inline-loading { display: inline-flex; align-items: center; gap: 8px; }
+.voc-loading { display: grid; justify-items: center; gap: 12px; }
+.voc-loading[hidden] { display: none !important; }
+.voc-comment-empty .spinner, .comment-loading .spinner { margin-right: 8px; vertical-align: -5px; }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 1.4s; } }
 .voc-reply { margin: 0 32px 26px; padding: 20px 22px; border-radius: 14px; background: var(--teal-050); border: 1px solid #B9E3DB; }
 .voc-reply-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .voc-reply-head strong { font-size: 15px; font-weight: 800; color: var(--teal-dark); }
@@ -890,6 +904,23 @@ ul { margin: 0; padding: 0; list-style: none; }
 .modal-detail-para a { color: var(--teal-dark, #0F766E); font-weight: 700; text-decoration: underline; overflow-wrap: anywhere; }
 .modal-detail-guide { margin-top: 22px; padding: 14px 16px; border-radius: 12px; background: #EFF6FF; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
 .modal-detail-guide strong { color: var(--navy, #0D2036); }
+.modal-detail-points { margin: 0 0 18px; padding: 16px 18px; border: 1px solid #FDE68A; border-left: 4px solid #D97706; border-radius: 12px; background: #FFFBEB; }
+.modal-detail-points-title { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #92400E; margin-bottom: 8px; }
+.modal-detail-points ul { margin: 0; padding-left: 18px; }
+.modal-detail-points li { margin: 0 0 6px; font-size: 14.5px; line-height: 1.65; color: var(--navy, #0D2036); }
+.modal-detail-points li:last-child { margin-bottom: 0; }
+.modal-detail-action { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: #EFF6FF; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+.modal-detail-action-title { display: block; font-weight: 800; color: var(--navy, #0D2036); margin-bottom: 4px; }
+.modal-detail-links { margin-top: 14px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+.modal-detail-links-title { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--teal-dark, #0F766E); margin-bottom: 8px; }
+.modal-detail-links a { display: inline-block; margin: 0 8px 6px 0; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--teal-dark, #0F766E); color: var(--teal-dark, #0F766E); font-weight: 700; font-size: 13px; text-decoration: none; }
+.modal-detail-links a:hover { background: var(--teal-dark, #0F766E); color: #fff; }
+.hc-detail-summary { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--line); border-left: 4px solid var(--teal-dark, #0F766E); border-radius: 12px; background: #F8FAFC; }
+.hc-detail-summary-label { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--teal-dark, #0F766E); margin-bottom: 6px; }
+.hc-detail-summary-text { margin: 0; font-size: 14.5px; line-height: 1.7; color: var(--navy, #0D2036); }
+.hc-detail-sec-title { margin: 18px 0 10px; font-size: 15px; font-weight: 800; color: var(--navy, #0D2036); }
+.hc-detail-para { margin: 0 0 12px; white-space: pre-line; overflow-wrap: anywhere; }
+.hc-detail-para:last-child { margin-bottom: 0; }
 @media (max-width: 560px) {
   .modal-head { padding: 22px 20px 16px; }
   .modal-body { padding: 22px 20px 28px; }
@@ -2111,7 +2142,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       </div>
       <div class="soc-admin-note" id="socAdminNote" hidden></div>
 
-      <div class="soc-loading" id="socLoading" role="status">소식을 불러오는 중…</div>
+      <div class="soc-loading inline-loading" id="socLoading" role="status"><span class="spinner" aria-hidden="true"></span><span>소식을 불러오는 중…</span></div>
       <div class="soc-grid" id="socGrid" aria-live="polite"></div>
       <div class="notice-empty" id="socEmpty" hidden>아직 등록된 소식이 없습니다.</div>
       <p class="soc-note">네이버 블로그 · 유튜브(KPSC TU BE) 공개 RSS 자동 반영 · 마지막 자동 반영 <span id="socSyncedAt">확인 중…</span><br>유튜브 영상 카드를 누르면 홈페이지 안에서 바로 재생되고 댓글·답글을 남길 수 있습니다. 인스타그램 · 카카오톡 채널 · 페이스북 · 스레드는 공개 RSS가 없어 대표가 직접 올린 글만 표시되며, 홈페이지 업데이트 공지도 함께 자동 게시됩니다.</p>
@@ -2170,7 +2201,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
           </thead>
           <tbody id="vocListBody"></tbody>
         </table>
-        <div class="voc-loading" id="vocLoading">고객의 소리를 불러오는 중…</div>
+        <div class="voc-loading" id="vocLoading" role="status"><span class="spinner spinner-lg" aria-hidden="true"></span><span>고객의 소리를 불러오는 중…</span></div>
         <div class="notice-empty" id="vocEmpty" hidden>아직 등록된 의견이 없습니다. 첫 번째 고객의 소리를 남겨 주세요.</div>
       </div>
     </div>
@@ -2520,11 +2551,11 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         </div>
         <div class="field">
           <label for="nwBody">내용 <span class="req">*</span></label>
-          <textarea id="nwBody" placeholder="공지 내용을 입력하세요. 줄바꿈을 넣으면 상세보기에서 문단으로 보기 쉽게 표시됩니다."></textarea>
+          <textarea id="nwBody" placeholder="공지 내용을 입력하세요. 첫 문장은 한눈에 보기 요약으로 쓰이고, 빈 줄을 넣으면 문단으로 나뉘어 자세히 보기에 표시됩니다. 바로가기 주소는 한 줄에 하나씩 적어 주세요."></textarea>
         </div>
         <label class="notice-write-check" for="nwMail">
           <input type="checkbox" id="nwMail" checked>
-          <span><strong>게시 후 승인 회원에게 자동메일 발송</strong><br>게시하면 홈페이지 공지사항에 바로 반영되고, 승인 회원 전원에게 새 공지 메일이 자동 발송됩니다.</span>
+          <span><strong>게시 후 자동 업데이트 + 승인 회원 자동메일 발송</strong><br>게시하면 홈페이지 공지사항과 자동 업데이트(새 소식)에도 바로 반영되고, 승인 회원 전원에게 새 공지 메일이 자동 발송됩니다.</span>
         </label>
         <label class="notice-write-check" for="nwPublished">
           <input type="checkbox" id="nwPublished" checked>
@@ -2554,6 +2585,10 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     </div>
     <div class="modal-body">
       <div class="hc-detail-imgs" id="hcDetailImgs" hidden></div>
+      <div class="hc-detail-summary" id="hcDetailSummary" hidden>
+        <span class="hc-detail-summary-label">한눈에 보기</span>
+        <p class="hc-detail-summary-text" id="hcDetailSummaryText"></p>
+      </div>
       <div class="hc-detail-body" id="hcDetailBody"></div>
       <div class="hc-detail-admin" id="hcDetailAdmin" hidden>
         <button type="button" class="btn btn-outline btn-sm" id="hcDetailEditBtn">수정</button>
@@ -2715,7 +2750,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       </div>
       <ul class="voc-comment-list" id="vocCommentList"></ul>
       <p class="voc-comment-empty" id="vocCommentEmpty" hidden>아직 댓글이 없습니다. 첫 번째 댓글을 남겨 보세요.</p>
-      <p class="voc-comment-empty" id="vocCommentLoading" hidden>댓글을 불러오는 중…</p>
+      <p class="voc-comment-empty" id="vocCommentLoading" hidden role="status"><span class="spinner" aria-hidden="true"></span>댓글을 불러오는 중…</p>
       <p class="voc-comment-error" id="vocCommentLoadError" hidden></p>
       <form class="voc-comment-form" id="vocCommentForm" novalidate>
         <div class="form-row">
@@ -3809,7 +3844,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
 
   function mapNoticeRows(rows) {
     return (rows || []).map(function (row) {
-      return { id: Number(row.id), cat: row.cat, title: row.title, date: row.date, body: row.body };
+      return { id: Number(row.id), cat: row.cat, title: row.title, date: row.date, body: row.body, summary: "", isUpdate: false, kind: "admin_notice", badge: "관리자 공지" };
     });
   }
 
@@ -3847,6 +3882,8 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         title: u.title || "(업데이트 공지)",
         date: date,
         body: u.body || u.summary || "",
+        summary: u.summary || "",
+        pub_date: u.pub_date || "",
         isUpdate: true,
         kind: u.kind || "site_update",
         badge: u.badge || "업데이트 공지",
@@ -3903,6 +3940,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       var db = nr[0];
       if (db === undefined && nr[1] === null) return undefined;
       if (nr[1] !== null) SITE_UPDATES = mapUpdateNoticeRows(nr[1]);
+      if (db !== undefined && typeof socRefreshAdminNotices === "function") socRefreshAdminNotices(db);
       var base = db === undefined ? SEED_NOTICES.slice() : mapNoticeRows(db);
       return base.concat(SITE_UPDATES).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; });
     });
@@ -4936,7 +4974,78 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     }
     return -1;
   }
+  function noticePlainSentences(text) {
+    var raw = String(text || "").replace(/https?:\/\/[^\s<>"']+/g, " ").replace(/\s+/g, " ").trim();
+    if (!raw) return [];
+    var parts = raw.match(/[^.!?…]+[.!?…]?/g) || [raw];
+    return parts.map(function (s) { return s.trim(); }).filter(function (s) { return s.length >= 8; });
+  }
+  function noticeBodyBlocks(body) {
+    var text = String(body || "").trim();
+    if (!text) return [];
+    var blocks = text.split(/\n\s*\n+/).map(function (b) { return b.trim(); }).filter(Boolean);
+    if (blocks.length === 1 && blocks[0].length > 280) {
+      var sents = noticePlainSentences(blocks[0]);
+      if (sents.length >= 3) {
+        var grouped = [];
+        for (var i = 0; i < sents.length; i += 2) grouped.push(sents.slice(i, i + 2).join(" "));
+        return grouped;
+      }
+    }
+    return blocks;
+  }
+  function noticeKeyPoints(n) {
+    var sents = noticePlainSentences(n && n.body);
+    var skipRe = /^(홈페이지가 더 편해졌어요|홈페이지에 새로운 변화가 생겼어요|자세한 내용은 홈페이지에서 확인해 주세요|궁금하시면 아래 자세히 보기에서 더 확인할 수 있어요)\.?$/;
+    var scored = [];
+    sents.forEach(function (s, idx) {
+      if (skipRe.test(s)) return;
+      var score = 0;
+      if (/주의|안내|기간|일시|날짜|대상|방법|신청|확인|문의|변경|추가|무료|포인트|메일|게시|공지|등록|이용|접수|마감|시작|종료/.test(s)) score += 2;
+      if (/\d/.test(s)) score += 1;
+      if (s.length >= 20 && s.length <= 160) score += 1;
+      scored.push({ s: s, idx: idx, score: score });
+    });
+    scored.sort(function (a, b) { return b.score - a.score || a.idx - b.idx; });
+    var picked = [];
+    scored.forEach(function (p) {
+      if (picked.length >= 3) return;
+      if (picked.indexOf(p.s) !== -1) return;
+      picked.push(p.s);
+    });
+    picked.sort(function (a, b) { return sents.indexOf(a) - sents.indexOf(b); });
+    return picked;
+  }
+  function noticeExtractLinks(body) {
+    var found = [];
+    var re = /https?:\/\/[^\s<>"']+/g;
+    var m;
+    var text = String(body || "");
+    while ((m = re.exec(text)) !== null) {
+      var url = m[0].replace(/[),.]+$/, "");
+      if (found.some(function (x) { return x.url === url; })) continue;
+      var label = "바로 확인하기 ↗";
+      if (/youtube\.com|youtu\.be/.test(url)) label = "유튜브 영상 보기 ↗";
+      else if (/kakao|pf\.kakao/.test(url)) label = "카카오톡 채널 ↗";
+      else if (/helplus\.kr\/#voc|#voc/.test(url)) label = "고객의 소리로 문의하기 ↗";
+      else if (/helplus\.kr\/#notices|#notices/.test(url)) label = "공지사항에서 확인하기 ↗";
+      else if (/helplus\.kr/.test(url)) label = "홈페이지에서 확인하기 ↗";
+      found.push({ url: url, label: label });
+    }
+    return found.slice(0, 4);
+  }
+  function noticeActionGuide(n) {
+    if (n && n.isUpdate && n.kind === "policy_change") {
+      return ["확인하실 내용", "개정된 약관·방침 원문은 공지 본문의 바로가기에서 확인하실 수 있습니다. 궁금한 점이나 바라는 점은 고객의 소리로 편하게 남겨 주세요."];
+    }
+    if (n && n.isUpdate) {
+      return ["이렇게 이용해 주세요", "바뀐 내용은 홈페이지에서 바로 확인하실 수 있습니다. 불편한 점이나 바라는 점이 있으면 고객의 소리로 알려 주세요. 이전·다음 공지 버튼으로 다른 새 소식도 이어서 볼 수 있습니다."];
+    }
+    return ["문의 안내", "이 공지와 관련해 궁금한 점은 고객의 소리 또는 1:1 문의를 이용해 주세요. 이전·다음 공지 버튼으로 다른 공지도 이어서 확인할 수 있습니다."];
+  }
   function noticeSummaryText(n) {
+    var explicit = String((n && n.summary) || "").replace(/https?:\/\/[^\s<>"']+/g, " ").replace(/\s+/g, " ").trim();
+    if (explicit.length >= 10) return explicit.length > 180 ? explicit.slice(0, 180).trim() + "…" : explicit;
     var raw = String((n && n.body) || "").replace(/https?:\/\/[^\s<>"']+/g, " ").replace(/\s+/g, " ").trim();
     if (!raw) return "공지 내용을 확인해 주세요.";
     var sentences = raw.match(/[^.!?…]+[.!?…]?/g) || [raw];
@@ -4964,9 +5073,11 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     if (metaEl) {
       metaEl.textContent = "";
       var idxNow = findNoticeIndex(n.id);
+      var sourceLabel = n.isUpdate ? (n.kind === "admin_notice" ? "관리자 공지 · 자동 업데이트" : "홈페이지 자동 업데이트") : "관리자 공지";
       var metaItems = [
         ["구분", n.isUpdate ? (n.badge || "업데이트 공지") : n.cat],
         ["등록일", n.date],
+        ["출처", sourceLabel],
         ["위치", visibleNotices.length ? String(idxNow + 1) + " / " + visibleNotices.length + "번째 공지" : ""]
       ];
       metaItems.forEach(function (pair) {
@@ -4983,20 +5094,62 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     detailBody.textContent = "";
     var body = String(n.body || "").trim();
     if (!body) {
-      detailBody.textContent = "내용이 없습니다.";
+      detailBody.textContent = "내용이 없습니다. 궁금한 점은 고객의 소리 또는 1:1 문의를 이용해 주세요.";
     } else {
+      var points = noticeKeyPoints(n);
+      if (points.length) {
+        var pointsBox = document.createElement("div");
+        pointsBox.className = "modal-detail-points";
+        var pointsTitle = document.createElement("span");
+        pointsTitle.className = "modal-detail-points-title";
+        pointsTitle.textContent = "꼭 확인해 주세요";
+        pointsBox.appendChild(pointsTitle);
+        var pointsList = document.createElement("ul");
+        points.forEach(function (pt) {
+          var li = document.createElement("li");
+          li.textContent = pt.length > 200 ? pt.slice(0, 200).trim() + "…" : pt;
+          pointsList.appendChild(li);
+        });
+        pointsBox.appendChild(pointsList);
+        detailBody.appendChild(pointsBox);
+      }
       var heading = document.createElement("h4");
       heading.className = "modal-detail-section-title";
-      heading.textContent = "공지 내용";
+      heading.textContent = "자세히 보기 — 공지 내용";
       detailBody.appendChild(heading);
-      body.split(/\n\s*\n+/).forEach(function (block) {
-        var t = block.trim();
-        if (!t) return;
+      noticeBodyBlocks(body).forEach(function (block) {
         var para = document.createElement("div");
         para.className = "modal-detail-para";
-        renderTextWithLinks(para, t);
+        renderTextWithLinks(para, block);
         detailBody.appendChild(para);
       });
+      var action = noticeActionGuide(n);
+      var actionBox = document.createElement("div");
+      actionBox.className = "modal-detail-action";
+      var actionTitle = document.createElement("span");
+      actionTitle.className = "modal-detail-action-title";
+      actionTitle.textContent = action[0];
+      actionBox.appendChild(actionTitle);
+      actionBox.appendChild(document.createTextNode(action[1]));
+      detailBody.appendChild(actionBox);
+      var links = noticeExtractLinks(body);
+      if (links.length) {
+        var linksBox = document.createElement("div");
+        linksBox.className = "modal-detail-links";
+        var linksTitle = document.createElement("span");
+        linksTitle.className = "modal-detail-links-title";
+        linksTitle.textContent = "바로 확인하기";
+        linksBox.appendChild(linksTitle);
+        links.forEach(function (lk) {
+          var a = document.createElement("a");
+          a.href = lk.url;
+          a.textContent = lk.label;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          linksBox.appendChild(a);
+        });
+        detailBody.appendChild(linksBox);
+      }
     }
     if (guideEl) {
       guideEl.textContent = "";
@@ -5219,7 +5372,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     var wantMail = !!(nwMail && nwMail.checked) && payload.published;
     nwBusy = true;
     showNoticeWriteError("");
-    if (nwSubmit) { nwSubmit.disabled = true; nwSubmit.textContent = "게시 중…"; }
+    if (nwSubmit) { nwSubmit.disabled = true; nwSubmit.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>게시 중…</span>'; }
     var token = String(admin.access_token || "");
     fetch(restUrl("notices"), { method: "POST", headers: noticeWriteAuthHeaders(token), body: JSON.stringify(payload) })
       .then(function (r) {
@@ -5247,7 +5400,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
           tabs.forEach(function (t) { t.setAttribute("aria-selected", t.dataset.filter === "전체" ? "true" : "false"); });
           renderNotices();
           scrollToSectionNow("notices");
-          var msg = payload.published ? "공지가 게시되었습니다." : "공지가 임시저장되었습니다.";
+          var msg = payload.published ? "공지가 게시되었습니다. 공지사항과 자동 업데이트에도 반영됐습니다." : "공지가 임시저장되었습니다.";
           if (wantMail) msg += mailCount > 0 ? " 승인 회원 " + mailCount + "명에게 자동메일 발송을 요청했습니다." : " 발송할 승인 회원이 없어 자동메일은 보내지 않았습니다.";
           showSiteToastMessage(msg);
         });
@@ -6258,6 +6411,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
   var SOC_YT_META = null;
   var SOC = [];
   var SOC_UPDATES = [];
+  var SOC_ADMIN_NOTICES = [];
   var socFilter = "all";
   var socLoaded = false;
   var socLastSig = "";
@@ -6469,6 +6623,57 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         sns_text: u.sns_text || ""
       };
     });
+  }
+  function socNoticeSummaryText(row) {
+    var explicit = String((row && row.summary) || "").replace(/https?:\/\/[^\s<>"']+/g, " ").replace(/\s+/g, " ").trim();
+    if (explicit.length >= 10) return explicit.length > 140 ? explicit.slice(0, 140).trim() + "…" : explicit;
+    var sents = noticePlainSentences(row && row.body);
+    for (var i = 0; i < sents.length; i++) {
+      if (/^(홈페이지가 더 편해졌어요|홈페이지에 새로운 변화가 생겼어요)\.?$/.test(sents[i])) continue;
+      if (sents[i].length >= 12) return sents[i].length > 140 ? sents[i].slice(0, 140).trim() + "…" : sents[i];
+    }
+    return sents[0] || String((row && row.title) || "");
+  }
+  function socNoticePublishedAt(row) {
+    var raw = String((row && row.date) || "").trim();
+    var m = raw.match(/^(\d{4})\.(\d{1,2})\.(\d{1,2})$/);
+    if (m) return m[1] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[3]).slice(-2) + "T09:00:00+09:00";
+    var m2 = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m2) return m2[1] + "-" + ("0" + m2[2]).slice(-2) + "-" + ("0" + m2[3]).slice(-2) + "T09:00:00+09:00";
+    return raw;
+  }
+  function socMapAdminNotices(rows) {
+    return (rows || []).map(function (r) {
+      var id = Number(r.id);
+      return {
+        key: "admin_notice:" + id,
+        postKey: "admin_notice:" + id,
+        dbId: id,
+        source: "direct",
+        category: r.cat || "공지",
+        title: r.title || "(공지)",
+        summary: socNoticeSummaryText(r),
+        body: r.body || "",
+        images: [],
+        url: "",
+        image_url: "",
+        author_name: "KPSC 관리자",
+        published_at: socNoticePublishedAt(r),
+        published: true,
+        managed: false,
+        isUpdate: true,
+        kind: "admin_notice",
+        badge: "관리자 공지",
+        sns_text: ""
+      };
+    });
+  }
+  function socRefreshAdminNotices(rows) {
+    SOC_ADMIN_NOTICES = socMapAdminNotices(rows);
+    if (!socLoaded) return;
+    SOC = SOC.filter(function (x) { return x.kind !== "admin_notice"; }).concat(SOC_ADMIN_NOTICES).sort(socSort);
+    socLastSig = "";
+    renderSocial();
   }
   function socMapYoutube(data) {
     var items = (data && Array.isArray(data.items)) ? data.items : [];
@@ -6721,7 +6926,30 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     }
 
     var bodyText = (it.body || it.summary || "").trim();
-    if (it.isUpdate && it.kind === "policy_change") renderTextWithLinks(hcDetailBody, bodyText || "내용이 없습니다.");
+    var hcSummaryEl = document.getElementById("hcDetailSummary");
+    var hcSummaryTextEl = document.getElementById("hcDetailSummaryText");
+    if (hcSummaryEl && hcSummaryTextEl) {
+      var sumText = String(it.summary || "").trim() || socNoticeSummaryText(it);
+      hcSummaryTextEl.textContent = sumText || "내용을 확인해 주세요.";
+      hcSummaryEl.hidden = !(it.isUpdate && sumText);
+    }
+    if (it.isUpdate) {
+      hcDetailBody.textContent = "";
+      var secTitle = document.createElement("h4");
+      secTitle.className = "hc-detail-sec-title";
+      secTitle.textContent = it.kind === "admin_notice" ? "자세히 보기 — 공지 내용" : "자세히 보기 — 달라진 내용";
+      hcDetailBody.appendChild(secTitle);
+      if (bodyText) {
+        noticeBodyBlocks(bodyText).forEach(function (block) {
+          var para = document.createElement("div");
+          para.className = "hc-detail-para";
+          renderTextWithLinks(para, block);
+          hcDetailBody.appendChild(para);
+        });
+      } else {
+        hcDetailBody.textContent = "내용이 없습니다.";
+      }
+    } else if (it.kind === "policy_change") renderTextWithLinks(hcDetailBody, bodyText || "내용이 없습니다.");
     else hcDetailBody.textContent = bodyText || "내용이 없습니다.";
 
     var admin = !!socAdminSession();
@@ -6744,7 +6972,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       hcDetailOrigin.hidden = true;
       hcDetailOrigin.setAttribute("href", "#");
     }
-    if (hcDetailSuggestWrap) hcDetailSuggestWrap.hidden = !it.isUpdate;
+    if (hcDetailSuggestWrap) hcDetailSuggestWrap.hidden = !(it.isUpdate && it.kind !== "admin_notice");
 
     var sess = readAuthSession();
     var loggedIn = !!(sess && sess.access_token);
@@ -7135,9 +7363,10 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
   }
 
   /* ---------- 데이터 로드 ---------- */
-  function socApplyData(naverData, postRows, updData, ytData) {
+  function socApplyData(naverData, postRows, updData, ytData, noticeRows) {
     if (updData) SOC_UPDATES = socMapUpdates(updData);
-    var merged = socMapNaver(naverData).concat(socMapPosts(postRows)).concat(socMapYoutube(ytData)).concat(SOC_UPDATES).sort(socSort);
+    if (Array.isArray(noticeRows)) SOC_ADMIN_NOTICES = socMapAdminNotices(noticeRows);
+    var merged = socMapNaver(naverData).concat(socMapPosts(postRows)).concat(socMapYoutube(ytData)).concat(SOC_UPDATES).concat(SOC_ADMIN_NOTICES).sort(socSort);
     SOC_YT_META = ytData ? { count: (Array.isArray(ytData.items) ? ytData.items.length : 0), synced_at: ytData.synced_at || "" } : null;
     var synced = [naverData && naverData.synced_at, ytData && ytData.synced_at].filter(function (x) { return !!x; }).sort().pop() || "";
     if (socSyncedEl && synced) socSyncedEl.textContent = socDateTimeLabel(synced);
@@ -7165,6 +7394,9 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       if (!r.ok) throw new Error("youtube " + r.status);
       return r.json();
     }).catch(function () { return null; });
+    var reqAdminNotices = backendReady()
+      ? fetchRestJson("notices?select=id,cat,title,date,body&published=eq.true&order=date.desc&limit=50").catch(function () { return null; })
+      : Promise.resolve(null);
     var reqPosts = Promise.resolve(null);
     if (backendReady()) {
       var q = "social_posts?select=id,source,category,title,summary,body,url,image_url,author_name,published,published_at,created_at&order=published_at.desc,id.desc&limit=500";
@@ -7181,9 +7413,9 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       ? fetch(restUrl("rpc/social_comment_counts"), { method: "POST", headers: { apikey: window.KPSC_BACKEND.supabaseAnonKey, Authorization: "Bearer " + window.KPSC_BACKEND.supabaseAnonKey, Accept: "application/json", "Content-Type": "application/json" }, body: "{}", cache: "no-store" })
         .then(function (r) { if (!r.ok) throw new Error("counts " + r.status); return r.json(); }).catch(function () { return null; })
       : Promise.resolve(null);
-    return Promise.all([reqNaver, reqPosts, reqUpdates, reqCounts, reqYoutube]).then(function (res) {
+    return Promise.all([reqNaver, reqPosts, reqUpdates, reqCounts, reqYoutube, reqAdminNotices]).then(function (res) {
       if (socLoadingEl) socLoadingEl.hidden = true;
-      var naverData = res[0], posts = res[1], updData = res[2], counts = res[3], ytData = res[4];
+      var naverData = res[0], posts = res[1], updData = res[2], counts = res[3], ytData = res[4], noticeRows = res[5];
       if (counts && counts.length !== undefined) {
         var map = {};
         counts.forEach(function (row) { if (row && row.post_key) map[String(row.post_key)] = Number(row.cnt) || 0; });
@@ -7197,7 +7429,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         }
         return;
       }
-      socApplyData(naverData, posts || [], updData, ytData);
+      socApplyData(naverData, posts || [], updData, ytData, noticeRows);
     }).catch(function () {
       if (socLoadingEl) socLoadingEl.hidden = true;
     });
@@ -7344,7 +7576,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       };
       var editingId = socComposeEditingId;
       socBusy = true;
-      if (hcSave) { hcSave.disabled = true; hcSave.textContent = "저장 중…"; }
+      if (hcSave) { hcSave.disabled = true; hcSave.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>저장 중…</span>'; }
       var req = editingId
         ? socPostRest("PATCH", "id=eq." + encodeURIComponent(editingId), payload)
         : socPostRest("POST", "", payload);
