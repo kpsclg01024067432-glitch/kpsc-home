@@ -222,6 +222,7 @@ h1, h2, h3, p { margin: 0; }
 .cat-badge[data-cat="카톡채널"] { background: #FEF3B0; color: #6B5200; }
 .cat-badge[data-cat="페북"] { background: #E7EFFD; color: #1A4FA0; }
 .cat-badge[data-cat="스레드"] { background: #ECECEF; color: #1A1A1A; }
+.cat-badge[data-cat="유튜브"] { background: #FFE5E9; color: #C4001D; }
 .bd-admin-sns-note { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; background: #EAF0F6; color: #1D3A5A; font-size: 13px; font-weight: 600; line-height: 1.55; }
 .bd-admin-sns-note[hidden] { display: none !important; }
 
@@ -690,7 +691,7 @@ h1, h2, h3, p { margin: 0; }
     </div>
     <p class="bd-tabs-note">🔒 표시된 게시판은 내 등급보다 높아 잠겨 있습니다.</p>
   </div>
-  <p class="bd-admin-sns-note" id="bdAdminSnsNote" hidden>🔑 대표 관리자: <strong>＋ SNS 소식 바로 게시</strong>로 홈페이지 ‘블로그 · 카페 · SNS’ 피드에 바로 올리거나, 아래 <strong>✏️ 글쓰기</strong>에서 분류(공지·블로그·카페·인스타·카톡채널·페북·스레드)를 골라 게시글을 작성할 수 있습니다.</p>
+  <p class="bd-admin-sns-note" id="bdAdminSnsNote" hidden>🔑 대표 관리자: <strong>＋ SNS 소식 바로 게시</strong>로 홈페이지 ‘블로그 · 카페 · SNS’ 피드에 바로 올리거나, 아래 <strong>✏️ 글쓰기</strong>에서 분류(공지·블로그·카페·인스타·카톡채널·페북·스레드·유튜브)를 골라 게시글을 작성할 수 있습니다.</p>
 
   <!-- 게시글 목록 -->
   <section class="bd-panel" id="boardPanel" aria-label="게시글 목록">
@@ -707,6 +708,7 @@ h1, h2, h3, p { margin: 0; }
       <button type="button" class="bd-cat-chip" role="tab" aria-selected="false" data-cat="카톡채널">카톡채널</button>
       <button type="button" class="bd-cat-chip" role="tab" aria-selected="false" data-cat="페북">페북</button>
       <button type="button" class="bd-cat-chip" role="tab" aria-selected="false" data-cat="스레드">스레드</button>
+      <button type="button" class="bd-cat-chip" role="tab" aria-selected="false" data-cat="유튜브">유튜브</button>
     </div>
     <div class="bd-toolbar">
       <div class="bd-search">
@@ -877,6 +879,7 @@ h1, h2, h3, p { margin: 0; }
           <option value="카톡채널">카톡채널</option>
           <option value="페북">페북</option>
           <option value="스레드">스레드</option>
+          <option value="유튜브">유튜브</option>
         </select>
       </div>
       <div class="field" id="fieldTitle">
@@ -917,7 +920,7 @@ h1, h2, h3, p { margin: 0; }
     <div class="modal-head">
       <div>
         <h2 id="bdSocialModalTitle">SNS 소식 바로 게시</h2>
-        <p class="modal-sub">저장하면 홈페이지 <strong>블로그 · 카페 · SNS</strong> 섹션에 바로 올라가고 방문자 누구나 볼 수 있습니다. (인스타그램·카카오톡 채널·페이스북·스레드는 공개 RSS가 없어 대표가 직접 올린 글만 표시됩니다.)</p>
+        <p class="modal-sub">저장하면 홈페이지 <strong>블로그 · 카페 · SNS</strong> 섹션에 바로 올라가고 방문자 누구나 볼 수 있습니다. (네이버 블로그·유튜브는 공개 RSS로 자동 반영되고, 인스타그램·카카오톡 채널·페이스북·스레드는 공개 RSS가 없어 대표가 직접 올린 글만 표시됩니다.)</p>
       </div>
       <button type="button" class="modal-close" id="bdSocialClose" aria-label="닫기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -935,6 +938,7 @@ h1, h2, h3, p { margin: 0; }
             <option value="facebook">페이스북</option>
             <option value="threads">스레드</option>
             <option value="cafe">카페</option>
+            <option value="youtube">유튜브</option>
           </select>
         </div>
         <div class="field">
@@ -1080,7 +1084,7 @@ h1, h2, h3, p { margin: 0; }
       reason: "악성·욕설·비방 콘텐츠 의심: 욕설·비방·혐오 표현 — \"욕설 댓글\"", flags: ["욕설·비방·혐오 표현 — \"욕설 댓글\""], status: "해제됨", suspended_until: "2027-01-10T09:00:00+09:00", deducted_points: 6000, points_restored_at: "2026-12-30T10:20:00+09:00", resolved_at: "2026-12-30T10:20:00+09:00", resolved_by: "helplus_kr@naver.com", resolve_note: "소명 확인 후 해제 — 정상 문의글로 확인되어 징계를 해제했습니다.", follow_up_action: "추후 재발 시 재징계 안내 · 차감 포인트 자동 복구 완료 (예시)", created_at: "2026-12-27T09:00:00+09:00" }
   ];
   var GRADE_RANK = { "전체": 0, "비회원": 0, "일반": 1, "우수": 2, "VIP": 3, "VVIP": 4, "VVVIP": 5, "관리자": 6 };
-  var CATEGORIES = ["자유", "정보", "질문", "공지", "블로그", "카페", "인스타", "카톡채널", "페북", "스레드"];
+  var CATEGORIES = ["자유", "정보", "질문", "공지", "블로그", "카페", "인스타", "카톡채널", "페북", "스레드", "유튜브"];
   var ATTACH_ACCEPT = "image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.txt,.zip";
   var ATTACH_TOO_LARGE_MSG = "무료 서버 기본 상한(파일당 50MB)을 초과했습니다";
   var GRADE_GUIDE = {
@@ -3547,7 +3551,7 @@ h1, h2, h3, p { margin: 0; }
     var saveBtn = document.getElementById("bdSocialSave");
     var openBtn = document.getElementById("bdSnsOpenBtn");
     var busy = false;
-    var SOURCES = ["naver_blog", "kakao_channel", "instagram", "facebook", "threads", "cafe", "direct"];
+    var SOURCES = ["naver_blog", "kakao_channel", "instagram", "facebook", "threads", "cafe", "youtube", "direct"];
     var CATS = ["블로그", "카페", "인스타", "공지", "자유"];
     function todayKst() {
       var now = new Date();

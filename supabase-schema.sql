@@ -2114,7 +2114,7 @@ create table if not exists public.social_posts (
   published_at timestamptz not null default now(),
   created_at   timestamptz not null default now(),
   updated_at   timestamptz,
-  constraint social_posts_source_check check (source in ('naver_blog', 'instagram', 'kakao_channel', 'facebook', 'threads', 'cafe', 'direct')),
+  constraint social_posts_source_check check (source in ('naver_blog', 'instagram', 'kakao_channel', 'facebook', 'threads', 'cafe', 'youtube', 'direct')),
   constraint social_posts_category_check check (category in ('블로그', '카페', '인스타', '공지', '자유'))
 );
 
@@ -2122,7 +2122,7 @@ create table if not exists public.social_posts (
 alter table public.social_posts drop constraint if exists social_posts_source_check;
 alter table public.social_posts
   add constraint social_posts_source_check
-  check (source in ('naver_blog', 'instagram', 'kakao_channel', 'facebook', 'threads', 'cafe', 'direct'));
+  check (source in ('naver_blog', 'instagram', 'kakao_channel', 'facebook', 'threads', 'cafe', 'youtube', 'direct'));
 
 alter table public.social_posts drop constraint if exists social_posts_category_check;
 alter table public.social_posts

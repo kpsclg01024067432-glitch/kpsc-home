@@ -1350,6 +1350,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .soc-link-kakao:hover { border-color: #FEE500; }
 .soc-link-insta { background: linear-gradient(135deg, #F58529, #DD2A7B 55%, #8134AF); border-color: transparent; color: #fff; }
 .soc-link-insta:hover { border-color: transparent; }
+.soc-link-youtube { background: #FF0033; border-color: #FF0033; color: #fff; }
+.soc-link-youtube:hover { border-color: #FF0033; }
 .soc-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 18px 0 16px; }
 .soc-tabs { flex-wrap: wrap; gap: 6px; }
 .soc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
@@ -1359,6 +1361,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .soc-thumb { position: relative; aspect-ratio: 16 / 10; background: linear-gradient(135deg, #122B47, #0E8A76); overflow: hidden; }
 .soc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .soc-thumb-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 14px; color: rgba(255, 255, 255, .92); font-size: 15px; font-weight: 900; letter-spacing: .02em; text-align: center; }
+.soc-thumb-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.soc-thumb-play span { width: 46px; height: 46px; padding-left: 3px; border-radius: 50%; background: rgba(0, 0, 0, .64); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; box-shadow: 0 6px 16px rgba(0, 0, 0, .32); }
 .soc-card-body { display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 18px; flex: 1; }
 .soc-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .soc-badge { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; background: var(--navy-050); color: var(--navy); }
@@ -1367,6 +1371,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .soc-badge[data-source="instagram"] { background: #FCE8F3; color: #B1256E; }
 .soc-badge[data-source="facebook"] { background: #E7EFFD; color: #1A4FA0; }
 .soc-badge[data-source="threads"] { background: #ECECEF; color: #1A1A1A; }
+.soc-badge[data-source="youtube"] { background: #FFE5E9; color: #C4001D; }
 .soc-badge[data-source="cafe"] { background: #E5F4F1; color: var(--teal-dark); }
 .soc-badge[data-source="direct"] { background: #EAF0F6; color: var(--navy-700); }
 .soc-date { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
@@ -1403,6 +1408,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hc-detail-imgs { display: grid; gap: 10px; margin-bottom: 14px; }
 .hc-detail-imgs[hidden] { display: none !important; }
 .hc-detail-img { width: 100%; max-height: 520px; object-fit: contain; border-radius: 12px; background: #F1F5F9; display: block; }
+.hc-detail-yt { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+.hc-detail-yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 .hc-detail-body { white-space: pre-wrap; line-height: 1.8; color: var(--ink-2); font-size: 14.5px; word-break: keep-all; overflow-wrap: anywhere; }
 .hc-detail-admin { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line-strong); }
 .hc-detail-admin[hidden] { display: none !important; }
@@ -2045,13 +2052,14 @@ ul { margin: 0; padding: 0; list-style: none; }
         <div>
           <div class="eyebrow">Blog · Cafe · Social</div>
           <h2 id="blogcafeTitle">블로그 · 카페 · SNS</h2>
-          <p>KPSC의 네이버 블로그 새 글은 자동으로 반영되고, 카카오톡 채널 · 인스타그램 · 페이스북 · 스레드 · 카페 소식은 대표가 직접 게시합니다. 회원 게시판은 카페처럼 카테고리별로 이용할 수 있습니다.</p>
+          <p>KPSC의 네이버 블로그 새 글과 <strong>KPSC TU BE</strong> 공식 유튜브 새 영상은 자동으로 반영되고, 카카오톡 채널 · 인스타그램 · 페이스북 · 스레드 · 카페 소식은 대표가 직접 게시합니다. 회원 게시판은 카페처럼 카테고리별로 이용할 수 있습니다.</p>
         </div>
         <div class="soc-head-actions">
           <div class="soc-links">
             <a class="soc-link soc-link-naver" href="https://blog.naver.com/helplus_kr" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
             <a class="soc-link soc-link-kakao" href="http://pf.kakao.com/_VqFIX" target="_blank" rel="noopener noreferrer">카카오톡 채널</a>
             <a class="soc-link soc-link-insta" href="https://www.instagram.com/official.helplus.kr/" target="_blank" rel="noopener noreferrer">인스타그램</a>
+            <a class="soc-link soc-link-youtube" href="https://www.youtube.com/@since.1231" target="_blank" rel="noopener noreferrer">KPSC TU BE (유튜브)</a>
             <a class="soc-link" href="board.html">카페 게시판 →</a>
           </div>
           <button type="button" class="btn btn-primary btn-sm soc-admin-new" id="socAdminNewBtn" hidden>＋ 새 글·SNS 게시</button>
@@ -2067,6 +2075,7 @@ ul { margin: 0; padding: 0; list-style: none; }
           <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="facebook">페이스북 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
           <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="threads">스레드 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
           <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="cafe">카페 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="youtube">유튜브 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
           <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="direct">직접 게시 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
         </div>
         <div class="notice-count" id="socCount" role="status" aria-live="polite">전체 <b>0</b>건</div>
@@ -2076,7 +2085,7 @@ ul { margin: 0; padding: 0; list-style: none; }
       <div class="soc-loading" id="socLoading" role="status">소식을 불러오는 중…</div>
       <div class="soc-grid" id="socGrid" aria-live="polite"></div>
       <div class="notice-empty" id="socEmpty" hidden>아직 등록된 소식이 없습니다.</div>
-      <p class="soc-note">네이버 블로그 공개 RSS 자동 반영 · 마지막 자동 반영 <span id="socSyncedAt">확인 중…</span><br>인스타그램 · 카카오톡 채널 · 페이스북 · 스레드는 공개 RSS가 없어 대표가 직접 올린 글만 표시되며, 홈페이지 업데이트 공지도 함께 자동 게시됩니다.</p>
+      <p class="soc-note">네이버 블로그 · 유튜브(KPSC TU BE) 공개 RSS 자동 반영 · 마지막 자동 반영 <span id="socSyncedAt">확인 중…</span><br>유튜브 영상 카드를 누르면 홈페이지 안에서 바로 재생되고 댓글·답글을 남길 수 있습니다. 인스타그램 · 카카오톡 채널 · 페이스북 · 스레드는 공개 RSS가 없어 대표가 직접 올린 글만 표시되며, 홈페이지 업데이트 공지도 함께 자동 게시됩니다.</p>
     </div>
   </section>
 
@@ -2509,7 +2518,8 @@ ul { margin: 0; padding: 0; list-style: none; }
         </button>
       </div>
       <div class="modal-body hc-form-body">
-        <p class="hc-form-note">여기서 저장한 글은 <strong>홈페이지 ‘블로그 · 카페 · SNS’</strong> 섹션에 즉시 올라가고 방문자 누구나 볼 수 있습니다. 인스타그램 · 카카오톡 채널 · 페이스북 · 스레드는 공개 RSS가 없어 대표가 직접 올린 글만 표시됩니다.</p>
+        <p class="hc-form-note">여기서 저장한 글은 <strong>홈페이지 ‘블로그 · 카페 · SNS’</strong> 섹션에 즉시 올라가고 방문자 누구나 볼 수 있습니다. 네이버 블로그·유튜브는 공개 RSS로 자동 반영되고, 인스타그램 · 카카오톡 채널 · 페이스북 · 스레드는 공개 RSS가 없어 대표가 직접 올린 글만 표시됩니다.</p>
+        <p class="hc-form-note" id="hcYoutubeAutoNote" hidden></p>
         <div class="form-row">
           <div class="field">
             <label for="hcSource">출처 <span class="req">*</span></label>
@@ -2521,6 +2531,7 @@ ul { margin: 0; padding: 0; list-style: none; }
               <option value="facebook">페이스북</option>
               <option value="threads">스레드</option>
               <option value="cafe">카페</option>
+              <option value="youtube">유튜브</option>
             </select>
           </div>
           <div class="field">
@@ -5920,9 +5931,11 @@ ul { margin: 0; padding: 0; list-style: none; }
     facebook: "페이스북",
     threads: "스레드",
     cafe: "카페",
+    youtube: "유튜브",
     direct: "직접 게시"
   };
   var SOC_CATEGORIES = ["블로그", "카페", "인스타", "공지", "자유"];
+  var SOC_YT_META = null;
   var SOC = [];
   var SOC_UPDATES = [];
   var socFilter = "all";
@@ -5975,6 +5988,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   var hcDetailLastFocus = null;
 
   /* 작성 모달 (대표 관리자 전용) */
+  var hcYoutubeAutoNote = document.getElementById("hcYoutubeAutoNote");
   var hcSocialModal = document.getElementById("hcSocialModal");
   var hcSocialForm = document.getElementById("hcSocialForm");
   var hcSocialModalTitle = document.getElementById("hcSocialModalTitle");
@@ -6136,6 +6150,33 @@ ul { margin: 0; padding: 0; list-style: none; }
       };
     });
   }
+  function socMapYoutube(data) {
+    var items = (data && Array.isArray(data.items)) ? data.items : [];
+    var channelName = (data && data.channel_name) ? String(data.channel_name) : "KPSC TU BE";
+    return items.map(function (v) {
+      var vid = String(v.video_id || "").trim();
+      if (!vid) return null;
+      return {
+        key: "youtube:" + vid,
+        postKey: "youtube:" + vid,
+        source: "youtube",
+        category: "유튜브",
+        title: v.title || "(제목 없음)",
+        summary: v.summary || "",
+        body: v.summary || "KPSC TU BE 공식 유튜브 영상입니다. 아래 플레이어에서 바로 재생할 수 있습니다.",
+        images: [],
+        url: socHttpUrl(v.url) || ("https://www.youtube.com/watch?v=" + vid),
+        image_url: socHttpUrl(v.thumbnail) || ("https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg"),
+        author_name: channelName,
+        published_at: v.published || "",
+        published: true,
+        managed: false,
+        isUpdate: false,
+        isYoutube: true,
+        videoId: vid
+      };
+    }).filter(function (x) { return !!x; });
+  }
   function socSort(a, b) {
     var ta = Date.parse(a.published_at) || 0, tb = Date.parse(b.published_at) || 0;
     return tb - ta;
@@ -6219,6 +6260,15 @@ ul { margin: 0; padding: 0; list-style: none; }
         ph2.className = "soc-thumb-ph";
         ph2.textContent = SOC_LABELS[src] || "KPSC";
         thumb.appendChild(ph2);
+      }
+      if (it.isYoutube) {
+        var play = document.createElement("span");
+        play.className = "soc-thumb-play";
+        play.setAttribute("aria-hidden", "true");
+        var pico = document.createElement("span");
+        pico.textContent = "▶";
+        play.appendChild(pico);
+        thumb.appendChild(play);
       }
       card.appendChild(thumb);
 
@@ -6314,6 +6364,20 @@ ul { margin: 0; padding: 0; list-style: none; }
     hcDetailTitle.textContent = it.title;
 
     hcDetailImgs.textContent = "";
+    if (it.isYoutube && it.videoId) {
+      /* 유튜브 영상: 외부로 나가지 않고 모달 안에서 바로 재생 */
+      var ytWrap = document.createElement("div");
+      ytWrap.className = "hc-detail-yt";
+      var ytFrame = document.createElement("iframe");
+      ytFrame.src = "https://www.youtube.com/embed/" + encodeURIComponent(it.videoId);
+      ytFrame.title = it.title || "KPSC TU BE 유튜브 영상";
+      ytFrame.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+      ytFrame.setAttribute("allowfullscreen", "");
+      ytFrame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      ytWrap.appendChild(ytFrame);
+      hcDetailImgs.appendChild(ytWrap);
+      hcDetailImgs.hidden = false;
+    } else {
     var imgs = Array.isArray(it.images) && it.images.length ? it.images.slice() : [];
     if (it.image_url && imgs.indexOf(it.image_url) === -1) imgs.unshift(it.image_url);
     if (imgs.length) {
@@ -6334,6 +6398,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     } else {
       hcDetailImgs.hidden = true;
     }
+    }
 
     var bodyText = (it.body || it.summary || "").trim();
     if (it.isUpdate && it.kind === "policy_change") renderTextWithLinks(hcDetailBody, bodyText || "내용이 없습니다.");
@@ -6348,6 +6413,7 @@ ul { margin: 0; padding: 0; list-style: none; }
       hcDetailCopyWrap.hidden = false;
       hcDetailOrigin.hidden = false;
       hcDetailOrigin.href = it.url;
+      hcDetailOrigin.textContent = it.isYoutube ? "유튜브에서 열기 ↗" : "원문 페이지 ↗";
       if (hcDetailCopyBtn) hcDetailCopyBtn.textContent = "원문 주소 복사";
     } else {
       hcDetailCopyWrap.hidden = true;
@@ -6381,6 +6447,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   function closeSocDetail() {
     if (!hcDetailModal) return;
     hcDetailModal.classList.remove("open");
+    /* 모달을 닫으면 임베드 플레이어(iframe)를 비워 재생을 멈춥니다. */
+    if (hcDetailImgs) { hcDetailImgs.textContent = ""; hcDetailImgs.hidden = true; }
     if (!document.querySelector(".modal-backdrop.open")) document.body.style.overflow = "";
     if (hcDetailLastFocus && typeof hcDetailLastFocus.focus === "function") { try { hcDetailLastFocus.focus(); } catch (e) {} }
   }
@@ -6685,6 +6753,15 @@ ul { margin: 0; padding: 0; list-style: none; }
     hcFieldTitle.classList.remove("invalid");
     hcFormError.hidden = true;
     hcFormError.textContent = "";
+    if (hcYoutubeAutoNote) {
+      if (SOC_YT_META) {
+        hcYoutubeAutoNote.textContent = "▶ 유튜브(KPSC TU BE) 자동 반영 현황: 최신 영상 " + SOC_YT_META.count + "건" + (SOC_YT_META.synced_at ? " · 마지막 자동 반영 " + socDateTimeLabel(SOC_YT_META.synced_at) : "");
+        hcYoutubeAutoNote.hidden = false;
+      } else {
+        hcYoutubeAutoNote.hidden = true;
+        hcYoutubeAutoNote.textContent = "";
+      }
+    }
     if (hcSave) { hcSave.disabled = false; hcSave.textContent = socComposeEditingId ? "수정 저장" : "게시하기"; }
     hcSocialModal.classList.add("open");
     document.body.style.overflow = "hidden";
@@ -6734,10 +6811,11 @@ ul { margin: 0; padding: 0; list-style: none; }
   }
 
   /* ---------- 데이터 로드 ---------- */
-  function socApplyData(naverData, postRows, updData) {
+  function socApplyData(naverData, postRows, updData, ytData) {
     if (updData) SOC_UPDATES = socMapUpdates(updData);
-    var merged = socMapNaver(naverData).concat(socMapPosts(postRows)).concat(SOC_UPDATES).sort(socSort);
-    var synced = naverData && naverData.synced_at ? naverData.synced_at : "";
+    var merged = socMapNaver(naverData).concat(socMapPosts(postRows)).concat(socMapYoutube(ytData)).concat(SOC_UPDATES).sort(socSort);
+    SOC_YT_META = ytData ? { count: (Array.isArray(ytData.items) ? ytData.items.length : 0), synced_at: ytData.synced_at || "" } : null;
+    var synced = [naverData && naverData.synced_at, ytData && ytData.synced_at].filter(function (x) { return !!x; }).sort().pop() || "";
     if (socSyncedEl && synced) socSyncedEl.textContent = socDateTimeLabel(synced);
     var sig = JSON.stringify(merged) + "|" + socCountsSig + "|" + (socAdminSession() ? "admin" : "guest");
     if (sig === socLastSig && socLoaded) { handleSocDeepLink(); return false; }
@@ -6759,6 +6837,10 @@ ul { margin: 0; padding: 0; list-style: none; }
       if (!r.ok) throw new Error("updates " + r.status);
       return r.json();
     }).catch(function () { return null; });
+    var reqYoutube = fetch("data/youtube.json", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("youtube " + r.status);
+      return r.json();
+    }).catch(function () { return null; });
     var reqPosts = Promise.resolve(null);
     if (backendReady()) {
       var q = "social_posts?select=id,source,category,title,summary,body,url,image_url,author_name,published,published_at,created_at&order=published_at.desc,id.desc&limit=500";
@@ -6775,23 +6857,23 @@ ul { margin: 0; padding: 0; list-style: none; }
       ? fetch(restUrl("rpc/social_comment_counts"), { method: "POST", headers: { apikey: window.KPSC_BACKEND.supabaseAnonKey, Authorization: "Bearer " + window.KPSC_BACKEND.supabaseAnonKey, Accept: "application/json", "Content-Type": "application/json" }, body: "{}", cache: "no-store" })
         .then(function (r) { if (!r.ok) throw new Error("counts " + r.status); return r.json(); }).catch(function () { return null; })
       : Promise.resolve(null);
-    return Promise.all([reqNaver, reqPosts, reqUpdates, reqCounts]).then(function (res) {
+    return Promise.all([reqNaver, reqPosts, reqUpdates, reqCounts, reqYoutube]).then(function (res) {
       if (socLoadingEl) socLoadingEl.hidden = true;
-      var naverData = res[0], posts = res[1], updData = res[2], counts = res[3];
+      var naverData = res[0], posts = res[1], updData = res[2], counts = res[3], ytData = res[4];
       if (counts && counts.length !== undefined) {
         var map = {};
         counts.forEach(function (row) { if (row && row.post_key) map[String(row.post_key)] = Number(row.cnt) || 0; });
         var sig = JSON.stringify(map);
         if (sig !== socCountsSig) { socCountsSig = sig; socCommentCounts = map; }
       }
-      if (naverData === null && posts === null && updData === null) {
+      if (naverData === null && posts === null && updData === null && ytData === null) {
         if (!socLoaded && socEmptyEl) {
           socEmptyEl.textContent = "소식을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.";
           socEmptyEl.hidden = false;
         }
         return;
       }
-      socApplyData(naverData, posts || [], updData);
+      socApplyData(naverData, posts || [], updData, ytData);
     }).catch(function () {
       if (socLoadingEl) socLoadingEl.hidden = true;
     });

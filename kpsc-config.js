@@ -45,6 +45,7 @@
     familySites: [
       { name: "KPSC 네이버 블로그", desc: "KPSC 소식과 이용 안내", url: "https://blog.naver.com/helplus_kr", icon: "blog" },
       { name: "KPSC 인스타그램", desc: "@official.helplus.kr", url: "https://www.instagram.com/official.helplus.kr/", icon: "instagram" },
+      { name: "KPSC TU BE", desc: "@since.1231 · 공식 유튜브 채널", url: "https://www.youtube.com/@since.1231", icon: "youtube" },
       { name: "KPSC브랜드톡 (카카오톡 채널)", desc: "실시간 1:1 상담 채널", url: "http://pf.kakao.com/_VqFIX", icon: "kakao" }
     ]
   };

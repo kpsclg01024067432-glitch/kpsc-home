@@ -152,6 +152,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .src-badge[data-source="instagram"] { background: #FCE8F3; color: #B1256E; }
 .src-badge[data-source="facebook"] { background: #E7EFFD; color: #1A4FA0; }
 .src-badge[data-source="threads"] { background: #ECECEF; color: #1A1A1A; }
+.src-badge[data-source="youtube"] { background: #FFE5E9; color: #C4001D; }
 .src-badge[data-source="cafe"] { background: #E5F4F1; color: var(--teal-dark); }
 .src-badge[data-source="direct"] { background: #EAF0F6; color: var(--navy-700); }
 .soc-auto-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -1490,6 +1491,21 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           </div>
         </section>
 
+        <section class="panel" aria-labelledby="youtubeAutoTitle" style="margin-bottom:18px">
+          <div class="panel-head">
+            <h2 id="youtubeAutoTitle">KPSC TU BE 유튜브 자동 반영 현황</h2>
+            <a class="row-btn" href="https://www.youtube.com/@since.1231" target="_blank" rel="noopener noreferrer" style="text-decoration:none">유튜브 채널 열기 ↗</a>
+          </div>
+          <div class="modal-body" style="padding-top:0">
+            <div class="soc-auto-grid">
+              <div class="soc-auto-cell"><span>자동 수집 영상</span><strong id="youtubeAutoCount">—</strong></div>
+              <div class="soc-auto-cell"><span>마지막 자동 반영</span><strong id="youtubeAutoSynced">—</strong></div>
+              <div class="soc-auto-cell soc-auto-wide"><span>최신 영상</span><strong id="youtubeAutoLatest">—</strong></div>
+            </div>
+            <p class="adm-disc-hint" style="margin:12px 0 0">📡 유튜브 <strong>KPSC TU BE</strong>(@since.1231)는 공개 RSS(youtube.com/feeds/videos.xml)를 무료 GitHub Actions가 매시간 확인해 홈페이지 <code>data/youtube.json</code>으로 최신 영상 15건을 자동 반영합니다. 홈페이지 ‘블로그 · 카페 · SNS’의 <strong>유튜브</strong> 칩에서 영상 카드를 누르면 모달 안에서 바로 재생되고 댓글·답글을 남길 수 있습니다. <strong>홈페이지 → 유튜브 자동 동시 발행</strong>은 유튜브 커뮤니티 무료 API가 없어 지원되지 않습니다.</p>
+          </div>
+        </section>
+
         <div class="toolbar">
           <div class="search-box">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg>
@@ -1508,6 +1524,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
             <option value="facebook">페이스북</option>
             <option value="threads">스레드</option>
             <option value="cafe">카페</option>
+            <option value="youtube">유튜브</option>
             <option value="direct">직접 게시</option>
           </select>
           <span class="result-count" id="socialSummary"></span>
@@ -2559,6 +2576,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
               <option value="threads">스레드</option>
               <option value="cafe">카페</option>
               <option value="naver_blog">네이버 블로그</option>
+              <option value="youtube">유튜브</option>
             </select>
           </div>
           <div class="field">
@@ -2684,6 +2702,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     boards: [],
     socialPosts: [],
     socialNaver: null,
+    socialYoutube: null,
     socialLoadError: "",
     socialSearch: "",
     socialStatus: "all",
@@ -2793,6 +2812,14 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       url: "", image_url: "", author_name: "KPSC", published: false,
       published_at: "2026-12-30T12:00:00+09:00", created_at: "2026-12-30T12:00:00+09:00", updated_at: null }
   ];
+  var PREVIEW_SOCIAL_YOUTUBE = {
+    source: "youtube", channel_name: "KPSC TU BE", channel_handle: "@since.1231", channel_id: "UCbENA_unI6KZObiX6ET01Jg",
+    channel_url: "https://www.youtube.com/@since.1231", synced_at: "2027-01-02T15:36:00+09:00", count: 2,
+    items: [
+      { video_id: "TNOGMnrbbKk", title: "세이브더칠드런 골든타임세이버 참여 안내 (예시)", url: "https://www.youtube.com/shorts/TNOGMnrbbKk", thumbnail: "https://i.ytimg.com/vi/TNOGMnrbbKk/hqdefault.jpg", published: "2026-11-29T12:00:00+09:00", summary: "골든타임세이버 랜선 구호활동 참여 안내 (예시)" },
+      { video_id: "_TDV1hdC8-E", title: "KPSC 로고송 가사 (예시)", url: "https://www.youtube.com/watch?v=_TDV1hdC8-E", thumbnail: "https://i.ytimg.com/vi/_TDV1hdC8-E/hqdefault.jpg", published: "2026-10-10T12:00:00+09:00", summary: "" }
+    ]
+  };
   var PREVIEW_SOCIAL_NAVER = {
     source: "naver_blog", blog_id: "helplus_kr", synced_at: "2027-01-02T13:15:00+09:00", count: 2,
     items: [
@@ -2920,6 +2947,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var socialBody = $("socialBody"), socialEmpty = $("socialEmpty");
   var cntSocialAll = $("cntSocialAll"), cntSocialPub = $("cntSocialPub"), cntSocialDraft = $("cntSocialDraft");
   var socialAutoCount = $("socialAutoCount"), socialAutoSynced = $("socialAutoSynced"), socialAutoLatest = $("socialAutoLatest");
+  var youtubeAutoCount = $("youtubeAutoCount"), youtubeAutoSynced = $("youtubeAutoSynced"), youtubeAutoLatest = $("youtubeAutoLatest");
   var socialModal = $("socialModal"), socialModalTitle = $("socialModalTitle"), socialModalNote = $("socialModalNote");
   var socialModalClose = $("socialModalClose"), socialCancelBtn = $("socialCancelBtn");
   var socialForm = $("socialForm"), spSource = $("spSource"), spCategory = $("spCategory"), spTitle = $("spTitle"), spSummary = $("spSummary"), spBody = $("spBody"), spUrl = $("spUrl"), spImage = $("spImage"), spAuthor = $("spAuthor"), spDate = $("spDate"), spPublished = $("spPublished");
@@ -3419,6 +3447,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     facebook: "페이스북",
     threads: "스레드",
     cafe: "카페",
+    youtube: "유튜브",
     direct: "직접 게시"
   };
   var SOCIAL_CATEGORIES = ["블로그", "카페", "인스타", "공지", "자유"];
@@ -3463,8 +3492,13 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       if (!r.ok) throw new Error("naver " + r.status);
       return r.json();
     }).catch(function () { return null; });
-    return Promise.all([reqPosts, reqNaver]).then(function (res) {
+    var reqYoutube = fetch("data/youtube.json", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("youtube " + r.status);
+      return r.json();
+    }).catch(function () { return null; });
+    return Promise.all([reqPosts, reqNaver, reqYoutube]).then(function (res) {
       state.socialNaver = res[1];
+      state.socialYoutube = res[2];
     });
   }
   function reloadSocial() { return loadSocial().then(function () { renderAll(); }); }
@@ -7423,6 +7457,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     if (socialAutoCount) socialAutoCount.textContent = nv ? nvItems.length + "건" : "불러오지 못함";
     if (socialAutoSynced) socialAutoSynced.textContent = (nv && nv.synced_at) ? formatDateTime(nv.synced_at) + " (KST)" : "—";
     if (socialAutoLatest) socialAutoLatest.textContent = nvItems.length ? (nvItems[0].title + " · " + String(nvItems[0].pub_date || "").slice(0, 10).replace(/-/g, ".")) : "—";
+    var yt = state.socialYoutube;
+    var ytItems = yt && Array.isArray(yt.items) ? yt.items : [];
+    if (youtubeAutoCount) youtubeAutoCount.textContent = yt ? ytItems.length + "건" : (state.mode === "live" ? "불러오지 못함" : "—");
+    if (youtubeAutoSynced) youtubeAutoSynced.textContent = (yt && yt.synced_at) ? formatDateTime(yt.synced_at) + " (KST)" : "—";
+    if (youtubeAutoLatest) youtubeAutoLatest.textContent = ytItems.length ? (ytItems[0].title + " · " + String(ytItems[0].published || "").slice(0, 10).replace(/-/g, ".")) : "—";
 
     var pub = state.socialPosts.filter(function (p) { return p.published; }).length;
     cntSocialAll.textContent = String(state.socialPosts.length);
@@ -8172,6 +8211,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     state.socialPosts = PREVIEW_SOCIAL_POSTS.map(normalizeSocialPost);
     sortSocial();
     state.socialNaver = PREVIEW_SOCIAL_NAVER;
+    state.socialYoutube = PREVIEW_SOCIAL_YOUTUBE;
     applyModeUI();
     fillSiteForm();
     renderAll();

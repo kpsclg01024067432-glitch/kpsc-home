@@ -1,0 +1,148 @@
+{
+  "source": "youtube",
+  "channel_name": "KPSC TU BE",
+  "channel_handle": "@since.1231",
+  "channel_id": "UCbENA_unI6KZObiX6ET01Jg",
+  "channel_url": "https://www.youtube.com/@since.1231",
+  "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbENA_unI6KZObiX6ET01Jg",
+  "collect_method": "html_fallback",
+  "synced_at": "2027-01-02T15:44:45+09:00",
+  "count": 15,
+  "items": [
+    {
+      "video_id": "TNOGMnrbbKk",
+      "title": "세이브더칠드런 골든타임세이버 활동으로 전쟁, 재난 으로부터 아이들을 지키는 랜선구호활동가에 참여하여주세요. #골든타임세이버 #세이브더칠드런",
+      "url": "https://www.youtube.com/shorts/TNOGMnrbbKk",
+      "thumbnail": "https://i.ytimg.com/vi/TNOGMnrbbKk/hqdefault.jpg",
+      "published": "2026-11-29T12:00:00+09:00",
+      "summary": "72시간의 기적, 지금 시작해! 말하고(SPEAK), 나누고(SHARE), 아이들을 지켜(SAVE)! 우리의 손길이 아이들의 내일이 돼 골든타임세이버!",
+      "kind": "short"
+    },
+    {
+      "video_id": "JGG9Tm2F7CI",
+      "title": "사람을 찾습니다 찾으시면 대표메일 : helplus_kr@naver.com 으로 메일주시면 감사하겠습니다",
+      "url": "https://www.youtube.com/shorts/JGG9Tm2F7CI",
+      "thumbnail": "https://i.ytimg.com/vi/JGG9Tm2F7CI/hqdefault.jpg",
+      "published": "2026-11-15T12:00:00+09:00",
+      "summary": "",
+      "kind": "short"
+    },
+    {
+      "video_id": "_TDV1hdC8-E",
+      "title": "KPSC 로고송 가사",
+      "url": "https://www.youtube.com/watch?v=_TDV1hdC8-E",
+      "thumbnail": "https://i.ytimg.com/vi/_TDV1hdC8-E/hqdefault.jpg",
+      "published": "2026-10-10T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "FlqjWDZGt18",
+      "title": "KPSC 공식로고송",
+      "url": "https://www.youtube.com/watch?v=FlqjWDZGt18",
+      "thumbnail": "https://i.ytimg.com/vi/FlqjWDZGt18/hqdefault.jpg",
+      "published": "2026-06-20T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "k4IsBqSWFS0",
+      "title": "언제나 사랑해 노래방",
+      "url": "https://www.youtube.com/watch?v=k4IsBqSWFS0",
+      "thumbnail": "https://i.ytimg.com/vi/k4IsBqSWFS0/hqdefault.jpg",
+      "published": "2026-05-26T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "kvKW3PFjzfk",
+      "title": "소나기 노래방",
+      "url": "https://www.youtube.com/watch?v=kvKW3PFjzfk",
+      "thumbnail": "https://i.ytimg.com/vi/kvKW3PFjzfk/hqdefault.jpg",
+      "published": "2026-05-19T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "yGhfqWhFAg4",
+      "title": "그대에게 노래방",
+      "url": "https://www.youtube.com/watch?v=yGhfqWhFAg4",
+      "thumbnail": "https://i.ytimg.com/vi/yGhfqWhFAg4/hqdefault.jpg",
+      "published": "2026-05-19T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "D75zuFOQr0U",
+      "title": "질풍가도 노래방",
+      "url": "https://www.youtube.com/watch?v=D75zuFOQr0U",
+      "thumbnail": "https://i.ytimg.com/vi/D75zuFOQr0U/hqdefault.jpg",
+      "published": "2026-05-19T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "aFDB3JvHd_Q",
+      "title": "나는 나비 노래방",
+      "url": "https://www.youtube.com/watch?v=aFDB3JvHd_Q",
+      "thumbnail": "https://i.ytimg.com/vi/aFDB3JvHd_Q/hqdefault.jpg",
+      "published": "2026-05-19T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "8loavzxv_LQ",
+      "title": "넌 언제나 노래방",
+      "url": "https://www.youtube.com/watch?v=8loavzxv_LQ",
+      "thumbnail": "https://i.ytimg.com/vi/8loavzxv_LQ/hqdefault.jpg",
+      "published": "2026-05-19T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "5jz2yqGbYWk",
+      "title": "보라빛 향기 노래방",
+      "url": "https://www.youtube.com/watch?v=5jz2yqGbYWk",
+      "thumbnail": "https://i.ytimg.com/vi/5jz2yqGbYWk/hqdefault.jpg",
+      "published": "2026-05-19T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "dMX3zO43Ng8",
+      "title": "벌써 일년 노래방",
+      "url": "https://www.youtube.com/watch?v=dMX3zO43Ng8",
+      "thumbnail": "https://i.ytimg.com/vi/dMX3zO43Ng8/hqdefault.jpg",
+      "published": "2026-05-19T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "X5DnQvqgPyk",
+      "title": "흔들리는 꽃들 속에서 내 샴푸 향이 느껴진거야 노래방",
+      "url": "https://www.youtube.com/watch?v=X5DnQvqgPyk",
+      "thumbnail": "https://i.ytimg.com/vi/X5DnQvqgPyk/hqdefault.jpg",
+      "published": "2026-05-19T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "2kigavcBRLo",
+      "title": "언제나 사랑해 노래방",
+      "url": "https://www.youtube.com/watch?v=2kigavcBRLo",
+      "thumbnail": "https://i.ytimg.com/vi/2kigavcBRLo/hqdefault.jpg",
+      "published": "2026-05-19T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    },
+    {
+      "video_id": "NSowF0HKjZo",
+      "title": "너에게 닿기를 노래방",
+      "url": "https://www.youtube.com/watch?v=NSowF0HKjZo",
+      "thumbnail": "https://i.ytimg.com/vi/NSowF0HKjZo/hqdefault.jpg",
+      "published": "2026-05-19T12:00:00+09:00",
+      "summary": "",
+      "kind": "video"
+    }
+  ]
+}
