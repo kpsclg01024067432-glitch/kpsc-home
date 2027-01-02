@@ -30,7 +30,7 @@ jobs:
           python-version: '3.12'
 
       - name: Sync Naver blog RSS into data/naver-blog.json
-        run: python3 scripts/sync_naver_blog.py --output data/naver-blog.json --max 40
+        run: python3 .github/scripts/sync_naver_blog.py --output data/naver-blog.json --max 40
 
       - name: Commit and push if changed
         run: |
