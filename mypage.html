@@ -1443,11 +1443,10 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
       setTimeout(function () { el.classList.remove("alert-target-flash"); }, 1500);
     }
   }
-  function markAlertIdsRead(ids) {
+  function markAlertIdsRead(ids, touchAt) {
     if (!ids || !ids.length) return;
     var st = readAlertsReadState();
-    var now = Date.now();
-    st.at = Math.max(Number(st.at) || 0, now);
+    if (touchAt) st.at = Math.max(Number(st.at) || 0, Date.now());
     ids.forEach(function (id) {
       id = String(id);
       if (st.ids.indexOf(id) === -1) st.ids.push(id);
@@ -1474,7 +1473,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     document.body.style.overflow = "";
   }
   function onAlertItemClick(it) {
-    markAlertIdsRead([it.id]);
+    markAlertIdsRead([it.id], false);
     renderAlerts();
     if (it.group === "news") { openAlertNoticeModal(it); return; }
     var el = alertScrollEl(it);
@@ -1484,7 +1483,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
     var items = state.alertItems || [];
     if (!items.length) { toast("읽음 처리할 알림이 없습니다."); return; }
     var ids = items.map(function (it) { return it.id; });
-    markAlertIdsRead(ids);
+    markAlertIdsRead(ids, true);
     renderAlerts();
     toast("모든 알림을 읽음 처리했습니다. (이 브라우저에만 저장)");
   }
