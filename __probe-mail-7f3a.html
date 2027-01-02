@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>probe</title></head>
+<body><pre id="out">RUNNING...</pre>
+<script>
+(async function () {
+  var out = document.getElementById("out");
+  try {
+    var raw = sessionStorage.getItem("kpsc_admin_session") || localStorage.getItem("kpsc_admin_session");
+    var s = raw ? JSON.parse(raw) : null;
+    if (!s || !s.access_token) { out.textContent = "NO_SESSION"; return; }
+    var base = "https://zsavohndazyovfzprwtr.supabase.co/functions/v1/";
+    var headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + s.access_token,
+      "apikey": "sb_publishable_SH3m1XETMaFY-5HfpmEwkw_vRFXSrmV"
+    };
+    var res = {};
+    var r1 = await fetch(base + "send-point-expiry-email", { method: "POST", headers: headers, body: JSON.stringify({ dryRun: true }) });
+    var d1 = await r1.json();
+    var t1 = (d1.preview && d1.preview.text) || "";
+    var h1 = (d1.preview && d1.preview.html) || "";
+    res.point = {
+      status: r1.status, ok: d1.ok, dryRun: d1.dryRun, count: d1.count, totalPoints: d1.totalPoints,
+      recipients: (d1.recipients || []).map(function (x) { return { id: x.id, email: x.email, name: x.name, points: x.points }; }),
+      subject: d1.subject,
+      hasMypageLink: t1.indexOf("https://helplus.kr/mypage.html") >= 0,
+      hasLastDay: t1.indexOf("23:59") >= 0,
+      has400k: t1.indexOf("400,000 P") >= 0,
+      hasNoreplyText: t1.indexOf("[발신전용]") >= 0,
+      hasContacts: t1.indexOf("4534q@kakao.com") >= 0 && t1.indexOf("skytravegroupoffice@naver.com") >= 0 && t1.indexOf("http://pf.kakao.com/_VqFIX") >= 0,
+      orangeBox: h1.indexOf("#fff7ed") >= 0 && h1.indexOf("#f97316") >= 0,
+      previewText: t1.slice(0, 1000)
+    };
+    var r2 = await fetch(base + "send-site-update-email", { method: "POST", headers: headers, body: JSON.stringify({ title: "테스트 업데이트 제목", summary: "테스트 요약입니다.", body: "테스트 본문입니다.", sha: "523ed7a", dryRun: true }) });
+    var d2 = await r2.json();
+    var t2 = (d2.preview && d2.preview.text) || "";
+    var h2 = (d2.preview && d2.preview.html) || "";
+    res.update = {
+      status: r2.status, ok: d2.ok, dryRun: d2.dryRun, count: d2.count, subject: d2.subject,
+      hasBlogcafeLink: t2.indexOf("https://helplus.kr/#blogcafe") >= 0 && h2.indexOf("https://helplus.kr/#blogcafe") >= 0,
+      hasContacts: t2.indexOf("4534q@kakao.com") >= 0 && t2.indexOf("skytravegroupoffice@naver.com") >= 0 && t2.indexOf("http://pf.kakao.com/_VqFIX") >= 0,
+      orangeBox: h2.indexOf("#fff7ed") >= 0 && h2.indexOf("#f97316") >= 0,
+      previewText: t2.slice(0, 1000)
+    };
+    var r3 = await fetch(base + "send-site-update-email", { method: "POST", headers: headers, body: JSON.stringify({ title: "테스트 업데이트 제목", summary: "테스트 요약입니다.", dryRun: true, testEmail: "kpsclg01024067432@gmail.com" }) });
+    var d3 = await r3.json();
+    res.updateTestEmail = { status: r3.status, ok: d3.ok, dryRun: d3.dryRun, count: d3.count, testEmail: d3.testEmail, subject: d3.subject };
+    document.title = "DONE";
+    out.textContent = JSON.stringify(res, null, 2);
+  } catch (e) {
+    document.title = "ERROR";
+    out.textContent = "ERROR: " + String(e);
+  }
+})();
+</script>
+</body></html>
