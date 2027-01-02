@@ -652,6 +652,7 @@ def build_policy_item(c: dict, targets: list[str]) -> dict | None:
         "앞으로도 더 편한 홈페이지로 찾아뵙겠습니다. 감사합니다.",
         "— KPSC 운영진 —",
     ])
+    sns_text = make_policy_sns_text(title, summary, targets)
     return {
         "short_sha": c["short_sha"],
         "sha": c["sha"],
