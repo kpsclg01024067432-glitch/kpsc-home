@@ -3704,9 +3704,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     discReleaseDetail.appendChild(detailItem("2주 정지", discSuspensionText(c), { plain: true, wide: true }));
     discReleaseDetail.appendChild(detailItem("해제 시 자동 처리", relRestoreLine + " · " + (isTestExemptCase(c) ? "테스트 예외 — 2주 정지 미적용" : "2주 정지 자동 해제 (남은 징계중 내역 0건일 때)"), { plain: true, wide: true }));
     discReleaseNote.value = "";
-    discReleaseNote.disabled = !isLive;
+    discReleaseNote.disabled = false;
     discReleaseFollowUp.value = "";
-    discReleaseFollowUp.disabled = !isLive;
+    discReleaseFollowUp.disabled = false;
     discReleaseError.textContent = "";
     discReleaseError.hidden = true;
     delete discReleaseConfirm.dataset.idleLabel;
