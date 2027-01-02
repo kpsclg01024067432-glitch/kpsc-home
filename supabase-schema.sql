@@ -1850,6 +1850,195 @@ begin
 end; $$;
 grant execute on function public.hold_restore_request(text,bigint,text) to authenticated;
 
+
+-- ----------------------------------------------------------------------------
+-- ============================================================================
+-- 17) 모든 게시판 댓글·답글 기능 (2027-01-02)
+--   · voc_comments: 답글(parent_id) · 관리자 댓글 여부(is_admin_reply) 추가
+--   · grade_board_comments: 회원 게시판(grade_boards) 댓글·답글 테이블 신규
+--   · 대표 관리자가 댓글·답글을 달면 is_admin_reply = true 로 저장되어
+--     화면에 '관리자' 배지가 표시되고, notify-member-status(admin_reply) 메일로
+--     원글/원댓글 작성자에게 발신전용 안내 메일이 발송됩니다.
+--   · 재실행 안전(if not exists / drop policy if exists / create or replace)
+-- ============================================================================
+
+-- 17-1) voc_comments 추가 컬럼 + 인덱스
+alter table public.voc_comments
+  add column if not exists parent_id bigint references public.voc_comments(id) on delete cascade,
+  add column if not exists is_admin_reply boolean not null default false;
+create index if not exists voc_comments_voc_created_idx
+  on public.voc_comments (voc_id, created_at asc);
+create index if not exists voc_comments_parent_idx
+  on public.voc_comments (parent_id);
+
+-- 17-2) 회원 게시판 댓글·답글 테이블
+create table if not exists public.grade_board_comments (
+  id                bigint generated always as identity primary key,
+  post_id           bigint not null references public.grade_boards(id) on delete cascade,
+  parent_id         bigint references public.grade_board_comments(id) on delete cascade,
+  author_name       text not null default '',
+  author_email      text not null default '',
+  body              text not null,
+  is_admin_reply    boolean not null default false,
+  published         boolean not null default true,
+  deleted_at        timestamptz,
+  deleted_by        text,
+  is_flagged_hidden boolean not null default false,
+  flagged_reason    text not null default '',
+  flagged_at        timestamptz,
+  created_at        timestamptz not null default now(),
+  updated_at        timestamptz
+);
+create index if not exists grade_board_comments_post_created_idx
+  on public.grade_board_comments (post_id, created_at asc);
+create index if not exists grade_board_comments_parent_idx
+  on public.grade_board_comments (parent_id);
+
+-- 17-3) is_admin_reply 위조 방지 — 대표 관리자가 아닌 요청은 항상 false 로 고정
+create or replace function public.enforce_comment_admin_flag()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'kpsclg01024067432@gmail.com' then
+    if tg_op = 'INSERT' then
+      new.is_admin_reply := false;
+    elsif tg_op = 'UPDATE' then
+      new.is_admin_reply := old.is_admin_reply;
+    end if;
+  end if;
+  return new;
+end; $$;
+
+drop trigger if exists voc_comments_enforce_admin_flag on public.voc_comments;
+create trigger voc_comments_enforce_admin_flag
+  before insert or update on public.voc_comments
+  for each row execute function public.enforce_comment_admin_flag();
+drop trigger if exists grade_board_comments_enforce_admin_flag on public.grade_board_comments;
+create trigger grade_board_comments_enforce_admin_flag
+  before insert or update on public.grade_board_comments
+  for each row execute function public.enforce_comment_admin_flag();
+
+-- 17-4) 회원 직접 UPDATE 보호 트리거 (삭제·숨김·공개·작성자 변경 차단 — 본문 수정만 허용)
+drop trigger if exists grade_board_comments_guard_member_update on public.grade_board_comments;
+create trigger grade_board_comments_guard_member_update
+  before update on public.grade_board_comments
+  for each row execute function public.guard_member_item_update();
+
+-- 17-5) 답글 부모 검증 헬퍼 (같은 테이블을 RLS 정책 안에서 조회하면 재귀가 되므로 security definer 함수로 분리)
+create or replace function public.voc_comment_parent_ok(p_parent_id bigint, p_voc_id bigint)
+returns boolean language sql stable security definer set search_path = public as $$
+  select case when p_parent_id is null then true
+    else exists (select 1 from public.voc_comments p where p.id = p_parent_id and p.voc_id = p_voc_id)
+  end;
+$$;
+create or replace function public.grade_board_comment_parent_ok(p_parent_id bigint, p_post_id bigint)
+returns boolean language sql stable security definer set search_path = public as $$
+  select case when p_parent_id is null then true
+    else exists (select 1 from public.grade_board_comments p where p.id = p_parent_id and p.post_id = p_post_id)
+  end;
+$$;
+grant execute on function public.voc_comment_parent_ok(bigint,bigint) to anon, authenticated;
+grant execute on function public.grade_board_comment_parent_ok(bigint,bigint) to anon, authenticated;
+
+-- voc_comments RLS 보강 — 공개 읽기(대표 관리자 포함)는 기존 정책 유지,
+-- 답글(parent_id)이 같은 글의 댓글을 가리키도록 INSERT 시 검증
+drop policy if exists "voc_comments_public_insert" on public.voc_comments;
+create policy "voc_comments_public_insert"
+  on public.voc_comments
+  for insert
+  to anon, authenticated
+  with check (public.voc_comment_parent_ok(parent_id, voc_id));
+
+-- 17-6) grade_board_comments RLS
+alter table public.grade_board_comments enable row level security;
+
+-- SELECT — 대표 관리자 전체 / 공개 댓글 중 내 등급이 열람할 수 있는 글의 댓글만
+drop policy if exists "grade_board_comments_read" on public.grade_board_comments;
+create policy "grade_board_comments_read"
+  on public.grade_board_comments
+  for select
+  to public
+  using (
+    lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com'
+    or (
+      published = true
+      and deleted_at is null
+      and coalesce(is_flagged_hidden, false) = false
+      and exists (
+        select 1 from public.grade_boards g
+        where g.id = grade_board_comments.post_id
+          and g.published = true
+          and g.deleted_at is null
+          and coalesce(g.is_flagged_hidden, false) = false
+          and public.grade_rank(g.min_grade) <= public.grade_rank(public.current_member_grade())
+      )
+    )
+  );
+
+-- INSERT — 승인된 회원(등급 rank >= 1) 이상, 본인 이메일로만, 열람 가능한 글에만
+drop policy if exists "grade_board_comments_insert" on public.grade_board_comments;
+create policy "grade_board_comments_insert"
+  on public.grade_board_comments
+  for insert
+  to authenticated
+  with check (
+    public.grade_rank(public.current_member_grade()) >= 1
+    and lower(author_email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+    and published = true
+    and deleted_at is null
+    and coalesce(is_flagged_hidden, false) = false
+    and public.grade_board_comment_parent_ok(parent_id, post_id)
+    and exists (
+      select 1 from public.grade_boards g
+      where g.id = grade_board_comments.post_id
+        and g.published = true
+        and g.deleted_at is null
+        and coalesce(g.is_flagged_hidden, false) = false
+        and public.grade_rank(g.min_grade) <= public.grade_rank(public.current_member_grade())
+    )
+  );
+
+-- UPDATE — 본인 댓글만 (본문·수정시각), 공개 상태 유지
+drop policy if exists "grade_board_comments_own_update" on public.grade_board_comments;
+create policy "grade_board_comments_own_update"
+  on public.grade_board_comments
+  for update
+  to authenticated
+  using (
+    lower(coalesce(author_email, '')) = lower(coalesce(auth.jwt() ->> 'email', ''))
+    and coalesce(is_flagged_hidden, false) = false
+    and deleted_at is null
+  )
+  with check (
+    lower(coalesce(author_email, '')) = lower(coalesce(auth.jwt() ->> 'email', ''))
+    and published = true
+  );
+
+-- DELETE — 본인 댓글만
+drop policy if exists "grade_board_comments_own_delete" on public.grade_board_comments;
+create policy "grade_board_comments_own_delete"
+  on public.grade_board_comments
+  for delete
+  to authenticated
+  using (lower(coalesce(author_email, '')) = lower(coalesce(auth.jwt() ->> 'email', '')));
+
+-- 대표 관리자 전용 ALL
+drop policy if exists "grade_board_comments_admin_all" on public.grade_board_comments;
+create policy "grade_board_comments_admin_all"
+  on public.grade_board_comments
+  for all
+  to authenticated
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kpsclg01024067432@gmail.com');
+
+-- 17-7) 권한
+grant select on public.grade_board_comments to anon;
+grant select, insert, update, delete on public.grade_board_comments to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
 -- ----------------------------------------------------------------------------
 -- 연결 확인용 (참고)
 --   select * from public.notices order by date desc;
@@ -1858,6 +2047,7 @@ grant execute on function public.hold_restore_request(text,bigint,text) to authe
 --   select * from public.voc_comments order by created_at desc;
 --   select * from public.member_requests order by created_at desc;
 --   select * from public.grade_boards order by created_at desc;
+--   select * from public.grade_board_comments order by created_at desc;
 --   select * from public.site_settings;
 --   select * from public.member_points order by created_at desc limit 20;
 --   select public.count_my_email_change_requests_this_month();  -- 로그인 사용자 토큰으로 호출
