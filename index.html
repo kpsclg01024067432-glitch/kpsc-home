@@ -2269,11 +2269,10 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
         <div>
           <div class="eyebrow">블로그 · 카페 · SNS</div>
           <h2 id="blogcafeTitle">블로그 · 카페 · SNS</h2>
-          <p>KPSC의 네이버 블로그 새 글과 <strong>KPSC TU BE</strong> 공식 유튜브 새 영상은 자동으로 반영되고, 카카오톡 채널 · 인스타그램 · 페이스북 · 스레드 · 카페 소식은 운영진이 직접 게시합니다. 회원 게시판은 카페처럼 카테고리별로 이용할 수 있습니다.</p>
+          <p><strong>KPSC TU BE</strong> 공식 유튜브 새 영상은 자동으로 반영되고, 카카오톡 채널 · 인스타그램 · 페이스북 · 스레드 · 카페 소식은 운영진이 직접 게시합니다. 회원 게시판은 카페처럼 카테고리별로 이용할 수 있습니다.</p>
         </div>
         <div class="soc-head-actions">
           <div class="soc-links">
-            <a class="soc-link soc-link-naver" href="https://blog.naver.com/helplus_kr" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
             <a class="soc-link soc-link-kakao" href="http://pf.kakao.com/_VqFIX" target="_blank" rel="noopener noreferrer">카카오톡 채널</a>
             <a class="soc-link soc-link-insta" href="https://www.instagram.com/official.helplus.kr/" target="_blank" rel="noopener noreferrer">인스타그램</a>
             <button type="button" class="soc-link soc-link-youtube" id="socYoutubeChannelBtn">KPSC TU BE (유튜브)</button>
@@ -2286,7 +2285,6 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       <div class="soc-bar reveal">
         <div class="tabs soc-tabs" role="tablist" aria-label="소식 출처 필터" id="socTabs">
           <button type="button" class="tab" role="tab" aria-selected="true" data-sfilter="all">전체 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
-          <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="naver_blog">네이버 블로그 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
           <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="kakao_channel">카카오톡 채널 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
           <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="instagram">인스타그램 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
           <button type="button" class="tab" role="tab" aria-selected="false" data-sfilter="facebook">페이스북 <span class="soc-tab-cnt" aria-hidden="true">0</span></button>
@@ -2302,7 +2300,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       <div class="soc-loading inline-loading" id="socLoading" role="status"><span class="spinner" aria-hidden="true"></span><span>소식을 불러오는 중…</span></div>
       <div class="soc-grid" id="socGrid" aria-live="polite"></div>
       <div class="notice-empty" id="socEmpty" hidden>아직 등록된 소식이 없습니다.</div>
-      <p class="soc-note">네이버 블로그와 유튜브(KPSC TU BE) 새 글을 자동으로 불러옵니다 · 마지막 자동 반영 <span id="socSyncedAt">확인 중…</span><br>유튜브 영상 카드를 누르면 홈페이지 안에서 바로 재생되고 댓글·답글을 남길 수 있습니다. 인스타그램 · 카카오톡 채널 · 페이스북 · 스레드는 자동으로 불러올 수 없어 운영진이 직접 올린 글만 보입니다., 홈페이지 업데이트 공지도 함께 자동 게시됩니다.</p>
+      <p class="soc-note">유튜브(KPSC TU BE) 새 영상을 자동으로 불러옵니다 · 마지막 자동 반영 <span id="socSyncedAt">확인 중…</span><br>유튜브 영상 카드를 누르면 홈페이지 안에서 바로 재생되고 댓글·답글을 남길 수 있습니다. 인스타그램 · 카카오톡 채널 · 페이스북 · 스레드는 자동으로 불러올 수 없어 운영진이 직접 올린 글만 보입니다., 홈페이지 업데이트 공지도 함께 자동 게시됩니다.</p>
     </div>
   </section>
 
@@ -7785,16 +7783,16 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
   }
 
   /* ---------- 데이터 로드 ---------- */
-  function socApplyData(naverData, postRows, updData, ytData, noticeRows) {
+  function socApplyData(postRows, updData, ytData, noticeRows) {
     if (updData) SOC_UPDATES = socMapUpdates(updData);
     /* 전에 직접 게시한 공지(SEED_NOTICES)까지 자동 업데이트 피드에 포함 (DB 공지와 id 중복 제거) */
     var noticeSeen = {};
     (Array.isArray(noticeRows) ? noticeRows : []).forEach(function (r) { noticeSeen[String(r.id)] = true; });
     var seedForFeed = (typeof SEED_NOTICES !== "undefined" ? SEED_NOTICES : []).filter(function (s) { return !noticeSeen[String(s.id)]; });
     SOC_ADMIN_NOTICES = socMapAdminNotices((Array.isArray(noticeRows) ? noticeRows : []).concat(seedForFeed));
-    var merged = socMapNaver(naverData).concat(socMapPosts(postRows)).concat(socMapYoutube(ytData)).concat(SOC_UPDATES).concat(SOC_ADMIN_NOTICES).sort(socSort);
+    var merged = socMapPosts(postRows).concat(socMapYoutube(ytData)).concat(SOC_UPDATES).concat(SOC_ADMIN_NOTICES).sort(socSort);
     SOC_YT_META = ytData ? { count: (Array.isArray(ytData.items) ? ytData.items.length : 0), synced_at: ytData.synced_at || "" } : null;
-    var synced = [naverData && naverData.synced_at, ytData && ytData.synced_at].filter(function (x) { return !!x; }).sort().pop() || "";
+    var synced = (ytData && ytData.synced_at) || "";
     if (socSyncedEl && synced) socSyncedEl.textContent = socDateTimeLabel(synced);
     /* 직접 쓴 소식 글(social_posts)과 관리자 공지·업데이트를 자동메일 대상에 포함 (가장 최신 1건만 발송) */
     try {
@@ -7821,10 +7819,6 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
   function loadSocialFeed() {
     if (!socGridEl) return Promise.resolve();
     if (socLoadingEl && !socLoaded) socLoadingEl.hidden = false;
-    var reqNaver = fetch("data/naver-blog.json", { cache: "no-store" }).then(function (r) {
-      if (!r.ok) throw new Error("naver " + r.status);
-      return r.json();
-    }).catch(function () { return null; });
     var reqUpdates = fetch("data/updates.json", { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error("updates " + r.status);
       return r.json();
@@ -7852,23 +7846,23 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       ? fetch(restUrl("rpc/social_comment_counts"), { method: "POST", headers: { apikey: window.KPSC_BACKEND.supabaseAnonKey, Authorization: "Bearer " + window.KPSC_BACKEND.supabaseAnonKey, Accept: "application/json", "Content-Type": "application/json" }, body: "{}", cache: "no-store" })
         .then(function (r) { if (!r.ok) throw new Error("counts " + r.status); return r.json(); }).catch(function () { return null; })
       : Promise.resolve(null);
-    return Promise.all([reqNaver, reqPosts, reqUpdates, reqCounts, reqYoutube, reqAdminNotices]).then(function (res) {
+    return Promise.all([reqPosts, reqUpdates, reqCounts, reqYoutube, reqAdminNotices]).then(function (res) {
       if (socLoadingEl) socLoadingEl.hidden = true;
-      var naverData = res[0], posts = res[1], updData = res[2], counts = res[3], ytData = res[4], noticeRows = res[5];
+      var posts = res[0], updData = res[1], counts = res[2], ytData = res[3], noticeRows = res[4];
       if (counts && counts.length !== undefined) {
         var map = {};
         counts.forEach(function (row) { if (row && row.post_key) map[String(row.post_key)] = Number(row.cnt) || 0; });
         var sig = JSON.stringify(map);
         if (sig !== socCountsSig) { socCountsSig = sig; socCommentCounts = map; }
       }
-      if (naverData === null && posts === null && updData === null && ytData === null) {
+      if (posts === null && updData === null && ytData === null) {
         if (!socLoaded && socEmptyEl) {
           socEmptyEl.textContent = "소식을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.";
           socEmptyEl.hidden = false;
         }
         return;
       }
-      socApplyData(naverData, posts || [], updData, ytData, noticeRows);
+      socApplyData(posts || [], updData, ytData, noticeRows);
     }).catch(function () {
       if (socLoadingEl) socLoadingEl.hidden = true;
     });
