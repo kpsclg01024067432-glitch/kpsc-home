@@ -1382,6 +1382,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .soc-modal-link[hidden] { display: none !important; }
 /* ---------- 관리자 직접 작성 · 상세 모달 · 댓글 (2027-01-02) ---------- */
 .badge-update { background: #E8F1FF; color: #1A4FA0; white-space: nowrap; }
+.badge-policy { background: #FEF3C7; color: #92400E; white-space: nowrap; }
 .soc-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .soc-admin-new[hidden] { display: none !important; }
 .soc-tab-cnt { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; margin-left: 5px; padding: 0 6px; border-radius: 999px; background: rgba(13, 32, 54, .08); color: inherit; font-size: 11px; font-weight: 800; line-height: 1; vertical-align: middle; }
@@ -3741,11 +3742,13 @@ ul { margin: 0; padding: 0; list-style: none; }
       var date = u.date || (u.pub_date ? String(u.pub_date).slice(0, 10).replace(/-/g, ".") : "");
       return {
         id: 900000000 - i,
-        cat: "공지",
+        cat: u.category || "공지",
         title: u.title || "(업데이트 공지)",
         date: date,
         body: u.body || u.summary || "",
         isUpdate: true,
+        kind: u.kind || "site_update",
+        badge: u.badge || "업데이트 공지",
         short_sha: u.short_sha || ""
       };
     });
@@ -4722,6 +4725,27 @@ ul { margin: 0; padding: 0; list-style: none; }
       return b.date.localeCompare(a.date) || b.id - a.id;
     });
   }
+  /* 공식 주소(https://…)만 안전한 링크로 바꿔 본문을 표시합니다. */
+  function renderTextWithLinks(el, text) {
+    var s = String(text || "");
+    var re = /(https?:\/\/[^\s<>"']+)/g;
+    el.textContent = "";
+    var last = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) el.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var a = document.createElement("a");
+      a.href = m[0];
+      a.textContent = m[0];
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.style.color = "var(--teal-dark)";
+      a.style.fontWeight = "700";
+      a.style.textDecoration = "underline";
+      el.appendChild(a);
+      last = m.index + m[0].length;
+    }
+    if (last < s.length) el.appendChild(document.createTextNode(s.slice(last)));
+  }
   function appendHighlighted(el, text, q) {
     if (!q) { el.appendChild(document.createTextNode(text)); return; }
     var lower = text.toLowerCase();
@@ -4771,8 +4795,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 
       var tdCat = document.createElement("td");
       var badge = document.createElement("span");
-      badge.className = n.isUpdate ? "badge badge-update" : badgeClass(n.cat);
-      badge.textContent = n.isUpdate ? "업데이트 공지" : n.cat;
+      badge.className = n.isUpdate ? (n.kind === "policy_change" ? "badge badge-policy" : "badge badge-update") : badgeClass(n.cat);
+      badge.textContent = n.isUpdate ? (n.badge || "업데이트 공지") : n.cat;
       tdCat.appendChild(badge);
 
       var tdTitle = document.createElement("td");
@@ -4813,11 +4837,12 @@ ul { margin: 0; padding: 0; list-style: none; }
   }
   function fillModal(n) {
     currentNoticeId = n.id;
-    modalCat.className = n.isUpdate ? "badge badge-update" : badgeClass(n.cat);
-    modalCat.textContent = n.isUpdate ? "업데이트 공지" : n.cat;
+    modalCat.className = n.isUpdate ? (n.kind === "policy_change" ? "badge badge-policy" : "badge badge-update") : badgeClass(n.cat);
+    modalCat.textContent = n.isUpdate ? (n.badge || "업데이트 공지") : n.cat;
     modalDate.textContent = n.date;
     modalTitle.textContent = n.title;
-    modalBody.textContent = n.body;
+    if (n.isUpdate && n.kind === "policy_change") renderTextWithLinks(modalBody, n.body);
+    else modalBody.textContent = n.body;
 
     var idx = findNoticeIndex(n.id);
     var total = visibleNotices.length;
@@ -6093,7 +6118,7 @@ ul { margin: 0; padding: 0; list-style: none; }
         key: "update:" + sha,
         postKey: "update:" + sha,
         source: "direct",
-        category: "공지",
+        category: u.category || "공지",
         title: u.title || "(업데이트 공지)",
         summary: u.summary || "",
         body: u.body || u.summary || "",
@@ -6105,6 +6130,8 @@ ul { margin: 0; padding: 0; list-style: none; }
         published: true,
         managed: false,
         isUpdate: true,
+        kind: u.kind || "site_update",
+        badge: u.badge || "업데이트 공지",
         sns_text: u.sns_text || ""
       };
     });
@@ -6167,7 +6194,8 @@ ul { margin: 0; padding: 0; list-style: none; }
       card.className = "soc-card" + (it.managed && !it.published ? " is-draft" : "");
       card.setAttribute("data-source", src);
       card.setAttribute("data-post-key", it.postKey);
-      card.setAttribute("aria-label", (SOC_LABELS[src] || src) + " 소식: " + it.title + " 상세 보기");
+      var cardLabel = it.isUpdate ? (it.badge || "업데이트 공지") : (SOC_LABELS[src] || src);
+      card.setAttribute("aria-label", cardLabel + " 소식: " + it.title + " 상세 보기");
 
       var thumb = document.createElement("div");
       thumb.className = "soc-thumb";
@@ -6201,7 +6229,7 @@ ul { margin: 0; padding: 0; list-style: none; }
       var badge = document.createElement("span");
       badge.className = "soc-badge";
       badge.setAttribute("data-source", src);
-      badge.textContent = SOC_LABELS[src] || src;
+      badge.textContent = it.isUpdate ? (it.badge || "업데이트 공지") : (SOC_LABELS[src] || src);
       top.appendChild(badge);
       if (it.managed && !it.published) {
         var draftBadge = document.createElement("span");
@@ -6279,7 +6307,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     hcDetailLastFocus = trigger || document.activeElement;
     socDetailItem = it;
     var src = socSourceOf(it);
-    hcDetailBadge.textContent = SOC_LABELS[src] || src;
+    hcDetailBadge.textContent = it.isUpdate ? (it.badge || "업데이트 공지") : (SOC_LABELS[src] || src);
     hcDetailBadge.setAttribute("data-source", src);
     if (hcDetailDraft) hcDetailDraft.hidden = !(it.managed && !it.published);
     hcDetailDate.textContent = socDateLabel(it.published_at) + (it.author_name ? " · " + it.author_name : "");
@@ -6308,7 +6336,8 @@ ul { margin: 0; padding: 0; list-style: none; }
     }
 
     var bodyText = (it.body || it.summary || "").trim();
-    hcDetailBody.textContent = bodyText || "내용이 없습니다.";
+    if (it.isUpdate && it.kind === "policy_change") renderTextWithLinks(hcDetailBody, bodyText || "내용이 없습니다.");
+    else hcDetailBody.textContent = bodyText || "내용이 없습니다.";
 
     var admin = !!socAdminSession();
     var canManage = admin && it.managed;

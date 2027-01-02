@@ -9,6 +9,9 @@
   workflow, cron, git 등)·개인 이메일은 공지에 남기지 않고 쉬운 한국어로 바꾸거나 지웁니다.
 - 결과는 홈페이지 공지사항([업데이트 공지] 배지)과 블로그·카페·SNS 피드(홈페이지 업데이트)에
   자동으로 함께 표시되며, `sns_text` 는 외부 SNS에 바로 붙여넣을 수 있는 문구입니다.
+- `terms.html` 또는 `privacy.html` 이 바뀐 커밋은 **약관·개인정보처리방침 개정 공지**
+  (`kind: "policy_change"`, `badge: "약관·방침 개정"`, `category: "공지"`)로 자동 분류하고,
+  개정된 원문 링크와 개선·문의(`#voc`) 링크를 본문·`sns_text`에 자동으로 넣습니다.
 - 사용: python3 scripts/sync_site_updates.py [--output data/updates.json] [--limit 20] [--force]
 """
 from __future__ import annotations
@@ -151,6 +154,44 @@ MINOR_SHA_SKIP: set[str] = {
     "340750f",  # 관리자 포인트 모달 입력란 높이 조정
     "f51d844",  # 관리자 수동 포인트 차감 모달 내부 연동
 }
+
+# ---------------------------------------------------------------------------
+# 약관·개인정보처리방침 개정 자동 공지
+# ---------------------------------------------------------------------------
+# 변경 파일 목록에 terms.html 또는 privacy.html 이 있으면 '약관·방침 개정' 공지로 자동 분류합니다.
+# 단, 이 감지 기능이 생기기 전에 약관·방침 파일을 함께 고쳤던 과거 커밋들은 기존 분류를 유지합니다.
+POLICY_BASELINE_SHAS: set[str] = {
+    "9d9db7e",  # 문의처 이메일 3종 역할 구분 (기존 업데이트 공지 유지)
+    "a40598d",  # 새 KPSC 로고·아이콘 교체 (기존 업데이트 공지 유지)
+    "9555db4",  # 블로그·카페·SNS 통합 피드 (기존 업데이트 공지 유지)
+    "0beb98f",  # 홈페이지명 통일 (기존 업데이트 공지 유지)
+    "ab85d37",  # 하단 저작권 문구 통일
+    "5e7fd78",  # 사진·파일 첨부 업로드 + PWA 설치 지원
+    "c1c2023",  # SPA 화면 전환 레이어 추가
+    "468b288",  # 이용약관·개인정보 처리방침 전문 페이지 원문 반영
+}
+
+POLICY_FILE_KEYS = {
+    "terms.html": "terms",
+    "privacy.html": "privacy",
+}
+TERMS_URL = "https://helplus.kr/terms.html"
+PRIVACY_URL = "https://helplus.kr/privacy.html"
+VOC_URL = "https://helplus.kr/#voc"
+ALLOWED_POLICY_LINKS = (TERMS_URL, PRIVACY_URL)
+
+
+def policy_targets(c: dict) -> list[str]:
+    """변경 파일 목록에 terms.html / privacy.html 이 있으면 해당 문서 키 목록을 돌려줍니다."""
+    if c.get("short_sha") in POLICY_BASELINE_SHAS:
+        return []
+    found: list[str] = []
+    for f in c.get("files") or []:
+        base = str(f).strip().strip("/").split("/")[-1].lower()
+        key = POLICY_FILE_KEYS.get(base)
+        if key and key not in found:
+            found.append(key)
+    return found
 
 # ---------------------------------------------------------------------------
 # 2) 자동 제외 규칙 — 커밋 제목/파일 목록 기준 (앞으로 올라올 새 커밋에도 적용)
@@ -485,6 +526,79 @@ def to_kst(iso: str) -> _dt.datetime:
     return d.astimezone(KST)
 
 
+def make_policy_sns_text(title: str, summary: str, targets: list[str]) -> str:
+    """약관·방침 개정 공지용 외부 SNS 문구 — 원문 링크와 개선·문의(#voc) 링크를 반드시 포함합니다."""
+    head = "📢 KPSC공식통합홈페이지 새 소식"
+    tags = "#KPSC #helpluskr"
+    links = [
+        "· 이용약관 원문: " + TERMS_URL,
+        "· 개인정보처리방침 원문: " + PRIVACY_URL,
+        "· 문의·개선 제안: " + VOC_URL,
+    ]
+    link_block = "\n".join(links)
+    parts = [head, "", title, summary, "", link_block, tags]
+    text = "\n".join(parts).strip()
+    if len(text) <= 280:
+        return text
+    # 해시태그를 먼저 덜어내고, 그래도 길면 요약만 줄입니다. (원문·문의 링크는 절대 자르지 않음)
+    text = "\n".join(parts[:-1]).strip()
+    if len(text) <= 280:
+        return text
+    fixed = len("\n".join([head, "", title, "", "", link_block]).strip())
+    budget = 280 - fixed
+    if budget >= 10:
+        short = summary[: max(9, budget - 1)].rstrip() + "…"
+        text = "\n".join([head, "", title, short, "", link_block]).strip()
+        if len(text) <= 280:
+            return text
+    return "\n".join([title, "", link_block]).strip()
+
+
+def build_policy_item(c: dict, targets: list[str]) -> dict | None:
+    """terms.html / privacy.html 변경 커밋을 '약관·방침 개정' 공지 항목으로 만듭니다."""
+    dt = to_kst(c["iso"])
+    has_terms = "terms" in targets
+    has_privacy = "privacy" in targets
+    if has_terms and has_privacy:
+        title = "이용약관·개인정보처리방침 개정 안내"
+        summary = "KPSC 이용약관과 개인정보처리방침이 개정되었습니다. 개정된 내용을 홈페이지 원문에서 확인해 주세요."
+        subject_ko = "이용약관과 개인정보처리방침이"
+    elif has_terms:
+        title = "이용약관 개정 안내"
+        summary = "KPSC 이용약관이 개정되었습니다. 개정된 약관 내용을 홈페이지 원문에서 확인해 주세요."
+        subject_ko = "이용약관이"
+    else:
+        title = "개인정보처리방침 개정 안내"
+        summary = "KPSC 개인정보처리방침이 개정되었습니다. 개정된 방침 내용을 홈페이지 원문에서 확인해 주세요."
+        subject_ko = "개인정보처리방침이"
+    # 어느 한쪽이 바뀌었더라도 이용약관·개인정보처리방침 원문을 함께 안내합니다.
+    link_lines = ["· 이용약관 원문: " + TERMS_URL, "· 개인정보처리방침 원문: " + PRIVACY_URL]
+    body = "\n".join([
+        "KPSC공식통합홈페이지의 %s 개정되었어요." % subject_ko,
+        "",
+        "개정된 내용은 아래 원문에서 바로 확인하실 수 있습니다.",
+        *link_lines,
+        "",
+        "개정 내용에 대해 궁금한 점이나 바라는 점이 있으면 고객의 소리로 편하게 남겨 주세요.",
+        "· 문의·개선 제안: " + VOC_URL,
+        "",
+        "앞으로도 더 나은 서비스로 보답하겠습니다. 감사합니다.",
+    ])
+    return {
+        "short_sha": c["short_sha"],
+        "sha": c["sha"],
+        "category": "공지",
+        "kind": "policy_change",
+        "badge": "약관·방침 개정",
+        "title": title,
+        "summary": summary,
+        "body": body,
+        "date": dt.strftime("%Y.%m.%d"),
+        "pub_date": dt.isoformat(timespec="seconds"),
+        "sns_text": make_policy_sns_text(title, summary, targets),
+    }
+
+
 def make_sns_text(title: str, summary: str) -> str:
     """외부 SNS에 바로 붙여넣어도 어색하지 않은 문구 (280자 이내)."""
     link = "https://helplus.kr"
@@ -547,6 +661,9 @@ def find_leaks(item: dict) -> list[str]:
     leaks = []
     for key in ("title", "summary", "body", "sns_text"):
         text = str(item.get(key) or "")
+        # 약관·방침 개정 공지에 꼭 넣는 공식 원문 링크는 파일명으로 보지 않습니다.
+        for allowed in ALLOWED_POLICY_LINKS:
+            text = text.replace(allowed, "")
         for m in TECH_LEAK_RE.finditer(text):
             leaks.append("%s: %r" % (key, m.group(0)))
     return leaks
@@ -555,14 +672,22 @@ def find_leaks(item: dict) -> list[str]:
 def build_payload(commits: list[dict], limit: int) -> list[dict]:
     items = []
     for c in commits:
-        if c["short_sha"] not in EASY_NOTICES and is_excluded(c):
-            continue
-        if c["short_sha"] in EASY_NOTICES and c["short_sha"] in MINOR_SHA_SKIP:
-            continue
-        item = build_item(c)
-        if not item:
-            continue
-        items.append(item)
+        targets = policy_targets(c)
+        if targets:
+            # 약관·개인정보처리방침 개정은 커밋 제목·종류와 상관없이 항상 공지합니다.
+            item = build_policy_item(c, targets)
+            if not item:
+                continue
+            items.append(item)
+        else:
+            if c["short_sha"] not in EASY_NOTICES and is_excluded(c):
+                continue
+            if c["short_sha"] in EASY_NOTICES and c["short_sha"] in MINOR_SHA_SKIP:
+                continue
+            item = build_item(c)
+            if not item:
+                continue
+            items.append(item)
         if len(items) >= limit:
             break
     return items

@@ -9,7 +9,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
  *   { title: string, summary: string, body?: string, sha?: string(업데이트 short sha·본문 문구에는 노출하지 않음),
  *     shortSha?: string(짧은 해시 직접 지정), suggestTitle?: string(개선 제안 링크에 넣을 제목·기본 title),
  *     dryRun?: boolean, testEmail?: string,
- *     noticeType?: 'update' | 'maintenance_start' | 'maintenance_end', window?: string }
+ *     noticeType?: 'update' | 'maintenance_start' | 'maintenance_end' | 'policy_change',
+ *     window?: string, effectiveDate?: string }
  *
  * · 일반 회원이 바로 이해할 수 있는 쉬운 한국어 문구만 본문에 넣습니다.
  *   개발 용어(Edge Function·RPC·RLS·SQL·SHA·commit·sw.js·PWA·manifest·JSON 등)와
@@ -30,7 +31,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
  *     'update'            → [KPSC 발신전용] 홈페이지 업데이트 공지: {title} (https://helplus.kr/#blogcafe)
  *     'maintenance_start' → [KPSC 발신전용] 홈페이지 점검 안내: {title} (점검 일시 = window 또는 summary, 점검 중 이용 안내 = body)
  *     'maintenance_end'   → [KPSC 발신전용] 홈페이지 점검 완료 안내: {title} (정상 이용 가능 + 주요 변경 사항)
- * · 모든 본문에 발신전용 주황 강조 박스 + 4534q@kakao.com / skytravegroupoffice@naver.com 구분 안내를 포함합니다.
+ *     'policy_change'     → [KPSC 발신전용] 약관·개인정보처리방침 개정 안내: {title}
+ *                           (쉬운 한국어 변경 요약 + 시행일(effectiveDate 또는 window) + 이용약관·개인정보처리방침 원문 링크 + #voc 문의·개선 제안)
+ * · 모든 본문에 발신전용 주황 강조 박스 + 4534q@kakao.com / skytravegroupoffice@naver.com / helplus_kr@naver.com 구분 안내를 포함합니다.
  * · 순수 Deno TLS SMTP(smtp.naver.com:465, AUTH LOGIN), NAVER_SMTP_PASS 재사용.
  * · Verify JWT: ON (기본) — 관리자 JWT 검증은 함수 코드에서도 수행합니다.
  */
@@ -55,9 +58,13 @@ const CONTACT_URL = "https://helplus.kr/#contact";
 const BOARD_URL = "https://helplus.kr/board.html";
 const MYPAGE_URL = "https://helplus.kr/mypage.html";
 const HOME_URL = "https://helplus.kr";
+const TERMS_URL = "https://helplus.kr/terms.html";
+const PRIVACY_URL = "https://helplus.kr/privacy.html";
+const VOC_URL = "https://helplus.kr/#voc";
 
 const NOREPLY_MAIN = "※ 본 메일은 발신전용 메일입니다. 이 메일로 회신하셔도 답변되지 않습니다.";
 const NOREPLY_LINES = [
+  "발신전용(회신 불가): helplus_kr@naver.com",
   "홈페이지·SNS 문의: 4534q@kakao.com",
   "일반 문의(회신·답장 가능): skytravegroupoffice@naver.com",
   "1:1 문의: https://helplus.kr · 카카오톡 채널: http://pf.kakao.com/_VqFIX",
@@ -367,8 +374,8 @@ function esc(value: string): string {
   return escapeHtml(value);
 }
 
-type NoticeType = "update" | "maintenance_start" | "maintenance_end";
-const VALID_NOTICE_TYPES: NoticeType[] = ["update", "maintenance_start", "maintenance_end"];
+type NoticeType = "update" | "maintenance_start" | "maintenance_end" | "policy_change";
+const VALID_NOTICE_TYPES: NoticeType[] = ["update", "maintenance_start", "maintenance_end", "policy_change"];
 
 type SiteUpdateParams = {
   name: string;
@@ -379,6 +386,7 @@ type SiteUpdateParams = {
   shortSha: string;
   suggestTitle: string;
   window: string;
+  effectiveDate: string;
   noticeType: NoticeType;
   now: Date;
 };
@@ -400,7 +408,90 @@ function updateDeepLinks(p: SiteUpdateParams): { postUrl: string; suggestUrl: st
 function buildSiteUpdateContent(p: SiteUpdateParams): MailContent {
   if (p.noticeType === "maintenance_start") return buildMaintenanceStartContent(p);
   if (p.noticeType === "maintenance_end") return buildMaintenanceEndContent(p);
+  if (p.noticeType === "policy_change") return buildPolicyChangeContent(p);
   return buildUpdateContent(p);
+}
+
+/* 약관·개인정보처리방침 개정 안내 — 쉬운 요약 + 시행일 + 원문 링크 + 문의·개선 제안 */
+function buildPolicyChangeContent(p: SiteUpdateParams): MailContent {
+  const subject = `[KPSC 발신전용] 약관·개인정보처리방침 개정 안내: ${p.title}`;
+  const when = kstDisplay(p.now);
+  const effectiveText = p.effectiveDate || p.window;
+
+  const textLines: string[] = [
+    subject,
+    "",
+    `${p.name ? p.name + " 님, " : ""}안녕하세요. KPSC 입니다.`,
+    "KPSC공식통합홈페이지(helplus.kr)의 이용약관·개인정보처리방침 개정 내용을 안내드립니다.",
+    "",
+    `· 안내 제목: ${p.title}`,
+    `· 변경 요약: ${p.summary}`,
+  ];
+  if (effectiveText) textLines.push(`· 시행일: ${effectiveText}`);
+  if (p.body) textLines.push("", "[변경 내용]", p.body);
+  textLines.push(
+    "",
+    "[원문 바로가기 · 문의·개선 제안]",
+    `· 이용약관 원문: ${TERMS_URL}`,
+    `· 개인정보처리방침 원문: ${PRIVACY_URL}`,
+    `· 문의·개선 제안(고객의 소리): ${VOC_URL}`,
+    "",
+    `· 공지 일시: ${when}`,
+    "",
+    `홈페이지: ${HOME_URL}`,
+    "",
+    "※ 이 메일은 helplus.kr 약관·개인정보처리방침 개정 안내로 자동 발송되었습니다.",
+  );
+
+  const changeHtml = p.body
+    ? `<div style="margin:0 0 18px;padding:14px 16px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;font-size:14px;line-height:1.75;color:#1f2937;white-space:pre-wrap;word-break:break-word;">${esc(p.body)}</div>`
+    : "";
+
+  const effectiveRow = effectiveText
+    ? `<tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">시행일</td><td style="padding:6px 0;font-size:13px;font-weight:800;color:#c2410c;white-space:pre-wrap;">${esc(effectiveText)}</td></tr>`
+    : "";
+
+  const linksHtml = `
+    <div style="margin:0 0 18px;padding:16px 18px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;">
+      <div style="font-size:14px;font-weight:800;color:#0f2b5b;margin-bottom:10px;">개정된 약관·개인정보처리방침 원문 보기</div>
+      <div style="margin:0 0 8px;">
+        <a href="${esc(TERMS_URL)}" style="display:block;box-sizing:border-box;padding:11px 14px;background:#0f2b5b;color:#ffffff;text-decoration:none;border-radius:9px;font-size:14px;font-weight:700;text-align:center;">📄 이용약관 원문 보기</a>
+      </div>
+      <div style="margin:0 0 12px;">
+        <a href="${esc(PRIVACY_URL)}" style="display:block;box-sizing:border-box;padding:11px 14px;background:#0f766e;color:#ffffff;text-decoration:none;border-radius:9px;font-size:14px;font-weight:700;text-align:center;">🔒 개인정보처리방침 원문 보기</a>
+      </div>
+      <div style="font-size:12px;font-weight:800;color:#334155;margin:0 0 6px;">궁금한 점 · 바라는 점</div>
+      <div style="font-size:13px;line-height:1.9;color:#1f2937;">
+        <a href="${esc(VOC_URL)}" style="color:#0f2b5b;font-weight:700;text-decoration:underline;">고객의 소리로 문의·개선 제안하기</a><br>
+        <span style="color:#6b7280;">${esc(TERMS_URL)}</span><br>
+        <span style="color:#6b7280;">${esc(PRIVACY_URL)}</span>
+      </div>
+    </div>`;
+
+  const body = `
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.65;">${esc(p.name ? p.name + " 님, " : "")}안녕하세요. <strong>KPSC</strong> 입니다.<br>KPSC공식통합홈페이지(helplus.kr)의 <strong>이용약관·개인정보처리방침</strong> 개정 내용을 안내드립니다.</p>
+    <div style="margin:0 0 18px;padding:16px 18px;background:#fff7ed;border:1px solid #fed7aa;border-left:4px solid #f97316;border-radius:10px;">
+      <div style="font-size:12px;font-weight:700;color:#c2410c;letter-spacing:.5px;">약관·개인정보처리방침 개정 안내</div>
+      <div style="margin-top:6px;font-size:18px;font-weight:800;color:#0f2b5b;line-height:1.45;word-break:break-word;">${esc(p.title)}</div>
+      <div style="margin-top:8px;font-size:14px;color:#374151;line-height:1.65;white-space:pre-wrap;word-break:break-word;">${esc(p.summary)}</div>
+    </div>
+    ${changeHtml}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
+      ${effectiveRow}
+      <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:120px;">공지 일시</td><td style="padding:6px 0;font-size:13px;font-weight:700;">${esc(when)}</td></tr>
+    </table>
+    ${linksHtml}`;
+
+  return {
+    subject,
+    text: withNoreplyText(textLines),
+    html: htmlShell({
+      title: subject,
+      header: "약관·개인정보처리방침 개정 안내",
+      body,
+      footer: "이 메일은 helplus.kr 약관·개인정보처리방침 개정 안내로 자동 발송되었습니다.",
+    }),
+  };
 }
 
 function buildUpdateContent(p: SiteUpdateParams): MailContent {
@@ -703,7 +794,7 @@ Deno.serve(async (req: Request) => {
 
   const noticeTypeRaw = cleanText(body.noticeType, 30) || "update";
   if (!VALID_NOTICE_TYPES.includes(noticeTypeRaw as NoticeType)) {
-    return json({ ok: false, error: "noticeType 은 update | maintenance_start | maintenance_end 중 하나여야 합니다." }, 400);
+    return json({ ok: false, error: "noticeType 은 update | maintenance_start | maintenance_end | policy_change 중 하나여야 합니다." }, 400);
   }
   const noticeType = noticeTypeRaw as NoticeType;
   const title = cleanText(body.title, 150);
@@ -713,6 +804,7 @@ Deno.serve(async (req: Request) => {
   const shortSha = shortShaOf(cleanText(body.shortSha, 40) || sha);
   const suggestTitle = cleanText(body.suggestTitle, 150) || title;
   const windowText = cleanText(body.window, 200);
+  const effectiveDateText = cleanText(body.effectiveDate, 120);
   if (!title) return json({ ok: false, error: "제목(title)이 필요합니다." }, 400);
   if (!summary && !(noticeType === "maintenance_start" && windowText)) {
     return json({ ok: false, error: "요약(summary)가 필요합니다." }, 400);
@@ -767,6 +859,7 @@ Deno.serve(async (req: Request) => {
       shortSha,
       suggestTitle,
       window: windowText,
+      effectiveDate: effectiveDateText,
       noticeType,
       now,
     });
@@ -807,6 +900,7 @@ Deno.serve(async (req: Request) => {
     shortSha,
     suggestTitle,
     window: windowText,
+    effectiveDate: effectiveDateText,
     noticeType,
     now,
   });
@@ -824,6 +918,7 @@ Deno.serve(async (req: Request) => {
       shortSha,
       suggestTitle,
       window: windowText,
+      effectiveDate: effectiveDateText,
       noticeType,
       now,
     });
