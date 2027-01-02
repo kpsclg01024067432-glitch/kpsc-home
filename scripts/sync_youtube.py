@@ -345,7 +345,11 @@ def _parse_relative(text: str) -> str:
     return d.replace(microsecond=0).isoformat(timespec="seconds")
 
 
-def fetch_html_fallback(max_items: int) -> list[dict]:
+def fetch_html_fallback(max_items: int, existing_items: list | None = None) -> list[dict]:
+    prev = {}
+    for it in existing_items or []:
+        if isinstance(it, dict) and it.get("video_id"):
+            prev[str(it.get("video_id"))] = it
     home_html = http_get(CHANNEL_URL, accept="text/html,application/xhtml+xml").decode("utf-8", "ignore")
     key, ver = _innertube_config(home_html)
 
@@ -390,8 +394,16 @@ def fetch_html_fallback(max_items: int) -> list[dict]:
             c.setdefault("summary", "")
         if not c.get("published") and c.get("relative"):
             c["published"] = _parse_relative(c["relative"])
+        old = prev.get(vid) or {}
+        if not c.get("published") and old.get("published"):
+            c["published"] = old.get("published")
+        if not c.get("summary") and old.get("summary"):
+            c["summary"] = old.get("summary")
         c.pop("relative", None)
         enriched.append(c)
+
+    if not [c for c in enriched if c.get("published")]:
+        raise RuntimeError("게시일을 하나도 확인하지 못했습니다(기존 파일 유지)")
 
     # 게시일 최신순 정렬 (날짜를 못 구한 항목은 목록 순서를 유지한 채 뒤로)
     order = {c["video_id"]: i for i, c in enumerate(enriched)}
@@ -423,6 +435,8 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     channel_id = args.channel_id or resolve_channel_id()
+    existing = load_existing(args.output)
+    old_items = existing.get("items") if isinstance(existing.get("items"), list) else None
     items: list[dict] | None = None
     method = ""
     rss_error = ""
@@ -435,21 +449,18 @@ def main(argv=None) -> int:
             print("RSS 수집 실패 → HTML 채널 페이지로 대체합니다: %s" % e, file=sys.stderr)
     if items is None and args.source in ("auto", "html"):
         try:
-            items = fetch_html_fallback(args.max)
+            items = fetch_html_fallback(args.max, old_items)
             method = "html_fallback"
         except Exception as e:  # noqa: BLE001
             print("HTML 대체 수집도 실패했습니다: %s" % e, file=sys.stderr)
 
     if not items:
-        existing = load_existing(args.output)
-        if existing.get("items"):
-            print("수집 실패 — 기존 %s(%d건)을 그대로 유지합니다." % (args.output, len(existing["items"])), file=sys.stderr)
+        if old_items:
+            print("수집 실패 — 기존 %s(%d건)을 그대로 유지합니다." % (args.output, len(old_items)), file=sys.stderr)
         else:
             print("수집 실패 — 저장할 데이터가 없습니다.", file=sys.stderr)
         return 1
 
-    existing = load_existing(args.output)
-    old_items = existing.get("items") if isinstance(existing.get("items"), list) else None
     norm_old = None
     if old_items is not None:
         norm_old = [{k: it.get(k) for k in ("video_id", "title", "url", "thumbnail", "published", "summary", "kind")} for it in old_items if isinstance(it, dict)]
