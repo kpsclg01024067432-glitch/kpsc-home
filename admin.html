@@ -4126,18 +4126,19 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       b.setAttribute("aria-pressed", b.getAttribute("data-pmode") === state.pmMode ? "true" : "false");
       b.disabled = false;
     });
-    pmReason.disabled = !live;
+    pmReason.disabled = false;
     /* 징계위원회 등록 사유는 '차감' 선택 시에만 보이고, '적립'으로 바꾸면 숨기고 비웁니다. */
     if (!isSub) ptDiscReason.value = "";
     ptDiscReasonField.hidden = !isSub;
-    ptDiscReason.disabled = !live || !isSub;
+    ptDiscReason.disabled = !isSub;
     /* 수동 징계: 등록 사유를 입력하면 차감 금액을 자동으로 3,000 P 로 고정합니다.
-       단, 사유에 '테스트'가 들으면 예외(입력 금액 그대로 · 2주 정지 미적용)입니다. */
+       단, 사유에 '테스트'가 들으면 예외(입력 금액 그대로 · 2주 정지 미적용)입니다.
+       (읽기 전용 미리보기에서도 입력해 안내 문구·자동 금액을 확인할 수 있고, 실행 버튼만 비활성입니다.) */
     var discOn = isSub && String(ptDiscReason.value || "").trim() !== "";
     var discTestExempt = discOn && discIsTestExemptInput(ptDiscReason.value);
     if (discOn && !discTestExempt) pmAmount.value = "3000";
-    Array.prototype.forEach.call(pointsModal.querySelectorAll("[data-pquick]"), function (b) { b.disabled = !live || (discOn && !discTestExempt); });
-    pmAmount.disabled = !live || (discOn && !discTestExempt);
+    Array.prototype.forEach.call(pointsModal.querySelectorAll("[data-pquick]"), function (b) { b.disabled = (discOn && !discTestExempt); });
+    pmAmount.disabled = (discOn && !discTestExempt);
     pmAmount.title = discOn ? (discTestExempt ? "테스트 예외: 입력한 금액 그대로 차감됩니다 (2주 정지 미적용)." : "징계위원회 등록 사유를 입력하면 3,000 P로 자동 적용됩니다.") : "";
     if (ptDiscRule) ptDiscRule.style.background = discOn ? (discTestExempt ? "#E0F2FE" : "#FEF3C7") : "#FFFBEB";
     pointsSubmitBtn.disabled = !live;
