@@ -4903,6 +4903,38 @@ ul { margin: 0; padding: 0; list-style: none; }
       vocCommentLoadError.hidden = false;
     });
   }
+  /* 대표 관리자가 고객의 소리 댓글(관리자 답변)을 남긴 경우 원글 작성자에게 안내 메일 발송 요청
+     (Edge Function notify-member-status · action:"admin_reply", 비차단) */
+  function notifyVocAuthorAdminReply(cfg, session, vocId, body, author) {
+    try {
+      var token = session && session.access_token;
+      if (!token || vocId == null || !body) return;
+      var base = cfg.supabaseUrl.replace(/\/$/, "");
+      fetch(base + "/rest/v1/voc?select=id,title,author,author_email&id=eq." + encodeURIComponent(vocId), {
+        headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + token, Accept: "application/json" }
+      }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+        var v = Array.isArray(rows) && rows[0] ? rows[0] : null;
+        if (!v) return;
+        var to = String(v.author_email || "").trim();
+        var myEmail = String(session.email || "").trim().toLowerCase();
+        if (!to || to.toLowerCase() === myEmail || isAdminEmail(to)) return;
+        return fetch(base + "/functions/v1/notify-member-status", {
+          method: "POST",
+          headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            action: "admin_reply",
+            email: to,
+            name: v.author || "",
+            table: "voc_comments",
+            boardLabel: "고객의 소리 댓글",
+            title: v.title || "",
+            reply: String(body || ""),
+            link: "https://helplus.kr/#voc"
+          })
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
   function submitVocComment() {
     if (vocCommentSubmitting || currentVocId == null) return;
     vocCommentError.hidden = true;
@@ -4978,6 +5010,10 @@ ul { margin: 0; padding: 0; list-style: none; }
           loadVocCommentCounts();
         });
         return;
+      }
+      /* 대표 관리자 댓글이면 원글 작성자에게 관리자 답변 메일 발송 요청 (비차단) */
+      if (created && commentAuthorEmail && isAdminEmail(commentAuthorEmail)) {
+        notifyVocAuthorAdminReply(cfg, commentSession, currentVocId, body, author);
       }
       vocCommentFeedback.textContent = "댓글이 등록되었습니다.";
       vocCommentFeedback.hidden = false;

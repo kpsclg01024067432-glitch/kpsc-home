@@ -65,6 +65,35 @@ const DEFAULT_ADMIN_NOTIFY_EMAIL = "helplus_kr@naver.com";
 const CONTACT_EMAIL = "helplus_kr@naver.com";
 const ADMIN_PAGE_URL = "https://helplus.kr/admin.html";
 
+/* 발신전용 메일 표시 (2027-01-02) — 모든 메일에 공통 적용 */
+const REPLY_TO_EMAIL = "no-reply@helplus.kr";
+const FROM_NAME = "KPSC 발신전용";
+const NOREPLY_MAIN = "※ 본 메일은 발신전용 메일입니다. 이 메일로 회신하셔도 답변되지 않습니다.";
+const NOREPLY_GUIDE = "문의 사항은 홈페이지(https://helplus.kr) 1:1 문의 또는 카카오톡 채널(http://pf.kakao.com/_VqFIX)을 이용해 주세요.";
+
+function withNoreplyText(lines: string[]): string {
+  return [
+    "[발신전용] 이 메일은 발신전용 메일입니다. 이 메일로 회신하셔도 답변되지 않습니다.",
+    "",
+    ...lines,
+    "",
+    "------------------------------------------------------------",
+    `[발신전용] ${NOREPLY_MAIN}`,
+    NOREPLY_GUIDE,
+  ].join("\r\n");
+}
+
+function withNoreplyHtml(html: string): string {
+  const box = `<tr><td style="padding:12px 26px;background:#fff7ed;border-top:2px solid #f97316;border-bottom:1px solid #fed7aa;">\n    <div style="font-size:14px;font-weight:800;color:#c2410c;line-height:1.55;">${NOREPLY_MAIN}</div>\n    <div style="margin-top:4px;font-size:12px;color:#7c2d12;line-height:1.6;">${NOREPLY_GUIDE}</div>\n  </td></tr>\n  `;
+  const badge = '<span style="display:inline-block;margin-left:8px;padding:2px 8px;border:1px solid rgba(255,255,255,.75);border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.5px;">발신전용 · 회신 불가</span>';
+  const footerMarker = '<tr><td style="padding:14px 26px;background:#f9fafb;';
+  let out = html;
+  out = out.replace(/(<div style="font-size:12px;letter-spacing:1\.6px;opacity:\.85;">KPSC · helplus\.kr)(<\/div>)/, `$1 ${badge}$2`);
+  out = out.replace('<tr><td style="padding:22px 26px;">', box + '<tr><td style="padding:22px 26px;">');
+  out = out.replace(footerMarker, box + footerMarker);
+  return out;
+}
+
 /* 남용 방지: 같은 IP / 이메일의 짧은 시간 내 반복 호출 제한 (best-effort, isolate 메모리) */
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX_PER_EMAIL = 3;
@@ -413,11 +442,12 @@ function detectCaseKind(reason: string, flags: string[], _deducted: number): str
 }
 
 function buildAdminMail(data: ReportData): MailContent {
-  const { email, source, flags, summary, until, detectedAt, caseNumber, deductedPoints, caseKind, isTestExempt } = data;
+  const { email, source, flags, summary, reason, until, detectedAt, caseNumber, deductedPoints, caseKind, isTestExempt } = data;
   const registerKindText = isTestExempt ? `${caseKind} (테스트 예외)` : caseKind;
   const detectedKst = kstDisplay(detectedAt);
   const untilKst = kstDisplay(until);
-  const reasonText = flags.length ? flags.join(" / ") : "허위 정보 작성 패턴 감지";
+  /* 징계 사유: 실제 입력된 사유(reason)를 우선 표시하고, 없을 때만 flags 로 대체 */
+  const reasonText = reason || (flags.length ? flags.join(" / ") : "허위 정보 작성 패턴 감지");
   const sourceText = source || "(감지 위치 미입력)";
   const emailText = email || "(이메일 미입력 · 비로그인 작성)";
   const deductedText = deductedPoints > 0
@@ -487,15 +517,16 @@ function buildAdminMail(data: ReportData): MailContent {
 </table>
 </body></html>`;
 
-  return { subject, text: textLines.join("\r\n"), html };
+  return { subject, text: withNoreplyText(textLines), html: withNoreplyHtml(html) };
 }
 
 function buildMemberMail(data: ReportData): MailContent {
-  const { flags, summary, until, detectedAt, caseNumber, deductedPoints, caseKind, isTestExempt } = data;
+  const { flags, summary, reason, until, detectedAt, caseNumber, deductedPoints, caseKind, isTestExempt } = data;
   const registerKindText = isTestExempt ? `${caseKind} (테스트 예외)` : caseKind;
   const detectedKst = kstDisplay(detectedAt);
   const untilKst = kstDisplay(until);
-  const reasonText = flags.length ? flags.join(" / ") : "허위 정보 작성 패턴 감지";
+  /* 징계 사유: 실제 입력된 사유(reason)를 우선 표시하고, 없을 때만 flags 로 대체 */
+  const reasonText = reason || (flags.length ? flags.join(" / ") : "허위 정보 작성 패턴 감지");
   const deductedText = deductedPoints > 0
     ? `-${fmtPointsP(deductedPoints)} (즉시 차감 · 징계 해제 시 자동 복구)`
     : "0 P (차감 없음)";
@@ -552,7 +583,7 @@ function buildMemberMail(data: ReportData): MailContent {
 </table>
 </body></html>`;
 
-  return { subject, text: textLines.join("\r\n"), html };
+  return { subject, text: withNoreplyText(textLines), html: withNoreplyHtml(html) };
 }
 
 /**
@@ -611,7 +642,7 @@ function buildReleaseAdminMail(data: ReleaseData): MailContent {
   <tr><td style="padding:14px 26px;background:#f9fafb;font-size:12px;color:#6b7280;line-height:1.6;">이 메일은 helplus.kr 징계위원회 자동 알림 시스템이 발송했습니다.</td></tr>
 </table>
 </body></html>`;
-  return { subject, text: textLines.join("\r\n"), html };
+  return { subject, text: withNoreplyText(textLines), html: withNoreplyHtml(html) };
 }
 
 function buildReleaseMemberMail(data: ReleaseData): MailContent {
@@ -667,7 +698,7 @@ function buildReleaseMemberMail(data: ReleaseData): MailContent {
   <tr><td style="padding:14px 26px;background:#f9fafb;font-size:12px;color:#6b7280;line-height:1.6;">이 메일은 helplus.kr 징계위원회 자동 알림 시스템이 자동 발송했습니다.</td></tr>
 </table>
 </body></html>`;
-  return { subject, text: textLines.join("\r\n"), html };
+  return { subject, text: withNoreplyText(textLines), html: withNoreplyHtml(html) };
 }
 
 function buildMimeMessage(opts: {
@@ -684,6 +715,7 @@ function buildMimeMessage(opts: {
   const messageId = `<${nonce}@helplus.kr>`;
   const headers = [
     `From: ${encodeHeaderWords(opts.fromName)} <${opts.fromEmail}>`,
+    `Reply-To: ${REPLY_TO_EMAIL}`,
     `To: <${opts.toEmail}>`,
     `Subject: ${encodeHeaderWords(opts.subject)}`,
     `Date: ${rfc2822Kst(opts.date)}`,
@@ -721,7 +753,7 @@ async function sendMail(opts: {
   date: Date;
 }): Promise<void> {
   const message = buildMimeMessage({
-    fromName: "KPSC",
+    fromName: FROM_NAME,
     fromEmail: opts.smtpUser,
     toEmail: opts.toEmail,
     subject: opts.content.subject,

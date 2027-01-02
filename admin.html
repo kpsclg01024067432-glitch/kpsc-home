@@ -2865,6 +2865,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       cat: r.cat || "제안",
       title: r.title || "",
       author: r.author || "익명",
+      author_email: r.author_email || "",
       body: r.body || "",
       status: r.status || "접수",
       reply: r.reply || "",
@@ -2979,7 +2980,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     });
   }
   function loadVoc() {
-    return rest("GET", "voc", "select=id,cat,title,author,body,status,reply,replied_at,published,attachments,created_at,updated_at&order=created_at.desc,id.desc").then(function (rows) {
+    return rest("GET", "voc", "select=id,cat,title,author,author_email,body,status,reply,replied_at,published,attachments,created_at,updated_at&order=created_at.desc,id.desc").then(function (rows) {
       state.voc = (rows || []).map(normalizeVoc);
       sortVoc();
     });
@@ -3947,7 +3948,22 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       var refundMsg = refunded > 0
         ? " 신청 차감 포인트의 절반 +" + formatPointNumber(refunded) + " P 자동 복구" + (bal !== null && isFinite(bal) ? " · 회원 잔액 " + formatPointNumber(bal) + " P" : "") + "."
         : (already ? " (절반 자동 복구는 이미 완료되어 중복 복구되지 않았습니다.)" : " (차감 포인트가 없어 절반 자동 복구는 없습니다.)");
-      toast("‘" + (item.title || "콘텐츠") + "’ 복구 요청을 보류했습니다." + refundMsg);
+      var holdMailNote = "";
+      if (item.author_email && !isAdminEmail(item.author_email)) {
+        var holdMailSent = notifyMemberStatus({
+          action: "restore_hold",
+          email: item.author_email,
+          name: item.author || "",
+          table: item.table || "",
+          title: item.title || "",
+          reason: reason || item.restore_hold_reason || "",
+          refundedPoints: refunded,
+          balanceAfter: (bal !== null && isFinite(bal)) ? bal : null,
+          alreadyRefunded: already
+        });
+        if (holdMailSent) holdMailNote = " 보류 안내 메일 발송을 요청했습니다.";
+      }
+      toast("‘" + (item.title || "콘텐츠") + "’ 복구 요청을 보류했습니다." + refundMsg + holdMailNote);
       return reloadDisciplinary();
     }).catch(function (err) {
       state.busy = false;
@@ -4530,7 +4546,20 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       setMemberBtnBusy(btn, false);
       if (fromModal && memberModal.classList.contains("open")) closeModal(memberModal);
       renderAll();
-      toast(member.name + " 님의 가입 상태를 '" + status + "'(으)로 변경했습니다.");
+      var approveMailNote = "";
+      if (status === "승인") {
+        var approved = findMember(member.id) || member;
+        var approveMailSent = notifyMemberStatus({
+          action: "approve",
+          email: approved.email || member.email || "",
+          name: approved.name || member.name || "",
+          newGrade: approved.grade || "일반",
+          points: (Number(approved.points) > 0 ? Number(approved.points) : 400000),
+          note: ""
+        });
+        if (approveMailSent) approveMailNote = " 승인 축하 메일 발송을 요청했습니다.";
+      }
+      toast(member.name + " 님의 가입 상태를 '" + status + "'(으)로 변경했습니다." + approveMailNote);
     }).catch(function (err) {
       state.busy = false;
       setMemberBtnBusy(btn, false);
@@ -4750,6 +4779,52 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       });
     }
     return run();
+  }
+
+  /* ---------- 회원 상태·게시판 안내 자동 메일 (Edge Function: notify-member-status) ----------
+     대표 관리자(live)만 호출합니다. 비차단(fire-and-forget)으로 발송을 요청하고,
+     실패해도 기존 저장·토스트 흐름을 막지 않습니다.
+     actions: approve | grade_up | grade_down | restore_hold | inquiry_hold | inquiry_reply | admin_reply */
+  var NOTIFY_MEMBER_STATUS_PATH = "/functions/v1/notify-member-status";
+  var GRADE_RANK = { "비회원": 0, "일반": 1, "우수": 2, "VIP": 3, "VVIP": 4, "VVVIP": 5, "관리자": 6 };
+  function gradeRankValue(g) {
+    var n = GRADE_RANK[String(g || "").trim()];
+    return n === undefined ? 1 : n;
+  }
+  function notifyMemberStatus(payload) {
+    try {
+      if (state.mode !== "live" || !isAdminEmail(state.email)) return false;
+      if (!payload || !isValidEmailValue(payload.email)) return false;
+      var token = state.session && state.session.access_token;
+      if (!token) return false;
+      var body = {};
+      for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k)) body[k] = payload[k];
+      body.email = String(payload.email || "").trim();
+      fetch(BASE + NOTIFY_MEMBER_STATUS_PATH, {
+        method: "POST",
+        headers: {
+          apikey: ANON,
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify(body)
+      }).then(function (res) {
+        return res.text().catch(function () { return ""; }).then(function (t) {
+          var data = null;
+          try { data = t ? JSON.parse(t) : null; } catch (e) {}
+          if (!res.ok || !data || data.ok !== true) {
+            console.warn("[notify-member-status] 발송 요청 실패", payload.action, res.status, data || t);
+          }
+        });
+      }).catch(function (err) {
+        console.warn("[notify-member-status] 요청 오류", payload.action, err);
+      });
+      return true;
+    } catch (e) {
+      console.warn("[notify-member-status] 요청 예외", e);
+      return false;
+    }
   }
 
   function submitEmailChange() {
@@ -6097,7 +6172,37 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       if (contentChanged) saveMsgs.push("문의 유형·내용이 저장되었습니다. (대표 관리자 수정 · 무제한 · 0 P)");
       if (reply) saveMsgs.push(reply !== prevReply ? "고객 답변·상태가 저장되었습니다. 고객 마이페이지에 노출됩니다." : "고객 답변·상태가 저장되었습니다.");
       if (iqStatus.value === "보류" && reply) saveMsgs.push("처리 상태는 ‘보류’로 유지됩니다.");
-      toast(saveMsgs.length ? saveMsgs.join(" ") : "문의 정보가 저장되었습니다.");
+      /* 1) 고객 노출 답변이 새로 작성·변경되면 답변 등록 메일, 2) 답변 변경 없이 상태가 ‘보류’로 바뀌면 보류 안내 메일 */
+      var inquiryMailNote = "";
+      if (q.author_email && !isAdminEmail(q.author_email)) {
+        var finalStatus = String(payload.status || iqStatus.value || q.status || "");
+        var replyChanged = !!reply && reply !== prevReply;
+        var statusBecameHold = finalStatus === "보류" && String(q.status || "") !== "보류";
+        if (replyChanged) {
+          var replyMailSent = notifyMemberStatus({
+            action: "inquiry_reply",
+            email: q.author_email,
+            name: q.name || "",
+            inquiryType: nextType,
+            message: nextMessage,
+            reply: reply,
+            status: finalStatus
+          });
+          if (replyMailSent) inquiryMailNote = " 답변 등록 메일 발송을 요청했습니다.";
+        } else if (statusBecameHold) {
+          var holdInqSent = notifyMemberStatus({
+            action: "inquiry_hold",
+            email: q.author_email,
+            name: q.name || "",
+            inquiryType: nextType,
+            message: nextMessage,
+            reply: reply || "",
+            status: "보류"
+          });
+          if (holdInqSent) inquiryMailNote = " 보류 안내 메일 발송을 요청했습니다.";
+        }
+      }
+      toast((saveMsgs.length ? saveMsgs.join(" ") : "문의 정보가 저장되었습니다.") + inquiryMailNote);
     }).catch(function (err) {
       state.busy = false;
       inquirySaveBtn.disabled = false;
@@ -6307,6 +6412,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     vocFormError.hidden = true;
 
     var reply = vocReply.value.trim();
+    var prevVocReply = String(v.reply || "").trim();
     var payload = {
       reply: reply,
       status: vocStatusSel.value,
@@ -6325,7 +6431,21 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       delete vocSaveBtn.dataset.idleLabel;
       closeModal(vocModal);
       renderAll();
-      toast("고객의 소리 답변·상태가 저장되었습니다.");
+      var vocMailNote = "";
+      if (reply && reply !== prevVocReply && v.author_email && !isAdminEmail(v.author_email)) {
+        var vocMailSent = notifyMemberStatus({
+          action: "admin_reply",
+          email: v.author_email,
+          name: v.author || "",
+          table: "voc",
+          boardLabel: "고객의 소리",
+          title: v.title || "",
+          reply: reply,
+          link: "https://helplus.kr/#voc"
+        });
+        if (vocMailSent) vocMailNote = " 관리자 답변 메일 발송을 요청했습니다.";
+      }
+      toast("고객의 소리 답변·상태가 저장되었습니다." + vocMailNote);
     }).catch(function (err) {
       state.busy = false;
       vocSaveBtn.disabled = false;
@@ -6649,7 +6769,21 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         state.busy = false;
         var fresh = findMember(m.id);
         renderAll();
-        toast((m.name || m.email) + " 님의 회원 등급을 '" + nextGrade + "'(으)로 변경했습니다.");
+        var gradeMailNote = "";
+        var prevRank = gradeRankValue(prevGrade);
+        var nextRank = gradeRankValue(nextGrade);
+        if (!isAdminEmail(m.email) && nextRank !== prevRank) {
+          var gradeMailSent = notifyMemberStatus({
+            action: nextRank > prevRank ? "grade_up" : "grade_down",
+            email: m.email || "",
+            name: m.name || "",
+            oldGrade: prevGrade,
+            newGrade: nextGrade,
+            note: ""
+          });
+          if (gradeMailSent) gradeMailNote = nextRank > prevRank ? " 등업 메일 발송을 요청했습니다." : " 등급 변경 메일 발송을 요청했습니다.";
+        }
+        toast((m.name || m.email) + " 님의 회원 등급을 '" + nextGrade + "'(으)로 변경했습니다." + gradeMailNote);
         if (memberModal.classList.contains("open") && String(state.activeMemberId) === String(m.id) && fresh) fillMemberDetail(fresh);
       }).catch(function (err) {
         state.busy = false;

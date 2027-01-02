@@ -41,6 +41,35 @@ const DEFAULT_SMTP_USER = "helplus_kr@naver.com";
 const DEFAULT_ADMIN_NOTIFY_EMAIL = "helplus_kr@naver.com";
 const ADMIN_PAGE_URL = "https://helplus.kr/admin.html";
 
+/* 발신전용 메일 표시 (2027-01-02) */
+const REPLY_TO_EMAIL = "no-reply@helplus.kr";
+const FROM_NAME = "KPSC 발신전용";
+const NOREPLY_MAIN = "※ 본 메일은 발신전용 메일입니다. 이 메일로 회신하셔도 답변되지 않습니다.";
+const NOREPLY_GUIDE = "문의 사항은 홈페이지(https://helplus.kr) 1:1 문의 또는 카카오톡 채널(http://pf.kakao.com/_VqFIX)을 이용해 주세요.";
+
+function withNoreplyText(lines: string[]): string {
+  return [
+    "[발신전용] 이 메일은 발신전용 메일입니다. 이 메일로 회신하셔도 답변되지 않습니다.",
+    "",
+    ...lines,
+    "",
+    "------------------------------------------------------------",
+    `[발신전용] ${NOREPLY_MAIN}`,
+    NOREPLY_GUIDE,
+  ].join("\r\n");
+}
+
+function withNoreplyHtml(html: string): string {
+  const box = `<tr><td style="padding:12px 26px;background:#fff7ed;border-top:2px solid #f97316;border-bottom:1px solid #fed7aa;">\n    <div style="font-size:14px;font-weight:800;color:#c2410c;line-height:1.55;">${NOREPLY_MAIN}</div>\n    <div style="margin-top:4px;font-size:12px;color:#7c2d12;line-height:1.6;">${NOREPLY_GUIDE}</div>\n  </td></tr>\n  `;
+  const badge = '<span style="display:inline-block;margin-left:8px;padding:2px 8px;border:1px solid rgba(255,255,255,.75);border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.5px;">발신전용 · 회신 불가</span>';
+  const footerMarker = '<tr><td style="padding:14px 26px;background:#f9fafb;';
+  let out = html;
+  out = out.replace(/(<div style="font-size:12px;letter-spacing:1\.6px;opacity:\.85;">KPSC · helplus\.kr)(<\/div>)/, `$1 ${badge}$2`);
+  out = out.replace('<tr><td style="padding:22px 26px;">', box + '<tr><td style="padding:22px 26px;">');
+  out = out.replace(footerMarker, box + footerMarker);
+  return out;
+}
+
 /* 변경 항목 이름 → Auth user_metadata 키 (서버가 아는 실제 변경 후 값으로 검증) */
 const FIELD_META_KEYS: Record<string, string> = {
   "이름": "name",
@@ -403,7 +432,7 @@ function buildMailContent(params: {
 </table>
 </body></html>`;
 
-  return { subject, text: textLines.join("\r\n"), html };
+  return { subject, text: withNoreplyText(textLines), html: withNoreplyHtml(html) };
 }
 
 function buildMimeMessage(opts: {
@@ -420,6 +449,7 @@ function buildMimeMessage(opts: {
   const messageId = `<${nonce}@helplus.kr>`;
   const headers = [
     `From: ${encodeHeaderWords(opts.fromName)} <${opts.fromEmail}>`,
+    `Reply-To: ${REPLY_TO_EMAIL}`,
     `To: <${opts.toEmail}>`,
     `Subject: ${encodeHeaderWords(opts.subject)}`,
     `Date: ${rfc2822Kst(opts.date)}`,
@@ -544,7 +574,7 @@ Deno.serve(async (req: Request) => {
     changedAt: now,
   });
   const message = buildMimeMessage({
-    fromName: "KPSC",
+    fromName: FROM_NAME,
     fromEmail: smtpUser,
     toEmail: notifyTo,
     subject: content.subject,
