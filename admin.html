@@ -966,6 +966,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .disc-reason-box.release .disc-reason-label { color: #0A6B5C; }
 .disc-reason-text { margin: 0; font-size: 13.5px; font-weight: 700; color: #3A1B16; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
 .disc-reason-box.release .disc-reason-text { color: #123B34; }
+.disc-reason-box.followup { border-color: #BFD3F2; border-left-color: #2563EB; background: #F2F7FF; }
+.disc-reason-box.followup .disc-reason-label { color: #1D4ED8; }
+.disc-reason-box.followup .disc-reason-text { color: #16305C; }
 .disc-reason-date { font-size: 12px; font-weight: 700; color: #5C7A74; line-height: 1.5; }
 .adm-disc-body-text { font-size: 13px; color: var(--ink-2); background: var(--mist); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; }
 .adm-disc-flags { margin: 0; padding-left: 18px; font-size: 12.5px; color: #7F1D1D; line-height: 1.55; }
@@ -2241,6 +2244,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         <textarea id="discReleaseNote" rows="3" maxlength="500" placeholder="예: 소명 확인 후 해제"></textarea>
         <p class="field-hint">입력한 해제 사유는 징계받은 회원 화면과 해제 메일 본문에 함께 표시됩니다. 비워 두면 회원 화면에는 ‘별도 해제 사유 없음’으로 표시됩니다.</p>
       </div>
+      <div class="field">
+        <label for="discReleaseFollowUp">징계 이후 조치 사항 (선택 · 회원에게 표시)</label>
+        <textarea id="discReleaseFollowUp" rows="3" maxlength="500" placeholder="예: 추후 재발 시 재징계 안내 / 포인트 복구 여부 등"></textarea>
+        <p class="field-hint">입력한 조치 사항은 징계받은 회원 화면과 해제 메일에 함께 표시됩니다. 비워 두면 회원 화면에는 ‘별도 조치 사항 없음’으로 표시됩니다.</p>
+      </div>
       <p class="field-error" id="discReleaseError" role="alert" hidden></p>
     </div>
     <div class="modal-foot">
@@ -2421,7 +2429,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_email: "member-b@example.com", member_name: "예시 회원 B", source_table: "voc", item_id: 101,
       reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", created_at: "2027-01-01T12:00:00+09:00" },
     { id: "demo-case-2", case_number: "KPSC-D-20261227-0002", member_email: "member-a@example.com", member_name: "예시 회원 A", source_table: "grade_boards", item_id: 55,
-      reason: "AI·허위성 정보 의심: 광고·유인 스팸 패턴", flags: ["광고·유인 스팸 패턴 — \"오픈채팅 문의\""], status: "해제됨", suspended_until: "2027-01-10T09:00:00+09:00", created_at: "2026-12-27T09:00:00+09:00", resolved_at: "2026-12-30T10:20:00+09:00", resolved_by: "kpsclg01024067432@gmail.com", resolve_note: "소명 확인 후 해제 (예시)" }
+      reason: "AI·허위성 정보 의심: 광고·유인 스팸 패턴", flags: ["광고·유인 스팸 패턴 — \"오픈채팅 문의\""], status: "해제됨", suspended_until: "2027-01-10T09:00:00+09:00", created_at: "2026-12-27T09:00:00+09:00", resolved_at: "2026-12-30T10:20:00+09:00", resolved_by: "kpsclg01024067432@gmail.com", resolve_note: "소명 확인 후 해제 (예시)", follow_up_action: "추후 재발 시 재징계 안내 · 차감 포인트 복구 없음 (예시)" }
   ];
   var PREVIEW_FLAGGED_LOGS = [
     { id: "demo-log-1", source_table: "voc", item_id: 101, author_name: "예시 회원 B", author_email: "member-b@example.com", title: "여행 상담 100% 보장", body: "상담만 받으면 여행 경비 100% 보장입니다.", reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], created_at: "2027-01-01T12:00:00+09:00" }
@@ -2551,7 +2559,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   var cntRemovedAll = $("cntRemovedAll"), cntRemovedBoard = $("cntRemovedBoard"), cntRemovedVoc = $("cntRemovedVoc"), cntRemovedComment = $("cntRemovedComment");
   var removedList = $("removedList"), removedEmpty = $("removedEmpty");
   var discReleaseModal = $("discReleaseModal"), discReleaseSub = $("discReleaseSub"), discReleaseDetail = $("discReleaseDetail");
-  var discReleaseNote = $("discReleaseNote"), discReleaseError = $("discReleaseError");
+  var discReleaseNote = $("discReleaseNote"), discReleaseFollowUp = $("discReleaseFollowUp"), discReleaseError = $("discReleaseError");
   var discReleaseClose = $("discReleaseClose"), discReleaseCancel = $("discReleaseCancel"), discReleaseConfirm = $("discReleaseConfirm");
 
   /* ---------- Small helpers ---------- */
@@ -2921,7 +2929,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
   function loadDisciplinary() {
     var removedQuery = "select=*&or=%28deleted_at.not.is.null%2Cis_flagged_hidden.eq.true%29&order=created_at.desc&limit=200";
     return Promise.all([
-      rest("GET", "disciplinary_cases", "select=id,member_email,member_name,source_table,item_id,reason,flags,status,suspended_until,resolved_at,resolved_by,resolve_note,created_at&order=created_at.desc,id.desc&limit=200"),
+      rest("GET", "disciplinary_cases", "select=id,member_email,member_name,source_table,item_id,reason,flags,status,suspended_until,resolved_at,resolved_by,resolve_note,follow_up_action,created_at&order=created_at.desc,id.desc&limit=200"),
       rest("GET", "flagged_content_logs", "select=id,source_table,item_id,author_name,author_email,title,body,reason,flags,created_at&order=created_at.desc,id.desc&limit=200").catch(function () { return []; }),
       rest("GET", "grade_boards", removedQuery).catch(function () { return []; }),
       rest("GET", "voc", removedQuery).catch(function () { return []; }),
@@ -2943,6 +2951,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           resolved_at: r.resolved_at || null,
           resolved_by: String(r.resolved_by || ""),
           resolve_note: String(r.resolve_note || ""),
+          follow_up_action: String(r.follow_up_action || ""),
           created_at: r.created_at || null
         };
       });
@@ -3487,6 +3496,11 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         if (c.resolved_by) relMeta.push("해제자 " + c.resolved_by);
         if (relMeta.length) relBox.appendChild(el("span", "disc-reason-date", relMeta.join(" · ")));
         card.appendChild(relBox);
+        /* 징계 이후 조치 사항 — 해제된 건이면 항상 표시(비어 있으면 안내 문구) */
+        var fuBox = el("div", "disc-reason-box followup");
+        fuBox.appendChild(el("span", "disc-reason-label", "징계 이후 조치 사항"));
+        fuBox.appendChild(el("p", "disc-reason-text", String(c.follow_up_action || "").trim() || "별도 조치 사항 없음"));
+        card.appendChild(fuBox);
       }
 
       if (c.flags && c.flags.length) {
@@ -3601,6 +3615,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     discReleaseDetail.appendChild(detailItem("징계 사유", c.reason || "—", { plain: true, wide: true }));
     discReleaseNote.value = "";
     discReleaseNote.disabled = !isLive;
+    discReleaseFollowUp.value = "";
+    discReleaseFollowUp.disabled = !isLive;
     discReleaseError.textContent = "";
     discReleaseError.hidden = true;
     delete discReleaseConfirm.dataset.idleLabel;
@@ -3629,14 +3645,16 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     }
     var caseNo = discCaseNumber(c);
     var note = String(discReleaseNote.value || "").trim().slice(0, 500);
+    var followUp = String(discReleaseFollowUp.value || "").trim().slice(0, 500);
     var pid = Number(c.id);
     if (!isFinite(pid)) pid = c.id;
     state.busy = true;
     discReleaseNote.disabled = true;
+    discReleaseFollowUp.disabled = true;
     discReleaseError.textContent = "";
     discReleaseError.hidden = true;
     setMemberBtnBusy(discReleaseConfirm, true, "해제 중…");
-    rest("POST", "rpc/release_disciplinary_case", "", { p_case_id: pid, p_note: note }).then(function (res) {
+    rest("POST", "rpc/release_disciplinary_case", "", { p_case_id: pid, p_note: note, p_follow_up: followUp }).then(function (res) {
       var data = res || {};
       var relCaseId = (data.case_id !== undefined && data.case_id !== null) ? data.case_id : c.id;
       var relCaseNumber = data.case_number || caseNo || discCaseNumber({ case_number: c.case_number, id: relCaseId, created_at: c.created_at });
@@ -3644,7 +3662,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         fetch(BASE + "/functions/v1/notify-false-report", {
           method: "POST",
           headers: { apikey: ANON, Authorization: "Bearer " + ANON, "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ action: "release", email: data.email || c.member_email || "", name: data.name || c.member_name || "", reason: data.reason || c.reason || "", note: data.note || note, caseId: relCaseId, case_id: relCaseId, caseNumber: relCaseNumber, createdAt: c.created_at || "", source: "징계위원회" }),
+          body: JSON.stringify({ action: "release", email: data.email || c.member_email || "", name: data.name || c.member_name || "", reason: data.reason || c.reason || "", note: data.note || note, followUpAction: data.follow_up_action || followUp, caseId: relCaseId, case_id: relCaseId, caseNumber: relCaseNumber, createdAt: c.created_at || "", source: "징계위원회" }),
           keepalive: true
         }).catch(function () {});
       } catch (e) {}
@@ -3660,6 +3678,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       state.busy = false;
       setMemberBtnBusy(discReleaseConfirm, false);
       discReleaseNote.disabled = false;
+      discReleaseFollowUp.disabled = false;
       var msg = "징계 해제에 실패했습니다: " + errText(err);
       discReleaseError.textContent = msg;
       discReleaseError.hidden = false;
@@ -6085,6 +6104,9 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     discReleaseConfirm.addEventListener("click", submitDiscRelease);
     discReleaseModal.addEventListener("click", function (e) { if (e.target === discReleaseModal) closeDiscReleaseModal(); });
     discReleaseNote.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submitDiscRelease(); }
+    });
+    if (discReleaseFollowUp) discReleaseFollowUp.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submitDiscRelease(); }
     });
     if (removedList) removedList.addEventListener("click", function (e) {

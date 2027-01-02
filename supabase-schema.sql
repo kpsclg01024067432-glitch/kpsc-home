@@ -1218,6 +1218,8 @@ grant select on public.flagged_content_logs to authenticated;
 --       · source_table 'member_points' + flags ['manual_point_deduction'] 행은
 --         대표 관리자가 포인트를 수동 차감하면서 '징계위원회 등록 사유'를 적었을 때 admin_adjust_member_points 가 자동 등록한
 --         건입니다. (item_id = member_points.id, suspended_until null — 계정 정지 없음, 화면에는 '수동 차감'/'수동 포인트 차감' 배지로 표시)
+--       · resolve_note(해제 사유) · follow_up_action(징계 이후 조치 사항)은 release_disciplinary_case 호출 때 저장되며
+--         해제된 건의 회원 화면(mypage.html·board.html)과 해제 메일에 함께 표시됩니다.
 create table if not exists public.disciplinary_cases (
   id bigint generated always as identity primary key,
   member_email text not null, member_name text not null default '',
@@ -1225,8 +1227,11 @@ create table if not exists public.disciplinary_cases (
   reason text not null default '', flags jsonb not null default '[]'::jsonb,
   status text not null default '징계중' check (status in ('징계중','해제됨')),
   suspended_until timestamptz, resolved_at timestamptz, resolved_by text,
-  resolve_note text not null default '', created_at timestamptz not null default now()
+  resolve_note text not null default '', follow_up_action text not null default '',
+  created_at timestamptz not null default now()
 );
+-- 기존 DB용 보강: 징계 해제 시 입력하는 '징계 이후 조치 사항' (해제된 건의 회원 화면·해제 메일에 표시)
+alter table public.disciplinary_cases add column if not exists follow_up_action text not null default '';
 alter table public.disciplinary_cases enable row level security;
 drop policy if exists "disciplinary_admin_all" on public.disciplinary_cases;
 create policy "disciplinary_admin_all" on public.disciplinary_cases
@@ -1266,7 +1271,10 @@ end; $$;
 revoke execute on function public.record_flagged_content(text,bigint,text,text,text,text,text,jsonb) from public, anon, authenticated;
 
 -- 14-5) 해제 RPC — 대표 관리자 전용 (42501) · 다른 징계중 내역이 없으면 정지 해제
-create or replace function public.release_disciplinary_case(p_case_id bigint, p_note text default '')
+--       · p_note(해제 사유) · p_follow_up(징계 이후 조치 사항)을 함께 저장하고,
+--         반환 JSON { ok, case_id, email, name, reason, note, follow_up_action } 에 담아 돌려줍니다.
+--       · 회원 화면(mypage.html·board.html)과 해제 메일(notify-false-report action 'release')에 함께 표시됩니다.
+create or replace function public.release_disciplinary_case(p_case_id bigint, p_note text default '', p_follow_up text default '')
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   v_adm text := lower(coalesce(auth.jwt()->>'email',''));
@@ -1276,14 +1284,14 @@ begin
   if v_adm <> 'kpsclg01024067432@gmail.com' then raise exception '대표 관리자만 해제할 수 있습니다.' using errcode = '42501'; end if;
   select * into v_row from public.disciplinary_cases where id = p_case_id;
   if not found then raise exception '징계 내역을 찾을 수 없습니다.'; end if;
-  update public.disciplinary_cases set status = '해제됨', resolved_at = now(), resolved_by = v_adm, resolve_note = coalesce(p_note,'') where id = p_case_id;
+  update public.disciplinary_cases set status = '해제됨', resolved_at = now(), resolved_by = v_adm, resolve_note = coalesce(p_note,''), follow_up_action = coalesce(p_follow_up,'') where id = p_case_id;
   select count(*) into v_rem from public.disciplinary_cases where lower(member_email) = lower(v_row.member_email) and status = '징계중';
   if v_rem = 0 and v_row.member_email <> '' then
     update public.member_requests set suspended_until = null, suspension_reason = null where lower(email) = lower(v_row.member_email);
   end if;
-  return jsonb_build_object('ok',true,'case_id',p_case_id,'email',v_row.member_email,'name',v_row.member_name,'reason',v_row.reason,'note',coalesce(p_note,''));
+  return jsonb_build_object('ok',true,'case_id',p_case_id,'email',v_row.member_email,'name',v_row.member_name,'reason',v_row.reason,'note',coalesce(p_note,''),'follow_up_action',coalesce(p_follow_up,''));
 end; $$;
-grant execute on function public.release_disciplinary_case(bigint,text) to authenticated;
+grant execute on function public.release_disciplinary_case(bigint,text,text) to authenticated;
 
 -- 14-6) 회원 직접 UPDATE 보호 트리거 — 삭제·복구·숨김·공개 상태 등은 RPC/관리자만 변경 가능
 create or replace function public.guard_member_item_update() returns trigger language plpgsql as $$

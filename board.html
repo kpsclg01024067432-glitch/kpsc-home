@@ -488,6 +488,9 @@ h1, h2, h3, p { margin: 0; }
 .disc-reason-box.release .disc-reason-label { color: #0A6B5C; }
 .disc-reason-text { margin: 0; font-size: 13.5px; font-weight: 700; color: #3A1B16; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
 .disc-reason-box.release .disc-reason-text { color: #123B34; }
+.disc-reason-box.followup { border-color: #BFD3F2; border-left-color: #2563EB; background: #F2F7FF; }
+.disc-reason-box.followup .disc-reason-label { color: #1D4ED8; }
+.disc-reason-box.followup .disc-reason-text { color: #16305C; }
 .disc-reason-date { font-size: 12px; font-weight: 700; color: #5C7A74; line-height: 1.5; }
 .release-note-label { display: block; margin: 12px 0 6px; font-size: 13px; font-weight: 800; color: var(--navy); line-height: 1.5; }
 .release-note-hint { margin: 0 0 6px; font-size: 12px; color: #5C6E82; line-height: 1.55; word-break: keep-all; }
@@ -799,6 +802,9 @@ h1, h2, h3, p { margin: 0; }
     <p class="release-note-label" id="releaseNoteLabel">해제 사유 <span style="font-weight:600;color:#5C6E82">(선택)</span></p>
     <p class="release-note-hint">입력한 해제 사유는 <strong>징계받은 회원 화면과 해제 메일에 함께 표시됩니다.</strong> 비워 두면 회원 화면에는 ‘별도 해제 사유 없음’으로 표시됩니다.</p>
     <textarea id="releaseNote" maxlength="500" rows="3" aria-labelledby="releaseNoteLabel" style="width:100%;border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;font:inherit" placeholder="예: 소명 확인 후 해제"></textarea>
+    <p class="release-note-label" id="releaseFollowUpLabel">징계 이후 조치 사항 <span style="font-weight:600;color:#5C6E82">(선택)</span></p>
+    <p class="release-note-hint">입력한 조치 사항은 <strong>징계받은 회원 화면과 해제 메일에 함께 표시됩니다.</strong> 비워 두면 회원 화면에는 ‘별도 조치 사항 없음’으로 표시됩니다.</p>
+    <textarea id="releaseFollowUp" maxlength="500" rows="3" aria-labelledby="releaseFollowUpLabel" style="width:100%;border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;font:inherit" placeholder="예: 추후 재발 시 재징계 안내 / 포인트 복구 여부 등"></textarea>
     <p id="releaseError" role="alert" hidden style="margin:10px 0 0;font-size:13px;font-weight:700;color:#B33626;line-height:1.5"></p>
     <div class="modal-actions">
       <button type="button" class="btn btn-outline" id="releaseCancel">취소</button>
@@ -842,7 +848,7 @@ h1, h2, h3, p { margin: 0; }
     { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_email: "member-b@example.com", member_name: "예시 회원 B", source_table: "grade_boards", item_id: "demo-2",
       reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", created_at: "2027-01-01T12:00:00+09:00" },
     { id: "demo-case-2", case_number: "KPSC-D-20261227-0002", member_email: "member-a@example.com", member_name: "예시 회원 A", source_table: "grade_boards", item_id: 55,
-      reason: "AI·허위성 정보 의심: 광고·유인 스팸 패턴", flags: ["광고·유인 스팸 패턴 — \"오픈채팅 문의\""], status: "해제됨", suspended_until: "2027-01-10T09:00:00+09:00", resolved_at: "2026-12-30T10:20:00+09:00", resolved_by: "kpsclg01024067432@gmail.com", resolve_note: "소명 확인 후 해제 — 정상 문의글로 확인되어 징계를 해제했습니다.", created_at: "2026-12-27T09:00:00+09:00" }
+      reason: "AI·허위성 정보 의심: 광고·유인 스팸 패턴", flags: ["광고·유인 스팸 패턴 — \"오픈채팅 문의\""], status: "해제됨", suspended_until: "2027-01-10T09:00:00+09:00", resolved_at: "2026-12-30T10:20:00+09:00", resolved_by: "kpsclg01024067432@gmail.com", resolve_note: "소명 확인 후 해제 — 정상 문의글로 확인되어 징계를 해제했습니다.", follow_up_action: "추후 재발 시 재징계 안내 · 차감 포인트 복구 없음 (예시)", created_at: "2026-12-27T09:00:00+09:00" }
   ];
   var GRADE_RANK = { "전체": 0, "비회원": 0, "일반": 1, "우수": 2, "VIP": 3, "VVIP": 4, "VVVIP": 5, "관리자": 6 };
   var CATEGORIES = ["자유", "정보", "질문", "공지"];
@@ -974,7 +980,7 @@ h1, h2, h3, p { margin: 0; }
     disciplinaryPanel: $("disciplinaryPanel"), discSummary: $("discSummary"), discReloadBtn: $("discReloadBtn"),
     discError: $("discError"), discErrorText: $("discErrorText"), discLoading: $("discLoading"), discList: $("discList"),
     discEmpty: $("discEmpty"), discEmptyText: $("discEmptyText"), discNote: $("discNote"),
-    releaseModal: $("releaseModal"), releaseText: $("releaseText"), releaseNote: $("releaseNote"), releaseError: $("releaseError"),
+    releaseModal: $("releaseModal"), releaseText: $("releaseText"), releaseNote: $("releaseNote"), releaseFollowUp: $("releaseFollowUp"), releaseError: $("releaseError"),
     releaseCancel: $("releaseCancel"), releaseConfirm: $("releaseConfirm"),
     discTab: document.querySelector(".bd-tab-disc"),
     inquiryPanel: $("inquiryPanel"), inqSummary: $("inqSummary"), inqReloadBtn: $("inqReloadBtn"),
@@ -1655,6 +1661,7 @@ h1, h2, h3, p { margin: 0; }
       resolved_at: r.resolved_at || null,
       resolved_by: String(r.resolved_by || ""),
       resolve_note: String(r.resolve_note || ""),
+      follow_up_action: String(r.follow_up_action || ""),
       created_at: r.created_at || null
     };
   }
@@ -1775,6 +1782,11 @@ h1, h2, h3, p { margin: 0; }
         relBox.appendChild(el("p", "disc-reason-text", String(c.resolve_note || "").trim() || "별도 해제 사유 없음"));
         if (c.resolved_at) relBox.appendChild(el("span", "disc-reason-date", "해제 일시 " + formatDateTime(c.resolved_at)));
         li.appendChild(relBox);
+        /* 징계 이후 조치 사항 — 해제된 건이면 항상 표시(비어 있으면 안내 문구) */
+        var fuBox = el("div", "disc-reason-box followup");
+        fuBox.appendChild(el("span", "disc-reason-label", "징계 이후 조치 사항"));
+        fuBox.appendChild(el("p", "disc-reason-text", String(c.follow_up_action || "").trim() || "별도 조치 사항 없음"));
+        li.appendChild(fuBox);
       }
 
       if (c.flags && c.flags.length) {
@@ -1801,8 +1813,10 @@ h1, h2, h3, p { margin: 0; }
     state.releaseCaseNumber = discCaseNumber(c);
     els.releaseText.textContent = "‘" + (c.member_name || c.member_email || "회원") + "’님의 징계" + (state.releaseCaseNumber ? "(징계번호 " + state.releaseCaseNumber + " · " + (c.reason || "사유 없음") + ")" : "(" + (c.reason || "사유 없음") + ")") + "를 해제합니다. 다른 징계중인 내역이 없으면 정지도 함께 해제됩니다.";
     els.releaseNote.value = "";
+    if (els.releaseFollowUp) els.releaseFollowUp.value = "";
     if (els.releaseError) { els.releaseError.textContent = ""; els.releaseError.hidden = true; }
     els.releaseNote.disabled = false;
+    if (els.releaseFollowUp) els.releaseFollowUp.disabled = false;
     els.releaseConfirm.disabled = false;
     els.releaseConfirm.textContent = "해제 및 메일 발송";
     openModal(els.releaseModal);
@@ -1818,12 +1832,14 @@ h1, h2, h3, p { margin: 0; }
     els.releaseConfirm.disabled = true;
     els.releaseConfirm.textContent = "해제 중…";
     els.releaseNote.disabled = true;
+    if (els.releaseFollowUp) els.releaseFollowUp.disabled = true;
     if (els.releaseError) { els.releaseError.textContent = ""; els.releaseError.hidden = true; }
     var note = els.releaseNote.value.trim().slice(0, 500);
+    var followUp = els.releaseFollowUp ? els.releaseFollowUp.value.trim().slice(0, 500) : "";
     fetch(base + "/rest/v1/rpc/release_disciplinary_case", {
       method: "POST",
       headers: { apikey: anonKey, Authorization: "Bearer " + state.token, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ p_case_id: pid, p_note: note })
+      body: JSON.stringify({ p_case_id: pid, p_note: note, p_follow_up: followUp })
     }).then(function (r) {
       if (!r.ok) return readErrorFromResponse(r);
       return r.json().catch(function () { return {}; });
@@ -1832,12 +1848,13 @@ h1, h2, h3, p { margin: 0; }
       els.releaseConfirm.disabled = false;
       els.releaseConfirm.textContent = "해제 및 메일 발송";
       els.releaseNote.disabled = false;
+      if (els.releaseFollowUp) els.releaseFollowUp.disabled = false;
       closeModal(els.releaseModal);
       try {
         var g = window.KPSCGuard;
         if (g && typeof g.notifyDisciplinaryRelease === "function") {
           var relId = res.case_id || id;
-          g.notifyDisciplinaryRelease({ caseId: relId, case_id: relId, caseNumber: res.case_number || state.releaseCaseNumber || "", email: res.email || "", name: res.name || "", reason: res.reason || "", note: res.note || note, source: "징계위원회" });
+          g.notifyDisciplinaryRelease({ caseId: relId, case_id: relId, caseNumber: res.case_number || state.releaseCaseNumber || "", email: res.email || "", name: res.name || "", reason: res.reason || "", note: res.note || note, followUpAction: res.follow_up_action || followUp, source: "징계위원회" });
         }
       } catch (e) {}
       toast("징계" + (res && res.case_number ? "(" + res.case_number + ")" : (state.releaseCaseNumber ? "(" + state.releaseCaseNumber + ")" : "")) + "가 해제되었습니다. 해제 메일 발송을 요청했습니다.");
@@ -1850,6 +1867,7 @@ h1, h2, h3, p { margin: 0; }
       els.releaseConfirm.disabled = false;
       els.releaseConfirm.textContent = "해제 및 메일 발송";
       els.releaseNote.disabled = false;
+      if (els.releaseFollowUp) els.releaseFollowUp.disabled = false;
       var msg = "징계 해제에 실패했습니다: " + errMessage(err);
       if (els.releaseError) { els.releaseError.textContent = msg; els.releaseError.hidden = false; }
       toast(msg);

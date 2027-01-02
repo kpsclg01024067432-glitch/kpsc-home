@@ -498,6 +498,9 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
 .disc-reason-box.release .disc-reason-label { color: #0A6B5C; }
 .disc-reason-text { margin: 0; font-size: 13.5px; font-weight: 700; color: #3A1B16; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
 .disc-reason-box.release .disc-reason-text { color: #123B34; }
+.disc-reason-box.followup { border-color: #BFD3F2; border-left-color: #2563EB; background: #F2F7FF; }
+.disc-reason-box.followup .disc-reason-label { color: #1D4ED8; }
+.disc-reason-box.followup .disc-reason-text { color: #16305C; }
 .disc-reason-date { font-size: 12px; font-weight: 700; color: #5C7A74; line-height: 1.5; }
 .my-item-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
 .my-item-btn { height: 34px; padding: 0 13px; border-radius: 9px; border: 1px solid #C9D5E2; background: #fff; color: #0D2036; font-size: 12.5px; font-weight: 800; cursor: pointer; }
@@ -1045,7 +1048,7 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
   var PREVIEW_MY_DISC = [
     { id: "demo-case-m1", case_number: "KPSC-D-20270101-0003", member_name: "미리보기 회원", source_table: "member_points", item_id: 904, reason: "허위·장난 정보 반복 작성으로 인한 문제 회원 수동 차감", flags: ["manual_point_deduction"], status: "징계중", suspended_until: null, resolved_at: null, resolve_note: "", created_at: "2027-01-01T15:10:00+09:00" },
     { id: "demo-case-1", case_number: "KPSC-D-20270101-0001", member_name: "미리보기 회원", source_table: "voc", item_id: "demo-v1", reason: "AI·허위성 정보 의심: 단정적 보증·허위 표현", flags: ["단정적 보증·허위 표현 — \"100% 보장\""], status: "징계중", suspended_until: "2027-01-15T12:00:00+09:00", resolved_at: null, resolve_note: "", created_at: "2027-01-01T12:00:00+09:00" },
-    { id: "demo-case-2", case_number: "KPSC-D-20261227-0002", member_name: "미리보기 회원", source_table: "grade_boards", item_id: "demo-2", reason: "AI·허위성 정보 의심: 광고·유인 스팸 패턴", flags: ["광고·유인 스팸 패턴 — \"오픈채팅 문의\""], status: "해제됨", suspended_until: "2027-01-10T09:00:00+09:00", resolved_at: "2026-12-30T10:20:00+09:00", resolved_by: "kpsclg01024067432@gmail.com", resolve_note: "소명 확인 후 해제 — 정상 문의글로 확인되어 징계를 해제했습니다.", created_at: "2026-12-27T09:00:00+09:00" }
+    { id: "demo-case-2", case_number: "KPSC-D-20261227-0002", member_name: "미리보기 회원", source_table: "grade_boards", item_id: "demo-2", reason: "AI·허위성 정보 의심: 광고·유인 스팸 패턴", flags: ["광고·유인 스팸 패턴 — \"오픈채팅 문의\""], status: "해제됨", suspended_until: "2027-01-10T09:00:00+09:00", resolved_at: "2026-12-30T10:20:00+09:00", resolved_by: "kpsclg01024067432@gmail.com", resolve_note: "소명 확인 후 해제 — 정상 문의글로 확인되어 징계를 해제했습니다.", follow_up_action: "추후 재발 시 재징계 안내 · 차감 포인트 복구 없음 (예시)", created_at: "2026-12-27T09:00:00+09:00" }
   ];
   var PREVIEW_MY_INQUIRIES = [
     { id: "demo-iq1", type: "기타", message: "홈페이지에 안내된 운영시간이 금요일도 휴무인지 다시 한번 확인 부탁드립니다.", status: "신규", reply: "", replied_at: null, attachments: [], edit_count: 0, created_at: "2027-01-01T11:05:00+09:00" },
@@ -1937,6 +1940,12 @@ table.pt-table { width: 100%; min-width: 560px; border-collapse: collapse; }
           relBox.appendChild(relDate);
         }
         li.appendChild(relBox);
+        /* 징계 이후 조치 사항 — 해제된 건이면 항상 표시(비어 있으면 안내 문구) */
+        var fuBox = document.createElement("div"); fuBox.className = "disc-reason-box followup";
+        var fuLabel = document.createElement("span"); fuLabel.className = "disc-reason-label"; fuLabel.textContent = "징계 이후 조치 사항";
+        var fuText = document.createElement("p"); fuText.className = "disc-reason-text"; fuText.textContent = String(c.follow_up_action || "").trim() || "별도 조치 사항 없음";
+        fuBox.appendChild(fuLabel); fuBox.appendChild(fuText);
+        li.appendChild(fuBox);
       }
       if (Array.isArray(c.flags) && c.flags.length) {
         var fl = document.createElement("div"); fl.className = "my-item-body"; fl.textContent = c.flags.map(myDiscFlagLabel).join(" / "); li.appendChild(fl);
