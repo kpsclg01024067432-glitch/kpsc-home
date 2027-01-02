@@ -1487,14 +1487,15 @@ begin
   if v_email = '' then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
   if p_table not in ('voc','voc_comments','grade_boards') then raise exception '지원하지 않는 게시판입니다.' using errcode = 'P0001'; end if;
   execute format('select id, author_email, is_flagged_hidden, deleted_at, delete_count, restore_count from public.%I where id = $1 for update', p_table) into v_row using p_id;
-  if not found then raise exception '항목을 찾을 수 없습니다.' using errcode = 'P0001'; end if;
+  /* 주의: PL/pgSQL 의 EXECUTE ... INTO 는 FOUND 를 갱신하지 않으므로 v_row.id 로 존재 여부를 판정합니다. (2027-01-02 수정) */
+  if v_row.id is null then raise exception '항목을 찾을 수 없습니다.' using errcode = 'P0001'; end if;
   if lower(coalesce(v_row.author_email,'')) <> v_email then raise exception '본인이 작성한 내용만 삭제할 수 있습니다.' using errcode = '42501'; end if;
   if coalesce(v_row.is_flagged_hidden,false) then raise exception 'AI·허위성 정보로 감지된 내용은 회원이 삭제할 수 없습니다. 관리자에게 문의해 주세요.' using errcode = 'P0001'; end if;
   if v_row.deleted_at is not null then return jsonb_build_object('ok',true,'already_deleted',true,'delete_count',coalesce(v_row.delete_count,0),'restore_count',coalesce(v_row.restore_count,0),'can_self_restore',false); end if;
   v_cnt := coalesce(v_row.delete_count,0) + 1; v_rest := coalesce(v_row.restore_count,0);
   v_can := (v_cnt <= 1 and v_rest = 0);
   execute format('update public.%I set deleted_at = now(), deleted_by = $1, delete_count = $2 where id = $3', p_table) using v_email, v_cnt, p_id;
-  return jsonb_build_object('ok',true,'delete_count',v_cnt,'restore_count',v_rest,'can_self_restore',v_can,'message', case when v_can then '삭제되었습니다. 회원 무료 복구 1회가 가능합니다.' else '삭제되었습니다. 복구는 관리자만 가능합니다.' end);
+  return jsonb_build_object('ok',true,'delete_count',v_cnt,'restore_count',v_rest,'can_self_restore',v_can,'message', case when v_can then '삭제되었습니다. 회원 무료 복구 1회가 가능합니다.' else '삭제되었습니다. 2회부터는 40 P를 차감하고 관리자에게 복구를 요청할 수 있습니다.' end);
 end; $$;
 grant execute on function public.soft_delete_item(text,bigint) to authenticated;
 
@@ -1512,7 +1513,7 @@ begin
   if v_email = '' then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
   if p_table not in ('voc','voc_comments','grade_boards') then raise exception '지원하지 않는 게시판입니다.' using errcode = 'P0001'; end if;
   execute format('select id, author_email, deleted_at, deleted_by, delete_count, restore_count, is_flagged_hidden, restore_requested_at from public.%I where id = $1 for update', p_table) into v_row using p_id;
-  if not found then raise exception '항목을 찾을 수 없습니다.' using errcode = 'P0001'; end if;
+  if v_row.id is null then raise exception '항목을 찾을 수 없습니다.' using errcode = 'P0001'; end if; /* EXECUTE 는 FOUND 미갱신 */
   if v_row.deleted_at is null then return jsonb_build_object('ok',true,'already_active',true,'restored_by','none'); end if;
   if not v_admin then
     if lower(coalesce(v_row.author_email,'')) <> v_email then raise exception '본인이 작성한 내용만 복구할 수 있습니다.' using errcode = '42501'; end if;
@@ -1771,7 +1772,7 @@ begin
   if p_table not in ('voc','voc_comments','grade_boards') then raise exception '지원하지 않는 게시판입니다.' using errcode = 'P0001'; end if;
   v_label := case p_table when 'voc' then '고객의 소리' when 'voc_comments' then '댓글' else '게시판 글' end;
   execute format('select id, author_email, deleted_at, delete_count, restore_count, is_flagged_hidden, restore_request_status from public.%I where id = $1 for update', p_table) into v_row using p_id;
-  if not found then raise exception '항목을 찾을 수 없습니다.' using errcode = 'P0001'; end if;
+  if v_row.id is null then raise exception '항목을 찾을 수 없습니다.' using errcode = 'P0001'; end if; /* EXECUTE 는 FOUND 미갱신 */
   if lower(coalesce(v_row.author_email,'')) <> v_email then raise exception '본인이 작성한 내용만 복구 요청할 수 있습니다.' using errcode = '42501'; end if;
   if coalesce(v_row.is_flagged_hidden,false) then raise exception 'AI·허위성 정보로 감지된 내용은 복구 요청할 수 없습니다.' using errcode = 'P0001'; end if;
   if v_row.deleted_at is null then raise exception '삭제된 항목만 복구 요청할 수 있습니다.' using errcode = 'P0001'; end if;
@@ -1819,7 +1820,7 @@ begin
   if p_table not in ('voc','voc_comments','grade_boards') then raise exception '지원하지 않는 게시판입니다.' using errcode = 'P0001'; end if;
   v_label := case p_table when 'voc' then '고객의 소리' when 'voc_comments' then '댓글' else '게시판 글' end;
   execute format('select id, author_email, deleted_at, restore_request_fee, restore_request_status, restore_refunded_points, restore_half_refunded_at from public.%I where id = $1 for update', p_table) into v_row using p_id;
-  if not found then raise exception '항목을 찾을 수 없습니다.' using errcode = 'P0001'; end if;
+  if v_row.id is null then raise exception '항목을 찾을 수 없습니다.' using errcode = 'P0001'; end if; /* EXECUTE 는 FOUND 미갱신 */
   if v_row.deleted_at is null then raise exception '삭제된 항목만 보류할 수 있습니다.' using errcode = 'P0001'; end if;
   v_half_refunded := (v_row.restore_half_refunded_at is not null) or (coalesce(v_row.restore_refunded_points,0) > 0);
   if coalesce(v_row.restore_request_fee,0) > 0 and not v_half_refunded then
