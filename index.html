@@ -28,13 +28,14 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="KPSC공식통합홈페이지 · 종합서비스운영브랜드">
 <meta property="og:description" content="2017년부터 대표가 직접 1:1로 상담·운영하는 종합서비스운영브랜드 KPSC 공식 홈페이지입니다.">
-<meta property="og:image" content="https://helplus.kr/hero.png">
+<meta property="og:image" content="https://helplus.kr/icons/og-logo.png">
 <meta property="og:url" content="https://helplus.kr/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="KPSC공식통합홈페이지 · 종합서비스운영브랜드">
 <meta name="twitter:description" content="2017년부터 대표가 직접 1:1로 상담·운영하는 종합서비스운영브랜드 KPSC 공식 홈페이지입니다.">
-<meta name="twitter:image" content="https://helplus.kr/hero.png">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230D2036'/%3E%3Cpath d='M12 10v20' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M21.5 10l-7.5 10 8.5 10' stroke='%232CC5A8' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='29' cy='26' r='2.3' fill='%232CC5A8'/%3E%3C/svg%3E">
+<meta name="twitter:image" content="https://helplus.kr/icons/og-logo.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png?v=2">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -122,7 +123,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
 }
 .brand { display: inline-flex; align-items: center; gap: 12px; flex: none; }
-.brand-mark { width: 40px; height: 40px; flex: none; }
+.brand-mark { width: 40px; height: 40px; flex: none; object-fit: contain; border-radius: 8px; background: #fff; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-name { font-size: 22px; font-weight: 800; letter-spacing: 0.04em; color: var(--navy); }
 .brand-sub { font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em; color: var(--ink-3); text-transform: none; margin-top: 2px; }
@@ -820,6 +821,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .footer-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 .footer-brand .brand-name { color: #fff; }
 .footer-brand .brand-sub { color: #7E94AB; }
+.footer-brand .brand-mark { width: 56px; height: 48px; padding: 4px 8px; background: #fff; border-radius: 10px; box-sizing: border-box; object-fit: contain; }
 .footer-tagline { font-size: 15px; color: #9FB3C8; line-height: 1.75; max-width: 320px; margin-bottom: 18px; }
 .footer-affil { font-size: 13.5px; color: #8FA5BC; }
 [data-site-edit] { white-space: pre-line; }
@@ -1391,8 +1393,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 </style>
 </noscript>
 <script src="kpsc-spa.js" defer></script>
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KPSC홈페이지">
@@ -1414,12 +1416,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 <header class="site-header" id="siteHeader">
   <div class="header-inner">
     <a class="brand" href="#top" aria-label="KPSC 홈으로 이동">
-      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-        <rect width="40" height="40" rx="10" fill="#0D2036"/>
-        <path d="M12 10v20" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M21.5 10l-7.5 10 8.5 10" stroke="#2CC5A8" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="29" cy="26" r="2.3" fill="#2CC5A8"/>
-      </svg>
+      <img class="brand-mark" src="/icons/logo-mark.png?v=2" alt="KPSC" decoding="async">
       <span class="brand-text">
         <span class="brand-name">KPSC</span>
         <span class="brand-sub">KPSC공식통합홈페이지</span>
@@ -2243,12 +2240,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     <div class="footer-grid">
       <div class="footer-brand-col">
         <div class="footer-brand">
-          <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-            <rect width="40" height="40" rx="10" fill="#122B47"/>
-            <path d="M12 10v20" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M21.5 10l-7.5 10 8.5 10" stroke="#2CC5A8" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="29" cy="26" r="2.3" fill="#2CC5A8"/>
-          </svg>
+          <img class="brand-mark" src="/icons/logo-mark.png?v=2" alt="KPSC" decoding="async">
           <span class="brand-text">
             <span class="brand-name">KPSC</span>
             <span class="brand-sub">KPSC공식통합홈페이지</span>
@@ -2668,7 +2660,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 <!-- ================= PWA 설치 배너 (하단 칩) ================= -->
 <div class="pwa-banner" id="pwaBanner" role="region" aria-label="앱 설치 안내" hidden>
-  <div class="pwa-banner-icon" aria-hidden="true"><img src="/icons/icon-192.png" alt="" width="44" height="44"></div>
+  <div class="pwa-banner-icon" aria-hidden="true"><img src="/icons/icon-192.png?v=2" alt="" width="44" height="44"></div>
   <div class="pwa-banner-text">
     <strong>KPSC를 폰 앱처럼 설치</strong>
     <span id="pwaBannerDesc">홈 화면에 추가하면 앱처럼 빠르게 열려요.</span>
@@ -6894,10 +6886,25 @@ ul { margin: 0; padding: 0; list-style: none; }
     window.KPSC_PWA_REFRESH = refreshButtons;
   })();
 
-  /* 서비스 워커 등록 (네트워크 우선 캐시 · 오프라인 fallback) */
+  /* 서비스 워커 등록 (네트워크 우선 캐시 · 오프라인 fallback · 새 배포 자동 반영) */
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    /* 새 서비스 워커가 활성화되어 제어권을 넘겨받으면(구버전 캐시 정리 완료) 한 번만 새로고침해
+       새 아이콘·manifest·화면이 즉시 반영되게 합니다. 최초 설치(컨트롤러 없음) 때는 새로고침하지 않습니다. */
+    var swHadController = !!navigator.serviceWorker.controller;
+    var swReloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!swHadController || swReloading) return;
+      swReloading = true;
+      window.location.reload();
+    });
     var registerSw = function () {
-      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(function (reg) {
+        try { var up = reg.update(); if (up && up.catch) up.catch(function () {}); } catch (e) {}
+        /* 앱을 오래 열어 둔 경우에도 새 배포를 주기적으로 확인 */
+        window.setInterval(function () {
+          try { var up2 = reg.update(); if (up2 && up2.catch) up2.catch(function () {}); } catch (e) {}
+        }, 30 * 60 * 1000);
+      }).catch(function () {});
     };
     if (document.readyState === "complete") registerSw();
     else window.addEventListener("load", registerSw);

@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>로그인 · 회원가입 | KPSC공식통합홈페이지</title>
 <meta name="theme-color" content="#0D2036">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230D2036'/%3E%3Cpath d='M12 10v20' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M21.5 10l-7.5 10 8.5 10' stroke='%232CC5A8' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='29' cy='26' r='2.3' fill='%232CC5A8'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png?v=2">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -101,7 +102,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .brand-panel-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; }
-.brand-mark { width: 42px; height: 42px; flex: none; }
+.brand-mark { width: 42px; height: 42px; flex: none; object-fit: contain; border-radius: 8px; background: #fff; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-name { font-size: 23px; font-weight: 800; letter-spacing: 0.04em; color: #fff; }
 .brand-sub { font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em; color: rgba(214, 228, 242, 0.66); text-transform: none; margin-top: 2px; }
@@ -407,8 +408,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .form-alert.is-guard { background: #FDECEA; border-color: #F5B8B0; color: #B33626; font-weight: 800; white-space: pre-line; text-align: left; line-height: 1.65; }
 #signupAlert.is-guard { white-space: pre-line; text-align: left; line-height: 1.65; }
 </style>
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KPSC홈페이지">
@@ -422,12 +423,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   <section class="brand-panel" aria-label="KPSC 계정 안내">
     <div class="brand-panel-top">
       <a class="brand" href="https://helplus.kr/" aria-label="KPSC 홈페이지로 이동">
-        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-          <rect width="40" height="40" rx="10" fill="#122B47"/>
-          <path d="M12 10v20" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
-          <path d="M21.5 10l-7.5 10 8.5 10" stroke="#2CC5A8" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="29" cy="26" r="2.3" fill="#2CC5A8"/>
-        </svg>
+        <img class="brand-mark" src="/icons/logo-mark.png?v=2" alt="KPSC" decoding="async">
         <span class="brand-text">
           <span class="brand-name">KPSC</span>
           <span class="brand-sub">KPSC공식통합홈페이지</span>

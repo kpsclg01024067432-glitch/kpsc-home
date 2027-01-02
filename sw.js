@@ -11,17 +11,19 @@
    ------------------------------------------------------------------ */
 "use strict";
 
-var CACHE_NAME = "kpsc-helplus-v16";
+var CACHE_NAME = "kpsc-helplus-v17";
 var CACHE_PREFIX = "kpsc-helplus-";
 
 /* 오프라인에서도 열 수 있도록 미리 캐시해 두는 공개 정적 파일 (인증 화면 제외) */
 var PRECACHE_URLS = [
   "/",
-  "/manifest.webmanifest",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/apple-touch-icon.png",
-  "/icons/icon-maskable-512.png",
+  "/manifest.webmanifest?v=2",
+  "/icons/icon-192.png?v=2",
+  "/icons/icon-512.png?v=2",
+  "/icons/apple-touch-icon.png?v=2",
+  "/icons/icon-maskable-512.png?v=2",
+  "/icons/logo-mark.png?v=2",
+  "/icons/logo.png?v=2",
   "/terms.html",
   "/privacy.html",
   "/kpsc-config.js",
@@ -42,7 +44,10 @@ var CACHEABLE_PATHS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
-  "/icons/icon-maskable-512.png"
+  "/icons/icon-maskable-512.png",
+  "/icons/logo-mark.png",
+  "/icons/logo.png",
+  "/icons/og-logo.png"
 ];
 
 /* 절대 캐시하지 않는 경로 (인증·관리·등급별 게시판 화면) */
@@ -71,9 +76,10 @@ self.addEventListener("install", function (event) {
 self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
+      /* 새 배포(새 캐시)를 제외한 기존 캐시는 전부 삭제해 이전 아이콘·화면이 남지 않게 합니다. */
       return Promise.all(
         keys.map(function (key) {
-          if (key.indexOf(CACHE_PREFIX) === 0 && key !== CACHE_NAME) return caches.delete(key);
+          if (key !== CACHE_NAME) return caches.delete(key);
           return Promise.resolve();
         })
       );
