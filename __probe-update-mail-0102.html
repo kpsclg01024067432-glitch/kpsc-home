@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>probe-update-mail</title></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>probe-update-mail-test</title></head>
 <body>
 <pre id="out">RUNNING...</pre>
-<button id="sendBtn" type="button" disabled style="display:none;padding:10px 18px;font-size:15px;">실제 발송 (dryRun:false)</button>
+<button id="sendBtn" type="button" disabled style="display:none;padding:10px 18px;font-size:15px;">테스트 2곳 실제 발송 (testEmail · dryRun:false)</button>
 <pre id="out2"></pre>
 <script>
 (function () {
@@ -12,25 +12,25 @@
   var SUPA = "https://zsavohndazyovfzprwtr.supabase.co";
   var ANON = "sb_publishable_SH3m1XETMaFY-5HfpmEwkw_vRFXSrmV";
   var FN = SUPA + "/functions/v1/send-site-update-email";
-  var MARK = "kpsc_probe_update_mail_sent_0102";
+  var MARK = "kpsc_probe_update_mail_test_sent_0102";
+  var TEST_EMAILS = ["helplus_kr@naver.com", "kpsclg01024067432+test01@gmail.com"];
   var BODY = [
     "안녕하세요, KPSC입니다.",
-    "회원분들이 더 편하게 이용하실 수 있도록 홈페이지를 새롭게 개선했어요!",
+    "업데이트 소식을 확인하시거나 의견을 남기고 싶으실 때, 상황에 맞는 링크를 바로 눌러 이용해 주세요!",
     "",
-    "• 새 로고와 휴대폰 앱 이름(KPSC홈페이지)을 깔끔하게 정리했어요.",
-    "• 블로그·카페·SNS 글을 한곳에 모아 보고, 자세히 보기를 누르면 홈페이지 안에서 전체 글과 댓글·답글까지 바로 이용할 수 있어요.",
-    "• 마이페이지 맨 위에 내 알림이 생겨 포인트 소멸 예정·업데이트·점검 공지·문의 답변을 한눈에 볼 수 있어요.",
-    "• 문의처를 깔끔하게 구분했어요. (홈페이지·SNS 문의 4534q@kakao.com / 일반 문의·회신 가능 skytravegroupoffice@naver.com)",
-    "• 회원가입 축하·포인트 소멸(매월 28일)·업데이트·점검·징계 안내 메일을 쉬운 말로 자동 발송해요.",
+    "[상황별 바로가기 · 제안 링크]",
+    "• 업데이트 소식 · 전체 글 보기: https://helplus.kr/#blogcafe",
+    "• 새 기능 · 개선 아이디어 제안하기(고객의 소리): https://helplus.kr/#voc",
+    "• 불편 · 오류 · 개별 문의하기(1:1 문의): https://helplus.kr/#contact",
+    "• 게시판 · 댓글로 의견 나누기: https://helplus.kr/board.html",
+    "• 내 알림 · 포인트 · 문의 답변 확인하기: https://helplus.kr/mypage.html",
     "",
-    "원하시는 기능이나 개선 아이디어가 있으시면 아래 페이지에 편하게 남겨 주세요!",
-    "→ 업데이트 제안하기(고객의 소리): https://helplus.kr/#voc",
-    "→ 업데이트 소식 보기: https://helplus.kr/#blogcafe"
+    "앞으로도 더 편하고 믿을 수 있는 KPSC가 되겠습니다. 감사합니다!"
   ].join("\n");
   var PAYLOAD = {
     noticeType: "update",
-    title: "KPSC공식통합홈페이지가 더 편해졌어요!",
-    summary: "새 로고, 블로그·SNS 통합, 댓글·답글, 마이페이지 내 알림, 문의처 구분, 쉬운 자동 메일 안내가 적용되었어요.",
+    title: "[테스트] 업데이트 안내 · 상황별 제안 링크",
+    summary: "궁금한 내용이나 제안하고 싶은 상황에 맞는 링크를 바로 눌러 주세요.",
     body: BODY
   };
 
@@ -45,8 +45,8 @@
     return { "Content-Type": "application/json", "Authorization": "Bearer " + s.access_token, "apikey": ANON };
   }
 
-  async function callFn(s, dryRun) {
-    var body = Object.assign({}, PAYLOAD, { dryRun: dryRun });
+  async function callFn(s, testEmail, dryRun) {
+    var body = Object.assign({}, PAYLOAD, { testEmail: testEmail, dryRun: dryRun });
     var r = await fetch(FN, { method: "POST", headers: authHeaders(s), body: JSON.stringify(body) });
     var d = await r.json().catch(function () { return {}; });
     return { status: r.status, body: d };
@@ -57,24 +57,11 @@
       var s = getSession();
       if (!s || !s.access_token) { out.textContent = "NO_SESSION"; return; }
 
-      // 1) 승인 회원 명단 읽기 (읽기 전용)
-      var members = [];
-      try {
-        var mr = await fetch(SUPA + "/rest/v1/member_requests?select=id,email,name,status&status=eq." + encodeURIComponent("승인") + "&order=id.asc", {
-          headers: { "apikey": ANON, "Authorization": "Bearer " + s.access_token, "Accept": "application/json" }
-        });
-        members = await mr.json().catch(function () { return []; });
-        if (!Array.isArray(members)) members = [{ error: members }];
-      } catch (e) { members = [{ error: String(e) }]; }
-
-      // 2) dryRun:true (발송 0건)
-      var dry = await callFn(s, true);
-      var report = {
-        sessionEmail: s.email,
-        approvedMembersRead: members,
-        dryRun: dry
-      };
-      out.textContent = JSON.stringify(report, null, 2);
+      var dries = {};
+      for (var i = 0; i < TEST_EMAILS.length; i++) {
+        dries[TEST_EMAILS[i]] = await callFn(s, TEST_EMAILS[i], true);
+      }
+      out.textContent = JSON.stringify({ sessionEmail: s.email, dryRun: dries }, null, 2);
 
       var alreadySent = false;
       try { alreadySent = sessionStorage.getItem(MARK) === "1"; } catch (e) {}
@@ -82,7 +69,11 @@
         out.textContent += "\n\nALREADY_SENT: 이 탭에서는 이미 실제 발송을 한 번 호출했습니다. 새로고침해도 다시 보내지 않습니다.";
         return;
       }
-      if (!(dry.status === 200 && dry.body && dry.body.dryRun === true && dry.body.ok === true)) {
+      var allOk = TEST_EMAILS.every(function (e) {
+        var r = dries[e];
+        return r && r.status === 200 && r.body && r.body.dryRun === true && r.body.ok === true && r.body.count === 1;
+      });
+      if (!allOk) {
         out.textContent += "\n\nDRYRUN_NOT_OK: 실제 발송 버튼을 열지 않았습니다.";
         return;
       }
@@ -94,13 +85,14 @@
         btn.textContent = "발송 중…";
         try { sessionStorage.setItem(MARK, "1"); } catch (e) {}
         out2.textContent = "SENDING...";
-        try {
-          var res = await callFn(s, false);
-          document.title = "SENT";
-          out2.textContent = "REAL_SEND_RESULT:\n" + JSON.stringify(res, null, 2);
-        } catch (e) {
-          out2.textContent = "REAL_SEND_ERROR: " + String(e);
+        var results = {};
+        for (var i = 0; i < TEST_EMAILS.length; i++) {
+          var e = TEST_EMAILS[i];
+          try { results[e] = await callFn(s, e, false); }
+          catch (err) { results[e] = { error: String(err) }; }
         }
+        document.title = "SENT";
+        out2.textContent = "REAL_SEND_RESULT:\n" + JSON.stringify(results, null, 2);
         btn.textContent = "발송 호출 완료";
       });
     } catch (e) {
