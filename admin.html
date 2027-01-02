@@ -1425,7 +1425,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <div>
             <p class="eyebrow">MEMBER BOARD</p>
             <h1 id="boardsTitle">회원 게시판 관리</h1>
-            <p class="page-sub">회원등급별 게시판(grade_boards)의 게시글과 댓글·답글을 확인하고, 대표 관리자 명의의 댓글·답글을 작성할 수 있습니다. 관리자 댓글·답글은 '관리자' 배지로 표시되며 원글·원댓글 작성자에게 안내 메일이 발송됩니다.</p>
+            <p class="page-sub">회원등급별 게시판(grade_boards)의 게시글과 댓글·답글을 확인하고, 대표 관리자 명의의 댓글·답글을 작성할 수 있습니다. 관리자 댓글·답글은 '마스터관리자' 배지로 표시되며 원글·원댓글 작성자에게 안내 메일이 발송됩니다.</p>
           </div>
         </div>
 
@@ -1636,7 +1636,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
           <div>
             <p class="eyebrow">MEMBERS</p>
             <h1 id="membersTitle">회원 승인 관리</h1>
-            <p class="page-sub">가입 신청을 확인하고 승인·거절을 처리합니다. 승인된 회원은 등급(비회원·일반·우수·VIP·VVIP·VVVIP·관리자)을 이 화면에서 바로 바꿀 수 있으며, 등급에 따라 회원등급별 게시판 열람 범위가 달라집니다.</p>
+            <p class="page-sub">가입 신청을 확인하고 승인·거절을 처리합니다. 승인된 회원은 등급(비회원·일반·우수·VIP·VVIP·VVVIP·마스터관리자)을 이 화면에서 바로 바꿀 수 있으며, 등급에 따라 회원등급별 게시판 열람 범위가 달라집니다.</p>
           </div>
         </div>
 
@@ -1659,7 +1659,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
             <option value="VIP">VIP</option>
             <option value="VVIP">VVIP</option>
             <option value="VVVIP">VVVIP</option>
-            <option value="관리자">관리자</option>
+            <option value="관리자">마스터관리자</option>
           </select>
           <span class="result-count" id="membersSummary"></span>
         </div>
@@ -2258,7 +2258,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         <div class="voc-admin-comment-list" id="vocAdminCommentList"></div>
         <p class="modal-sub" id="vocAdminCommentEmpty" hidden>아직 댓글이 없습니다.</p>
         <form class="adm-reply-form" id="vocAdminCommentForm" novalidate>
-          <label for="vocAdminCommentBody">관리자 댓글 작성 <span>— '관리자' 배지로 공개되며, 원글 작성자에게 안내 메일이 발송됩니다.</span></label>
+          <label for="vocAdminCommentBody">관리자 댓글 작성 <span>— '마스터관리자' 배지로 공개되며, 원글 작성자에게 안내 메일이 발송됩니다.</span></label>
           <textarea id="vocAdminCommentBody" rows="2" placeholder="공개 댓글로 남길 관리자 답변을 입력하세요."></textarea>
           <p class="field-error" id="vocAdminCommentError" role="alert" hidden></p>
           <div class="adm-reply-foot"><span class="spacer"></span><button type="button" class="btn btn-primary btn-sm" id="vocAdminCommentSubmit">관리자 댓글 등록</button></div>
@@ -2328,7 +2328,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         <div class="voc-admin-comment-list" id="boardAdminCommentList"></div>
         <p class="modal-sub" id="boardAdminCommentEmpty" hidden>아직 댓글이 없습니다.</p>
         <form class="adm-reply-form" id="boardAdminCommentForm" novalidate>
-          <label for="boardAdminCommentBody">관리자 댓글 작성 <span>— '관리자' 배지로 표시되며, 원글 작성자에게 안내 메일이 발송됩니다.</span></label>
+          <label for="boardAdminCommentBody">관리자 댓글 작성 <span>— '마스터관리자' 배지로 표시되며, 원글 작성자에게 안내 메일이 발송됩니다.</span></label>
           <textarea id="boardAdminCommentBody" rows="2" placeholder="공개 댓글로 남길 관리자 답변을 입력하세요."></textarea>
           <p class="field-error" id="boardAdminCommentError" role="alert" hidden></p>
           <div class="adm-reply-foot"><span class="spacer"></span><button type="button" class="btn btn-primary btn-sm" id="boardAdminCommentSubmit">관리자 댓글 등록</button></div>
@@ -4699,8 +4699,8 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       var tdGrade = el("td");
       var canChangeGrade = live && isAdminEmail(state.email);
       if (isAdminEmail(m.email)) {
-        var fixedGrade = el("span", "grade-fixed", "관리자");
-        fixedGrade.title = "대표 관리자 계정은 관리자 등급으로 고정됩니다.";
+        var fixedGrade = el("span", "grade-fixed", "마스터관리자");
+        fixedGrade.title = "대표 관리자 계정은 마스터관리자 등급으로 고정됩니다.";
         tdGrade.appendChild(fixedGrade);
       } else if (canChangeGrade || !live) {
         var gradeSel = document.createElement("select");
@@ -4711,7 +4711,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         ["비회원", "일반", "우수", "VIP", "VVIP", "VVVIP", "관리자"].forEach(function (g) {
           var opt = document.createElement("option");
           opt.value = g;
-          opt.textContent = g;
+          opt.textContent = (g === "관리자" ? "마스터관리자" : g);
           if (g === m.grade) opt.selected = true;
           gradeSel.appendChild(opt);
         });
@@ -4805,7 +4805,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
       var tdGrade = el("td");
       var gradeVal = isAdminEmail(m.email) ? "관리자" : (m.grade || "일반");
-      var ptGradeChip = el("span", "chip", gradeVal);
+      var ptGradeChip = el("span", "chip", gradeVal === "관리자" ? "마스터관리자" : gradeVal);
       ptGradeChip.setAttribute("data-grade", gradeVal);
       tdGrade.appendChild(ptGradeChip);
       tr.appendChild(tdGrade);
@@ -5257,7 +5257,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
     if (m.status === "거절") {
       memberDetail.appendChild(detailItem("거절 사유 (신청자·비회원 공지 노출)", m.rejection_reason || "—", { plain: true, wide: true }));
     }
-    memberDetail.appendChild(detailItem("회원 등급", isAdminEmail(m.email) ? "관리자 (고정)" : (m.grade || "일반")));
+    memberDetail.appendChild(detailItem("회원 등급", isAdminEmail(m.email) ? "마스터관리자 (고정)" : (m.grade || "일반")));
     memberDetail.appendChild(detailItem("이용 정지", isMemberSuspended(m)
       ? "정지 중 · " + formatDateTime(m.suspended_until) + " 해제" + (m.suspension_reason ? " (" + m.suspension_reason + ")" : "")
       : "—", { plain: true, wide: isMemberSuspended(m) }));
@@ -6944,7 +6944,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
       box.setAttribute("data-cid", String(c.id));
       var top = el("div", "voc-admin-comment-top");
       top.appendChild(el("strong", "", c.author || "익명"));
-      if (c.is_admin_reply) top.appendChild(el("span", "voc-admin-badge", "관리자"));
+      if (c.is_admin_reply) top.appendChild(el("span", "voc-admin-badge", "마스터관리자"));
       top.appendChild(el("span", "date", formatDateTime(c.created_at)));
       if (!c.published) top.appendChild(el("span", "chip chip-draft", "숨김"));
       top.appendChild(el("span", "spacer"));
@@ -6981,7 +6981,7 @@ table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
         form.setAttribute("data-creply-parent", String(c.id));
         var ta = document.createElement("textarea");
         ta.maxLength = opts.maxLen || 1000;
-        ta.placeholder = (c.author || "회원") + " 님에게 관리자 답글을 입력하세요. ('관리자' 배지로 공개됩니다)";
+        ta.placeholder = (c.author || "회원") + " 님에게 관리자 답글을 입력하세요. ('마스터관리자' 배지로 공개됩니다)";
         ta.setAttribute("aria-label", "관리자 답글 내용");
         form.appendChild(ta);
         var ferr = el("p", "field-error", "");

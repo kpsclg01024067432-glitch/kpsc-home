@@ -4402,7 +4402,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
   var mobileAuthGrade = document.getElementById("mobileAuthGrade");
   var mobileAuthAdmin = document.getElementById("mobileAuthAdmin");
   var mobileAuthLogout = document.getElementById("mobileAuthLogout");
-  /* 회원등급 배지 (일반 / 우수 / VIP / VVIP / VVVIP / 관리자) — 로그인한 회원의 등급을 가볍게 표시합니다. */
+  /* 회원등급 배지 (일반 / 우수 / VIP / VVIP / VVVIP / 마스터관리자) — 로그인한 회원의 등급을 가볍게 표시합니다. */
   var MEMBER_GRADES = ["일반", "우수", "VIP", "VVIP", "VVVIP", "관리자"];
   function normalizeGradeValue(g) {
     var v = String(g || "").trim();
@@ -4413,7 +4413,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     [authGrade, mobileAuthGrade].forEach(function (el) {
       if (!el) return;
       if (!g) { el.hidden = true; el.textContent = ""; el.removeAttribute("data-grade"); return; }
-      el.textContent = g;
+      el.textContent = (g === "관리자" ? "마스터관리자" : g);
       el.setAttribute("data-grade", g);
       el.hidden = false;
     });
@@ -5640,7 +5640,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       if (c.is_admin_reply) {
         var badge = document.createElement("span");
         badge.className = "voc-admin-badge";
-        badge.textContent = "관리자";
+        badge.textContent = "마스터관리자";
         left.appendChild(badge);
       }
       var dt = document.createElement("span");
@@ -6752,7 +6752,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
     if (hcCmtLoginNote) hcCmtLoginNote.hidden = loggedIn;
     if (loggedIn && hcCmtWho) {
       var adm = isAdminEmail(sess.email);
-      hcCmtWho.textContent = socMemberName(sess, adm) + (adm ? " (대표 관리자 · 댓글에 관리자 배지 표시)" : "") + " 댓글 작성";
+      hcCmtWho.textContent = socMemberName(sess, adm) + (adm ? " (대표 관리자 · 댓글에 마스터관리자 배지 표시)" : "") + " 댓글 작성";
     }
     if (hcCmtBody) hcCmtBody.value = "";
     if (hcCmtCountLabel) hcCmtCountLabel.textContent = "0 / 600";
@@ -6873,7 +6873,7 @@ button.soc-link-youtube { font-family: inherit; cursor: pointer; }
       if (c.is_admin_reply) {
         var b = document.createElement("span");
         b.className = "hc-admin-badge";
-        b.textContent = "관리자";
+        b.textContent = "마스터관리자";
         meta.appendChild(b);
       }
       var dt = document.createElement("span");
