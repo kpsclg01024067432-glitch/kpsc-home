@@ -871,6 +871,24 @@ ul { margin: 0; padding: 0; list-style: none; }
 @keyframes modalBodyIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .modal-foot { padding: 0 32px 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .modal-nav { display: flex; gap: 8px; }
+#modalBody { white-space: normal; }
+.modal-detail-summary { margin: 0 0 18px; padding: 16px 18px; border: 1px solid var(--line); border-left: 4px solid var(--teal-dark, #0F766E); border-radius: 12px; background: #F8FAFC; }
+.modal-detail-summary-label { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--teal-dark, #0F766E); margin-bottom: 6px; }
+.modal-detail-summary-text { margin: 0; font-size: 15px; line-height: 1.7; color: var(--navy, #0D2036); }
+.modal-detail-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 18px; padding: 12px 16px; border-radius: 12px; background: #F1F5F9; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+.modal-detail-meta strong { color: var(--navy, #0D2036); }
+.modal-detail-section-title { margin: 4px 0 10px; font-size: 16px; font-weight: 800; color: var(--navy, #0D2036); }
+.modal-detail-para { margin: 0 0 12px; white-space: pre-line; overflow-wrap: anywhere; }
+.modal-detail-para:last-child { margin-bottom: 0; }
+.modal-detail-para a { color: var(--teal-dark, #0F766E); font-weight: 700; text-decoration: underline; overflow-wrap: anywhere; }
+.modal-detail-guide { margin-top: 22px; padding: 14px 16px; border-radius: 12px; background: #EFF6FF; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+.modal-detail-guide strong { color: var(--navy, #0D2036); }
+@media (max-width: 560px) {
+  .modal-head { padding: 22px 20px 16px; }
+  .modal-body { padding: 22px 20px 28px; }
+  .modal-foot { padding: 0 20px 22px; }
+  .modal-head h3 { font-size: 20px; }
+}
 
 /* ============ Floating Quick Inquiry Widget ============ */
 .quick-widget {
@@ -1352,6 +1370,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .soc-link-insta:hover { border-color: transparent; }
 .soc-link-youtube { background: #FF0033; border-color: #FF0033; color: #fff; }
 .soc-link-youtube:hover { border-color: #FF0033; }
+button.soc-link-youtube { font-family: inherit; cursor: pointer; }
 .soc-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 18px 0 16px; }
 .soc-tabs { flex-wrap: wrap; gap: 6px; }
 .soc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
@@ -2060,7 +2079,7 @@ ul { margin: 0; padding: 0; list-style: none; }
             <a class="soc-link soc-link-naver" href="https://blog.naver.com/helplus_kr" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
             <a class="soc-link soc-link-kakao" href="http://pf.kakao.com/_VqFIX" target="_blank" rel="noopener noreferrer">카카오톡 채널</a>
             <a class="soc-link soc-link-insta" href="https://www.instagram.com/official.helplus.kr/" target="_blank" rel="noopener noreferrer">인스타그램</a>
-            <a class="soc-link soc-link-youtube" href="https://www.youtube.com/@since.1231" target="_blank" rel="noopener noreferrer">KPSC TU BE (유튜브)</a>
+            <button type="button" class="soc-link soc-link-youtube" id="socYoutubeChannelBtn">KPSC TU BE (유튜브)</button>
             <a class="soc-link" href="board.html">카페 게시판 →</a>
           </div>
           <button type="button" class="btn btn-primary btn-sm soc-admin-new" id="socAdminNewBtn" hidden>＋ 새 글·SNS 게시</button>
@@ -2436,7 +2455,15 @@ ul { margin: 0; padding: 0; list-style: none; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-body" id="modalBody">
+      <div class="modal-detail-summary" id="modalSummary" hidden>
+        <span class="modal-detail-summary-label">핵심 요약</span>
+        <p class="modal-detail-summary-text" id="modalSummaryText"></p>
+      </div>
+      <div class="modal-detail-meta" id="modalDetailMeta" hidden></div>
+      <div class="modal-detail-body" id="modalDetailBody"></div>
+      <div class="modal-detail-guide" id="modalDetailGuide" hidden></div>
+    </div>
     <div class="modal-foot">
       <div class="modal-nav">
         <button type="button" class="btn btn-outline btn-sm" id="modalPrev">← 이전 공지</button>
@@ -4847,14 +4874,84 @@ ul { margin: 0; padding: 0; list-style: none; }
     }
     return -1;
   }
+  function noticeSummaryText(n) {
+    var raw = String((n && n.body) || "").replace(/https?:\/\/[^\s<>"']+/g, " ").replace(/\s+/g, " ").trim();
+    if (!raw) return "공지 내용을 확인해 주세요.";
+    var sentences = raw.match(/[^.!?…]+[.!?…]?/g) || [raw];
+    var pick = "";
+    for (var i = 0; i < sentences.length; i++) {
+      var t = sentences[i].trim();
+      if (t.length >= 12) { pick = t; break; }
+    }
+    if (!pick) pick = raw;
+    pick = pick.trim();
+    if (pick.length > 180) pick = pick.slice(0, 180).trim() + "…";
+    return pick;
+  }
+  function fillNoticeDetail(n) {
+    var summaryEl = document.getElementById("modalSummary");
+    var summaryTextEl = document.getElementById("modalSummaryText");
+    var metaEl = document.getElementById("modalDetailMeta");
+    var detailBody = document.getElementById("modalDetailBody");
+    var guideEl = document.getElementById("modalDetailGuide");
+    if (!detailBody) { modalBody.textContent = n.body || ""; return; }
+    if (summaryEl && summaryTextEl) {
+      summaryTextEl.textContent = noticeSummaryText(n);
+      summaryEl.hidden = false;
+    }
+    if (metaEl) {
+      metaEl.textContent = "";
+      var idxNow = findNoticeIndex(n.id);
+      var metaItems = [
+        ["구분", n.isUpdate ? (n.badge || "업데이트 공지") : n.cat],
+        ["등록일", n.date],
+        ["위치", visibleNotices.length ? String(idxNow + 1) + " / " + visibleNotices.length + "번째 공지" : ""]
+      ];
+      metaItems.forEach(function (pair) {
+        if (!pair[1]) return;
+        var span = document.createElement("span");
+        var strong = document.createElement("strong");
+        strong.textContent = pair[0];
+        span.appendChild(strong);
+        span.appendChild(document.createTextNode(" " + pair[1]));
+        metaEl.appendChild(span);
+      });
+      metaEl.hidden = metaEl.children.length === 0;
+    }
+    detailBody.textContent = "";
+    var body = String(n.body || "").trim();
+    if (!body) {
+      detailBody.textContent = "내용이 없습니다.";
+    } else {
+      var heading = document.createElement("h4");
+      heading.className = "modal-detail-section-title";
+      heading.textContent = "공지 내용";
+      detailBody.appendChild(heading);
+      body.split(/\n\s*\n+/).forEach(function (block) {
+        var t = block.trim();
+        if (!t) return;
+        var para = document.createElement("div");
+        para.className = "modal-detail-para";
+        renderTextWithLinks(para, t);
+        detailBody.appendChild(para);
+      });
+    }
+    if (guideEl) {
+      guideEl.textContent = "";
+      var gStrong = document.createElement("strong");
+      gStrong.textContent = "안내 ";
+      guideEl.appendChild(gStrong);
+      guideEl.appendChild(document.createTextNode("궁금한 점은 고객의 소리 또는 1:1 문의를 이용해 주세요. 이전·다음 공지 버튼으로 다른 공지도 이어서 확인할 수 있습니다."));
+      guideEl.hidden = false;
+    }
+  }
   function fillModal(n) {
     currentNoticeId = n.id;
     modalCat.className = n.isUpdate ? (n.kind === "policy_change" ? "badge badge-policy" : "badge badge-update") : badgeClass(n.cat);
     modalCat.textContent = n.isUpdate ? (n.badge || "업데이트 공지") : n.cat;
     modalDate.textContent = n.date;
     modalTitle.textContent = n.title;
-    if (n.isUpdate && n.kind === "policy_change") renderTextWithLinks(modalBody, n.body);
-    else modalBody.textContent = n.body;
+    fillNoticeDetail(n);
 
     var idx = findNoticeIndex(n.id);
     var total = visibleNotices.length;
@@ -6410,11 +6507,15 @@ ul { margin: 0; padding: 0; list-style: none; }
     hcDetailAdmin.hidden = !canManage;
     if (canManage && hcDetailPublishBtn) hcDetailPublishBtn.textContent = it.published ? "비공개로 전환" : "공개로 전환";
 
-    if (it.url) {
+    if (it.isYoutube) {
+      /* 유튜브 영상은 홈페이지 안에서만 보고 외부 이동 링크는 표시하지 않습니다. */
+      if (hcDetailCopyWrap) hcDetailCopyWrap.hidden = true;
+      if (hcDetailOrigin) hcDetailOrigin.hidden = true;
+    } else if (it.url) {
       hcDetailCopyWrap.hidden = false;
       hcDetailOrigin.hidden = false;
       hcDetailOrigin.href = it.url;
-      hcDetailOrigin.textContent = it.isYoutube ? "유튜브에서 열기 ↗" : "원문 페이지 ↗";
+      hcDetailOrigin.textContent = "원문 페이지 ↗";
       if (hcDetailCopyBtn) hcDetailCopyBtn.textContent = "원문 주소 복사";
     } else {
       hcDetailCopyWrap.hidden = true;
@@ -8173,6 +8274,36 @@ ul { margin: 0; padding: 0; list-style: none; }
     if (document.readyState === "complete") kickSuggestDeepLink();
     else window.addEventListener("load", kickSuggestDeepLink);
   }
+
+  /* 유튜브 채널 버튼: 외부 유튜브로 나가지 않고 홈페이지 안에서 유튜브 탭 + 최신 영상 상세보기를 엽니다. */
+  (function initYoutubeChannelDetail() {
+    var ytChannelBtn = document.getElementById("socYoutubeChannelBtn");
+    if (!ytChannelBtn) return;
+    ytChannelBtn.addEventListener("click", function () {
+      socFilter = "youtube";
+      Array.prototype.forEach.call(socTabEls, function (b) {
+        b.setAttribute("aria-selected", b.getAttribute("data-sfilter") === "youtube" ? "true" : "false");
+      });
+      renderSocial();
+      scrollToSectionNow("blogcafe");
+      var latestYt = null;
+      for (var i = 0; i < SOC.length; i++) {
+        if (SOC[i] && SOC[i].isYoutube) { latestYt = SOC[i]; break; }
+      }
+      if (!latestYt) {
+        showSiteToastMessage("유튜브 영상을 불러오는 중입니다. 잠시 후 다시 눌러 주세요.");
+        loadSocialFeed();
+        return;
+      }
+      var card = null;
+      if (socGridEl) {
+        Array.prototype.forEach.call(socGridEl.querySelectorAll(".soc-card[data-post-key]"), function (c) {
+          if (c.getAttribute("data-post-key") === latestYt.postKey) card = c;
+        });
+      }
+      window.setTimeout(function () { openSocDetail(latestYt, card || ytChannelBtn); }, 80);
+    });
+  })();
 
   /* 실시간 동기화 시작 (30초 폴링 + 포커스/탭 복귀/브로드캐스트 즉시 반영) */
   startSiteSync();
